@@ -518,7 +518,7 @@ function portalTick(){if(window.__talk||window.__tour)return;if(pOpen&&!(window.
  {const d=Math.hypot(p.x-__tg.x,(p.y-__tg.y)*1.3);if(d<34){if(pCool!=='tg'){pCool='tg';pOpen=true;window.tgUI()}return}}
  for(const n of (window.__npcs?window.__npcs():[])){const d=Math.hypot(p.x-n.x,(p.y-n.y)*1.3);if(d<n.r){if(pCool!==n.id){pCool=n.id;pOpen=true;n.go()}return}}
  {const d=Math.hypot(p.x-296,(p.y-570)*1.3);if(d<26){if(pCool!=='tgr'){pCool='tgr';pOpen=true;window.tigerUI()}return}}
- for(const s of SHOPS){const id='shop'+s[2];if(Math.abs(p.x-s[0])<30&&p.y>s[1]+10&&p.y<s[1]+44){if(pCool!==id){pCool=id;pOpen=true;if(s[2]==='용')window.dragonGame();else if(s[2]==='연공방')window.kiteShopUI();else if(s[2]==='심부름')window.questBoard();else if(s[2]==='랭킹판')window.rankBoard();else if(s[2]==='쥐')window.mouseUI();else window.shopTalk(s[2])}return}}
+ for(const s of SHOPS){const id='shop'+s[2];if(Math.abs(p.x-s[0])<30&&p.y>s[1]+10&&p.y<s[1]+44){if(pCool!==id){pCool=id;pOpen=true;if(s[2]==='용')window.shopTalk('용');else if(s[2]==='연공방')window.kiteShopUI();else if(s[2]==='심부름')window.questBoard();else if(s[2]==='랭킹판')window.rankBoard();else if(s[2]==='쥐')window.mouseUI();else window.shopTalk(s[2])}return}}
  if(Math.hypot(p.x-QS[0],(p.y-QS[1])*1.3)>=42&&Math.hypot(p.x-mkx(),(p.y-562)*1.3)>=64&&Math.hypot(p.x-__tg.x,(p.y-__tg.y)*1.3)>=44&&Math.hypot(p.x-296,(p.y-570)*1.3)>=36&&PORTALS.every(q=>Math.hypot(p.x-q[0],(p.y-q[1])*1.5)>34)&&(window.__npcs?window.__npcs():[]).every(n=>Math.hypot(p.x-n.x,(p.y-n.y)*1.3)>=n.r+10)&&SHOPS.every(s=>Math.abs(p.x-s[0])>=44||p.y<=s[1]||p.y>=s[1]+60))pCool=''}
 const _cm0=closeModal;closeModal=function(){_cm0();pOpen=false};
 const BN={t:-9999,kx:0,ky:0};window.BLIFT=0;let DUST=[];
