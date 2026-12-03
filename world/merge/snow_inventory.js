@@ -137,7 +137,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 <div class="si-rod l"><i class="a"></i><i class="m"></i><i class="z"></i></div><div class="si-rod r"><i class="a"></i><i class="m"></i><i class="z"></i></div>
 <img class="si-title" src="${A.titleMap}" alt="행낭"><div class="si-mt">행낭</div><button type="button" class="si-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="si-body">
-<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""></div><div><h3 class="si-nick"></h3><div class="si-money"><img src="${A.pouch}" alt="">복주머니 <b></b></div></div></div>
+<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""></div><div><h3 class="si-nick"></h3><div class="si-money"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2c94c;border:2px solid #b8862e;box-sizing:border-box;flex:none"></i>엽전 <b></b></div></div></div>
 <div class="si-wear">${PARTS.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('')}</div></div>
 <div class="si-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('')}</div>
 <div class="si-grid"></div>

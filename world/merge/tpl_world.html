@@ -155,6 +155,7 @@ body.mapopen #mmw,body.mapm #mmw{display:none!important}
 .sh-web .st-box{width:min(100%,520px);margin:0 auto}
 #purse{display:none!important}
 
+#hB{display:none!important}
 #tl{position:fixed;left:12px;top:24px;z-index:35;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
 #tl #zb{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:block;visibility:hidden}
 #tl #zb.play{visibility:visible}body.nozb #tl #zb{display:none!important}
@@ -287,7 +288,7 @@ function pj(e){const t=e.touches?e.touches[0]:e,r=pad.getBoundingClientRect(),w=
 let pdn=false;
 pad.addEventListener('touchstart',e=>{pj(e);e.preventDefault()},{passive:false});pad.addEventListener('touchmove',e=>{pj(e);e.preventDefault()},{passive:false});pad.addEventListener('touchend',()=>pset(0,0));pad.addEventListener('touchcancel',()=>pset(0,0));
 pad.addEventListener('mousedown',e=>{pdn=true;pj(e)});addEventListener('mousemove',e=>{if(pdn)pj(e)});addEventListener('mouseup',()=>{if(pdn){pdn=false;pset(0,0)}});
-// ---- 복주머니
+// ---- 엽전·눈송이
 (function(){const c=document.getElementById('pc').getContext('2d');const P=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  P(5,2,6,2,'#f2c14e');P(4,4,8,2,'#d94452');P(3,6,10,6,'#e8596a');P(2,8,12,5,'#e8596a');P(4,13,8,1,'#b83247');P(3,12,10,1,'#b83247');
  P(3,6,2,3,'#f58a96');P(7,8,2,2,'#f2c14e');P(6,9,4,1,'#f2c14e');P(7,10,2,2,'#f2c14e');P(4,3,1,1,'#f2c14e');P(11,3,1,1,'#f2c14e');P(5,1,1,2,'#f2c14e');P(10,1,1,2,'#f2c14e')})();
@@ -299,14 +300,14 @@ for(const k in OW_LAYER){const i=new Image();i.src=OW_LAYER[k];WL[k]=i}for(const
 window.setWear=(slot,id)=>{if(id&&window.qTick)window.qTick('wear');if(id)WEAR[slot]=id;else delete WEAR[slot];LS('sv_wear2',WEAR)};
 function hudUp(){const E_=id=>document.getElementById(id);E_('yv').textContent=coins.toLocaleString('ko-KR');E_('pv').textContent=pouch.toLocaleString('ko-KR');E_('fv').textContent=flakes}
 function setCoins(n){coins=n;document.getElementById('coin').textContent=n.toLocaleString('ko-KR');hudUp()}window.setCoins=setCoins;window.addCoins=n=>setCoins(coins+n);
-window.setPouch=n=>{pouch=n;hudUp()};window.addPouch=n=>{pouch+=n;hudUp()};
+window.setPouch=n=>{const d=n-pouch;pouch=0;if(d)setCoins(coins+d*100)};window.addPouch=n=>window.setPouch(pouch+n);
 (function(){const pix=(id,rows,pal)=>{const c=document.getElementById(id).getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch]){c.fillStyle=pal[ch];c.fillRect(x,y,1,1)}}))};
  pix('yc',['................','.....oooooo.....','...oyyyyyyyyo...','..oyyyyyyyyyyo..','.oyyyyyyyyyyyyo.','.oyyyoooooyyyyo.','oyyyyo.....oyyyyo'.slice(0,16),'oyyyyo.....oyyyy','oyyyyo.....oyyyy','oyyyyoooooooyyyy','.oyyyyyyyyyyyyo.','.oyyyyyyyyyyyyo.','..oyyyyyyyyyyo..','...oyyyyyyyyo...','.....oooooo.....','................'].map(r=>r.slice(0,16).padEnd(16,'.')),{o:'#a8741a',y:'#f2c14e'});
  const c=document.getElementById('yc').getContext('2d');c.clearRect(0,0,16,16);c.fillStyle='#a8741a';c.beginPath();c.arc(8,8,7.5,0,6.3);c.fill();c.fillStyle='#f2c14e';c.beginPath();c.arc(8,8,6,0,6.3);c.fill();c.fillStyle='#fff3b8';c.fillRect(4,5,2,3);c.clearRect(6,6,4,4);c.fillStyle='#a8741a';c.fillRect(5,5,6,1);c.fillRect(5,10,6,1);c.fillRect(5,5,1,6);c.fillRect(10,5,1,6);c.clearRect(6,6,4,4);
  const pc=document.getElementById('bc').getContext('2d');pc.drawImage(document.getElementById('pc'),0,0);
  const fc=document.getElementById('fc').getContext('2d');fc.fillStyle='#8fb8e8';[[7,1,2,14],[1,7,14,2],[3,3,2,2],[11,3,2,2],[3,11,2,2],[11,11,2,2],[5,5,2,2],[9,9,2,2],[9,5,2,2],[5,9,2,2]].forEach(a=>fc.fillRect(...a));fc.fillStyle='#e8f3ff';fc.fillRect(7,6,2,4);fc.fillRect(6,7,4,2);
  window.FLAKE_ICON=document.getElementById('fc').toDataURL()})();hudUp();
-const REW=[{id:'band',nm:'매듭 팔찌',d:'복을 비는 팔찌.',cat:'wear',part:'arm',icon:'band',cost:6,own:1},{id:'tosi',nm:'털토시',d:'따뜻한 팔 덮개.',cat:'wear',part:'arm',icon:'tosi',cost:9,own:1},{id:'hat',nm:'남바위',d:'따뜻한 겨울 모자.',cat:'wear',part:'hat',icon:'hat',cost:12,own:1},{id:'shoes',nm:'꽃신',d:'꽃 수놓은 신발.',cat:'wear',part:'shoes',icon:'shoes',cost:15,own:1},{id:'jeogori',nm:'색동저고리',d:'알록달록 설빔.',cat:'wear',part:'top',icon:'jeogori',cost:20,own:1},{id:'_y',nm:'엽전 100냥',d:'엽전을 받아요.',cost:5,coin:100},{id:'_p',nm:'복주머니 1개',d:'특별한 화폐예요.',cost:25,pouch:1}];
+const REW=[{id:'band',nm:'매듭 팔찌',d:'복을 비는 팔찌.',cat:'wear',part:'arm',icon:'band',cost:6,own:1},{id:'tosi',nm:'털토시',d:'따뜻한 팔 덮개.',cat:'wear',part:'arm',icon:'tosi',cost:9,own:1},{id:'hat',nm:'남바위',d:'따뜻한 겨울 모자.',cat:'wear',part:'hat',icon:'hat',cost:12,own:1},{id:'shoes',nm:'꽃신',d:'꽃 수놓은 신발.',cat:'wear',part:'shoes',icon:'shoes',cost:15,own:1},{id:'jeogori',nm:'색동저고리',d:'알록달록 설빔.',cat:'wear',part:'top',icon:'jeogori',cost:20,own:1},{id:'_y',nm:'엽전 100냥',d:'엽전을 받아요.',cost:5,coin:100}];
 function invItems(){const a=[];if(flakes>0)a.push({id:'flake',cat:'deco',name:'눈송이',desc:'나무 사이에 숨어 있던 눈송이예요.',count:flakes,icon:window.FLAKE_ICON});REW.forEach(r=>{if(inv[r.id])a.push({id:r.id,cat:r.cat,part:r.part,name:r.nm,desc:r.d,count:inv[r.id],icon:r.icon})});return a}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),1800)}
 function openExch(){openModal('<h3>❄ 눈송이 교환소</h3><p style="margin:4px 0 8px;font-size:13px;opacity:.8">모은 눈송이: <b id="xf">'+flakes+'</b>개</p>'+REW.map((r,i)=>'<div class="xr"><i>'+(r.coin?'🪙':r.pouch?'🧧':'🎁')+'</i><div><b>'+r.nm+'</b><small>'+r.d+'</small></div><button data-i="'+i+'">❄ '+r.cost+'</button></div>').join(''));
@@ -395,7 +396,7 @@ document.getElementById('nickIn').oninput=e=>{NICK=e.target.value.trim().slice(0
 addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen)toggleHelp(false)});
 try{if(localStorage.getItem('zbon')==='0')document.body.classList.add('nozb')}catch(_){}
 document.getElementById('bSet').onclick=()=>{if(SnowHelp.isOpen)return;const h=`<div class="st-box"><div class="st-r"><span>발소리</span><button class="sh-toggle st-t" data-k="sound" role="switch" aria-checked="${!MUTE}"><i class="sh-sw"></i></button></div><div class="st-r"><span>배경음</span><button class="sh-toggle st-t" data-k="music" role="switch" aria-checked="${BGMON}"><i class="sh-sw"></i></button></div><div class="st-r"><span>맵 이름 표시</span><button class="sh-toggle st-t" data-k="zb" role="switch" aria-checked="${!document.body.classList.contains('nozb')}"><i class="sh-sw"></i></button></div><div class="st-r"><span>닉네임</span><input id="stNick" maxlength="8" value="${NICK.replace(/"/g,'')}"></div></div>`;SnowHelp.open({map:h,title:'설정',sound:!MUTE,music:BGMON});document.querySelector('.st-t[data-k=zb]').setAttribute('aria-checked',String(!document.body.classList.contains('nozb')));document.querySelectorAll('.st-t').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);if(b.dataset.k==='zb'){document.body.classList.toggle('nozb',!on);try{localStorage.setItem('zbon',on?'1':'0')}catch(_){}}else if(b.dataset.k==='sound')MUTE=!on;else{BGMON=on;if(on)bgmGo();else BGM.pause()}});const ni=document.getElementById('stNick');ni.oninput=()=>{const v=ni.value.trim().slice(0,8);if(v){NICK=v;try{localStorage.setItem('nick',NICK)}catch(_){}}}};
-document.getElementById('bInv').onclick=()=>{SnowInventory.open({items:invItems(),nickname:NICK,pouches:pouch});const nk=document.querySelector('.si-nick');if(nk){nk.style.cursor='pointer';nk.title='눌러서 이름 바꾸기';nk.onclick=()=>{const v=prompt('닉네임 (최대 8자)',NICK);if(v!==null){NICK=v.trim().slice(0,8)||NICK;try{localStorage.setItem('nick',NICK)}catch(_){}nk.textContent=NICK}}}};
+document.getElementById('bInv').onclick=()=>{SnowInventory.open({items:invItems(),nickname:NICK,pouches:coins});const nk=document.querySelector('.si-nick');if(nk){nk.style.cursor='pointer';nk.title='눌러서 이름 바꾸기';nk.onclick=()=>{const v=prompt('닉네임 (최대 8자)',NICK);if(v!==null){NICK=v.trim().slice(0,8)||NICK;try{localStorage.setItem('nick',NICK)}catch(_){}nk.textContent=NICK}}}};
 document.getElementById('mmp').onclick=()=>zStep(1);document.getElementById('mmm').onclick=()=>zStep(-1);addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;if(e.key==='+'||e.key==='=')zStep(1);else if(e.key==='-'||e.key==='_')zStep(-1)});zBtn();
 /* 모바일 전체화면: 안드로이드 등은 첫 터치 때 전체화면, 아이폰은 홈 화면에 추가 안내(한 번만) */
 (function(){const coarse=matchMedia('(hover:none) and (pointer:coarse)').matches,sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!coarse||sa)return;

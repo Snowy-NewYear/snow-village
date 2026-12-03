@@ -23,7 +23,7 @@ MINIGAMES.yut = 'minigames/yut/index.html';
 ```
 게임 안에서:
 ```js
-parent.postMessage({sv:1, type:'reward', coins:30, pouch:1, lines:['🪙 엽전 30개']}, '*'); // 보상
+parent.postMessage({sv:1, type:'reward', coins:30, lines:['🪙 엽전 30개']}, '*'); // 보상
 parent.postMessage({sv:1, type:'exit'}, '*');                                              // 나가기
 ```
 
@@ -32,7 +32,7 @@ parent.postMessage({sv:1, type:'exit'}, '*');                                   
 MINIGAMES.kite = (box, api) => { box.innerHTML = '…'; return () => { // 닫힐 때 정리 }; };
 ```
 
-**월드 API (`window.SnowVillage`)**: `coins() pouch() flakes()` · `addCoins(n) addPouch(n)` · `toast(text)` · `reward(['줄1','줄2'])` · `open(id, src)` · `close()`
+**월드 API (`window.SnowVillage`)**: `coins() flakes()` · `addCoins(n)` (화폐는 엽전 하나) · `toast(text)` · `reward(['줄1','줄2'])` · `open(id, src)` · `close()`
 
 게임이 열리면 화면 위에 전체화면으로 뜨고 "✕ 나가기" 버튼이 항상 있어요.
 

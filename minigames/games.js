@@ -4,7 +4,7 @@
    방법 1) iframe: 게임이 독립 HTML 이면 주소만 적기
      MINIGAMES.yut = 'minigames/yut/index.html';
      게임 안에서 월드로 보내는 메시지:
-       parent.postMessage({sv:1,type:'reward',coins:30,pouch:1,lines:['🪙 엽전 30개']},'*');  // 보상
+       parent.postMessage({sv:1,type:'reward',coins:30,lines:['🪙 엽전 30개']},'*');  // 보상
        parent.postMessage({sv:1,type:'exit'},'*');                                              // 나가기
 
    방법 2) 함수: 같은 페이지에 직접 그리기 (container=게임 영역 div, api=SnowVillage)

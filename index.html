@@ -155,6 +155,7 @@ body.mapopen #mmw,body.mapm #mmw{display:none!important}
 .sh-web .st-box{width:min(100%,520px);margin:0 auto}
 #purse{display:none!important}
 
+#hB{display:none!important}
 #tl{position:fixed;left:12px;top:24px;z-index:35;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
 #tl #zb{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:block;visibility:hidden}
 #tl #zb.play{visibility:visible}body.nozb #tl #zb{display:none!important}
@@ -516,7 +517,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 <div class="si-rod l"><i class="a"></i><i class="m"></i><i class="z"></i></div><div class="si-rod r"><i class="a"></i><i class="m"></i><i class="z"></i></div>
 <img class="si-title" src="${A.titleMap}" alt="행낭"><div class="si-mt">행낭</div><button type="button" class="si-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="si-body">
-<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""></div><div><h3 class="si-nick"></h3><div class="si-money"><img src="${A.pouch}" alt="">복주머니 <b></b></div></div></div>
+<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""></div><div><h3 class="si-nick"></h3><div class="si-money"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2c94c;border:2px solid #b8862e;box-sizing:border-box;flex:none"></i>엽전 <b></b></div></div></div>
 <div class="si-wear">${PARTS.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('')}</div></div>
 <div class="si-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('')}</div>
 <div class="si-grid"></div>
@@ -1084,7 +1085,7 @@ function pj(e){const t=e.touches?e.touches[0]:e,r=pad.getBoundingClientRect(),w=
 let pdn=false;
 pad.addEventListener('touchstart',e=>{pj(e);e.preventDefault()},{passive:false});pad.addEventListener('touchmove',e=>{pj(e);e.preventDefault()},{passive:false});pad.addEventListener('touchend',()=>pset(0,0));pad.addEventListener('touchcancel',()=>pset(0,0));
 pad.addEventListener('mousedown',e=>{pdn=true;pj(e)});addEventListener('mousemove',e=>{if(pdn)pj(e)});addEventListener('mouseup',()=>{if(pdn){pdn=false;pset(0,0)}});
-// ---- 복주머니
+// ---- 엽전·눈송이
 (function(){const c=document.getElementById('pc').getContext('2d');const P=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  P(5,2,6,2,'#f2c14e');P(4,4,8,2,'#d94452');P(3,6,10,6,'#e8596a');P(2,8,12,5,'#e8596a');P(4,13,8,1,'#b83247');P(3,12,10,1,'#b83247');
  P(3,6,2,3,'#f58a96');P(7,8,2,2,'#f2c14e');P(6,9,4,1,'#f2c14e');P(7,10,2,2,'#f2c14e');P(4,3,1,1,'#f2c14e');P(11,3,1,1,'#f2c14e');P(5,1,1,2,'#f2c14e');P(10,1,1,2,'#f2c14e')})();
@@ -1097,14 +1098,14 @@ for(const k in OW_LAYER){const i=new Image();i.src=OW_LAYER[k];WL[k]=i}for(const
 window.setWear=(slot,id)=>{if(id&&window.qTick)window.qTick('wear');if(id)WEAR[slot]=id;else delete WEAR[slot];LS('sv_wear2',WEAR)};
 function hudUp(){const E_=id=>document.getElementById(id);E_('yv').textContent=coins.toLocaleString('ko-KR');E_('pv').textContent=pouch.toLocaleString('ko-KR');E_('fv').textContent=flakes}
 function setCoins(n){coins=n;document.getElementById('coin').textContent=n.toLocaleString('ko-KR');hudUp()}window.setCoins=setCoins;window.addCoins=n=>setCoins(coins+n);
-window.setPouch=n=>{pouch=n;hudUp()};window.addPouch=n=>{pouch+=n;hudUp()};
+window.setPouch=n=>{const d=n-pouch;pouch=0;if(d)setCoins(coins+d*100)};window.addPouch=n=>window.setPouch(pouch+n);
 (function(){const pix=(id,rows,pal)=>{const c=document.getElementById(id).getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(pal[ch]){c.fillStyle=pal[ch];c.fillRect(x,y,1,1)}}))};
  pix('yc',['................','.....oooooo.....','...oyyyyyyyyo...','..oyyyyyyyyyyo..','.oyyyyyyyyyyyyo.','.oyyyoooooyyyyo.','oyyyyo.....oyyyyo'.slice(0,16),'oyyyyo.....oyyyy','oyyyyo.....oyyyy','oyyyyoooooooyyyy','.oyyyyyyyyyyyyo.','.oyyyyyyyyyyyyo.','..oyyyyyyyyyyo..','...oyyyyyyyyo...','.....oooooo.....','................'].map(r=>r.slice(0,16).padEnd(16,'.')),{o:'#a8741a',y:'#f2c14e'});
  const c=document.getElementById('yc').getContext('2d');c.clearRect(0,0,16,16);c.fillStyle='#a8741a';c.beginPath();c.arc(8,8,7.5,0,6.3);c.fill();c.fillStyle='#f2c14e';c.beginPath();c.arc(8,8,6,0,6.3);c.fill();c.fillStyle='#fff3b8';c.fillRect(4,5,2,3);c.clearRect(6,6,4,4);c.fillStyle='#a8741a';c.fillRect(5,5,6,1);c.fillRect(5,10,6,1);c.fillRect(5,5,1,6);c.fillRect(10,5,1,6);c.clearRect(6,6,4,4);
  const pc=document.getElementById('bc').getContext('2d');pc.drawImage(document.getElementById('pc'),0,0);
  const fc=document.getElementById('fc').getContext('2d');fc.fillStyle='#8fb8e8';[[7,1,2,14],[1,7,14,2],[3,3,2,2],[11,3,2,2],[3,11,2,2],[11,11,2,2],[5,5,2,2],[9,9,2,2],[9,5,2,2],[5,9,2,2]].forEach(a=>fc.fillRect(...a));fc.fillStyle='#e8f3ff';fc.fillRect(7,6,2,4);fc.fillRect(6,7,4,2);
  window.FLAKE_ICON=document.getElementById('fc').toDataURL()})();hudUp();
-const REW=[{id:'band',nm:'매듭 팔찌',d:'복을 비는 팔찌.',cat:'wear',part:'arm',icon:'band',cost:6,own:1},{id:'tosi',nm:'털토시',d:'따뜻한 팔 덮개.',cat:'wear',part:'arm',icon:'tosi',cost:9,own:1},{id:'hat',nm:'남바위',d:'따뜻한 겨울 모자.',cat:'wear',part:'hat',icon:'hat',cost:12,own:1},{id:'shoes',nm:'꽃신',d:'꽃 수놓은 신발.',cat:'wear',part:'shoes',icon:'shoes',cost:15,own:1},{id:'jeogori',nm:'색동저고리',d:'알록달록 설빔.',cat:'wear',part:'top',icon:'jeogori',cost:20,own:1},{id:'_y',nm:'엽전 100냥',d:'엽전을 받아요.',cost:5,coin:100},{id:'_p',nm:'복주머니 1개',d:'특별한 화폐예요.',cost:25,pouch:1}];
+const REW=[{id:'band',nm:'매듭 팔찌',d:'복을 비는 팔찌.',cat:'wear',part:'arm',icon:'band',cost:6,own:1},{id:'tosi',nm:'털토시',d:'따뜻한 팔 덮개.',cat:'wear',part:'arm',icon:'tosi',cost:9,own:1},{id:'hat',nm:'남바위',d:'따뜻한 겨울 모자.',cat:'wear',part:'hat',icon:'hat',cost:12,own:1},{id:'shoes',nm:'꽃신',d:'꽃 수놓은 신발.',cat:'wear',part:'shoes',icon:'shoes',cost:15,own:1},{id:'jeogori',nm:'색동저고리',d:'알록달록 설빔.',cat:'wear',part:'top',icon:'jeogori',cost:20,own:1},{id:'_y',nm:'엽전 100냥',d:'엽전을 받아요.',cost:5,coin:100}];
 function invItems(){const a=[];if(flakes>0)a.push({id:'flake',cat:'deco',name:'눈송이',desc:'나무 사이에 숨어 있던 눈송이예요.',count:flakes,icon:window.FLAKE_ICON});REW.forEach(r=>{if(inv[r.id])a.push({id:r.id,cat:r.cat,part:r.part,name:r.nm,desc:r.d,count:inv[r.id],icon:r.icon})});return a}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),1800)}
 function openExch(){openModal('<h3>❄ 눈송이 교환소</h3><p style="margin:4px 0 8px;font-size:13px;opacity:.8">모은 눈송이: <b id="xf">'+flakes+'</b>개</p>'+REW.map((r,i)=>'<div class="xr"><i>'+(r.coin?'🪙':r.pouch?'🧧':'🎁')+'</i><div><b>'+r.nm+'</b><small>'+r.d+'</small></div><button data-i="'+i+'">❄ '+r.cost+'</button></div>').join(''));
@@ -1193,7 +1194,7 @@ document.getElementById('nickIn').oninput=e=>{NICK=e.target.value.trim().slice(0
 addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen)toggleHelp(false)});
 try{if(localStorage.getItem('zbon')==='0')document.body.classList.add('nozb')}catch(_){}
 document.getElementById('bSet').onclick=()=>{if(SnowHelp.isOpen)return;const h=`<div class="st-box"><div class="st-r"><span>발소리</span><button class="sh-toggle st-t" data-k="sound" role="switch" aria-checked="${!MUTE}"><i class="sh-sw"></i></button></div><div class="st-r"><span>배경음</span><button class="sh-toggle st-t" data-k="music" role="switch" aria-checked="${BGMON}"><i class="sh-sw"></i></button></div><div class="st-r"><span>맵 이름 표시</span><button class="sh-toggle st-t" data-k="zb" role="switch" aria-checked="${!document.body.classList.contains('nozb')}"><i class="sh-sw"></i></button></div><div class="st-r"><span>닉네임</span><input id="stNick" maxlength="8" value="${NICK.replace(/"/g,'')}"></div></div>`;SnowHelp.open({map:h,title:'설정',sound:!MUTE,music:BGMON});document.querySelector('.st-t[data-k=zb]').setAttribute('aria-checked',String(!document.body.classList.contains('nozb')));document.querySelectorAll('.st-t').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);if(b.dataset.k==='zb'){document.body.classList.toggle('nozb',!on);try{localStorage.setItem('zbon',on?'1':'0')}catch(_){}}else if(b.dataset.k==='sound')MUTE=!on;else{BGMON=on;if(on)bgmGo();else BGM.pause()}});const ni=document.getElementById('stNick');ni.oninput=()=>{const v=ni.value.trim().slice(0,8);if(v){NICK=v;try{localStorage.setItem('nick',NICK)}catch(_){}}}};
-document.getElementById('bInv').onclick=()=>{SnowInventory.open({items:invItems(),nickname:NICK,pouches:pouch});const nk=document.querySelector('.si-nick');if(nk){nk.style.cursor='pointer';nk.title='눌러서 이름 바꾸기';nk.onclick=()=>{const v=prompt('닉네임 (최대 8자)',NICK);if(v!==null){NICK=v.trim().slice(0,8)||NICK;try{localStorage.setItem('nick',NICK)}catch(_){}nk.textContent=NICK}}}};
+document.getElementById('bInv').onclick=()=>{SnowInventory.open({items:invItems(),nickname:NICK,pouches:coins});const nk=document.querySelector('.si-nick');if(nk){nk.style.cursor='pointer';nk.title='눌러서 이름 바꾸기';nk.onclick=()=>{const v=prompt('닉네임 (최대 8자)',NICK);if(v!==null){NICK=v.trim().slice(0,8)||NICK;try{localStorage.setItem('nick',NICK)}catch(_){}nk.textContent=NICK}}}};
 document.getElementById('mmp').onclick=()=>zStep(1);document.getElementById('mmm').onclick=()=>zStep(-1);addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;if(e.key==='+'||e.key==='=')zStep(1);else if(e.key==='-'||e.key==='_')zStep(-1)});zBtn();
 /* 모바일 전체화면: 안드로이드 등은 첫 터치 때 전체화면, 아이폰은 홈 화면에 추가 안내(한 번만) */
 (function(){const coarse=matchMedia('(hover:none) and (pointer:coarse)').matches,sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!coarse||sa)return;
@@ -1544,7 +1545,7 @@ const CAT=[
  {id:'yut',nm:'윷가락',d:'윷놀이에 쓰는 나무 막대예요.',cat:'play',icon:'yut',price:40},
  {id:'wish',nm:'소원패',d:'소원을 적어 나무에 걸어요.',cat:'deco',icon:'wish',price:25},
  {id:'sled',nm:'썰매',d:'얼어붙은 연못에서 타요.',cat:'play',icon:'sled',price:150},
- {id:'lantern',nm:'풍등',d:'특별한 날 하늘에 띄워요.',cat:'deco',icon:'lantern',pp:1},
+ {id:'lantern',nm:'풍등',d:'특별한 날 하늘에 띄워요.',cat:'deco',icon:'lantern',price:100},
  {id:'hat',nm:'남바위',d:'따뜻한 겨울 모자.',cat:'wear',part:'hat',icon:'hat',price:120,own:1},
  {id:'tosi',nm:'털토시',d:'따뜻한 팔 덮개.',cat:'wear',part:'arm',icon:'tosi',price:90,own:1},
  {id:'band',nm:'매듭 팔찌',d:'복을 비는 팔찌.',cat:'wear',part:'arm',icon:'band',price:60,own:1},
@@ -1574,12 +1575,12 @@ const cat=id=>CAT.find(c=>c.id===id);
 invItems=function(){const a=[];if(flakes>0)a.push({id:'flake',cat:'deco',name:'눈송이',desc:'나무 사이에 숨어 있던 눈송이예요.',count:flakes,icon:window.FLAKE_ICON});CAT.forEach(r=>{if(inv[r.id])a.push({id:r.id,cat:r.cat,part:r.part,name:r.nm,desc:r.d,count:inv[r.id],icon:r.icon})});return a};
 // ---- 재화 저장
 {const o=setCoins;setCoins=window.setCoins=function(n){o(n);LS('sv_coin',coins)};
- window.setPouch=n=>{pouch=n;hudUp();LS('sv_pouch',pouch)};window.addPouch=n=>window.setPouch(pouch+n);
- const c0=LS('sv_coin'),p0=LS('sv_pouch');pouch=p0||0;if(c0==null&&!LS('sv_gift')){LS('sv_gift',1);o(100);LS('sv_coin',100)}else o(c0||0);hudUp()}
+ /* 복주머니 화폐 폐지 → 엽전으로 통일(1개=100냥). 예전 호출(게임 보상 pouch 등)은 엽전으로 바꿔 줌 */window.setPouch=n=>{const d=n-pouch;pouch=0;if(d)setCoins(coins+d*100);hudUp()};window.addPouch=n=>window.setPouch(pouch+n);
+ const c0=LS('sv_coin'),p0=LS('sv_pouch');pouch=0;if(c0==null&&!LS('sv_gift')){LS('sv_gift',1);o(100);LS('sv_coin',100)}else o(c0||0);if(p0>0){o(coins+p0*100);LS('sv_coin',coins);LS('sv_pouch',0)}hudUp()}
 // ---- 공통 창
 function ppOpen(title,html,onClose){if(SnowHelp.isOpen||SnowInventory.isOpen)return null;SnowHelp.open({map:html,title,sound:!MUTE,music:BGMON,onSound(on){MUTE=!on},onMusic(on){BGMON=on;if(on)bgmGo();else BGM.pause()},onClose});return $('.sh-guide')}
 function drawAv(cv,key){const im=CHI[key];if(!cv||!im||!im.complete)return;window.__bust(cv,im,0)}
-const wal=()=>`<div class="pp-wal"><span><i style="background:#f2c14e;border-radius:50%;border:2px solid #a8741a"></i>엽전 <b>${coins.toLocaleString('ko-KR')}</b></span><span><i style="background:#e8596a;border-radius:30%"></i>복주머니 <b>${pouch.toLocaleString('ko-KR')}</b></span><span><i style="background:#9fd4f2;border-radius:30%"></i>눈송이 <b>${flakes}</b></span></div>`;
+const wal=()=>`<div class="pp-wal"><span><i style="background:#f2c14e;border-radius:50%;border:2px solid #a8741a"></i>엽전 <b>${coins.toLocaleString('ko-KR')}</b></span><span><i style="background:#9fd4f2;border-radius:30%"></i>눈송이 <b>${flakes}</b></span></div>`;
 // ---- 포탈 팝업
 const PI={jeon:'jeon',kite:'kite',wish:'wish',pond:'sled',yut:'yut',lamp:'lantern',tteok:'soup'};
 window.portalPopup=function(q){const gd=ppOpen(q[3],`<div class="ppw"><div class="pp"><img class="pp-ic" src="${ICO(PI[q[2]]||'wish')}" alt=""><h2>${q[3]}</h2><p>포탈이 열렸어요!<br>게임을 시작할까요?</p><div class="pp-bt"><button class="pp-b go big" id="pgo">시작!</button><button class="pp-b big" id="pno">다음에</button></div><p class="pp-m" id="pmsg"></p></div></div>`);if(!gd)return;
@@ -1596,10 +1597,10 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;const q=cv.getContext('2d')
   go();setTimeout(()=>{if(document.body.contains(cv))go()},400)};
 window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__tryW={};let tab='buy',sel=0,qty=1,msg=D.line,sub='all';const SLB={top:'상의',bottom:'하의',head:'머리',band:'머리띠',ear:'귀',back:'등',neck:'목',waist:'허리',hand:'손',nametag:'이름표',etc:'기타'};const gd0=ppOpen(({'돼지':'옷 가게','쥐':'장신구 가게','소':'신발 가게','호랑이':'먹거리 가게','말':'교환소','간식':'간식 가게','연가게':'연 가게'})[animal]||animal+' 가게','<div class="ppw"><div class="pp"></div></div>');if(!gd0)return;
  const grp=()=>{const g=[];D.items.map(cat).forEach(c=>{const k=c.eq||'etc';if(!g.includes(k))g.push(k)});return g};const list=()=>tab==='buy'?D.items.map(cat).filter(c=>sub==='all'||(c.eq||'etc')===sub):CAT.filter(c=>inv[c.id]);
- const unit=c=>tab==='buy'?(c.fl?c.fl:c.pp?c.pp:c.price):(c.pp?50:Math.max(5,Math.floor(c.price*.5)));
- const cur=c=>tab==='buy'&&c.fl?'눈송이':tab==='buy'&&c.pp?'복주머니':'엽전';
+ const unit=c=>tab==='buy'?(c.fl?c.fl:c.price):Math.max(5,Math.floor(c.price*.5));
+ const cur=c=>tab==='buy'&&c.fl?'눈송이':'엽전';
  let keepS=false;function draw(){const _g0=$('.sp-grid'),_gs=keepS&&_g0?_g0.scrollTop:0;const _anc=[];if(keepS){let e=$('.sh-guide');while(e&&e!==document.body){if(e.scrollHeight>e.clientHeight+2)_anc.push([e,e.scrollTop]);e=e.parentElement}}keepS=false;const L=list();if(sel>=L.length)sel=Math.max(0,L.length-1);const c=L[sel];if(c&&c.own)qty=1;const maxq=!c?1:tab==='buy'?(c.own?1:99):(inv[c.id]||1);qty=Math.max(1,Math.min(qty,maxq));
-  const ok=c&&(tab==='buy'?((c.fl?flakes>=c.fl*qty:c.pp?pouch>=c.pp*qty:coins>=c.price*qty)&&!(c.own&&inv[c.id])):(inv[c.id]||0)>=qty);
+  const ok=c&&(tab==='buy'?((c.fl?flakes>=c.fl*qty:coins>=c.price*qty)&&!(c.own&&inv[c.id])):(inv[c.id]||0)>=qty);
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp">${wal()}<div class="pp-top"><canvas class="pp-av" id="spav" width="32" height="32"></canvas><div class="pp-say">${msg}</div></div>
   <div class="sp-tabs"><button data-t="buy" class="${tab==='buy'?'on':''}">사기</button><button data-t="sell" class="${tab==='sell'?'on':''}">팔기</button></div>
   ${tab==='buy'&&grp().length>1?`<div class="sp-tabs sp-sub" style="flex-wrap:wrap;justify-content:center;gap:.3em"><button data-s="all" class="${sub==='all'?'on':''}" style="padding:0 .8em">전체</button>${grp().map(k=>`<button data-s="${k}" class="${sub===k?'on':''}" style="padding:0 .8em">${SLB[k]||k}</button>`).join('')}</div>`:''}<div class="sp-main"><div class="sp-gw"><div class="sp-grid">${L.length?L.map((x,i)=>`<button class="sp-it ${i===sel?'on':''} ${tab==='buy'&&x.own&&inv[x.id]&&!x.eq?'lock':''} ${x.eq&&WEAR[x.eq]===x.wid?'worn':''}" data-i="${i}"><img src="${ICO(x.icon)}" alt=""><b>${x.nm}</b><small>${tab==='buy'&&x.own&&inv[x.id]?(x.eq&&WEAR[x.eq]===x.wid?'착용중':'보유중'):unit(x)+(cur(x)==='엽전'?' 냥':cur(x)==='눈송이'?' ❄':' 복')}</small>${inv[x.id]&&tab==='buy'&&!x.own?'<u>'+inv[x.id]+'</u>':''}${tab==='sell'?'<u>'+inv[x.id]+'</u>':''}</button>`).join(''):'<div class="sp-empty">팔 수 있는 물건이 없어요</div>'}</div><div class="sp-sc">▼</div></div>
@@ -1608,7 +1609,7 @@ window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__tryW=
   $$('.sp-sub button').forEach(b=>b.onclick=()=>{sub=b.dataset.s;sel=0;qty=1;draw()});$$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub='all';sel=0;qty=1;msg=tab==='buy'?D.line:'어떤 걸 팔아 주실래요?';draw()});
   $$('.sp-it').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;qty=1;keepS=true;draw()});
   $$('.sp-q button').forEach(b=>b.onclick=()=>{qty+=+b.dataset.q;keepS=true;draw()});
-  const go=$('#spgo');if(go)go.onclick=()=>{if(tab==='buy'&&c&&c.eq&&inv[c.id]){const on=WEAR[c.eq]!==c.wid;window.setWear(c.eq,on?c.wid:null);msg=on?'잘 어울려요!':'벗었어요.';chime();keepS=true;draw();return}if(!ok)return;if(tab==='buy'){if(c.fl){flakes-=c.fl*qty;LS('sv_fl',flakes);hudUp()}else if(c.pp)window.setPouch(pouch-c.pp*qty);else setCoins(coins-c.price*qty);inv[c.id]=(inv[c.id]||0)+qty;msg='고마워요! 또 오세요~';window.qTick('buy');if(c.eq){window.setWear(c.eq,c.wid);msg='바로 입혀 줄게요! 잘 어울려요~'}chime()}else{inv[c.id]-=qty;if(inv[c.id]<=0)delete inv[c.id];setCoins(coins+unit(c)*qty);msg='좋은 값에 받았어요!'}LS('sv_inv',inv);keepS=true;draw()}}
+  const go=$('#spgo');if(go)go.onclick=()=>{if(tab==='buy'&&c&&c.eq&&inv[c.id]){const on=WEAR[c.eq]!==c.wid;window.setWear(c.eq,on?c.wid:null);msg=on?'잘 어울려요!':'벗었어요.';chime();keepS=true;draw();return}if(!ok)return;if(tab==='buy'){if(c.fl){flakes-=c.fl*qty;LS('sv_fl',flakes);hudUp()}else setCoins(coins-c.price*qty);inv[c.id]=(inv[c.id]||0)+qty;msg='고마워요! 또 오세요~';window.qTick('buy');if(c.eq){window.setWear(c.eq,c.wid);msg='바로 입혀 줄게요! 잘 어울려요~'}chime()}else{inv[c.id]-=qty;if(inv[c.id]<=0)delete inv[c.id];setCoins(coins+unit(c)*qty);msg='좋은 값에 받았어요!'}LS('sv_inv',inv);keepS=true;draw()}}
  draw()};
 
 // ---- 실시간 랭킹 게시판
@@ -1737,11 +1738,11 @@ window.questUIold=function(){
   const say=msg||(claimed?'고마워! 눈송이를 다 모아 줘서 올겨울은 따뜻하겠어~':done?'우와, 전부 찾았구나!!! 약속한 선물이야!':'이봐!!! 잠깐만!!! 눈송이 '+tot+'개가 마을 곳곳에 숨어 버렸어. 다 찾아오면 선물을 줄게!');
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><img class="pp-av" src="${window.FLAKE_ICON}" alt="" style="padding:.5em"><div class="pp-say">${say}</div></div>
   <div class="pp-box"><b>찾은 눈송이 ${got} / ${tot}</b><div style="display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-top:.6em">${SFL.map((_,i)=>`<i style="width:1.5em;height:1.5em;border-radius:50%;border:2px solid ${FOUND.includes(i)?'#5d9fd6':'#d9b873'};background:${FOUND.includes(i)?'#bfe0ff':'#f6ecd8'}"></i>`).join('')}</div></div>
-  <div class="pp-box">🎁 선물 : 엽전 300냥 + 복주머니 5개 + 눈송이 ❄ 3개</div>
+  <div class="pp-box">🎁 선물 : 엽전 800냥 + 눈송이 ❄ 3개</div>
   <div class="pp-bt"><button class="pp-b go big" id="qclaim" ${done&&!claimed?'':'disabled'}>${claimed?'받았어요':'선물 받기'}</button><button class="pp-b big" id="qno">닫기</button></div>${wal()}</div></div>`;
   setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $('#qno').onclick=()=>SnowHelp.close();
-  $('#qclaim').onclick=()=>{if(!(FOUND.length>=tot)||LS('sv_qclaim'))return;LS('sv_qclaim',1);setCoins(coins+300);window.setPouch(pouch+5);flakes+=3;LS('sv_fl',flakes);hudUp();chime();draw('선물이야! 올 한 해 복 많이 받아~')}};
+  $('#qclaim').onclick=()=>{if(!(FOUND.length>=tot)||LS('sv_qclaim'))return;LS('sv_qclaim',1);setCoins(coins+800);flakes+=3;LS('sv_fl',flakes);hudUp();chime();draw('선물이야! 올 한 해 복 많이 받아~')}};
  draw()};
 
 // ---- 연 디자인 공방 (도트 패턴 에디터)
@@ -1908,10 +1909,10 @@ window.monkeyUIold=function(){
 // ---- NPC 대화형 심부름 (눈사람 / 원숭이)
 window.questUI=function(){
  const tot=SFL.length,got=()=>Math.min(FOUND.length,tot),done=()=>got()>=tot,claimed=()=>!!LS('sv_qclaim');
- const claimN={say:['선물이야!','올 한 해 복 많이 받아~ (엽전 +300 / 복주머니 +5 / 눈송이 +3)'],ch:[{t:'고마워!',go:()=>null}]};
+ const claimN={say:['선물이야!','올 한 해 복 많이 받아~ (엽전 +800 / 눈송이 +3)'],ch:[{t:'고마워!',go:()=>null}]};
  const root=()=>{
   if(claimed())return {say:'고마워! 눈송이를 다 모아 줘서 올겨울은 따뜻하겠어~',ch:[{t:'또 보자!',go:()=>null}]};
-  if(done())return {say:['우와, 전부 찾았구나!!!','약속한 선물을 줄게!'],ch:[{t:'🎁 선물 받기',go:()=>{LS('sv_qclaim',1);setCoins(coins+300);window.setPouch(pouch+5);flakes+=3;LS('sv_fl',flakes);hudUp();chime();return claimN}}]};
+  if(done())return {say:['우와, 전부 찾았구나!!!','약속한 선물을 줄게!'],ch:[{t:'🎁 선물 받기',go:()=>{LS('sv_qclaim',1);setCoins(coins+800);flakes+=3;LS('sv_fl',flakes);hudUp();chime();return claimN}}]};
   if(LS('sv_qacc'))return {say:()=>['눈송이는 잘 찾고 있니?','지금까지 '+got()+'개 찾았어! 총 '+tot+'개니까 조금만 더 힘내~'],ch:[{t:'열심히 찾아볼게!',go:()=>null},{t:'어디 있을지 힌트 줘',go:()=>({say:'나무 사이, 담벼락 옆, 연못가... 마을 구석구석을 잘 살펴봐! 가까이 가면 반짝일 거야.',ch:[{t:'알았어!',go:()=>null}]})}]};
   return {say:['이봐!!! 잠깐만!!!','눈송이 '+tot+'개가 마을 곳곳에 숨어 버렸어!','다 찾아오면 선물을 줄게. 도와줄래?'],ch:[{t:'좋아, 도와줄게!',go:()=>{LS('sv_qacc',1);if(window.toast)toast('심부름 수락: 눈송이 보물찾기');return {say:'고마워!!! 마을 곳곳을 잘 찾아봐~ (찾은 눈송이는 인벤토리에서 볼 수 있어)',ch:[{t:'다녀올게!',go:()=>null}]}}},{t:'지금은 바빠서...',go:()=>({say:'그래? 마음이 바뀌면 다시 와 줘~',ch:[{t:'응, 나중에!',go:()=>null}]})}]}};
  npcTalk({name:'눈사람',port:'snow',start:()=>root()})};
@@ -1985,7 +1986,7 @@ window.tigerUI=function(){
   finally{LS('sv_tut',1);window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  window.tgUI=function(){
-  if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 복주머니를 받게나.'],ch:[{t:'🎁 복주머니 받기',go:()=>{LS('sv_tgrw',1);window.setPouch(pouch+3);hudUp();chime();try{toast('복주머니 3개를 받았어요! 🧧')}catch(e){}return {say:['복주머니 3개를 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
+  if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 엽전을 받게나.'],ch:[{t:'🎁 엽전 받기',go:()=>{LS('sv_tgrw',1);setCoins(coins+300);hudUp();chime();try{toast('엽전 300냥을 받았어요! 🪙')}catch(e){}return {say:['엽전 300냥을 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
   const GR=['어서오게나~','새해 복 많이 받게나!','떡국은 많이 먹었는가?','이번 설날은 참 풍요롭구먼.'];
   npcTalk({name:'기니 훈장님',port:'gp',start:{say:GR[Math.floor(Math.random()*GR.length)],ch:[{t:'다시 안내해 주세요',go:()=>{setTimeout(window.tgMenu,60);return null}},{t:'괜찮아요!',go:()=>null}]}})};
  /* 튜토리얼 건너뛰기 버튼 */
@@ -2071,7 +2072,7 @@ window.tigerUI=function(){
   const q=KQ(),ok=q.m&&q.p;
   const root=()=>{
    if(q.d)return {say:['덕분에 엄마 공방에 손님이 엄청 늘었어!','엄마가 요즘 웃음이 떠나질 않아~ 정말 고마워!'],ch:[bye('다행이다!')]};
-   if(q.a&&ok)return {say:['우와, 연도 만들고 연 날리기도 했구나!','엄마가 \"요즘 연 날리는 아이가 많아졌네~\" 하고 기뻐하셨어!'],ch:[{t:'🎁 보상 받기',go:()=>{kqSet({d:1});give({c:200,p:1},['🪙 엽전 200냥','🧧 복주머니 1개']);return {say:['고마워! 이건 엄마랑 나의 마음이야.','앞으로도 공방에 자주 놀러 와 줘~']}}}]};
+   if(q.a&&ok)return {say:['우와, 연도 만들고 연 날리기도 했구나!','엄마가 \"요즘 연 날리는 아이가 많아졌네~\" 하고 기뻐하셨어!'],ch:[{t:'🎁 보상 받기',go:()=>{kqSet({d:1});give({c:300},['🪙 엽전 300냥']);return {say:['고마워! 이건 엄마랑 나의 마음이야.','앞으로도 공방에 자주 놀러 와 줘~']}}}]};
    if(q.a)return {say:['엄마 기쁘게 해 주는 거, 잊지 않았지?','연 만들기 '+(q.m?'✔':'✖')+' / 연 날리기 '+(q.p?'✔':'✖')],ch:[{t:'열심히 해 볼게!',go:()=>null},{t:'어떻게 하면 돼?',go:()=>({say:['공방에서 연을 만들어 출품하고,','연 날리기 포탈에서 한 번 놀아 봐 주면 돼!'],ch:[bye('알았어!')]})}]};
    return {say:['우리 엄마가 연 만들기 공방을 열었는데... 장사가 잘 안 돼서 속상해하셔.','혹시 엄마 기쁘게 해 줄 수 있어?','공방에서 연을 만들어 보고, 연 날리기도 이용해 주면 엄마가 분명 좋아할 거야!'],ch:[{t:'좋아, 도와줄게!',go:()=>{kqSet({a:1});tq('심부름 수락: 엄마를 기쁘게 해 줘');return {say:['고마워!!! 공방에서 연을 만들고,','연 날리기도 꼭 해 줘~ 기다릴게!'],ch:[bye('다녀올게!')]}}},{t:'지금은 바빠서...',go:()=>({say:'그래... 마음 바뀌면 다시 와 줘.',ch:[bye('응, 나중에!')]})}]}};
   npcTalk({name:'아기 양',port:'sheep',start:()=>root()})};
@@ -2099,7 +2100,7 @@ window.tigerUI=function(){
    if(lv===1||lv===3||lv===5)return {say:['쥐한테 '+GN[GIFT[lv]]+'을(를) 전해 줬어? 아직이라면 '+SHOPN[GIFT[lv]]+'에서 구할 수 있어!','내 이름은 절대 말하면 안 돼!'],ch:[bye('알았어!')]};
    if(lv===2)return {say:['어... 어땠어?! 쥐가 뭐래?'],ch:[{t:'엄청 좋아하던데?',go:()=>({say:['정말?! 내 이름은 말 안 했지?',thought('(근데... 누가 줬는지 궁금해하지도 않았다고? 아 눈치 드럽게 없네...)'),'아니야, 그래도 좋아하니까 됐어. 다음엔 반짝이는 걸 좋아한대!'],ch:[{t:'다음 선물은?',go:()=>askNext(['이번엔 유리구슬이야.'],3)}]})}]};
    if(lv===4)return {say:['이번엔 어땠어?! 쥐가 뭐라고 했어?'],ch:[{t:'또 좋아하던데... 누가 보냈는지 모르더라',go:()=>({say:[thought('(두 번이나 선물을 받고도 몰라...? 아 진짜 눈치 드럽게 없네...)'),'아냐, 아냐. 마지막 한 번만 더 해 볼래!','이번엔 비단 댕기를 보내 보자.'],ch:[{t:'알겠어!',go:()=>askNext(['세 번째야, 이번엔 꼭...!'],5)}]})}]};
-   if(lv===6)return {say:['어, 어떻게 됐어?! 쥐가 뭐래?!'],ch:[{t:'쥐가 가게 앞에서 기다린대!',go:()=>{lvSet(7);give({c:300,p:2},['🪙 엽전 300냥','🧧 복주머니 2개']);return {say:['뭐, 뭐라고?!! 나를... 알아냈다고?!','꺄아아~!! 고마워!!! 이건 보답이야!','나 이제 용기 내서 가 볼게! (모자는 이제 그만 살래...)'],ch:[bye('잘 되길 바랄게!')]}}}]};
+   if(lv===6)return {say:['어, 어떻게 됐어?! 쥐가 뭐래?!'],ch:[{t:'쥐가 가게 앞에서 기다린대!',go:()=>{lvSet(7);give({c:500},['🪙 엽전 500냥']);return {say:['뭐, 뭐라고?!! 나를... 알아냈다고?!','꺄아아~!! 고마워!!! 이건 보답이야!','나 이제 용기 내서 가 볼게! (모자는 이제 그만 살래...)'],ch:[bye('잘 되길 바랄게!')]}}}]};
    return {say:['덕분에 쥐랑 친해졌어! 요즘 같이 지내는 시간이 너무 행복해.','이제 모자는 그만 사려고... 집에 너무 많아서 ㅎㅎ'],ch:[bye('행복해야 해!')]}};
   npcTalk({name:'갈색 토끼',port:'rabbitb',start:()=>root()})};
  const mouseGift=(id,n)=>{lose(id);const pay={c:50};return n};
