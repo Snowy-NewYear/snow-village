@@ -32,9 +32,33 @@ root.innerHTML=`<canvas id="svi-scene"></canvas>
 (document.body||document.documentElement).appendChild(root);
 const $=s=>root.querySelector(s);
 {const t='송편 빚는 중...';$('#svi-lt').innerHTML=[...t].map((c,i)=>`<span style="animation-delay:${i*.08}s">${c===' '?'&nbsp;':c}</span>`).join('')}
-// 로고: assets/logo.png 가 있으면 그걸 쓰고, 없으면 글자 로고
-{const box=$('#svi-logo .lg-in');const txt=()=>{box.innerHTML='<span class="t"><i>눈</i><i>꽃</i><i>마</i><i>을</i></span><span class="fl" style="left:12%;top:-6%">❄</span><span class="fl" style="right:13%;top:30%;animation-duration:8s">❅</span><span class="s">설날 픽셀 마을</span>'};
- txt();if(CFG.logo){const li=new Image();li.onload=()=>{box.innerHTML='';box.appendChild(li)};li.src=CFG.logo}}
+// 로고: '눈꽃마을 로고' 디자인(아티팩트)의 픽셀 글자를 그대로 옮겨 캔버스에 그림. CFG.logo 에 이미지 경로를 주면 그걸 씀
+const LOGO=(()=>{
+ const GLYPHS=[[".####...............",".####...............",".####...............",".################...",".################...",".################...",".################...","....................","####################","####################","####################","####################","........####........","........####........","....................",".####...............",".####...............",".####...............",".##################.",".##################.",".##################.",".##################."],
+ ["########....########","########....########","########....########","########....########","....####........####","....####........####","........####........","........####........","####################","####################","####################","####################","....................","........####........","..################..","..################..",".......######.......","......########......",".....####..####.....","...#####....#####...",".#####........#####.","####............####"],
+ ["..............####..","..............####..","..............####..","############..####..","############..####..","############..####..","############..####..","####....####..####..","####....####..####..","####....####..######","####....####..######","####....####..######","####....####..######","####....####..####..","####....####..####..","############..####..","############..####..","############..####..","############..####..","..............####..","..............####..","..............####.."],
+ ["......########......","....############....","...####......####...","...####......####...","....############....","......########......","....................","####################","####################","####################","####################","....................",".################...",".################...",".............####...",".################...",".################...",".################...",".####...............",".##################.",".##################.",".##################."]];
+ const BIG=[".....#.....","...#.#.#...","....###....",".#...#...#.","..#..#..#..","###########","..#..#..#..",".#...#...#.","....###....","...#.#.#...",".....#....."],SMALL=["..#..",".###.","#####",".###.","..#.."];
+ const BOUNCE=[1,-3,0,2],GAP=[0,0,3,3],DEPTH=[3,3,4,3],Z=[1,2,4,3];
+ const toSet=rows=>{const s=new Set();rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]==='#')s.add(x+','+y)});return s};
+ const xy=k=>k.split(',').map(Number);
+ const dil=s=>{const o=new Set(s);s.forEach(k=>{const[x,y]=xy(k);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)o.add((x+dx)+','+(y+dy))});return o};
+ const ext=(s,d)=>{const o=new Set(s);s.forEach(k=>{const[x,y]=xy(k);for(let i=1;i<=d;i++){o.add(x+','+(y+i));o.add((x+1)+','+(y+i))}});return o};
+ const mix=(a,b,t)=>{const pa=parseInt(a.slice(1,7),16),pb=parseInt(b.slice(1,7),16);return '#'+[16,8,0].map(n=>Math.round(((pa>>n)&255)*(1-t)+((pb>>n)&255)*t).toString(16).padStart(2,'0')).join('')};
+ const round=F=>{const o=new Set(F),h=(x,y)=>F.has(x+','+y);F.forEach(k=>{const[x,y]=xy(k);const u=!h(x,y-1),d=!h(x,y+1),l=!h(x-1,y),r=!h(x+1,y);if((u&&l)||(u&&r)||(d&&l)||(d&&r))o.delete(k)});return o};
+ const fill='#FFF6E6',outline='#4A2C2A',accent='#7DB9E8',col={fill,outline,accent,accentDark:mix(accent,outline,.3),shade:mix(fill,'#E8B98A',.35),hi:mix(fill,'#FFFFFF',.7)};
+ const W=104,H=44,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ // 원본은 box-shadow(앞쪽이 위) → 테두리, 두께, 면 순서로 칠함
+ const draw=(rows,depth,ox,oy,soft)=>{const F=soft?round(toSet(rows)):toSet(rows),E=ext(F,depth),O=dil(E);const P=(x,y,cl)=>{c.fillStyle=cl;c.fillRect(ox+x+2,oy+y+2,1,1)};
+  O.forEach(k=>{if(!E.has(k)){const[x,y]=xy(k);P(x,y,col.outline)}});
+  E.forEach(k=>{if(!F.has(k)){const[x,y]=xy(k);P(x,y,F.has(x+','+(y-1))?col.accent:col.accentDark)}});
+  F.forEach(k=>{const[x,y]=xy(k);P(x,y,!F.has(x+','+(y+1))?col.shade:(!F.has(x+','+(y-1))?col.hi:col.fill))})};
+ [0,1,3,2].forEach(i=>draw(GLYPHS[i],DEPTH[i],i*18+GAP[i]-1+6,BOUNCE[i]+3-1+4,true));
+ [[SMALL,-5,3,1],[SMALL,-3,26,1],[SMALL,85,29,1],[BIG,76,-6,2]].forEach(q=>draw(q[0],q[3],q[1]-1+6,q[2]-1+4,false));
+ cv.className='pxlogo';cv.setAttribute('role','img');cv.setAttribute('aria-label','눈꽃마을');return cv})();
+function logoSize(){const s=Math.max(2,Math.floor(Math.min(innerWidth*.86,560,innerHeight*.26*104/44)/104));LOGO.style.width=104*s+'px';LOGO.style.height=44*s+'px'}
+{const box=$('#svi-logo .lg-in');box.appendChild(LOGO);logoSize();addEventListener('resize',logoSize);
+ if(CFG.logo){const li=new Image();li.onload=()=>{box.innerHTML='';box.appendChild(li)};li.src=CFG.logo}}
 
 /* ---------- 에셋 ---------- */
 const IMG=new Image();const MAP=window.__INTRO_MAP||{};let imgOk=false;

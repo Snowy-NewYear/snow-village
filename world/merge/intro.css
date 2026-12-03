@@ -77,3 +77,4 @@
 @keyframes svi-spin{to{transform:rotate(360deg)}}
 @keyframes svi-hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
 @media (max-width:600px){#svi-logo .t{text-shadow:3px 0 0 #3b2d6b,-3px 0 0 #3b2d6b,0 3px 0 #3b2d6b,0 -3px 0 #3b2d6b,2px 2px 0 #3b2d6b,-2px 2px 0 #3b2d6b,2px -2px 0 #3b2d6b,-2px -2px 0 #3b2d6b,0 6px 0 #3b2d6b,0 10px 16px rgba(20,10,40,.55)}#svi-logo{top:5%}}
+#svi-logo canvas.pxlogo{display:block;margin:0 auto;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(20,12,40,.35))}
