@@ -1910,6 +1910,7 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
   horse(c){B(c,ZI('market','v_horse'),CHI.v_horse)},
   dog(c){B(c,ZI('kite','v_dog'),CHI.v_dog)},
   snake(c){B(c,ZC('pond','snake'),CHI.sp_snake)},
+  nyang(c){B(c,ZI('pond','v_nyang'),CHI.v_nyang)},
   rabbitb(c){const im=ZC('tteok','rabB');if(ok(im))window.__bust(c,im,0);else window.__bust(c,CHI.sp_rabbit,0,'sepia(1) saturate(2.4) hue-rotate(-20deg) brightness(.82)')},
   tiger(c){B(c,ZI('jeon','v_tiger'),CHI.sp_tiger)},
   tigerc(c){B(c,ZI('market','v_tiger'),CHI.v_tiger)},
@@ -1935,7 +1936,7 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
  $n('.nb').addEventListener('click',adv);
  addEventListener('keydown',e=>{if(!st)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();adv()}else if(e.code==='Escape'&&!window.__tour){finish()}});
  window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
-  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',dragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
+  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',dragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
   root.classList.add('on');setNode(n0);return true};
  window.npcTalkClose=finish;
 })();
@@ -2275,6 +2276,7 @@ window.tigerUI=function(){
   if(G('sv_tgacc')&&!G('sv_oil')&&!oil&&!G('sv_mk'))a.push({t:'호랑이 도와주기',n:0,need:1,s:'포탈 가기'});
   const k=Object.assign({a:0,m:0,p:0,d:0},G('sv_kq')||{});if(k.a&&!k.d)a.push({t:'엄마를 기쁘게',n:(k.m?1:0)+(k.p?1:0),need:2});
   const lv=G('sv_lv')||0;if(lv>=1&&lv<=6)a.push({t:'쥐에게 선물하기',n:lv%2?0:1,need:1,s:lv%2?'선물 전하기':'토끼에게 가기'});
+  if(G('sv_nyg')===1){const hv=inv&&inv.nyg_tteok;a.push({t:'냥그네에게 떡국',n:hv?1:0,need:1,s:hv?'냥그네에게 가기':'떡국 만들기'})}
   if(G('sv_snk')===1){const sn=['snk_thread','snk_wood','snk_needle'].filter(k=>inv&&inv[k]).length;a.push({t:'뱀의 어망',n:sn,need:3,s:sn>=3?'뱀에게 가기':'재료 '+sn+'/3'})}
  }catch(e){}return a};
  let last='';
@@ -2415,11 +2417,12 @@ window.tigerUI=function(){
  const SNST=()=>L('sv_snk')||0;
  const sHave=()=>({t:has('snk_thread'),w:has('snk_wood'),n:has('snk_needle')});
  /* 랜덤 드랍: 50%, 대신 세 번째 시도엔 꼭 */
- window.__snkRoll=id=>{const it=id==='kite'?'snk_thread':id==='lamp'?'snk_wood':null;if(!it||SNST()!==1||has(it))return;
+ window.__snkRoll=id=>{if(id==='tteok'){if(L('sv_nyg')!==1||has('nyg_tteok'))return;const T=L('sv_snkt')||{};T.nyg=(T.nyg||0)+1;LS('sv_snkt',T);if(!(Math.random()<.5||T.nyg>=3))return;inv.nyg_tteok=1;LS('sv_inv',inv);hudUp();chime();if(window.__rwPop)window.__rwPop(['🍲 뜨끈한 떡국 1그릇']);tq('떡국을 받았어요! 냥그네에게 가져가자');return}
+  const it=id==='kite'?'snk_thread':id==='lamp'?'snk_wood':null;if(!it||SNST()!==1||has(it))return;
   const T=L('sv_snkt')||{};T[it]=(T[it]||0)+1;LS('sv_snkt',T);if(!(Math.random()<.5||T[it]>=3))return;
   inv[it]=1;LS('sv_inv',inv);hudUp();chime();if(window.__rwPop)window.__rwPop([SNK[it][1]+' '+SNK[it][0]+' 1개']);tq(SNK[it][0]+'을(를) 얻었어요!')};
  /* 포탈에서 놀이를 시작할 때: 게임이 붙어 있으면 끝나고(나가기) 굴리고, 아직 준비 중이면 바로 굴림 */
- window.__snkDrop=id=>{if(id!=='kite'&&id!=='lamp')return;if(window.MINIGAMES&&window.MINIGAMES[id])window.__pendDrop=id;else setTimeout(()=>window.__snkRoll(id),400)};
+ window.__snkDrop=id=>{if(id!=='kite'&&id!=='lamp'&&id!=='tteok')return;if(window.MINIGAMES&&window.MINIGAMES[id])window.__pendDrop=id;else setTimeout(()=>window.__snkRoll(id),400)};
  /* 돼지 상점: 바늘 빌리기 선택지 */
  window.__pigNeedle=a=>a!=='돼지'||SNST()!==1||has('snk_needle')?[]:[{t:'🪡 바늘 좀 빌려주세요',go:()=>({say:['바늘? 어디에 쓰려고요?','뱀이 어망을 만든다고요? 호호, 그럼 빌려줄게요!','다 쓰면 꼭 돌려줘야 해요~'],ch:[{t:'고마워요!',go:()=>{inv.snk_needle=1;LS('sv_inv',inv);give({},['🪡 돼지 사장님 바늘 1개']);return null}}]})}];
  window.snakeUI=function(){const st=SNST(),h=sHave(),all=h.t&&h.w&&h.n;
@@ -2431,16 +2434,30 @@ window.tigerUI=function(){
   else if(st===1)start={say:['어망 재료는 잘 모이고 있어?',list()],ch:[how,bye('더 구해 올게!')]};
   else start={say:['하아... 오늘도 한 마리도 못 잡았어...','낚시로는 영 잡히질 않아. 어망이 있으면 훨씬 잘 잡을 텐데...','혹시 어망 재료 좀 구해 줄 수 있어?'],ch:[{t:'내가 구해 올게!',go:()=>{LS('sv_snk',1);tq('심부름 수락: 뱀의 어망 재료 구하기');return {say:['정말?! 고마워!!','실, 나무, 바늘이 하나씩 필요해.','🧵 실은 연날리기, 🪵 나무는 풍등 날리기에서 얻을 수 있고,','🪡 바늘은 돼지 사장님께 빌려 달라고 해 봐!'],ch:[bye('다녀올게!')]}}},{t:'다음에 도와줄게',go:()=>({say:'그래... 알았어. 난 계속 낚시나 해야겠다...',ch:[bye('힘내!')]})}]};
   npcTalk({name:'뱀',port:'snake',start})};
+ // ---------- 4. 냥그네 (십이지에 초대받지 못한 고양이) ----------
+ /* 열리는 때: 토끼(쥐 선물)·뱀 어망·양(엄마 기쁘게)·원숭이 가면 심부름을 모두 끝낸 뒤
+    sv_nyg: 1=떡국 구해 주기 수락, 2=완료 / 떡국은 '떡국 만들기'에서 랜덤 드랍 */
+ const NYX=272,NYY=706+272;
+ const nyOpen=()=>(LV()>=7)&&L('sv_snk')===2&&!!(KQ().d)&&!!L('sv_mk');
+ window.__nyOpen=nyOpen;
+ try{CAT.push({id:'nyg_tteok',nm:'뜨끈한 떡국',d:'떡국 만들기에서 받아 온 뜨끈한 떡국 한 그릇.',cat:'food',icon:SNI('🍲','#fbe7c6'),price:0,own:0})}catch(e){}
+ window.nyangUI=function(){const st=L('sv_nyg')||0;let start;
+  if(st===2)start={say:['떡국... 정말 따뜻했다네.','올해는... 나도 설날을 보낸 것 같구먼. 고맙네, 친구.'],ch:[bye('새해 복 많이 받아!')]};
+  else if(st===1&&has('nyg_tteok'))start={say:['그, 그 냄새는...!'],ch:[{t:'🍲 떡국 건네주기',go:()=>{lose('nyg_tteok');LS('sv_nyg',2);give({c:400,f:5},['🪙 엽전 400냥','❄ 눈송이 5개']);return {say:['후루룩... 후... 따뜻하다...','십이지신 잔치엔 끝내 못 갔지만...','이렇게 떡국을 끓여 주는 친구가 있으니, 그걸로 됐다네.','이건 내 작은 마음이야. 새해 복 많이 받게나.'],ch:[bye('냥그네도 새해 복 많이 받아!')]}}}]};
+  else if(st===1)start={say:['(꼬르륵...) 흠흠, 아무 소리도 안 났다네.','떡국은... 정말 끓여 오는 겐가?'],ch:[{t:'떡국은 어디서 구해?',go:()=>({say:['떡국 만들기 포탈에서 놀다 보면 한 그릇 받을 수 있을 걸세.','...기대 같은 건 안 한다네. 정말이야.'],ch:[bye('금방 가져올게!')]})},bye('조금만 기다려!')]};
+  else start={say:['나는...\n냥그네라네...'],ch:[{t:'다들 설날 즐기는데, 여기서 뭐 해?',go:()=>({say:['설날...? 흥.','열두 동물이 모이던 그날, 나만 초대받지 못했지.','쥐도, 소도, 호랑이도... 다들 잔치를 즐기는데','나는... 초대받지 못한 자...','풍요로운 설날도 나에겐 그저 춥고 긴 겨울일 뿐이라네.'],ch:[{t:'...',go:()=>({say:['(꼬르륵~~~)','......','못 들은 걸로 하게나.'],ch:[{t:'잠깐만 기다려 봐! 설날이니까 떡국 정도는 먹어야지!',go:()=>{LS('sv_nyg',1);tq('심부름 수락: 냥그네에게 떡국 주기');return {say:['...떡국?','흥, 마음대로 하게나. ...따뜻한 걸로 부탁하네.','(떡국 만들기 포탈에서 떡국을 구해 오자!)'],ch:[bye('다녀올게!')]}}}]})}]})}]};
+  npcTalk({name:'냥그네',port:'nyang',start})};
 
  // ---------- NPC 트리거 / 느낌표 ----------
  const SH=()=>{const q=window.__shp;return q&&performance.now()-q.t<600?q:null};
  window.__npcs=function(){const a=[];const q=SH();if(q)a.push({id:'nSheep',x:q.x,y:q.y,r:30,go:()=>window.kqUI()});
-  a.push({id:'nRabB',x:1346,y:820,r:34,go:()=>window.loveRabbitUI()});a.push({id:'nSnake',x:80,y:816,r:38,go:()=>window.snakeUI()});return a};
+  a.push({id:'nRabB',x:1346,y:820,r:34,go:()=>window.loveRabbitUI()});a.push({id:'nSnake',x:80,y:816,r:38,go:()=>window.snakeUI()});if(nyOpen())a.push({id:'nNyang',x:NYX,y:NYY,r:36,go:()=>window.nyangUI()});return a};
  window.__qmk=function(){const a=[];const k=KQ(),lv=LV(),q=SH();
   if(q&&(!k.a||(k.m&&k.p&&!k.d)))a.push({x:q.x,y:q.y-46});
   if(lv===0||lv===2||lv===4||lv===6)a.push({x:1346,y:820-46});
   if(GIFT[lv]&&has(GIFT[lv]))a.push({x:1140,y:460-52});
   if(!L('sv_snk')||(L('sv_snk')===1&&has('snk_thread')&&has('snk_wood')&&has('snk_needle')))a.push({x:80,y:816-46});
+  if(nyOpen()&&(!L('sv_nyg')||(L('sv_nyg')===1&&has('nyg_tteok'))))a.push({x:NYX,y:NYY-50});
   return a};
 })();
 
