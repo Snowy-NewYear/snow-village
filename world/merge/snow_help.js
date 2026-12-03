@@ -167,7 +167,8 @@ window.SnowHelp = (() => {
     scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
     /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */
-    if (s < .85) { const z = Math.min(.85, (root.clientWidth - gap) / scroll.offsetWidth); scroll.style.zoom = z; scroll.style.margin = '6px auto'; root.style.overflowY = 'auto'; root.style.alignItems = 'flex-start'; }
+    /* 폰 창은 높이가 고정이라(넘치면 쪽 넘기기) 화면에 맞게 그냥 줄임 → 가로 화면에서 아래가 잘리지 않게 */
+    if (s < .85 && web) { const z = Math.min(.85, (root.clientWidth - gap) / scroll.offsetWidth); scroll.style.zoom = z; scroll.style.margin = '6px auto'; root.style.overflowY = 'auto'; root.style.alignItems = 'flex-start'; }
     else if (s < 1) scroll.style.transform = `scale(${s})`;
   }
 
