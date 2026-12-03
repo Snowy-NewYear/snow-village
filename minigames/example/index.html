@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예제 미니게임</title>
+<body style="margin:0;display:grid;place-items:center;height:100vh;background:#fdf3e3;font-family:sans-serif;text-align:center">
+<div><h2>예제 미니게임</h2><p>버튼을 누르면 월드로 보상이 가요.</p>
+<button style="font-size:18px;padding:10px 18px" onclick="parent.postMessage({sv:1,type:'reward',coins:30,lines:['🪙 엽전 30개']},'*')">보상 받기</button>
+<button style="font-size:18px;padding:10px 18px" onclick="parent.postMessage({sv:1,type:'exit'},'*')">끝내기</button></div>
