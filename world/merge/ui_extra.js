@@ -535,7 +535,7 @@ window.tigerUI=function(){
   sk.onclick=e=>{e.stopPropagation();if(!window.__tourRun)return;window.__skip=true;clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;if(window.npcTalkClose&&window.__talk)npcTalkClose();if(window.__tourRej)window.__tourRej('skip')}}
  window.tgMenu=async function(){
   if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');
-  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','채팅 : 마을 친구들과 이야기를 나눌 수 있지.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','심부름 : 오늘의 심부름을 볼 수 있지.','설정 : 소리나 음악을 조절한다네.','궁금하면 또 물어보게나!'],[null,'bHelp','bChat','bMap','bInv','bProf','quest','bSet',null])}catch(e){console.error(e)}
+  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','심부름 : 오늘의 심부름을 볼 수 있지.','설정 : 소리나 음악을 조절한다네.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bInv','bProf','quest','bSet',null])}catch(e){console.error(e)}
   finally{hl(null);window.__tourRun=false;window.__tour=false;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  const ALWAYS=false;/* 테스트용: 재접속해도 항상 튜토리얼 */
