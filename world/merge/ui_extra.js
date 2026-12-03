@@ -712,4 +712,8 @@ window.tigerUI=function(){
 .sh-item h3,.sh-game h3,.st-r>span,.st-box .st-r span,.si-nick,.pp b,.pp-say b{font-size:var(--t2)!important}
 .sh-item p,.sh-item p b,.sh-game li,.sh-game li b,.sh-mob .mh,.sh-mob .mg b,.pp,.pp span,.pp-say,.si-money,.si-money b,.si-info,.st-box input{font-size:var(--t3)!important}
 .sh-item p em,.pp [style*=".82em"],.pp-wal span,.pp-wal b,.pp-b,.si-tab,.si-part{font-size:var(--t4)!important}
-.pp-b.big{font-size:var(--t3)!important}`;document.head.appendChild(s)})();
+.pp-b.big{font-size:var(--t3)!important}
+/* 굵기: 타이틀·강조·버튼·숫자=굵게(700), 본문·보조=보통(500). 본문 속 강조어는 굵기 대신 색으로 */
+.sh-mt,.si-mt,.sh-item h3,.sh-game h3,.st-r>span,.st-box .st-r span,.si-nick,.pp b,.pp-say b,.sh-mob .mg b,.pp-b,.si-tab,.si-part,.pp-wal b,.si-money b{font-weight:700!important}
+.sh-item p,.sh-game li,.sh-mob .mh,.pp span,.pp-say,.si-info,.si-money,.pp-wal span,.st-box input{font-weight:500!important}
+.sh-item p b,.sh-game li b{font-weight:500!important;color:#b4502a!important}`;document.head.appendChild(s)})();
