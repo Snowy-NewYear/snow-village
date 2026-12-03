@@ -1,5 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="눈꽃마을"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#2c2250"><title>눈꽃마을 월드</title>
-<style>:root{--bg:#3a2f5b;--fg:#fff4e6}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
+<style>:root{--bg:#3a2f5b;--fg:#fff4e6}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
 #c{display:block;width:100vw;height:calc(100vh - 56px);image-rendering:pixelated}
 #bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-top:2px solid rgba(255,244,220,.45);background:rgba(34,26,60,.96);position:relative;z-index:5}
 .tb img{display:none;image-rendering:pixelated}#bMap{display:none}
@@ -1115,6 +1116,7 @@ const chIn=document.getElementById('chIn'),CHL=[];let PB=null;
 function sendChat(){const v=chIn.value.trim();if(v){CHL.push({n:NICK,t:v,at:performance.now()});if(CHL.length>30)CHL.shift();PB={t:v,at:performance.now()};chIn.value=''}chIn.blur();document.body.classList.remove('chatopen')}
 chIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){chIn.blur();document.body.classList.remove('chatopen')}});
 document.getElementById('chSend').addEventListener('click',sendChat);
+/* 길게 누르기·드래그로 글자 선택/메뉴가 뜨지 않게 (입력칸 제외) */['selectstart','contextmenu'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()}));
 /* 게임 안 키보드(터치 기기): 아이폰 키보드 대신 화면 아래에 두벌식 한글 키보드 */
 (function(){if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;const B=document.body,bar=document.getElementById('bar');
  chIn.readOnly=true;chIn.setAttribute('inputmode','none');
