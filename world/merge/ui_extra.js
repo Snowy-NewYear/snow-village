@@ -704,3 +704,12 @@ window.tigerUI=function(){
  const prev=window.startGame;
  window.startGame=function(id){const g=window.MINIGAMES[id];if(g){API.open(id,g);return}if(typeof prev==='function')return prev(id);API.toast('게임 준비 중이에요. 곧 열려요!')};
 })();
+
+// ---- 글자 크기 단계(모든 메뉴 창 공통): 타이틀 / 강조 / 본문 / 보조. 대사창은 따로(#npct)
+(function(){const s=document.createElement('style');s.textContent=`:root{--t1:20px;--t2:15px;--t3:13px;--t4:12px}
+@media (min-width:900px) and (hover:hover){:root{--t1:28px;--t2:20px;--t3:17px;--t4:15px}}
+.sh-mt,.si-mt{font-size:var(--t1)!important}
+.sh-item h3,.sh-game h3,.st-r>span,.st-box .st-r span,.si-nick,.pp b,.pp-say b{font-size:var(--t2)!important}
+.sh-item p,.sh-item p b,.sh-game li,.sh-game li b,.sh-mob .mh,.sh-mob .mg b,.pp,.pp span,.pp-say,.si-money,.si-money b,.si-info,.st-box input{font-size:var(--t3)!important}
+.sh-item p em,.pp [style*=".82em"],.pp-wal span,.pp-wal b,.pp-b,.si-tab,.si-part{font-size:var(--t4)!important}
+.pp-b.big{font-size:var(--t3)!important}`;document.head.appendChild(s)})();
