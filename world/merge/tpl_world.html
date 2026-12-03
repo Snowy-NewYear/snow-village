@@ -322,7 +322,7 @@ const chIn=document.getElementById('chIn'),CHL=[];let PB=null;
 function sendChat(){const v=chIn.value.trim();if(v){CHL.push({n:NICK,t:v,at:performance.now()});if(CHL.length>30)CHL.shift();PB={t:v,at:performance.now()};chIn.value=''}chIn.blur();document.body.classList.remove('chatopen')}
 chIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){chIn.blur();document.body.classList.remove('chatopen')}});
 document.getElementById('chSend').addEventListener('click',sendChat);
-/* 아이폰은 확대 금지 설정을 무시함 → 손가락 두 개 확대·두 번 탭 확대 막기 */['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!(e.target.closest&&e.target.closest('input,textarea,button')))e.preventDefault();lt=n},{passive:false})}
+/* 아이폰은 확대 금지 설정을 무시함 → 손가락 두 개 확대·두 번 탭 확대 막기 */['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!(e.target.closest&&e.target.closest('input,textarea,button,#npct,#vkb,.sh-back,.si-back,#tskip')))e.preventDefault();lt=n},{passive:false})}
 /* 길게 누르기·드래그로 글자 선택/메뉴가 뜨지 않게 (입력칸 제외) */['selectstart','contextmenu'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()}));
 /* 게임 안 키보드(터치 기기): 아이폰 키보드 대신 화면 아래에 두벌식 한글 키보드 */
 (function(){if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;const B=document.body,bar=document.getElementById('bar');
@@ -354,7 +354,7 @@ body.vk #chatw{display:flex!important;position:fixed!important;left:8px!importan
  chIn.addEventListener('focus',open);chIn.addEventListener('pointerdown',open);
  document.getElementById('chSend').addEventListener('click',()=>{seq=[];close()});
  document.getElementById('bChat').addEventListener('click',()=>setTimeout(()=>{if(B.classList.contains('chatopen'))open();else close()},0));
- document.getElementById('c').addEventListener('pointerdown',()=>{if(B.classList.contains('vk'))close()});
+ document.getElementById('c').addEventListener('pointerdown',()=>{if(B.classList.contains('vk'))close()});document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tb');if(t&&t.id!=='bChat'&&B.classList.contains('vk'))close()},true);
  addEventListener('resize',()=>{if(B.classList.contains('vk'))size()})})();
 document.getElementById('bChat').addEventListener('click',()=>{const o=document.body.classList.toggle('chatopen');if(o)setTimeout(()=>chIn.focus(),50);else chIn.blur()});
 chIn.addEventListener('keyup',e=>e.stopPropagation());

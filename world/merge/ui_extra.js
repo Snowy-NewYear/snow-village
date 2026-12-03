@@ -502,7 +502,7 @@ window.tigerUI=function(){
  window.__glowR=null;setInterval(()=>{const r=window.__glowR;if(!r)return;for(let i=0;i<2;i++)spark(r[0]+Math.random()*(r[2]-r[0]),r[1]+Math.random()*(r[3]-r[1]))},70);
  const tgHop=(x,y)=>new Promise(res=>{const x0=TG.x,y0=TG.y,dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy),hops=Math.max(2,Math.round(dist/30)),ms=hops*640,t0=performance.now();TG.face='f';let prev=0;const st=now=>{const k=Math.min(1,(now-t0)/ms);TG.x=x0+dx*k;TG.y=y0+dy*k;const ph=k*hops,fl=Math.floor(ph),fr=ph-fl;TG.hy=k<1?Math.sin(Math.PI*fr)*17:0;if(fl!==prev){prev=fl;burst(TG.x,TG.y)}if(k<1&&fr>.1&&fr<.9&&Math.random()<.5)spark(TG.x+(Math.random()-.5)*22,TG.y-12-TG.hy);if(k<1)requestAnimationFrame(st);else{TG.hy=0;burst(TG.x,TG.y);res()}};requestAnimationFrame(st)});
  const poofTo=async(x,y)=>{burst(TG.x,TG.y);burst(TG.x+10,TG.y-14);await sleep(200);TG.x=x;TG.y=y;burst(TG.x,TG.y);burst(TG.x-10,TG.y-14)};
- const talk=(pages,hls,gl)=>new Promise(res=>{const ok=window.npcTalk({name:'기니 훈장님',port:'gp',start:{say:pages,onPage:i=>{hl(hls&&hls[i]);window.__ntop=false;{const r=document.getElementById('npct'),pd=document.getElementById('pad');clearTimeout(window.__padT);if(r){if(hls&&hls[i]==='pad'&&pd&&pd.getBoundingClientRect().width>0&&getComputedStyle(pd).display!=='none'){r.style.visibility='hidden';window.__free=true;document.body.classList.add('free');window.__talk=false;window.__mvhint&&window.__mvhint('조이스틱을 움직여 보세요!');
+ const talk=(pages,hls,gl)=>window.__skip?Promise.reject('skip'):new Promise((res,rej)=>{window.__tourRej=rej;const ok=window.npcTalk({name:'기니 훈장님',port:'gp',start:{say:pages,onPage:i=>{hl(hls&&hls[i]);window.__ntop=false;{const r=document.getElementById('npct'),pd=document.getElementById('pad');clearTimeout(window.__padT);if(r){if(hls&&hls[i]==='pad'&&pd&&pd.getBoundingClientRect().width>0&&getComputedStyle(pd).display!=='none'){r.style.visibility='hidden';window.__free=true;document.body.classList.add('free');window.__talk=false;window.__mvhint&&window.__mvhint('조이스틱을 움직여 보세요!');
     const sx=p.x,sy=p.y;let fin=false,mt=0;const iv=setInterval(()=>{const d=Math.hypot(p.x-sx,p.y-sy);if(d>46){const k=46/d;p.x=sx+(p.x-sx)*k;p.y=sy+(p.y-sy)*k}if(d>26&&!mt)mt=setTimeout(done,500)},30);
     const done=()=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__talk=true;window.__mvhint&&window.__mvhint(null);r.style.visibility='';window.__padDone=null};
     window.__padDone=done;window.__padT=setTimeout(done,10000)}else r.style.visibility=''}}window.__glowR=(gl&&gl[i])||null},end:()=>{hl(null);clearTimeout(window.__padT);if(window.__padDone)window.__padDone();window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;window.__glowR=null;res()}}});if(ok===false)res()});
@@ -523,13 +523,17 @@ window.tigerUI=function(){
    await black(()=>{p.x=925;p.y=514;p.dir=0;TG.x=900;TG.y=486;window.__mkdemo=true});
    await talk(['마침 곤경에 처한 친구가 보이는군.','가서 이야기를 들어주게나!']);
    await poofTo(HOME.x,HOME.y);
-  }catch(e){console.error(e)}
-  finally{hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
+  }catch(e){if(e!=='skip')console.error(e)}
+  finally{LS('sv_tut',1);window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  window.tgUI=function(){
   if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 복주머니를 받게나.'],ch:[{t:'🎁 복주머니 받기',go:()=>{LS('sv_tgrw',1);window.setPouch(pouch+3);hudUp();chime();try{toast('복주머니 3개를 받았어요! 🧧')}catch(e){}return {say:['복주머니 3개를 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
   const GR=['어서오게나~','새해 복 많이 받게나!','떡국은 많이 먹었는가?','이번 설날은 참 풍요롭구먼.'];
   npcTalk({name:'기니 훈장님',port:'gp',start:{say:GR[Math.floor(Math.random()*GR.length)],ch:[{t:'다시 안내해 주세요',go:()=>{setTimeout(window.tgMenu,60);return null}},{t:'괜찮아요!',go:()=>null}]}})};
+ /* 튜토리얼 건너뛰기 버튼 */
+ {const sk=document.createElement('button');sk.id='tskip';sk.type='button';sk.textContent='튜토리얼 건너뛰기 ▶▶';document.body.appendChild(sk);
+  const cs=document.createElement('style');cs.textContent='#tskip{display:none;position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:96;padding:8px 14px;border-radius:999px;border:2px solid #c88a4a;background:rgba(255,248,230,.95);color:#8a3a1a;font:700 var(--t4,12px) "SnowText","Noto Sans KR",sans-serif;box-shadow:0 2px 8px rgba(40,24,70,.3);cursor:pointer;touch-action:manipulation}body.tour #tskip{display:block}';document.head.appendChild(cs);
+  sk.onclick=e=>{e.stopPropagation();if(!window.__tourRun)return;window.__skip=true;clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;if(window.npcTalkClose&&window.__talk)npcTalkClose();if(window.__tourRej)window.__tourRej('skip')}}
  window.tgMenu=async function(){
   if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');
   try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','채팅 : 마을 친구들과 이야기를 나눌 수 있지.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','심부름 : 오늘의 심부름을 볼 수 있지.','설정 : 소리나 음악을 조절한다네.','궁금하면 또 물어보게나!'],[null,'bHelp','bChat','bMap','bInv','bProf','quest','bSet',null])}catch(e){console.error(e)}
@@ -713,6 +717,8 @@ window.tigerUI=function(){
 .sh-item p,.sh-item p b,.sh-game li,.sh-game li b,.sh-mob .mh,.sh-mob .mg b,.pp,.pp span,.pp-say,.si-money,.si-money b,.si-info,.st-box input{font-size:var(--t3)!important}
 .sh-item p em,.pp [style*=".82em"],.pp-wal span,.pp-wal b,.pp-b,.si-tab,.si-part{font-size:var(--t4)!important}
 .pp-b.big{font-size:var(--t3)!important}
+.pp-wal{display:none!important}
+.st-r{padding:10px 6px!important;gap:10px!important}.st-r>span,.st-box .st-r span{font-size:var(--t3)!important}#stNick{font-size:var(--t3)!important;height:34px!important;box-sizing:border-box}.st-r .sh-toggle{height:30px!important}
 /* 굵기: 타이틀·강조·버튼·숫자=굵게(700), 본문·보조=보통(500). 본문 속 강조어는 굵기 대신 색으로 */
 .sh-mt,.si-mt,.sh-item h3,.sh-game h3,.st-r>span,.st-box .st-r span,.si-nick,.pp b,.pp-say b,.sh-mob .mg b,.pp-b,.si-tab,.si-part,.pp-wal b,.si-money b{font-weight:700!important}
 .sh-item p,.sh-game li,.sh-mob .mh,.pp span,.pp-say,.si-info,.si-money,.pp-wal span,.st-box input{font-weight:500!important}

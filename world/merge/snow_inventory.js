@@ -216,9 +216,11 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     if (!root || root.hidden) return;
     const w = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     if (w !== web) { web = w; root.classList.toggle('si-web', web); page = 0; paint(); }
-    scroll.style.transform = '';
+    scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
-    if (s < 1) scroll.style.transform = `scale(${s})`;
+    /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */
+    if (s < .85) { const z = Math.min(.85, (root.clientWidth - gap) / scroll.offsetWidth); scroll.style.zoom = z; scroll.style.margin = '6px auto'; root.style.overflowY = 'auto'; root.style.alignItems = 'flex-start'; }
+    else if (s < 1) scroll.style.transform = `scale(${s})`;
   }
   function open(o = {}) {
     if (!root) build();
