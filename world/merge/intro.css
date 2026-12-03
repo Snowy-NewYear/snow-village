@@ -8,13 +8,13 @@
 #svi.lg #svi-logo{animation:svi-drop 1.1s cubic-bezier(.2,1.4,.4,1) both}
 #svi-logo .lg-in{display:inline-block;animation:svi-float 3.6s ease-in-out 1.1s infinite}
 #svi-logo img{max-width:min(78vw,560px);max-height:30vh;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(40,24,70,.35))}
-#svi-logo .t{display:block;font-weight:900;font-size:clamp(50px,12vw,108px);line-height:1.05;letter-spacing:.04em;color:#fff;-webkit-text-stroke:0;
+#svi-logo .t{display:block;font-weight:900;font-size:clamp(36px,9vw,96px);line-height:1.05;letter-spacing:.04em;color:#fff;-webkit-text-stroke:0;
  text-shadow:4px 0 0 #3b2d6b,-4px 0 0 #3b2d6b,0 4px 0 #3b2d6b,0 -4px 0 #3b2d6b,3px 3px 0 #3b2d6b,-3px 3px 0 #3b2d6b,3px -3px 0 #3b2d6b,-3px -3px 0 #3b2d6b,0 9px 0 #3b2d6b,4px 8px 0 #3b2d6b,-4px 8px 0 #3b2d6b,0 14px 22px rgba(20,10,40,.55)}
 #svi-logo::before{content:"";position:absolute;left:50%;top:48%;width:min(90vw,640px);height:150%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(33,27,70,.55),rgba(33,27,70,0));z-index:-1}
 #svi-logo .t i{font-style:normal;display:inline-block;color:#fff6fb}
 #svi-logo .t i:nth-child(2){color:#ffe3ef}#svi-logo .t i:nth-child(4){color:#e6f2ff}
-#svi-logo .fl{position:absolute;font-size:clamp(18px,4vw,34px);color:#fff;text-shadow:0 2px 0 #3b2d6b;animation:svi-spin 6s linear infinite}
-#svi-logo .s{display:inline-block;margin-top:clamp(12px,2.4vh,22px);padding:.38em 1.1em .42em;border-radius:6px;background:#d8463c;color:#fff6e4;font-weight:800;font-size:clamp(13px,2.6vw,19px);letter-spacing:.18em;box-shadow:0 3px 0 #8f2c20,0 0 0 3px #fff3dc inset}
+#svi-logo .fl{position:absolute;font-size:clamp(14px,3.2vw,30px);color:#fff;text-shadow:0 2px 0 #3b2d6b;animation:svi-spin 6s linear infinite}
+#svi-logo .s{display:inline-block;margin-top:clamp(12px,2.4vh,22px);padding:.38em 1.1em .42em;border-radius:6px;background:#d8463c;color:#fff6e4;font-weight:800;font-size:clamp(12px,2.4vw,18px);letter-spacing:.16em;box-shadow:0 3px 0 #8f2c20,0 0 0 3px #fff3dc inset}
 #svi-tap{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:rgba(33,27,70,.6);white-space:nowrap;text-align:center;color:#fff;font-weight:800;font-size:clamp(15px,3.6vw,20px);text-shadow:0 2px 0 #3b2d6b,0 0 10px rgba(40,20,80,.6);opacity:0;pointer-events:none}
 #svi.tap #svi-tap{opacity:1;animation:svi-blink 1.6s ease-in-out infinite}
 /* 카드 공통 */
@@ -76,3 +76,4 @@
 @keyframes svi-blink{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes svi-spin{to{transform:rotate(360deg)}}
 @keyframes svi-hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+@media (max-width:600px){#svi-logo .t{text-shadow:3px 0 0 #3b2d6b,-3px 0 0 #3b2d6b,0 3px 0 #3b2d6b,0 -3px 0 #3b2d6b,2px 2px 0 #3b2d6b,-2px 2px 0 #3b2d6b,2px -2px 0 #3b2d6b,-2px -2px 0 #3b2d6b,0 6px 0 #3b2d6b,0 10px 16px rgba(20,10,40,.55)}#svi-logo{top:5%}}
