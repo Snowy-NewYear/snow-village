@@ -576,22 +576,22 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   function build() {
     const style = document.createElement('style'); style.textContent = CSS + `
 .si-av{position:absolute;left:50%;bottom:0;height:92%;width:auto;aspect-ratio:32/44;transform:translateX(-50%);image-rendering:pixelated}
+
+.si-wallet{display:flex;gap:8px;justify-content:center;margin-top:6px!important}.si-wallet .si-money{flex:1;justify-content:center}
 /* 폰 세로: 위쪽은 왼쪽에 착용칸·지금 모습, 오른쪽에 이름·엽전·눈송이 / 아래쪽은 아이템 */
 @media (orientation:portrait),(min-height:601px){
-.si-back.si-back:not(.si-web) .si-left{display:grid!important;grid-template-columns:42px 76px 42px 1fr;grid-template-rows:repeat(3,40px);gap:5px 6px;align-items:center;padding:2px 0 4px!important}
+.si-back.si-back:not(.si-web) .si-left{display:grid!important;grid-template-columns:38px 70px 38px 1fr;grid-template-rows:repeat(3,36px);gap:4px 6px;align-items:center;padding:2px 0 4px!important}
 .si-back.si-back:not(.si-web) .si-me,.si-back.si-back:not(.si-web) .si-wear,.si-back.si-back:not(.si-web) .si-me>div:not(.si-moon){display:contents}
 .si-back.si-back:not(.si-web) .si-wear{margin:0!important;padding:0!important;background:none}
 .si-back.si-back:not(.si-web) .si-moon{grid-column:2;grid-row:1/4;align-self:stretch;width:auto;height:auto;border-radius:10px;border:3px solid #8a4a34;box-shadow:none;background:linear-gradient(#b9dbf5 0 72%,#cfe7c0 72%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .si-back.si-back:not(.si-web) .si-moon img{position:static;width:64px;height:64px}
-.si-back.si-back:not(.si-web) .si-av{position:static;transform:none;width:66px;height:91px;image-rendering:pixelated}
+.si-back.si-back:not(.si-web) .si-av{position:static;transform:none;width:58px;height:80px;image-rendering:pixelated}
 .si-back.si-back:not(.si-web) .si-part{font-size:0!important;gap:0}
-.si-back.si-back:not(.si-web) .si-part b{width:40px;height:40px;border-radius:8px;background:#fbf0da;border-color:#d9c39a}
+.si-back.si-back:not(.si-web) .si-part b{width:36px;height:36px;border-radius:8px;background:#fbf0da;border-color:#d9c39a}
 .si-back.si-back:not(.si-web) .si-part:nth-child(1){grid-column:1;grid-row:1}.si-back.si-back:not(.si-web) .si-part:nth-child(2){grid-column:1;grid-row:2}.si-back.si-back:not(.si-web) .si-part:nth-child(3){grid-column:1;grid-row:3}
 .si-back.si-back:not(.si-web) .si-part:nth-child(4){grid-column:3;grid-row:1}.si-back.si-back:not(.si-web) .si-part:nth-child(5){grid-column:3;grid-row:2}
-.si-back.si-back:not(.si-web) .si-nick{grid-column:4;grid-row:1;justify-self:center;margin:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.si-back.si-back:not(.si-web) .si-money{grid-column:4;grid-row:2;justify-self:stretch;justify-content:center}
-.si-back.si-back:not(.si-web) .si-flk{grid-row:3}
-.si-back.si-back:not(.si-web) .si-tabs{margin:6px 0 4px!important}}
+.si-back.si-back:not(.si-web) .si-nick{grid-column:4;grid-row:1/4;align-self:center;justify-self:center;margin:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.si-back.si-back:not(.si-web) .si-tabs{margin:5px 0 4px!important}.si-back.si-back:not(.si-web) .si-info{height:42px}.si-back.si-back:not(.si-web) .si-wallet .si-money{padding-top:0!important;padding-bottom:0!important}}
 
 /* 폰: 다른 메뉴(지도)와 같은 창 크기로 고정, 아이템 칸 줄 수는 남는 높이에 맞춰 자동 */
 .si-back:not(.si-web) .si-scroll{height:457px;display:flex;flex-direction:column}
@@ -622,6 +622,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 <div class="si-grid"></div>
 <div class="si-pager"><button type="button" class="prev" aria-label="이전 쪽"></button><span aria-live="polite"></span><button type="button" class="next" aria-label="다음 쪽"></button></div>
 <div class="si-info" aria-live="polite"></div>
+<div class="si-wallet"></div>
 </div></div>`;
     document.body.appendChild(root); scroll = $('.si-scroll');
     $('.si-x').addEventListener('click', close);
@@ -654,7 +655,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   }
   const pages = () => $('.si-grid').children.length;
   /* 칸 줄 수 = 남은 높이에 들어가는 만큼(한 줄 50px + 간격 6px) */
-  let rowsLast = 3; const rowsNow = () => { const g = $('.si-grid'), h = g && g.clientHeight; if (h) { rowsLast = Math.max(1, Math.round((h + 6) / 56)); g.style.setProperty('--sr', Math.min(54, (h - 6 * (rowsLast - 1)) / rowsLast) + 'px'); } return rowsLast; };
+  let rowsLast = 3; const rowsNow = () => { const g = $('.si-grid'), h = g && g.clientHeight; if (h) { rowsLast = Math.max(1, Math.round((h + 6) / 46)); g.style.setProperty('--sr', Math.min(54, (h - 6 * (rowsLast - 1)) / rowsLast) + 'px'); } return rowsLast; };
   function pager() {
     $('.si-pager').classList.toggle('one', pages() < 2); $('.si-pager span').textContent = `${page + 1} / ${pages()}`;
     $('.si-pager .prev').disabled = page <= 0; $('.si-pager .next').disabled = page >= pages() - 1;
@@ -693,8 +694,15 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
       info.append(btn);
     }
   }
+  /* 폰 세로: 엽전·눈송이를 맨 아래 줄로 옮김(다른 화면에선 원래 자리) */
+  function wallet() {
+    const w = $('.si-wallet'), home = $('.si-nick').parentElement, low = !web && matchMedia('(orientation:portrait),(min-height:601px)').matches;
+    for (const m of root.querySelectorAll('.si-money')) { if (low && m.parentElement !== w) w.append(m); else if (!low && m.parentElement !== home) home.append(m); }
+    w.style.display = low ? '' : 'none';
+  }
   function fit() {
     if (!root || root.hidden) return;
+    wallet();
     const w = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     const r0 = rowsLast;
     if (w !== web) { web = w; root.classList.toggle('si-web', web); page = 0; paint(); }
