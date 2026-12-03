@@ -136,7 +136,7 @@ const wal=()=>`<div class="pp-wal"><span><i style="background:#f2c14e;border-rad
 // ---- 포탈 팝업
 const PI={jeon:'jeon',kite:'kite',wish:'wish',pond:'sled',yut:'yut',lamp:'lantern',tteok:'soup'};
 window.portalPopup=function(q){const gd=ppOpen(q[3],`<div class="ppw pp-portal"><div class="pp"><div class="ppt-ic"><img class="pp-ic" src="${ICO(PI[q[2]]||'wish')}" alt=""></div><div class="ppt-tx"><p><b>${q[3]}</b> 게임의<br>포탈이 열렸어요!<br>게임을 시작할까요?</p><p class="pp-m" id="pmsg"></p></div><div class="pp-bt"><button class="pp-b go big" id="pgo">시작하기</button><button class="pp-b big" id="pno">다음에</button></div></div></div>`);if(!gd)return;
- $('#pgo').onclick=()=>{let got='';if(q[2]==='kite'&&window.kqHook)window.kqHook('p');if(q[2]==='jeon'&&LS('sv_tgacc')&&!LS('sv_oil')){LS('sv_oil',1);inv['sesame_oil']=(inv['sesame_oil']||0)+1;LS('sv_inv',inv);got='oil';try{toast('참기름을 얻었어요! 🫙')}catch(e){}}if(got==='oil'){SnowHelp.close();setTimeout(()=>{if(window.__rwPop)window.__rwPop(['🫙 참기름 1개']);setTimeout(()=>npcTalk({name:'호랑이',port:'tiger',start:{say:['찬장에서 참기름을 꺼내 왔어!','이제 원숭이한테 가 봐!']}}),1800)},300);return}if(typeof window.startGame==='function'){SnowHelp.close();window.startGame(q[2])}else $('#pmsg').textContent=got+'게임 준비 중이에요. 곧 열려요!'};$('#pno').onclick=()=>SnowHelp.close()};
+ $('#pgo').onclick=()=>{let got='';if(q[2]==='kite'&&window.kqHook)window.kqHook('p');window.__snkDrop&&window.__snkDrop(q[2]);if(q[2]==='jeon'&&LS('sv_tgacc')&&!LS('sv_oil')){LS('sv_oil',1);inv['sesame_oil']=(inv['sesame_oil']||0)+1;LS('sv_inv',inv);got='oil';try{toast('참기름을 얻었어요! 🫙')}catch(e){}}if(got==='oil'){SnowHelp.close();setTimeout(()=>{if(window.__rwPop)window.__rwPop(['🫙 참기름 1개']);setTimeout(()=>npcTalk({name:'호랑이',port:'tiger',start:{say:['찬장에서 참기름을 꺼내 왔어!','이제 원숭이한테 가 봐!']}}),1800)},300);return}if(typeof window.startGame==='function'){SnowHelp.close();window.startGame(q[2])}else $('#pmsg').textContent=got+'게임 준비 중이에요. 곧 열려요!'};$('#pno').onclick=()=>SnowHelp.close()};
 // ---- 상점
 window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
   const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;
@@ -660,7 +660,7 @@ window.tigerUI=function(){
   if(G('sv_tgacc')&&!G('sv_oil')&&!oil&&!G('sv_mk'))a.push({t:'호랑이 도와주기',n:0,need:1,s:'포탈 가기'});
   const k=Object.assign({a:0,m:0,p:0,d:0},G('sv_kq')||{});if(k.a&&!k.d)a.push({t:'엄마를 기쁘게',n:(k.m?1:0)+(k.p?1:0),need:2});
   const lv=G('sv_lv')||0;if(lv>=1&&lv<=6)a.push({t:'쥐에게 선물하기',n:lv%2?0:1,need:1,s:lv%2?'선물 전하기':'토끼에게 가기'});
-  if(G('sv_snk'))a.push({t:'뱀의 어망',n:0,need:1,s:'준비 중'});
+  if(G('sv_snk')===1){const sn=['snk_thread','snk_wood','snk_needle'].filter(k=>inv&&inv[k]).length;a.push({t:'뱀의 어망',n:sn,need:3,s:sn>=3?'뱀에게 가기':'재료 '+sn+'/3'})}
  }catch(e){}return a};
  let last='';
  /* 휴대폰도 화폐 밑에 작은 심부름 칸을 띄우고, 하단 메뉴의 심부름 버튼은 뺌 */const upd=()=>{if(!window.__qlist)return;const mob=matchMedia('(max-width:899px), (hover:none)').matches;tr.style.display=window.__tour&&mob?'none':'block';bq.style.display='none';tr.classList.toggle('qm',mob);const hd=document.getElementById('hud');if(hd){const r=hd.getBoundingClientRect();tr.style.top=Math.round(r.bottom+8)+'px'}
@@ -775,7 +775,7 @@ window.tigerUI=function(){
   npcTalk({name:'갈색 토끼',port:'rabbitb',start:()=>root()})};
  const mouseGift=(id,n)=>{lose(id);const pay={c:50};return n};
  const SHP={'돼지':['돼지 사장님','pig','어서 와요~ 설빔 맞춤 가게예요! 곱게 차려입고 가세요~'],'소':['소 사장님','cow','어서 와~ 눈길엔 역시 튼튼한 신발이지!'],'호랑이':['호랑이 사장님','tigerc','어흥~ 어서 와! 따끈한 전 먹고 가!'],'말':['말 사장님','horse','어서 오렴. 눈송이로 이름표와 훈장, 메달을 바꿔 주마.'],'간식':['소 사장님','kcow','따끈한 군고구마 있어요~ 한 입 먹고 가요!'],'연가게':['강아지 사장님','dog','튼튼한 연 사세요~ 높이 날아요!'],'용':['용 사장님','dragon','큰 돈 벌고 싶지 않아? 동전 앞뒤 맞히기 한 판 어때~']};
- window.shopTalk=function(a){const o=SHP[a];if(!o)return window.shopUI(a);npcTalk({name:o[0],port:o[1],start:()=>({say:[o[2]],ch:[a==='용'?{t:'🎲 한 판 하기',go:()=>{setTimeout(()=>window.dragonGame(),120);return null}}:{t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI(a),120);return null}},bye('나가기')]})})};
+ window.shopTalk=function(a){const o=SHP[a];if(!o)return window.shopUI(a);npcTalk({name:o[0],port:o[1],start:()=>({say:[o[2]],ch:[a==='용'?{t:'🎲 한 판 하기',go:()=>{setTimeout(()=>window.dragonGame(),120);return null}}:{t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI(a),120);return null}},...(window.__pigNeedle?window.__pigNeedle(a):[]),bye('나가기')]})})};
  window.mouseUI=function(){
   const lv=LV(),g=GIFT[lv];
   const shop={t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI('쥐'),120);return null}};
@@ -792,9 +792,30 @@ window.tigerUI=function(){
   npcTalk({name:'쥐 사장님',port:'mouse',start:()=>root()})};
 
  // ---------- 3. 뱀 어망 ----------
- window.snakeUI=function(){
-  const acc=!!L('sv_snk');
-  npcTalk({name:'뱀',port:'snake',start:acc?{say:['어망 만들기는 아직 준비 중이야...','재료랑 만드는 법이 정리되면 알려 줄게! 조금만 기다려 줘~'],ch:[bye('알았어!')]}:{say:['하아... 오늘도 한 마리도 못 잡았어...','낚시로는 영 잡히질 않아. 어망이 있으면 훨씬 잘 잡을 텐데...','혹시 어망 좀 만들어 줄 수 있어?'],ch:[{t:'내가 만들어 줄게!',go:()=>{LS('sv_snk',1);tq('심부름 수락: 뱀에게 어망 만들어 주기');return {say:['정말?! 고마워!!','어망 만들기는 아직 준비 중이야. 만들 수 있게 되면 다시 와 줘!'],ch:[bye('응, 기다려!')]}}},{t:'다음에 도와줄게',go:()=>({say:'그래... 알았어. 난 계속 낚시나 해야겠다...',ch:[bye('힘내!')]})}]}})};
+ /* 재료 3개: 실(연날리기 랜덤), 나무(풍등 날리기 랜덤), 바늘(돼지 사장님께 빌리기)
+    sv_snk: 1=수락, 2=완료 / sv_snkt: 놀이 시도 횟수(3번째엔 꼭 나옴) */
+ const SNI=(e,bg)=>{const c=document.createElement('canvas');c.width=c.height=48;const g2=c.getContext('2d');g2.fillStyle=bg;g2.beginPath();g2.arc(24,24,22,0,7);g2.fill();g2.font='28px sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText(e,24,26);return c.toDataURL()};
+ const SNK={snk_thread:['튼튼한 연실','🧵','#f6e4c0','연날리기를 하다 얻은 질긴 실. 그물을 엮기 좋아요.'],snk_wood:['풍등 나무살','🪵','#e8d6b8','풍등을 날리고 남은 가는 나무살. 어망 틀로 쓰기 좋아요.'],snk_needle:['돼지 사장님 바늘','🪡','#f3dde6','돼지 사장님께 빌린 바늘. 다 쓰면 돌려드려야 해요.']};
+ try{Object.keys(SNK).forEach(id=>{const s=SNK[id];CAT.push({id,nm:s[0],d:s[3],cat:'deco',icon:SNI(s[1],s[2]),price:0,own:0})})}catch(e){}
+ const SNST=()=>L('sv_snk')||0;
+ const sHave=()=>({t:has('snk_thread'),w:has('snk_wood'),n:has('snk_needle')});
+ /* 랜덤 드랍: 50%, 대신 세 번째 시도엔 꼭 */
+ window.__snkRoll=id=>{const it=id==='kite'?'snk_thread':id==='lamp'?'snk_wood':null;if(!it||SNST()!==1||has(it))return;
+  const T=L('sv_snkt')||{};T[it]=(T[it]||0)+1;LS('sv_snkt',T);if(!(Math.random()<.5||T[it]>=3))return;
+  inv[it]=1;LS('sv_inv',inv);hudUp();chime();if(window.__rwPop)window.__rwPop([SNK[it][1]+' '+SNK[it][0]+' 1개']);tq(SNK[it][0]+'을(를) 얻었어요!')};
+ /* 포탈에서 놀이를 시작할 때: 게임이 붙어 있으면 끝나고(나가기) 굴리고, 아직 준비 중이면 바로 굴림 */
+ window.__snkDrop=id=>{if(id!=='kite'&&id!=='lamp')return;if(window.MINIGAMES&&window.MINIGAMES[id])window.__pendDrop=id;else setTimeout(()=>window.__snkRoll(id),400)};
+ /* 돼지 상점: 바늘 빌리기 선택지 */
+ window.__pigNeedle=a=>a!=='돼지'||SNST()!==1||has('snk_needle')?[]:[{t:'🪡 바늘 좀 빌려주세요',go:()=>({say:['바늘? 어디에 쓰려고요?','뱀이 어망을 만든다고요? 호호, 그럼 빌려줄게요!','다 쓰면 꼭 돌려줘야 해요~'],ch:[{t:'고마워요!',go:()=>{inv.snk_needle=1;LS('sv_inv',inv);give({},['🪡 돼지 사장님 바늘 1개']);return null}}]})}];
+ window.snakeUI=function(){const st=SNST(),h=sHave(),all=h.t&&h.w&&h.n;
+  const list=()=>'실 '+(h.t?'✔':'✖')+' · 나무 '+(h.w?'✔':'✖')+' · 바늘 '+(h.n?'✔':'✖');
+  const how={t:'재료는 어디서 구해?',go:()=>({say:['🧵 실은 연날리기를 하다 보면 얻을 수 있어.','🪵 나무는 풍등 날리기를 하다 보면 생겨.','🪡 바늘은 상점가 돼지 사장님께 빌려 달라고 해 봐!'],ch:[bye('알았어!')]})};
+  let start;
+  if(st===2)start={say:['어망 덕분에 오늘도 물고기가 한가득이야!','바늘은 돼지 사장님께 잘 돌려드렸어. 정말 고마워~'],ch:[bye('다행이다!')]};
+  else if(st===1&&all)start={say:['우와! 실이랑 나무, 바늘까지 다 구해 왔구나!'],ch:[{t:'🎁 재료 건네주기',go:()=>{['snk_thread','snk_wood','snk_needle'].forEach(k=>delete inv[k]);LS('sv_inv',inv);LS('sv_snk',2);give({c:300,f:3},['🪙 엽전 300냥','❄ 눈송이 3개']);return {say:['슥슥... 엮고 꿰매고... 완성!','이제 물고기를 잔뜩 잡을 수 있겠어!','바늘은 내가 돼지 사장님께 돌려드릴게. 고마워!'],ch:[bye('잘 잡아!')]}}}]};
+  else if(st===1)start={say:['어망 재료는 잘 모이고 있어?',list()],ch:[how,bye('더 구해 올게!')]};
+  else start={say:['하아... 오늘도 한 마리도 못 잡았어...','낚시로는 영 잡히질 않아. 어망이 있으면 훨씬 잘 잡을 텐데...','혹시 어망 재료 좀 구해 줄 수 있어?'],ch:[{t:'내가 구해 올게!',go:()=>{LS('sv_snk',1);tq('심부름 수락: 뱀의 어망 재료 구하기');return {say:['정말?! 고마워!!','실, 나무, 바늘이 하나씩 필요해.','🧵 실은 연날리기, 🪵 나무는 풍등 날리기에서 얻을 수 있고,','🪡 바늘은 돼지 사장님께 빌려 달라고 해 봐!'],ch:[bye('다녀올게!')]}}},{t:'다음에 도와줄게',go:()=>({say:'그래... 알았어. 난 계속 낚시나 해야겠다...',ch:[bye('힘내!')]})}]};
+  npcTalk({name:'뱀',port:'snake',start})};
 
  // ---------- NPC 트리거 / 느낌표 ----------
  const SH=()=>{const q=window.__shp;return q&&performance.now()-q.t<600?q:null};
@@ -804,7 +825,7 @@ window.tigerUI=function(){
   if(q&&(!k.a||(k.m&&k.p&&!k.d)))a.push({x:q.x,y:q.y-46});
   if(lv===0||lv===2||lv===4||lv===6)a.push({x:1346,y:820-46});
   if(GIFT[lv]&&has(GIFT[lv]))a.push({x:1140,y:460-52});
-  if(!L('sv_snk'))a.push({x:80,y:816-46});
+  if(!L('sv_snk')||(L('sv_snk')===1&&has('snk_thread')&&has('snk_wood')&&has('snk_needle')))a.push({x:80,y:816-46});
   return a};
 })();
 
@@ -832,7 +853,7 @@ window.tigerUI=function(){
    else{const f=document.createElement('iframe');f.src=src;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';f.allow='autoplay';box.appendChild(f);
     onMsg=e=>{const d=e.data;if(!d||d.sv!==1)return;if(d.type==='reward'){if(d.coins)API.addCoins(d.coins|0);if(d.pouch)API.addPouch(d.pouch|0);if(d.lines)API.reward(d.lines)}else if(d.type==='exit')close()};window.addEventListener('message',onMsg)}}
  };
- function close(){if(onMsg){window.removeEventListener('message',onMsg);onMsg=null}if(typeof cur==='function'){try{cur()}catch(e){}}cur=null;if(ov){ov.remove();ov=null}window.__talk=false}
+ function close(){if(window.__pendDrop){const d=window.__pendDrop;window.__pendDrop=null;setTimeout(()=>window.__snkRoll&&window.__snkRoll(d),300)}if(onMsg){window.removeEventListener('message',onMsg);onMsg=null}if(typeof cur==='function'){try{cur()}catch(e){}}cur=null;if(ov){ov.remove();ov=null}window.__talk=false}
  window.SnowVillage=API;window.MINIGAMES=window.MINIGAMES||{};
  const prev=window.startGame;
  window.startGame=function(id){const g=window.MINIGAMES[id];if(g){API.open(id,g);return}if(typeof prev==='function')return prev(id);API.toast('게임 준비 중이에요. 곧 열려요!')};
