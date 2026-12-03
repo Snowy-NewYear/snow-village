@@ -100,8 +100,8 @@ CHI.sp_pig=(function(){const im=new Image();im.src="data:image/png;base64,iVBORw
 window.__bust=function(c,im,fx,filt){if(!c||!im||!im.complete||!im.naturalWidth)return;const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.imageSmoothingEnabled=false;q.clearRect(0,0,c.width,c.height);const h=Math.min(im.naturalHeight,34),o=document.createElement('canvas');o.width=32;o.height=h;const og=o.getContext('2d');og.drawImage(im,fx||0,0,32,h,0,0,32,h);const d=og.getImageData(0,0,32,h).data;let x0=32,x1=-1,y0=h,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<32;x++)if(d[(y*32+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return;let R=Math.max(x1-x0+5,Math.round((y1-y0+1)*1.0));if(R%2)R++;const cx=(x0+x1+1)/2,sx=Math.round(cx-R/2),sy=y0-1;if(filt)q.filter=filt;q.drawImage(o,sx,sy,R,R,0,0,c.width,c.height);q.filter='none'};
 window.__CHI=CHI;(function(){const V={v_dog:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAACpUlEQVR4Xu2WQWtTQRDHJyXQm2BQD1JEiBUJHkSkVEGPvVj0IqWnfoAiKpT6ISI5KJKroJ7Egxbx0KOClCJSKJTSEigqPVSJIB5aKD75T968zm53325eqlTID5a8vDc7M/vf3dkl6tOnz//KrUtXErRe8x8o4gCBl7Z+ElqvSXSdgAQHF2ojPSfRdQICB19ZLCKgQSnWgy015GcVThwxXLz8+CHaJ4gy1rKHQELdJFF4CnycrPwO5WhQdlnbcsPp0lac33pjimiGeHtuts3xuZQxLGRvf94tEx07R/jFXG8O1Dh6pVLhxYdf2QX2+/PXm2z/dvUX99d+XLUjWwMyz3Debrf/6u+p8m6mRjYFkPn5k2lD52+tNXrQXKD6M/N9LPdnnlK9Men0KXACd8ZGE567f8Dx6lma7YwneTS/UCr5gmej7zGxjgr7Byf+D3wbdsvhTOCg5AeQH9Pg43Aq4OLqzcfcQsTaGduwCIPDE0a3nfUXRdy4z4I8JPBI7ZphtrjyLv0fVknDawCLzsdg6zS3969vqyCU+wxb6Sf4YpRRjVCV0urEcPltTLETgZ+HzTQvnzEvI4ZtCvrJTrBjIDaXYklCu+9kvEZDNMavd6obROsb2RTcvTFOD+fe8Df9zGuhSlnyX2meqLU3MCGN6b8RoUTDeHZ6lPughmtCi1Akh5pqkPsIXsnsRGIJBRaCCQiSSCwicQjnlczGPjFt+QWpBan8fNxqX3oQsQlyp+3lJjc8J9vfc5vYf3l1j5+1grqvfMtVQI8cB4qs+jxgg12BrScXD9j7+ganYE9u/4nmAv2GUDea48Znu2QHF6FIJbea5OjFXAVKPz7xd30Eu25E+J4VojxgpOcSAXznuwTSZdcOLneNYCFy7QT9Lm+FAztxX98/Dk+sPhbXQSkAAAAASUVORK5CYII=',v_pig:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAACJElEQVR4Xu2XMUhDMRBAo7g4ioO4uDm4ddS5IIJLF8FFcPmT8Lv8QaSjiINLPzg5KLgIKnRQkKKzjqKD4Cg6OIibHSuX/qSX5JL73xYR/A8+pOnl7pK73P0vRElJScl/Z8Q+gHhxvovn0vadI1METt8YVgbCzb0DU38SSYeKOqIMU/qwLsMBzc19b1it9BUkkbEwhLMRpM9mNKhJLRwERgd9AtWK0AtBAfwWwoknCzae6bAxHJCxSaJeHign0MLm4Zlr8+PTmasnkQ4h3gDM27nkhAAEDAUYMGY/HNkGKOMAecXsqwM42cygN4GgbhJZB+RRE0c7CJ2Xd7GZNvgQSIZsPISRA2QhGhLjM1NiN952whuuA78AXQcQc7U10o2n1rExn1cuWAd8huP0RP6VxqtahDIYkrMdVuhb4It/3p3llbNvw9/PAR9UofkJ/iTMGokdOzDcXN8ibdWPdtyKGWjFgBECiI8EdzFPO71sXWkn8Ngghx7tANRpKJXgRGd2uq/H00aXa0taBo8N0FrQSZVj7zshVC0MVDKFL/64YenTzIDNyatsvWN6Xzjtjmg7xKEMKqhOCHgdsKFadAifQRu2FANOkZqcoG1nXbR3/I3cL7FBwHj34VE+cvz2GnyU/NfFtRyHtTMUNa6cK+IEG4Ln8zbnJ0nedWwSOl84vvgrsjxQV5VLRvYEQAE4gXe0f3tK7npjYcWY54wPdA1t5dxHqI9vly5xIuvb9ZsAAAAASUVORK5CYII=',v_mouse:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAACxElEQVR4Xu1XQWtTQRDexvbiVakeJcjjtaXiQRQ1BVG8SC/5Ax4892YlxB9gEe3Ns39AsBRKwYMgqAc9iVL7DJKKJy167UHRyDcvk87M25fdkIQi9INHsnm78307OzM7ce4QhzhgTAzCn1bPdmLmZ+130XYnYwxKJNVUjVvtbFATCpWhVo8AA3tg2B1bFARcPu0/59ef488ViLWjggWLNt6+9Dp28fyC+/k3zufHKs493lgrTN760HKrzYbaTE8Ak+/u/nBJtq0DLZ1x09PH3cVzC1EK1jdzcp8dK4IESPI7S01aPJvqaGd8zIaL+gePVpSISd/OEWijDjbySDXNvTI/426v3Heu2ej00tC6a5yQXIUsWF+6qbhry3fV2BekiBvGrcW6mv/q4b2+eymtA0xsCSWZDzb6a11BZUK8AkDOxCHCECAIkV9bbnhFFEoxk4N4WHLG3HxCQWePE6igwqHIrP0+0lswKuIygIsLEnkAIvCDFDEuSHJwFEqxr4SOCr5SfODX8f8joH71Oj0hxM5j0F3Ag3GeP8DpiDuAOSkNudmwZXQcQLZx5oFX9QPSA/LCQD8gkVRP5MPNF/nnjSv00Wp/1/NEX8E2bCaoIMRLwN6Mctwjd8593d6hhyHf9bMhUagDKJn1qT8F72MHkqAf4Anf9W6LEKCOQBqVtxcWIoCsgLlTZ2jJ1pf3Sg8EwJtyI/Ye4Lib4CywXa/taqmD6eLaBR0TjOdv9ntJDjZGmf3ov1BlbXYZYtv4qD8mIFcZwllgwFlAwdxsdKQIuYFYcQQs/JTt0IPvnV97fR+e//TJM/rONuS6aG8OSs4kVoQVzpuBuOAR+NIpBliXTDm32u03arOXiNCW+2AQsrt44cmj+52TD9/28hpSVtbZDt4jFoIewCR5ZiAIGeeK6tsx1Y1uxQWCHmDYwAnVDSvcgtf/A0Wv+u4AaNVlAAAAAElFTkSuQmCC',v_cow:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAACvklEQVR4Xu1WPWgUQRQejxQWFhZaCEElWNylCmpAiIVVuOKCtWDlReQEPRBEEEVFBSEinAEPMYeNIIKNJKCksjBBLMRCvCiKCgcBtYggohaufC/3Ju923/ycWu4Hw+7Ovpnvm5n3M8bkyJEjR45IHB/fk6CFzGPt+gIm/f56hppPRKydRKEvJcaYK9OTRJQehz786xcDMQOuzz9dZ46ZpH5ir9d8+f0S/W9ce7I6JgJRRkDM+Uv8NwGS+FthE3G0Hs6ucf36mllnfaJs+0JCvEcAcibtgUIq0Zh9RJ+fOx1japOJT4TTCV3krQd3Ik52FZsHB82Z5oz3+MgHtPPVVt4PuQR24lItGyHYmQFtpRt+f6EmRfwtOcDkfDQWE+XE+kDrcM32V281SQBj8U3HlEr76LPdfuw8ArbR7Ih8bmFtbGWM3gvYBpCBVAPI5YSSRCIt0GVHqIxRpIDb5oG0H2D7Qa6tGJPL/vQ3g/s1H3BGBoQcKleS4tAIteTnCrXRoWFqeJf/Yu0+vXup1hE1DNnhXOfN/SG/8PkLw1uM/vW8XeMlnJkQ6uUEz9qLNI7T7PiO9fSO5/zbH7af7RihXXCn4rkF05663LPNdsvv3sgETOnAUSsQgmzkcOiNbMuMoTBUe0W8QgQgye9dvZ0Zdn7XKPWp5EjLLz6qVGo5RiQ0jpy1McvAll+onjQbt29RJ1v5sGzOtaZ6M153MfWbF9XQUwUAnBdQTBgoLrLUakDGoyrYBadhV9wHLyQyQUkxPsjCE7oPBAVIxN6KQqQSUQLIJ7qXDB+q+w/a36gvMUKCt2JJHjp/ZFCuoqglsTvmBCbgWiDfuc/15Hriyv8SwWt589Rpt0IPdhe3mvvT2YSVRtAHeBtjfECCjyvkB0EBnBOKwzvt/EuvnqtrT9uEyIEoASxCsqYnTztcDDnwB1OJvowtOcMgAAAAAElFTkSuQmCC',v_tiger:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAADHUlEQVR4Xs1XPWhTURQ+FgeHjk0ddEmWWqcugUziIF0sjsVBURwzJNVFkShSMygdTDpkkpISp04iKkU6iFNQEKdEl7pU0P6IY+nQJ+e8nPvOu+/ed+9LI/WDSx/353zn57s3pwDHjBNZ+K+VZgLf/S+6XzLZdgLJg4M/3iOLs05kJWdHR+LEsOQjceKo5P+FE8dahpGQM7KWw5d8zHkFAIj8SXvFZyvhx+am914vBxBnCgVl1EQg5+ReF7wd+Fc4qRuuzJZiz+3yu+6RnlSXvZhx3Nx8MKF82vm2DXeeH0Dnw/uhEnD9wkXoLJ2N2auvjcWCUhlQ5HtldSA31QKArUyiMmJgMzcBUJt/BAClgDObKEEMe2XoLLWgWomcai7Pqi2N++v0vXB7Us1VH++qb4peBGRCqgPV1iKdYVIkxCEJJRrPtiE/HjkUOrMIzfJDawljDmDNw7QDHVbR7ny2GkgD6gltYiBKW1GCCOoaYk1QIHSAyZFYkHPkGKkOntOzk5uahNr8IdlE21YRIkJhxK+hDlv6bfMSOjkiccfpNqDQhky7DaboEUYRsroRKrJiO7T96Wa6HrR9pnJJWG9BIqUuYoa2L003iRLoL+Go4RQhQqZMZmH6xhat91ejp9UGfW9aGZQIjdEP6jl9/pIiRuNpTsh1+u5txHSjZ8GsARbSAJKQv3+9KcUScPpyF/BcfzUSqTrnI2DMQLC/Gx8v3wY0tPlzhRma+3mvToPXeV7tt5yXP9H2hmT9YxSh/EYd9DaoLL+/9mj0r1bCMmG6GSnnrUhkwRIBRij3GrOHWTOc1xsU40uIHjZfvR7pLaxemSN7eodlbbekp09XGkM5c/fWgjqnEzOsDkjoafOFjVQivSMSkL2ifk0VBs8w33VbENIxZ1suHyjqcLQ3IoZim/ZwD8CZw7/58UPg4XcNARLkPsLEPSYnbHCXQEUcqtgbxTbkigCwNkcpTz71YWfsFCGnizWwn6+l+nDqe53WuTvmenMZEPgjh+u45swAe8+sSCBbb5NQUYTcbsoA+FdRrjszwHD9i2VaT7u+nJm/VauyK4IKcwsAAAAASUVORK5CYII=',v_horse:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAADLElEQVR4Xu2XMWiTQRTHT1GokSKB1iTQQUqLIFqxFqmQQYtEFC0dHBw6lE6lQyqlFMyg2MGChKoZShfFqThEKBEUIhSHDLVqhiqiVMQh2LTVBg1oQDDyv6/v63333ffdpQ4u+UFI8t3de/977+7lhbE6derU+c/s0PmPx7qrNCeVXdDOB7Ws2eUnAIYSw6fEKVWdiFrX7PQSIBoKNXTxaRAj7k5mO2s8BRDknN5NqGWNbwr8omMixISaBNycfs5tdrQE+XskbL2vFEts/fsvtlKu8Dl3R62UmaBNATEyleSOz3a1OhzDOWjet4ePRxob+FxTtBFYrbxy2SKnfqjWqVBGAKd5cqJfuYCcI+SmDPYe8rw9rgiQ83Kx4LIvOkW+KfQExu+9xJ4CLDDfydJzM3wolzrBBnv5R1cdUaZA5VwqSCx0PsEtjlyI2QKevA/wz5f6htiVnjxLz1lD0fgiS48fUAbMUVoVVcwTEkC0t/XZu5W5sxkNiLifeeco6Ua34OJohr90YOdAnk+pUGEkwAQKuwqcAS9sAbWEXwV2iVyroOfhlv2uG6GtA+DxlHWETVHNt9KTd5lQCgiVtk7savCzY1FzdIB///Pji+P5h/w0O9g5bB84hJ12DueByE+lfoeAYmGNHd3rzBfEQAQ59oNEANH55LEN9qLjDAstVViRrTlM2AI2G40qCoYoQnb+NJniBs6NxR2G6DlEEOu5ByxU2uBfs9kca2hcdF1DV4tFDQfKJ3Hk8rjvzr148/CWPVQ5mWCzV/tdbZ3rDAgt19ZvfmaAXU9OuPzcGLvGn/mNEU3lnLKnNGoygV8rpkLsHRdef6x2H29T+jK6hnKN8DqQyDnAYRZ/eJB/L7SV0NQ5IGFywYnFotsXIEItmR/yHGwAEfBKoW8ExN3D8O1ZK8R+YA7mUhQAIoB2DfZkIdoU/CtNp4fYt0fWbYEIEkJ2tYcw88xZik2hdV+XZ9gKmtVw0G7nSARuivYaUsioI9rd2uOr4feneT4ungVq40WWCiV+VbUCAEQcbt/6gXq7rI6KPIdqAdajXUfrDug/hLEAEiHuQP6TKh8u0/G/xvF1FrLsEnIAAAAASUVORK5CYII=',v_dragon:'iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAACwElEQVR4Xu2WP2hUQRDG50LAKggShIDgn0YTSCMWFmmUcOBhcQQRIgiSxkJIgpxNBAvBazwkSRUhhIigIBKukAgptPCKgFYqObVQkWAgnqJgY/Xk28uss/t29+2TQxDuBy933M7O9+3M7uYRdenSpcv/wmTxeIIny29sXC6QNNm8q56Qidg4SY/PSadWkpWn12UAk+aWLrWHJiiz7KFFyDzza+sFO9ZpQKITENG3rS09ZLeCkyNmz8CAMS9EyhGTHKklVBwmWnvlnp9zrPCm4tTyGpAoM5JIcZ+oJFwBF5HiNj4zzlOQWjHzl+KY58upK7DRP50MnjvVsZ6HTDdbmzTUmlXa6g/E8TnYv8+oHAIZeywkAORcOzePwUSBxV0GQP3BhPo8fPK6YU4ZsloiRd8+uabjy2eXvAsLGmDxanlEJZipN/4kXXyealcwnk0Uh6l577HO04syyCoYpfWAajQdY/hdrjyFVTFoq1PAGyKrrwxE0AL7ySuOfOlNaLnkskrsnip25jnjrXalNiG34V8fQ7Te/GeU595/cdpscXU/0bFH5m+hi2uHHl59ah8wEUnAszvz0eJS07gJfbvexcLRdZpbWVZDU2MX1PfmgYXoFMZNKHEeyQ4ij726CWNzx7yQSlxvPwB5hq48VN83bp7JfiNi4RO1VSof2o7yW3+/l6hSUi2VRpBr9/n2tfzy9SclHnwlwwQIg9G+Bv38EqVPo33viGqr9PHzD5qkceNd8Gvru3oYbwuk+NNKScXzpssCmxLAPEx8uDWuKyFbieoEKwAgzlWYGivRjdszQf2rF6s6HnMPXr6v4+WiuDqZBhj0v7yyrI+cCz6ORNvtfRBBsAXsHiVkYirAcOXsSgJuTfAYcr/YyPTIr4g1tXFVAKIMLyrqHpAbB2ayjMw2djmNykry8YwyIMl7IUlcl9NvVHCdyEoDeF8AAAAASUVORK5CYII='};for(const k in V){const i=new Image();i.src='data:image/png;base64,'+V[k];CHI[k]=i}})();
 const SHOPD={
- '간식':{av:'v_cow',line:'따끈한 군고구마 있어요~',items:['gogu','hotteok','gotgam','gunbam']},
- '연가게':{av:'v_dog',line:'튼튼한 연 사세요~ 높이 날아요!',items:['kite','gaori','rainbow','spool']},
+ '간식':{av:'kv_cow',line:'따끈한 군고구마 있어요~',items:['gogu','hotteok','gotgam','gunbam']},
+ '연가게':{av:'kv_dog',line:'튼튼한 연 사세요~ 높이 날아요!',items:['kite','gaori','rainbow','spool']},
  '돼지':{av:'v_pig',line:'설빔 맞춤! 곱게 차려입고 가세요~',items:['jeogori','pants','durumagi','chima']},
  '쥐':{av:'v_mouse',line:'머리, 얼굴, 귀, 팔까지 반짝반짝 장신구!',items:['hat','gat','glasses','earmuff','earring','tosi','band']},
  '소':{av:'v_cow',line:'눈길엔 역시 튼튼한 신발이지!',items:['shoes','jipsin','beoseon','gajuk']},
@@ -122,7 +122,9 @@ invItems=function(){const a=[];if(flakes>0)a.push({id:'flake',cat:'deco',name:'�
  const c0=LS('sv_coin'),p0=LS('sv_pouch');pouch=0;if(c0==null&&!LS('sv_gift')){LS('sv_gift',1);o(100);LS('sv_coin',100)}else o(c0||0);if(p0>0){o(coins+p0*100);LS('sv_coin',coins);LS('sv_pouch',0)}hudUp()}
 // ---- 공통 창
 function ppOpen(title,html,onClose){if(SnowHelp.isOpen||SnowInventory.isOpen)return null;SnowHelp.open({map:html,title,sound:!MUTE,music:BGMON,onSound(on){MUTE=!on},onMusic(on){BGMON=on;if(on)bgmGo();else BGM.pause()},onClose});return $('.sh-guide')}
-function drawAv(cv,key){const im=CHI[key];if(!cv||!im||!im.complete)return;window.__bust(cv,im,0)}
+/* 가게 초상화도 월드맵에 그려진 그림 그대로 */
+const AVW={kv_cow:['kite','v_cow'],kv_dog:['kite','v_dog'],v_pig:['market','v_pig'],v_mouse:['market','v_mouse'],v_cow:['market','v_cow'],v_tiger:['market','v_tiger'],v_horse:['market','v_horse'],sp_dragon:['market','v_dragon']};
+function drawAv(cv,key){const w=AVW[key],Z=w&&window.__ZL&&window.__ZL[w[0]],zi=Z&&Z.L[w[1]];let im=zi&&zi.complete&&zi.naturalWidth?zi:CHI[key.replace(/^kv_/,'v_')];if(!cv||!im||!im.complete)return;window.__bust(cv,im,0)}
 const wal=()=>`<div class="pp-wal"><span><i style="background:#f2c14e;border-radius:50%;border:2px solid #a8741a"></i>엽전 <b>${coins.toLocaleString('ko-KR')}</b></span><span><i style="background:#9fd4f2;border-radius:30%"></i>눈송이 <b>${flakes}</b></span></div>`;
 // ---- 포탈 팝업
 const PI={jeon:'jeon',kite:'kite',wish:'wish',pond:'sled',yut:'yut',lamp:'lantern',tteok:'soup'};
@@ -229,6 +231,17 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
  const root=document.createElement('div');root.id='npct';root.innerHTML='<div class="nw"><div class="nch"></div><div class="nb"><div class="nn"></div><div class="nt"></div><div class="np"><canvas width="100" height="100"></canvas></div><div class="nv">▼</div></div></div>';
  document.body.appendChild(root);
  const $n=s=>root.querySelector(s);
+ /* 초상화 = 월드맵에 실제로 그려지는 그림 그대로(구역마다 옷 입은 그림이 따로 있음) */
+ const ZI=(z,k)=>{const Z=window.__ZL&&window.__ZL[z];return Z&&Z.L[k]};
+ const ZC=(z,k)=>{const Z=window.__ZL&&window.__ZL[z];return Z&&Z.CH[k]&&Z.CH[k].i};
+ const ok=im=>im&&im.complete&&im.naturalWidth;
+ /* 가판대 그림에 박힌 캐릭터만 오려냄: 테두리에서 이어진 어두운/색 배경을 지우고 가장 큰 덩어리만 남김 */
+ const CUT={};const cutOut=(im,sx,sy,w,h,key)=>{if(CUT[key])return CUT[key];if(!ok(im))return null;const c=document.createElement('canvas');c.width=w;c.height=h;const g2=c.getContext('2d');g2.drawImage(im,sx,sy,w,h,0,0,w,h);const D=g2.getImageData(0,0,w,h),d=D.data,lt=i=>d[i*4]>235&&d[i*4+1]>170,rm=new Uint8Array(w*h),st=[];
+  for(let x=0;x<w;x++){st.push(x,(h-1)*w+x)}for(let y=0;y<h;y++){st.push(y*w,y*w+w-1)}
+  while(st.length){const i=st.pop();if(rm[i]||lt(i))continue;rm[i]=1;const x=i%w,y=i/w|0;if(x>0)st.push(i-1);if(x<w-1)st.push(i+1);if(y>0)st.push(i-w);if(y<h-1)st.push(i+w)}
+  const lab=new Int32Array(w*h).fill(-1);let best=-1,bn=0;for(let s=0;s<w*h;s++){if(rm[s]||lab[s]>=0)continue;let n=0;const q=[s];lab[s]=s;while(q.length){const i=q.pop();n++;const x=i%w,y=i/w|0;for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1])if(j>=0&&!rm[j]&&lab[j]<0){lab[j]=s;q.push(j)}}if(n>bn){bn=n;best=s}}
+  for(let i=0;i<w*h;i++)if(lab[i]!==best)d[i*4+3]=0;g2.putImageData(D,0,0);c.complete=true;c.naturalWidth=w;c.naturalHeight=h;return CUT[key]=c};
+ const B=(c,im,old)=>window.__bust(c,ok(im)?im:old,0);
  const PORT={
   snow(c){const q=c.getContext('2d');q.imageSmoothingEnabled=false;const sp=PHL&&PHL.qsm;if(sp&&sp.complete&&sp.naturalWidth){q.drawImage(sp,0,0,58,62,1,0,46,49);return}const f=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
    f(13,35,22,13,'#dfeaf5');f(11,37,26,9,'#dfeaf5');f(13,37,22,9,'#fff');
@@ -237,16 +250,18 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
    f(22,24,7,3,'#f08a2c');f(22,24,5,2,'#ffb15a');f(20,31,8,2,'#2b2433');f(18,30,2,2,'#2b2433');f(28,30,2,2,'#2b2433');
    f(15,5,18,4,'#d9453f');f(17,2,14,4,'#d9453f');f(15,8,18,2,'#a82f2b')},
   gp(c){window.__bust(c,CHI.tg,0)},
-  sheep(c){window.__bust(c,CHI.sp_sheep,0)},
-  mouse(c){window.__bust(c,CHI.v_mouse,0)},
-  pig(c){window.__bust(c,CHI.v_pig,0)},
-  cow(c){window.__bust(c,CHI.v_cow,0)},
-  horse(c){window.__bust(c,CHI.v_horse,0)},
-  dog(c){window.__bust(c,CHI.v_dog,0)},
-  snake(c){window.__bust(c,CHI.sp_snake,0)},
-  rabbitb(c){window.__bust(c,CHI.sp_rabbit,0,'sepia(1) saturate(2.4) hue-rotate(-20deg) brightness(.82)')},
-  tiger(c){window.__bust(c,CHI.sp_tiger,0)},
-  tigerc(c){window.__bust(c,CHI.v_tiger,0)},
+  sheep(c){B(c,ZC('kite','sheep'),CHI.sp_sheep)},
+  sheepb(c){B(c,cutOut(ZI('kite','board'),27,15,31,28,'sheepb'),CHI.sp_sheep)},
+  mouse(c){B(c,ZI('market','v_mouse'),CHI.v_mouse)},
+  pig(c){B(c,ZI('market','v_pig'),CHI.v_pig)},
+  cow(c){B(c,ZI('market','v_cow'),CHI.v_cow)},
+  kcow(c){B(c,ZI('kite','v_cow'),CHI.v_cow)},
+  horse(c){B(c,ZI('market','v_horse'),CHI.v_horse)},
+  dog(c){B(c,ZI('kite','v_dog'),CHI.v_dog)},
+  snake(c){B(c,ZC('pond','snake'),CHI.sp_snake)},
+  rabbitb(c){const im=ZC('tteok','rabB');if(ok(im))window.__bust(c,im,0);else window.__bust(c,CHI.sp_rabbit,0,'sepia(1) saturate(2.4) hue-rotate(-20deg) brightness(.82)')},
+  tiger(c){B(c,ZI('jeon','v_tiger'),CHI.sp_tiger)},
+  tigerc(c){B(c,ZI('market','v_tiger'),CHI.v_tiger)},
   monkey(c){const q=c.getContext('2d');q.imageSmoothingEnabled=false;const im=CHI.v_monkey;if(im&&im.complete&&!LS('sv_mk')){const off=document.createElement('canvas');off.width=64;off.height=48;const og=off.getContext('2d');og.imageSmoothingEnabled=false;const g0=g;g=og;window.__mkp=true;try{monkeyDraw(32,42,0)}finally{g=g0;window.__mkp=false}q.drawImage(off,6,2,52,44,0,3,48,41);return}if(im&&im.complete){q.drawImage(im,0,10,32,24,0,7,48,36);if(LS('sv_mk')){q.fillStyle='#4a2430';[[13,29],[14,30],[15,30],[16,30],[17,30],[18,29]].forEach(p=>q.fillRect(p[0]*1.5,(p[1]-10)*1.5+7,2,2))}}}
  };
  let st=null,tm=0;
@@ -268,7 +283,7 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
  $n('.nb').addEventListener('click',adv);
  addEventListener('keydown',e=>{if(!st)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();adv()}else if(e.code==='Escape'&&!window.__tour){finish()}});
  window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
-  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
+  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
   root.classList.add('on');setNode(n0);return true};
  window.npcTalkClose=finish;
 })();
@@ -653,7 +668,7 @@ window.tigerUI=function(){
   if(has){const c=document.getElementById('kvc'),g2=c.getContext('2d');px.forEach((v,i)=>{if(v>=0){g2.fillStyle=PAL[v]||'#000';g2.fillRect((i%16)*10,Math.floor(i/16)*10,10,10)}})}
   document.getElementById('kvno').onclick=()=>SnowHelp.close();document.getElementById('kvmk').onclick=()=>{SnowHelp.close();setTimeout(window.kiteDesigner,120)}};
  window.kiteShopUI=function(){const q=KQ();
-  npcTalk({name:'양 사장님',port:'sheep',start:{say:q.a&&!q.d?['어머, 우리 아이가 부탁했나 보구나? 고마워요~','어서 와요! 연을 구경하거나 직접 만들어 볼래요?']:'어서 와요~ 연 만들기 공방이에요! 어떤 걸 해 볼래요?',ch:[{t:'🪁 만들어진 연 보기',go:()=>{setTimeout(viewKites,120);return null}},{t:'✏️ 연 만들기',go:()=>{setTimeout(window.kiteDesigner,120);return null}}]}})};
+  npcTalk({name:'양 사장님',port:'sheepb',start:{say:q.a&&!q.d?['어머, 우리 아이가 부탁했나 보구나? 고마워요~','어서 와요! 연을 구경하거나 직접 만들어 볼래요?']:'어서 와요~ 연 만들기 공방이에요! 어떤 걸 해 볼래요?',ch:[{t:'🪁 만들어진 연 보기',go:()=>{setTimeout(viewKites,120);return null}},{t:'✏️ 연 만들기',go:()=>{setTimeout(window.kiteDesigner,120);return null}}]}})};
 
  // ---------- 2. 갈색 토끼 러브라인 ----------
  const LV=()=>L('sv_lv')||0;const lvSet=n=>LS('sv_lv',n);
@@ -673,7 +688,7 @@ window.tigerUI=function(){
    return {say:['덕분에 쥐랑 친해졌어! 요즘 같이 지내는 시간이 너무 행복해.','이제 모자는 그만 사려고... 집에 너무 많아서 ㅎㅎ'],ch:[bye('행복해야 해!')]}};
   npcTalk({name:'갈색 토끼',port:'rabbitb',start:()=>root()})};
  const mouseGift=(id,n)=>{lose(id);const pay={c:50};return n};
- const SHP={'돼지':['돼지 사장님','pig','어서 와요~ 설빔 맞춤 가게예요! 곱게 차려입고 가세요~'],'소':['소 사장님','cow','어서 와~ 눈길엔 역시 튼튼한 신발이지!'],'호랑이':['호랑이 사장님','tigerc','어흥~ 어서 와! 따끈한 전 먹고 가!'],'말':['말 사장님','horse','어서 오렴. 눈송이로 이름표와 훈장, 메달을 바꿔 주마.'],'간식':['소 사장님','cow','따끈한 군고구마 있어요~ 한 입 먹고 가요!'],'연가게':['강아지 사장님','dog','튼튼한 연 사세요~ 높이 날아요!']};
+ const SHP={'돼지':['돼지 사장님','pig','어서 와요~ 설빔 맞춤 가게예요! 곱게 차려입고 가세요~'],'소':['소 사장님','cow','어서 와~ 눈길엔 역시 튼튼한 신발이지!'],'호랑이':['호랑이 사장님','tigerc','어흥~ 어서 와! 따끈한 전 먹고 가!'],'말':['말 사장님','horse','어서 오렴. 눈송이로 이름표와 훈장, 메달을 바꿔 주마.'],'간식':['소 사장님','kcow','따끈한 군고구마 있어요~ 한 입 먹고 가요!'],'연가게':['강아지 사장님','dog','튼튼한 연 사세요~ 높이 날아요!']};
  window.shopTalk=function(a){const o=SHP[a];if(!o)return window.shopUI(a);npcTalk({name:o[0],port:o[1],start:()=>({say:[o[2]],ch:[{t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI(a),120);return null}},bye('나가기')]})})};
  window.mouseUI=function(){
   const lv=LV(),g=GIFT[lv];
