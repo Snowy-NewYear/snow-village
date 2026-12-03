@@ -21,6 +21,9 @@ def _src():
         'fly': f'{R}/lantern/o_flyA.png', 'kA': f'{R}/kite/o_kA.png', 'kB': f'{R}/kite/o_kB.png', 'kC': f'{R}/kite/o_kC.png',
         'chim': f'{R}/tteok/o_chimney.png', 'hay': f'{R}/tteok/o_hay3.png', 'jar': f'{R}/tteok/o_jar3.png',
         'kmonkey': f'{H}/dressed/k_monkey.png', 'snowman': None,
+        'pine3': f'{R}/market/o_pine3.png', 'pine5': f'{R}/market/o_pine5.png', 'plumA': f'{R}/market/o_plumA.png',
+        'camS': f'{R}/market/o_camellia.png', 'vd_dog': f'{H}/dressed/vd_dog.png',
+        **{'bw_' + n: f'{H}/dressed/bw_{n}.png' for n in ('monkey', 'horse', 'tiger', 'cow', 'dog', 'dog_t')},
     })
     return {k: v for k, v in S.items() if v and os.path.exists(v)}
 

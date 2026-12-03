@@ -64,11 +64,25 @@ function logoSize(){const s=Math.max(2,Math.floor(Math.min(innerWidth*.86,560,in
 const IMG=new Image();const MAP=window.__INTRO_MAP||{};let imgOk=false;
 window.__svIntroImg=IMG;IMG.onload=()=>{imgOk=true;thumbs()};IMG.src=window.__INTRO_IMG||'';
 const spr=(c,k,x,y,flip)=>{const m=MAP[k];if(!m||!imgOk)return;x=Math.round(x);y=Math.round(y);if(flip){c.save();c.translate(x+m[2],y);c.scale(-1,1);c.drawImage(IMG,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);c.restore()}else c.drawImage(IMG,m[0],m[1],m[2],m[3],x,y,m[2],m[3])};
+const fr=(c,k,sx,sy,w,h,x,y)=>{const m=MAP[k];if(!m||!imgOk)return;c.drawImage(IMG,m[0]+sx,m[1]+sy,w,h,Math.round(x),Math.round(y),w,h)};
+// 저잣거리 가마 (월드의 kamaDraw 그대로)
+function kama(cx,Y,b){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)},O='#4a2418',RF='#2e7d6b',RD='#1f5a4c',GL='#e8b84a',GD='#b8862a',BD='#b83d2c',BL='#8f2c20',WP='#f6e8c8',PL='#6a3a24',top=Y-46+b,H=28;
+ R(cx-40,Y-1,80,2,'rgba(120,100,150,.3)');
+ R(cx-H+8,top,2*H-16,3,O);R(cx-H+3,top+1,2*H-6,8,O);R(cx-H+9,top+2,2*H-18,3,RF);R(cx-H+4,top+5,2*H-8,4,RF);R(cx-H+4,top+8,2*H-8,1,RD);
+ R(cx-H-2,top+9,2*H+4,6,O);R(cx-H-1,top+9,2*H+2,4,RF);R(cx-H-1,top+13,2*H+2,1,RD);R(cx-H-1,top+9,2*H+2,1,GL);
+ R(cx-5,top-4,10,4,O);R(cx-4,top-3,8,3,GL);R(cx-1,top-5,2,2,GD);
+ for(let i=-H;i<H;i+=3)R(cx+i,top+15,1,3+(i%2?1:0),'#f0b040');
+ R(cx-H,top+15,2*H,17,O);R(cx-H+1,top+15,2*H-2,16,BD);
+ for(let i=0;i<9;i++)R(cx-H+1+i*6,top+15,1,16,BL);
+ R(cx-H+1,top+28,2*H-2,3,GL);R(cx-H+1,top+30,2*H-2,1,GD);R(cx-H+1,top+19,2*H-2,1,GL);
+ R(cx-23,top+21,19,9,GL);R(cx-22,top+22,8,7,WP);R(cx-13,top+22,8,7,WP);R(cx+4,top+21,19,9,GL);R(cx+5,top+22,8,7,WP);R(cx+14,top+22,8,7,WP);
+ R(cx-22,top+25,8,1,GD);R(cx-13,top+25,8,1,GD);R(cx+5,top+25,8,1,GD);R(cx+14,top+25,8,1,GD);
+ R(cx-72,Y-14+b,144,2,PL);R(cx-72,Y-12+b,144,1,'#3a1c12');R(cx-34,Y-12+b,2,7,'#d84a3a');R(cx-34,Y-5+b,2,2,'#2e5fa0');R(cx+32,Y-12+b,2,7,'#d84a3a');R(cx+32,Y-5+b,2,2,'#2e5fa0')}
 const frm=(c,k,fx,fy,x,y,s=1)=>{const m=MAP[k];if(!m||!imgOk)return;c.drawImage(IMG,m[0]+fx*32,m[1]+fy*32,32,32,Math.round(x),Math.round(y),32*s,32*s)};
 const sz=k=>MAP[k]||[0,0,0,0];
 
 /* ---------- 타이틀 장면 (평화로운 눈꽃마을) ---------- */
-const sc=$('#svi-scene'),g=sc.getContext('2d');let W=480,H=360,GY=314,FY=338,FRONT=[],BG=null,STARS=[],SNOW=[],ITEMS=[],WALK=[],LAN=[],SMOKE=[],CLOUD=[];
+const sc=$('#svi-scene'),g=sc.getContext('2d');let W=480,H=360,GY=314,FY=338,FRONT=[],LANE2=[],BG=null,STARS=[],SNOW=[],ITEMS=[],WALK=[],LAN=[],SMOKE=[],CLOUD=[];
 function rnd(a){let s=a*9301+49297;return()=>((s=(s*9301+49297)%233280)/233280)}
 function layout(){
  const a=innerWidth/Math.max(1,innerHeight);if(a>=1){H=360;W=Math.round(Math.min(900,Math.max(480,H*a)))}else{W=340;H=Math.round(Math.min(640,W/a))}
@@ -95,9 +109,14 @@ function layout(){
  [-292,-176,-60,60,176,292].forEach(dx=>it('lamp',cx+dx,FY-11,{lamp:1}));
  ITEMS.sort((p,q)=>p.b-q.b);
  // 세로 화면: 앞마당(눈사람 대신 소나무·항아리·짚단, 쉬는 주민) 채우기
- FRONT=[];if(por){const fr=(k,x,bot,o={})=>{const s2=sz(k);FRONT.push(Object.assign({k,x:Math.round(x-s2[2]/2),y:Math.round(bot-s2[3]),b:bot},o))};
-  fr('jar',cx-112,H-30);fr('hay',cx+118,H-28);fr('pine',cx-178,H+18);fr('pine',cx+180,H+18,{f:1});
-  FRONT.push({a:'i_sheep',x:cx-44,y:H-26,d:0},{a:'i_cow',x:cx+40,y:H-22,d:0},{a:'i_mouse',x:cx+2,y:H-12,d:0})}
+ // 세로 화면: 맨 아래 나무 울타리 + 그 바로 위를 지나가는 주민들 (나무가 앞이라 살짝 가려짐)
+ FRONT=[];LANE2=[];if(por){const TALL=['pine2','cam','plum','pine3'],SHORT=['pine5','plumA','camS','pine'],R2=rnd(11);let x=-24,i=0;
+  // 큰 나무 / 작은 나무를 번갈아, 사이사이 조금씩 틈 (덕지덕지 X)
+  while(x<W+60){const tall=i%2===0,k=(tall?TALL:SHORT)[Math.floor(i/2)%4],s2=sz(k),top=tall?H-68-Math.floor(R2()*8):H-36-Math.floor(R2()*8);
+   FRONT.push({k,x:Math.round(x-s2[2]/2),y:top,b:top+s2[3],f:Math.floor(i/2)%2});x+=s2[2]*.5+18+Math.floor(R2()*14);i++}
+  FRONT.sort((p,q)=>(p.y<q.y?-1:1));
+  // 나무 바로 위 길: 저잣거리 가마 행렬(오른쪽으로) + 나그네(왼쪽으로)
+  LANE2=[{t:'kama',d:1,v:.28,x:60},{t:'nag',d:-1,v:.22,x:W*.8}]}
  SMOKE=[[cx+232+40,gy-2-112],[cx-410+44,gy-4-88],[cx+410-44,gy-4-88]].map(q=>({x:q[0],y:q[1],ps:[]}));
  WALK=[['dog',1,.32,0],['sheep',-1,.22,.3],['pig',1,.26,.62],['chicken',-1,.36,.85],['horse',1,.4,.15]].map(q=>({a:q[0],d:q[1],v:q[2],x:q[3]*(W+80)-40}));
  LAN=[];for(let i=0;i<6;i++)LAN.push({x:R()*W,y:gy*(.3+R()*.7),v:.06+R()*.06,p:R()*6.28});
@@ -121,7 +140,11 @@ function scene(T){
  const fy=FY;
  kids.forEach((q,i)=>{const b=Math.sin(T/430+i)>.4?-1:0;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(q[1]-8,fy-1,16,2);frm(g,q[0],0,0,q[1]-16,fy-30+b)});
  WALK.forEach((w,i)=>{w.x+=w.v*w.d;if(w.d>0&&w.x>W+40)w.x=-40;if(w.d<0&&w.x<-40)w.x=W+40;const y=fy+2+(i%2)*4;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(Math.round(w.x)-8,y-1,16,2);frm(g,'w_'+w.a,Math.floor(T/150+i)%4,w.d>0?2:1,w.x-16,y-30)});
- FRONT.forEach((o,i)=>{if(o.k){spr(g,o.k,o.x,o.y,o.f);return}const b=Math.sin(T/520+i*1.7)>.5?-1:0;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(o.x-8,o.y-1,16,2);frm(g,o.a,o.d,0,o.x-16,o.y-30+b)});
+ LANE2.forEach(w=>{w.x+=w.v*w.d;const span=w.t==='kama'?200:40;if(w.d>0&&w.x>W+span)w.x=-span-60;if(w.d<0&&w.x<-span)w.x=W+span+80;const Y=H-50;
+  if(w.t==='nag'){const f=Math.floor(T/210)%4;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(Math.round(w.x)-9,Y-1,18,2);fr(g,'vd_dog',f*48,(w.d>0?1:0)*56,48,56,w.x-24,Y-42+(f%2?-1:0));return}
+  const d=w.d,cx=w.x,f=Math.floor(T/190)%4,row=d>0?2:1,bob=f%2?-1:0,bear=(n,x,y)=>{g.fillStyle='rgba(120,100,150,.3)';g.fillRect(Math.round(x-8),y-1,16,2);fr(g,'bw_'+n,f*32,row*40,32,40,x-16,y-38+bob)};
+  bear('monkey',cx+d*140,Y);bear('horse',cx+d*64,Y-2);bear('tiger',cx-d*64,Y-2);kama(cx,Y,bob);bear('cow',cx+d*46,Y+1);bear('dog',cx-d*46,Y+1)});
+ FRONT.forEach(o=>spr(g,o.k,o.x,o.y,o.f));
  SNOW.forEach(s=>{s.y+=s.v;s.x+=Math.sin(T/1400+s.p)*.15;if(s.y>H){s.y=-2;s.x=Math.random()*W}g.fillStyle=s.s>1?'#ffffff':'rgba(255,255,255,.8)';g.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s)});
 }
 
@@ -171,7 +194,7 @@ function loop(T){raf=requestAnimationFrame(loop);
  else scene(T)}
 function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root.classList.toggle('lg',s==='logo');if(s!=='logo')root.classList.remove('tap');root.classList.toggle('ld',s==='load');
  $('#svi-login').classList.toggle('on',s==='login');$('#svi-char').classList.toggle('on',s==='char');
- if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);clearTimeout(go._t);go._t=setTimeout(()=>{if(state==='logo')afterLogo()},6500)}
+ if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);}
  if(s==='char')charUI();if(s==='load'){loadT0=performance.now();tipT=performance.now();tip()}}
 function afterLogo(){go('login');loginUI()}
 root.addEventListener('click',()=>{if(state==='logo'&&root.classList.contains('tap'))afterLogo()});

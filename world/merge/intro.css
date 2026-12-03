@@ -142,3 +142,4 @@
 @media (orientation:portrait){#svi-tap{bottom:19%}}
 .svi-card h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
 .svi-jobs button canvas.ji{width:24px;height:24px;image-rendering:pixelated;flex:none}
+@media (orientation:portrait){#svi-tap{bottom:16%}}
