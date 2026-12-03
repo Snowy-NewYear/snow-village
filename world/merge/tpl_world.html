@@ -271,7 +271,7 @@ const isCmp=()=>innerWidth>innerHeight&&innerHeight<=520;
 /* 확대/축소: 정수 배율(픽셀아트 선명도 유지) 단계 목록 ZL 중 하나를 고름. zU=사용자가 고른 배율(없으면 기본) */
 let ZL=[3],zU=null,zmode=isCmp();
 function zBtn(){const i=ZL.indexOf(Z),a=document.getElementById('mmp'),b=document.getElementById('mmm');if(a)a.classList.toggle('zmax',i>=ZL.length-1);if(b)b.classList.toggle('zmin',i<=0)}
-function rs(){const r=devicePixelRatio||1,cmp=isCmp();if(cmp!==zmode){zmode=cmp;zU=null}const web=innerWidth>=701||innerWidth>innerHeight,ch=innerHeight-(cmp?56:(web?88:66));cv.width=Math.round(innerWidth*r);cv.height=Math.round(ch*r);/* iOS는 100vh가 보이는 높이보다 커서 늘어나 보임 → 실제 크기로 고정 */cv.style.setProperty('width',innerWidth+'px','important');cv.style.setProperty('height',ch+'px','important');
+function rs(){if(document.body.classList.contains('kb'))return;const r=devicePixelRatio||1,cmp=isCmp();if(cmp!==zmode){zmode=cmp;zU=null}const web=innerWidth>=701||innerWidth>innerHeight,ch=innerHeight-(cmp?56:(web?88:66));cv.width=Math.round(innerWidth*r);cv.height=Math.round(ch*r);/* iOS는 100vh가 보이는 높이보다 커서 늘어나 보임 → 실제 크기로 고정 */cv.style.setProperty('width',innerWidth+'px','important');cv.style.setProperty('height',ch+'px','important');
  const bz=cmp?Math.max(1,Math.min(5,Math.floor(innerWidth/130),Math.floor(ch/120)))*Math.max(1,Math.round(r)):(innerWidth<700?Math.max(2,Math.floor(innerWidth*r/200)):Math.max(2,Math.floor(Math.min(innerWidth/130,5)))*Math.round(r));
  /* 기본 배율 D에서 축소 3단계(마지막=맵 전체 폭) · 확대 3단계. zU=단계 번호 */
  const base=bz+(cmp&&r>1?Math.round(r*4/3):0),lo=Math.max(cv.width/WW,cv.height/(WH+SKYX)),D=Math.max(lo,Math.round(base*.5)*(!cmp&&innerWidth<700&&innerHeight>innerWidth?1.54:1)),hi=Math.max(D*1.5,base*1.6+r),q=v=>Math.round(v*8)/8;
@@ -321,6 +321,13 @@ const chIn=document.getElementById('chIn'),CHL=[];let PB=null;
 function sendChat(){const v=chIn.value.trim();if(v){CHL.push({n:NICK,t:v,at:performance.now()});if(CHL.length>30)CHL.shift();PB={t:v,at:performance.now()};chIn.value=''}chIn.blur();document.body.classList.remove('chatopen')}
 chIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape'){chIn.blur();document.body.classList.remove('chatopen')}});
 document.getElementById('chSend').addEventListener('click',sendChat);
+/* 모바일 키보드: 화면 크기는 그대로 두고 입력창만 키보드 바로 위로 */
+(function(){if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;const vv=window.visualViewport,cw=document.getElementById('chatw'),cl=document.getElementById('clog'),B=document.body;
+ const st=document.createElement('style');st.textContent='body.kb #chatw{display:flex!important;position:fixed!important;left:8px!important;right:8px!important;bottom:auto!important;width:auto!important;max-width:none!important;height:46px!important;z-index:90!important;padding:6px!important;border-radius:30px!important;background:rgba(255,250,240,.97)!important;border:2px solid #d9b873!important;box-shadow:0 2px 12px rgba(40,24,70,.4)!important;box-sizing:border-box!important}body.kb #clog{bottom:auto!important;z-index:89!important}body.kb #pad{display:none!important}';document.head.appendChild(st);
+ const place=()=>{if(!B.classList.contains('kb'))return;window.scrollTo(0,0);const top=(vv?vv.offsetTop+vv.height:innerHeight)-46-8;cw.style.top=top+'px';if(cl)cl.style.top=Math.max(8,top-cl.offsetHeight-6)+'px'};
+ chIn.addEventListener('focus',()=>{B.classList.add('kb');place();setTimeout(place,120);setTimeout(place,400)});
+ chIn.addEventListener('blur',()=>{B.classList.remove('kb');cw.style.top='';if(cl)cl.style.top='';window.scrollTo(0,0);setTimeout(rs,100);setTimeout(rs,450)});
+ if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}})();
 document.getElementById('bChat').addEventListener('click',()=>{const o=document.body.classList.toggle('chatopen');if(o)setTimeout(()=>chIn.focus(),50);else chIn.blur()});
 chIn.addEventListener('keyup',e=>e.stopPropagation());
 setInterval(()=>{const T=performance.now(),L=CHL.filter(c=>T-c.at<14000).slice(-4),box=document.getElementById('clog'),h=L.map(c=>'<p><b>'+c.n.replace(/[<>&]/g,'')+'</b>'+c.t.replace(/[<>&]/g,'')+'</p>').join('');if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}},500);window.__rdy=true;
