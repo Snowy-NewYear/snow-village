@@ -140,8 +140,28 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;const q=cv.getContext('2d')
    if(RAB.i.complete)q.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
    for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}};
   go();setTimeout(()=>{if(document.body.contains(cv))go()},400)};
-window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__tryW={};let tab='buy',sel=0,qty=1,msg=D.line,sub='all';const SLB={body:'몸',top:'상의',bottom:'하의',head:'머리',band:'머리띠',ear:'귀',back:'등',neck:'목',waist:'허리',hand:'손',nametag:'이름표',etc:'기타'};const gd0=ppOpen(({'돼지':'옷 가게','쥐':'장신구 가게','소':'신발 가게','호랑이':'먹거리 가게','말':'교환소','간식':'간식 가게','연가게':'연 가게'})[animal]||animal+' 가게','<div class="ppw"><div class="pp"></div></div>');if(!gd0)return;
- /* 장신구 탭 단순화: 머리(모자·머리띠·귀) / 몸(등·목·허리) / 손 */const GK={band:'head',ear:'head',back:'body',neck:'body',waist:'body'},gk=c=>GK[c.eq]||c.eq||'etc';const GO=['top','bottom','head','body','hand','nametag','etc'];const grp=()=>{const g=[];D.items.map(cat).forEach(c=>{const k=gk(c);if(!g.includes(k))g.push(k)});return g.sort((a,b)=>GO.indexOf(a)-GO.indexOf(b))};const list=()=>tab==='buy'?D.items.map(cat).filter(c=>sub==='all'||gk(c)===sub):CAT.filter(c=>inv[c.id]);
+/* ---- 신발: 입는 그림을 실행 중에 만듦(이미지 파일 수 그대로) ----
+   지금 캐릭터의 모든 프레임에서 맨 아래 몇 줄(발)을 찾아 신발 색으로 칠함 → 걷기·방향·동물 바꿔도 발을 따라감 */
+(function(){
+ const SHOE={shoes:{c:'#c8423a',h:'#e46a5a',d:'#6e1c1c',a:'#f5d049'},jipsin:{c:'#d9b56a',h:'#ecd08e',d:'#7a5a26',s:'#b08a3c'},beoseon:{c:'#fbfbf5',h:'#ffffff',d:'#8e8ea0'},gajuk:{c:'#7a4a2a',h:'#a06a40',d:'#2e1a10'}};
+ const ids=Object.keys(SHOE);
+ CAT.forEach(c=>{if(SHOE[c.id]){c.eq='feet';c.wid='feet_'+c.id}});
+ if(!WORDER.includes('feet'))WORDER.splice(1,0,'feet');
+ let lastI=null,lastW=null;
+ const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const g2=o.getContext('2d');g2.drawImage(src,sx,sy,32,32,0,0,32,32);return g2.getImageData(0,0,32,32)};
+ function build(){const I=RAB.i,W=RAB.w;if(!I||!W||!I.complete||!W.complete)return;if(I===lastI&&W===lastW)return;lastI=I;lastW=W;
+  const frames=[];for(let d=0;d<4;d++){frames.push([0,d,cell(I,[0,2,3,1][d]*32,0)]);for(let f=0;f<4;f++)frames.push([f+1,d,cell(W,f*32,d*32)])}
+  for(const id of ids){const P=SHOE[id],cv=document.createElement('canvas');cv.width=160;cv.height=176;const g2=cv.getContext('2d');
+   for(const [col,d,im] of frames){const D=im.data,A=(x,y)=>D[(y*32+x)*4+3]>40;let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}if(yb<0)continue;
+    const top=yb-2,ox=col*32,oy=d*44+12;
+    for(let y=top;y<=yb;y++)for(let x=0;x<32;x++){if(!A(x,y))continue;const i=(y*32+x)*4,lum=D[i]*.3+D[i+1]*.59+D[i+2]*.11,edge=lum<95||!A(x,Math.min(31,y+1))&&y===yb;
+     let col2=edge?P.d:(y===top?P.h:P.c);if(!edge&&P.s&&(x+y)%2===0)col2=P.s;g2.fillStyle=col2;g2.fillRect(ox+x,oy+y,1,1)}
+    if(P.a){/* 꽃신: 발마다 노란 꽃점 하나 */let run=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,top);if(on&&run<0)run=x;if(!on&&run>=0){const cx=Math.floor((run+x-1)/2);g2.fillStyle=P.a;g2.fillRect(ox+cx,oy+top+1,1,1);run=-1}}}}
+   cv.complete=true;cv.naturalWidth=160;cv.naturalHeight=176;WL['feet_'+id]=cv}}
+ build();setInterval(build,700);
+})();
+window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__tryW={};let tab='buy',sel=0,qty=1,msg=D.line,sub='all';const SLB={body:'몸',feet:'신발',top:'상의',bottom:'하의',head:'머리',band:'머리띠',ear:'귀',back:'등',neck:'목',waist:'허리',hand:'손',nametag:'이름표',etc:'기타'};const gd0=ppOpen(({'돼지':'옷 가게','쥐':'장신구 가게','소':'신발 가게','호랑이':'먹거리 가게','말':'교환소','간식':'간식 가게','연가게':'연 가게'})[animal]||animal+' 가게','<div class="ppw"><div class="pp"></div></div>');if(!gd0)return;
+ /* 장신구 탭 단순화: 머리(모자·머리띠·귀) / 몸(등·목·허리) / 손 */const GK={band:'head',ear:'head',back:'body',neck:'body',waist:'body'},gk=c=>GK[c.eq]||c.eq||'etc';const GO=['top','bottom','feet','head','body','hand','nametag','etc'];const grp=()=>{const g=[];D.items.map(cat).forEach(c=>{const k=gk(c);if(!g.includes(k))g.push(k)});return g.sort((a,b)=>GO.indexOf(a)-GO.indexOf(b))};const list=()=>tab==='buy'?D.items.map(cat).filter(c=>sub==='all'||gk(c)===sub):CAT.filter(c=>inv[c.id]);
  const unit=c=>tab==='buy'?(c.fl?c.fl:c.price):Math.max(5,Math.floor(c.price*.5));
  const cur=c=>tab==='buy'&&c.fl?'눈송이':'엽전';
  let keepS=false,tryOff=false;function draw(){const _g0=$('.sp-grid'),_gs=keepS&&_g0?_g0.scrollTop:0;const _anc=[];if(keepS){let e=$('.sh-guide');while(e&&e!==document.body){if(e.scrollHeight>e.clientHeight+2)_anc.push([e,e.scrollTop]);e=e.parentElement}}keepS=false;const L=list();if(sel>=L.length)sel=Math.max(0,L.length-1);const c=L[sel];if(c&&c.own)qty=1;const maxq=!c?1:tab==='buy'?(c.own?1:99):(inv[c.id]||1);qty=Math.max(1,Math.min(qty,maxq));
