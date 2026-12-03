@@ -13,7 +13,7 @@ const css=`
 .pp-m{min-height:1.5em;font-size:.9em;color:#8a6a4e}
 .pp-box{background:#ffedcf;border-radius:.9em;padding:.8em 1em;width:100%}
 /* 포탈 팝업: 위 그림 / 가운데 글 / 아래 버튼 */
-.sh-guide:has(.pp-portal){flex:1;display:flex!important;flex-direction:column}.pp-portal{flex:1;display:flex}.pp-portal .pp{flex:1;justify-content:space-between;gap:.4em}.ppt-ic{flex:1.3;display:flex;align-items:center;justify-content:center}.pp-portal .pp-ic{width:7.5em;height:7.5em}.ppt-tx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em}.ppt-tx p{font-size:1.1em}.pp-portal .pp-bt{padding-bottom:.3em}
+.sh-back.sh-back:has(.pp-portal):not(.sh-web) .sh-scroll{height:auto}/* 포탈 팝업은 메뉴보다 작게 */.pp-portal .pp{justify-content:center;gap:1.1em;padding:.4em 0 .8em}.ppt-ic{display:flex;justify-content:center}.pp-portal .pp-ic{width:4.6em;height:4.6em}.ppt-tx{display:flex;flex-direction:column;align-items:center;gap:.3em}.ppt-tx p{line-height:1.6}.ppt-tx b{color:#a8442f}.pp-portal .pp-bt{margin-top:.3em}
 .pp-wal{display:flex;gap:.6em;justify-content:center;align-items:center;font-weight:700}
 .pp-wal span{display:inline-flex;align-items:center;gap:.4em;background:#ffedcf;border-radius:1.2em;padding:.25em .9em .25em .5em}
 .pp-wal i{width:1.3em;height:1.3em;image-rendering:pixelated;display:inline-block}
@@ -126,7 +126,7 @@ function drawAv(cv,key){const im=CHI[key];if(!cv||!im||!im.complete)return;windo
 const wal=()=>`<div class="pp-wal"><span><i style="background:#f2c14e;border-radius:50%;border:2px solid #a8741a"></i>엽전 <b>${coins.toLocaleString('ko-KR')}</b></span><span><i style="background:#9fd4f2;border-radius:30%"></i>눈송이 <b>${flakes}</b></span></div>`;
 // ---- 포탈 팝업
 const PI={jeon:'jeon',kite:'kite',wish:'wish',pond:'sled',yut:'yut',lamp:'lantern',tteok:'soup'};
-window.portalPopup=function(q){const gd=ppOpen(q[3],`<div class="ppw pp-portal"><div class="pp"><div class="ppt-ic"><img class="pp-ic" src="${ICO(PI[q[2]]||'wish')}" alt=""></div><div class="ppt-tx"><p>포탈이 열렸어요!<br>게임을 시작할까요?</p><p class="pp-m" id="pmsg"></p></div><div class="pp-bt"><button class="pp-b go big" id="pgo">시작하기</button><button class="pp-b big" id="pno">다음에</button></div></div></div>`);if(!gd)return;
+window.portalPopup=function(q){const gd=ppOpen(q[3],`<div class="ppw pp-portal"><div class="pp"><div class="ppt-ic"><img class="pp-ic" src="${ICO(PI[q[2]]||'wish')}" alt=""></div><div class="ppt-tx"><p><b>${q[3]}</b> 게임의<br>포탈이 열렸어요!<br>게임을 시작할까요?</p><p class="pp-m" id="pmsg"></p></div><div class="pp-bt"><button class="pp-b go big" id="pgo">시작하기</button><button class="pp-b big" id="pno">다음에</button></div></div></div>`);if(!gd)return;
  $('#pgo').onclick=()=>{let got='';if(q[2]==='kite'&&window.kqHook)window.kqHook('p');if(q[2]==='jeon'&&LS('sv_tgacc')&&!LS('sv_oil')){LS('sv_oil',1);inv['sesame_oil']=(inv['sesame_oil']||0)+1;LS('sv_inv',inv);got='oil';try{toast('참기름을 얻었어요! 🫙')}catch(e){}}if(got==='oil'){SnowHelp.close();setTimeout(()=>{if(window.__rwPop)window.__rwPop(['🫙 참기름 1개']);setTimeout(()=>npcTalk({name:'호랑이',port:'tiger',start:{say:['찬장에서 참기름을 꺼내 왔어!','이제 원숭이한테 가 봐!']}}),1800)},300);return}if(typeof window.startGame==='function'){SnowHelp.close();window.startGame(q[2])}else $('#pmsg').textContent=got+'게임 준비 중이에요. 곧 열려요!'};$('#pno').onclick=()=>SnowHelp.close()};
 // ---- 상점
 window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
