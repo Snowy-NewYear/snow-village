@@ -454,6 +454,16 @@ const CHs={};
 function ROWOF(y){return y>=TOP+2*TH+GP?2:(y>=TOP+TH-@RS@?1:0)}
 function tileOf(x,y){if(x>=@PLX@&&x<@PLX@+240&&y>=@PLY@&&y<@PLY@+160)return [1,1];const c=Math.min(2,Math.floor(x/TW));return [c,(c===2&&y>=TOP+2*TH+GP-@RT@)?2:ROWOF(y)]}
 const RAB={i:load(@RABI@),w:load(@RABW@)};
+const ANIS=load(@ANIS@);
+/* 12띠 동물: 한 장(animals)에 idle(128x32)+walk(128x128)를 4x3으로 묶음 → 고른 동물로 RAB 교체 */
+const ANI_K=['mouse','cow','tiger','rabbit','dragon','snake','horse','sheep','monkey','chicken','dog','pig'],ANI_N=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+window.ANI_K=ANI_K;window.ANI_N=ANI_N;
+const aniRdy=f=>{if(ANIS.complete&&ANIS.naturalWidth)f();else ANIS.addEventListener('load',f,{once:true})};
+window.svAniIcon=(cv,k)=>{const n=ANI_K.indexOf(k);if(n<0||!cv)return;aniRdy(()=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(ANIS,(n%4)*128,(n/4|0)*160,32,32,0,0,cv.width,cv.height)})};
+window.svAnimal=k=>{const n=ANI_K.indexOf(k);if(n<0)return;aniRdy(()=>{const x=(n%4)*128,y=(n/4|0)*160,mk=(h,oy)=>{const c=document.createElement('canvas');c.width=128;c.height=h;c.getContext('2d').drawImage(ANIS,x,y+oy,128,h,0,0,128,h);c.complete=true;return c};RAB.i=mk(32,0);RAB.w=mk(128,32)})};
+window.svAnimalNow=()=>{try{const a=localStorage.getItem('sv_animal');return ANI_K.includes(a)?a:'rabbit'}catch(e){return 'rabbit'}};
+if(svAnimalNow()!=='rabbit')svAnimal(svAnimalNow());
+
 const CHM=@CHM@,CHI={};for(const k in CHM)CHI[k]=load(CHM[k]);
 /* ---- 가마 행렬: 5분에 한 번, 맨 아래 길을 가로질러 지나가고 한가운데서 잠깐 쉼 ---- */
 const KM={P:300000,OFF:-performance.now()+1,v:24,Y:1026,REST:8000,xs:-120,xe:1500};
