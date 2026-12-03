@@ -492,7 +492,7 @@ window.tigerUI=function(){
  const bub=document.createElement('div');bub.id='tgbub';bub.textContent='혹시 위치를 모르면 날 눌러봐!';document.body.appendChild(bub);
  const fade=document.createElement('div');fade.id='tgfade';document.body.appendChild(fade);
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const HOME={x:620,y:1020};/* 정문 왼쪽 눈밭(길·조이스틱에 안 가리게) */const TG=window.__tg;TG.face='f';TG.hy=0;
+ const HOME={x:782,y:1012};/* 정문 오른쪽 아래 눈밭 */const TG=window.__tg;TG.face='f';TG.hy=0;
  let glowEl=null;
  const hl=id=>{bub.style.display='none';if(glowEl){glowEl.classList.remove('tgg');glowEl=null}if(id==='quest'){const t=document.getElementById('qtrk');id=(t&&t.style.display!=='none'&&t.offsetParent)?'qtrk':'bQuest'}const e=id&&document.getElementById(id);if(!e||!e.getBoundingClientRect().width||getComputedStyle(e).display==='none'){ring.style.display='none';return}const r=e.getBoundingClientRect();ring.style.cssText='display:block;left:'+(r.left-5)+'px;top:'+(r.top-5)+'px;width:'+(r.width+6)+'px;height:'+(r.height+6)+'px';e.classList.add('tgg');glowEl=e;};
  const black=async fn=>{fade.style.opacity=1;await sleep(520);fn&&fn();await sleep(300);fade.style.opacity=0;await sleep(480)};

@@ -1296,7 +1296,7 @@ function showZone(n){const z=document.getElementById('zb');zbName=n;document.get
 function zoneTick(t){if(mapOpen)return;const n=areaName(p.x,p.y);if(n!==zCand){zCand=n;zCandT=t;return}if(n&&n!==zShown&&t-zCandT>260){zShown=n;showZone(n)}}
 
 const PORTALS=[[246, 608, "jeon", "\uc804 \ubab0\ub798 \uba39\uae30", 335, 180], [160, 274, "kite", "\uc5f0 \ub0a0\ub9ac\uae30", 198, 85], [1061, 268, "wish", "\uc18c\uc6d0\ub098\ubb34", 352, 70], [258, 788, "pond", "\uc5f0\ubabb", 48, 103], [691, 786, "yut", "\uc737\ub180\uc774", 105, 90], [744, 639, "lamp", "\ud48d\ub4f1 \ub9cc\ub4e4\uae30", 272, 141], [1151, 886, "tteok", "\ub5a1\uad6d \ub9cc\ub4e4\uae30", 24, 100]];
-const QS=[540,152];window.__tg={x:620,y:1020};const SHOPS=[[988,460,'돼지'],[1140,460,'쥐'],[1276,460,'소'],[988,574,'호랑이'],[1140,574,'말'],[1286,574,'용'],[75,182,'간식'],[185,182,'연가게'],[275,182,'연공방'],[771,398,'심부름'],[607,398,'랭킹판']];
+const QS=[540,152];window.__tg={x:782,y:1012};const SHOPS=[[988,460,'돼지'],[1140,460,'쥐'],[1276,460,'소'],[988,574,'호랑이'],[1140,574,'말'],[1286,574,'용'],[75,182,'간식'],[185,182,'연가게'],[275,182,'연공방'],[771,398,'심부름'],[607,398,'랭킹판']];
 let pCool='',pOpen=false;
 function portalTick(){if(window.__talk||window.__tour)return;if(pOpen&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!mapOpen)pOpen=false;if(pOpen||mapOpen)return;
  for(const q of PORTALS){const d=Math.hypot(p.x-q[0],(p.y-q[1])*1.5);if(d<15){if(pCool!==q[2]){pCool=q[2];pOpen=true;window.portalPopup(q)}return}}
@@ -1951,7 +1951,7 @@ window.tigerUI=function(){
  const bub=document.createElement('div');bub.id='tgbub';bub.textContent='혹시 위치를 모르면 날 눌러봐!';document.body.appendChild(bub);
  const fade=document.createElement('div');fade.id='tgfade';document.body.appendChild(fade);
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const HOME={x:620,y:1020};/* 정문 왼쪽 눈밭(길·조이스틱에 안 가리게) */const TG=window.__tg;TG.face='f';TG.hy=0;
+ const HOME={x:782,y:1012};/* 정문 오른쪽 아래 눈밭 */const TG=window.__tg;TG.face='f';TG.hy=0;
  let glowEl=null;
  const hl=id=>{bub.style.display='none';if(glowEl){glowEl.classList.remove('tgg');glowEl=null}if(id==='quest'){const t=document.getElementById('qtrk');id=(t&&t.style.display!=='none'&&t.offsetParent)?'qtrk':'bQuest'}const e=id&&document.getElementById(id);if(!e||!e.getBoundingClientRect().width||getComputedStyle(e).display==='none'){ring.style.display='none';return}const r=e.getBoundingClientRect();ring.style.cssText='display:block;left:'+(r.left-5)+'px;top:'+(r.top-5)+'px;width:'+(r.width+6)+'px;height:'+(r.height+6)+'px';e.classList.add('tgg');glowEl=e;};
  const black=async fn=>{fade.style.opacity=1;await sleep(520);fn&&fn();await sleep(300);fade.style.opacity=0;await sleep(480)};
