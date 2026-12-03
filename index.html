@@ -1989,7 +1989,7 @@ window.__qlist=()=>{const d=st();return list().map(q=>({t:q.t,n:q.att?1:Math.min
  window.questBoard=function(){
   if(!ppOpen('심부름 게시판','<div class="ppw"><div class="pp"></div></div>'))return;
   const draw=()=>{const d=st(),L=list();
-   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-say" style="justify-content:center;min-height:0">오늘의 의뢰예요. 매일 새로 바뀌어요! (${d.d})</div>
+   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp">
    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.7em;width:100%">${L.map(q=>{const n=q.att?1:Math.min(q.need,d.c[q.key]||0),done=n>=q.need,cl=d.cl[q.id];
     return `<div style="box-sizing:border-box;height:15.6em;background:#fbf3e1;border:2px dashed #d9b873;border-radius:.8em;padding:.7em .6em;display:flex;flex-direction:column;gap:.4em;text-align:center;box-shadow:0 2px 0 rgba(120,80,40,.15)"><b style="color:${q.att?'#c0503c':'#5a3a2a'}">${q.att?'📅 ':''}${q.t}</b><span style="font-size:.85em;line-height:1.35;flex:1;min-height:0;overflow:hidden">${q.d}</span><span style="font-size:.82em;color:#8a6a4e">진행 ${n} / ${q.need}</span><span style="font-size:.82em;background:#ffedcf;border-radius:.6em;padding:.2em .3em">🎁 ${rw(q.r)}</span><button class="pp-b ${done&&!cl?'go':''}" data-q="${q.id}" ${done&&!cl?'':'disabled'} style="min-width:0;height:2.4em;padding:0 .6em">${cl?'완료':done?'보상 받기':'진행 중'}</button></div>`}).join('')}</div>${wal()}</div></div>`;
    setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
