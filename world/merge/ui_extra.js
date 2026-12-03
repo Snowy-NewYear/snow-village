@@ -380,20 +380,17 @@ window.kiteDesigner=function(){
   const sel='style="height:2.4em;border-radius:.7em;border:2px solid #d9b873;background:#fffaf0;color:#4a2f20;font:700 1em inherit;padding:0 .4em;min-width:0"';
   const own=['hunjang','medal'].concat(Object.keys(NT_DATA)).filter(id=>inv[id]);const tn=own.map(id=>{const c=CAT.find(x=>x.id===id);return c?c.nm:id}).join(', ')||'아직 얻은 칭호가 없어요';
   const rowS='display:grid;grid-template-columns:4.2em 1fr;gap:.5em .7em;align-items:center;text-align:left;width:min(34em,100%);box-sizing:border-box;font-size:1.05em';
-  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div style="${rowS}">
+  const ics=own.map(id=>{const c=CAT.find(x=>x.id===id);return c&&c.icon?`<img src="${c.icon}" alt="${c.nm}" title="${c.nm}" style="width:2.3em;height:2.3em;image-rendering:pixelated;object-fit:contain;background:#fff6e4;border:2px solid #e6d3b0;border-radius:.6em;padding:.15em;box-sizing:border-box">`:''}).join('');
+  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div style="display:flex;align-items:center;gap:.9em;width:min(34em,100%)"><div style="flex:none;width:5.2em;height:5.2em;border-radius:50%;overflow:hidden;border:3px solid #8a4a34;box-shadow:0 0 0 2px #e8b955;background:linear-gradient(#c3dcf3 0 70%,#fff 70%);display:flex;align-items:flex-end;justify-content:center"><canvas id="pfav" width="32" height="44" style="width:3.6em;height:4.95em;image-rendering:pixelated"></canvas></div><div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:.35em;align-items:center">${ics||'<span style="font-size:.85em;color:#b99a80">아직 얻은 칭호가 없어요</span>'}</div></div><div style="${rowS}">
    <b>이름</b><input id="pfn" maxlength="8" value="${NICK.replace(/"/g,'')}" ${sel.replace('min-width:0','')}>
    <b>한마디</b><input id="pfs" maxlength="24" value="${P.say.replace(/"/g,'')}" ${sel.replace('min-width:0','')}>
-   <b>동물</b><span>토끼</span><b>직업</b><span>평민</span><b>칭호</b><span style="font-size:.9em;line-height:1.35">${tn}</span></div>
-  <canvas id="pfc" width="560" height="326" style="display:none"></canvas><div id="pfimgw" style="width:100%;display:flex;justify-content:center"></div>
-  <div class="pp-bt"><button class="pp-b go big" id="pfsv">이미지 저장</button><button class="pp-b big" id="pfno">닫기</button></div><p class="pp-m" id="pfmsg"></p></div></div>`;
-  const cv=$('#pfc');
-  const upd=()=>{if(!$('#pfc'))return;const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}
-   const o=Object.assign({},ld(),{say:$('#pfs').value.slice(0,24)});LS('sv_prof',o);window.qTick('prof');render(cv,o)};
+   <b>동물</b><span>토끼</span><b>직업</b><span>평민</span></div></div></div>`;
+  /* 지금 입은 모습 그리기(그림이 늦게 뜰 수 있어 몇 번 다시 그림) */
+  const av=()=>{const e=$('#pfav');if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
+  const upd=()=>{if(!$('#pfn'))return;const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}
+   const o=Object.assign({},ld(),{say:$('#pfs').value.slice(0,24)});LS('sv_prof',o);window.qTick('prof')};
   ['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});
-  $('#pfno').onclick=()=>SnowHelp.close();
-  $('#pfsv').onclick=()=>{upd();try{const u=cv.toDataURL('image/png');const im=new Image();im.src=u;im.style.cssText='width:min(30em,100%);image-rendering:pixelated;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto';im.id='pfimg';const w=$('#pfimgw');w.innerHTML='';w.appendChild(im);$('#pfmsg').textContent='이미지를 길게 눌러서 저장하세요!'}catch(e){$('#pfmsg').textContent='저장하지 못했어요. 화면을 캡처해 주세요.'}};
-  render(cv,P);
-  [300,900].forEach(t=>setTimeout(()=>{if($('#pfc'))render($('#pfc'),ld())},t));
+  av();[150,500,1200].forEach(t=>setTimeout(av,t));
   setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
  const b=document.createElement('button');b.className='tb';b.id='bProf';b.type='button';b.innerHTML='<b style="font-size:22px;line-height:1">🪪</b><span>호패</span>';
  const st=document.getElementById('bSet');if(st&&st.parentNode)st.parentNode.insertBefore(b,st);b.onclick=()=>window.profileUI();
