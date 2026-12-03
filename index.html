@@ -2199,8 +2199,8 @@ window.tigerUI=function(){
     window.__padDone=done;window.__padT=setTimeout(done,10000)}else r.style.visibility=''}}window.__glowR=(gl&&gl[i])||null},end:()=>{hl(null);clearTimeout(window.__padT);if(window.__padDone)window.__padDone();window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;window.__glowR=null;res()}}});if(ok===false)res()});
  const resetMonkey=()=>{['sv_mk','sv_mka','sv_mkh','sv_oil','sv_tgacc','sv_tgrw'].forEach(k=>localStorage.removeItem(k));delete inv.sesame_oil;LS('sv_inv',inv);window.__mkf=false;window.__mkdemo=false};
  const RB=[578,352,635,404],QB=[742,352,799,404];
- window.tgTour=async function(){
-  if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');resetMonkey();
+ /* rp=true: 훈장님께 '처음부터 다시' 부탁한 경우 → 원숭이 심부름 진행은 지우지 않음 */window.tgTour=async function(rp){
+  if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');if(rp!==true)resetMonkey();window.__tgRp=rp===true;
   try{
    if(Math.hypot(p.x-TG.x,p.y-TG.y)>260){await black(()=>{p.x=HOME.x+150;p.y=HOME.y;p.dir=0;TG.x=HOME.x;TG.y=HOME.y})}
    p.dir=0;await sleep(500);await tgHop(p.x-40,p.y);p.dir=0;await sleep(250);
@@ -2215,12 +2215,12 @@ window.tigerUI=function(){
    await talk(['마침 곤경에 처한 친구가 보이는군.','가서 이야기를 들어주게나!']);
    await poofTo(HOME.x,HOME.y);
   }catch(e){if(e!=='skip')console.error(e)}
-  finally{LS('sv_tut',1);if(window.__skip||Math.hypot(TG.x-HOME.x,TG.y-HOME.y)>4){TG.x=HOME.x;TG.y=HOME.y;TG.face='f'}window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
+  finally{LS('sv_tut',1);if(window.__tgRp){window.__mkdemo=false;window.__mkf=!!LS('sv_mk');window.__tgRp=false}if(window.__skip||Math.hypot(TG.x-HOME.x,TG.y-HOME.y)>4){TG.x=HOME.x;TG.y=HOME.y;TG.face='f'}window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  window.tgUI=function(){
   if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 엽전을 받게나.'],ch:[{t:'🎁 엽전 받기',go:()=>{LS('sv_tgrw',1);setCoins(coins+300);hudUp();chime();try{toast('엽전 300냥을 받았어요! 🪙')}catch(e){}return {say:['엽전 300냥을 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
   const GR=['어서오게나~','새해 복 많이 받게나!','떡국은 많이 먹었는가?','이번 설날은 참 풍요롭구먼.'];
-  npcTalk({name:'기니 훈장님',port:'gp',start:{say:GR[Math.floor(Math.random()*GR.length)],ch:[{t:'다시 안내해 주세요',go:()=>{setTimeout(window.tgMenu,60);return null}},{t:'괜찮아요!',go:()=>null}]}})};
+  npcTalk({name:'기니 훈장님',port:'gp',start:{say:GR[Math.floor(Math.random()*GR.length)],ch:[{t:'처음부터 다시 안내해 주세요',go:()=>{setTimeout(()=>window.tgTour(true),60);return null}},{t:'괜찮아요!',go:()=>null}]}})};
  /* 튜토리얼 건너뛰기 버튼 */
  {const sk=document.createElement('button');sk.id='tskip';sk.type='button';sk.textContent='튜토리얼 건너뛰기 ▶▶';document.body.appendChild(sk);/* 세로 화면: 오른쪽 위 미니맵·확대 버튼 바로 아래 */const skp=()=>{if(innerHeight>innerWidth){const m=document.getElementById('mmw'),r=m&&m.getBoundingClientRect();sk.style.top=((r&&r.bottom?r.bottom:150)+10)+'px';sk.style.right='';sk.style.transform='none'}else{const m=document.getElementById('mmw'),r=m&&m.getBoundingClientRect();if(r&&r.width){sk.style.top=r.top+'px';sk.style.right=(innerWidth-r.left+10)+'px';sk.style.transform='none'}else{sk.style.top='';sk.style.right='';sk.style.transform=''}}};addEventListener('resize',()=>setTimeout(skp,120));new MutationObserver(skp).observe(document.body,{attributes:true,attributeFilter:['class']});skp();
   const cs=document.createElement('style');cs.textContent='#tskip{display:none;position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:96;padding:8px 14px;border-radius:999px;border:2px solid #c88a4a;background:rgba(255,248,230,.95);color:#8a3a1a;font:700 var(--t4,12px) "SnowText","Noto Sans KR",sans-serif;box-shadow:0 2px 8px rgba(40,24,70,.3);cursor:pointer;touch-action:manipulation}body.tour #tskip{display:block}';document.head.appendChild(cs);
