@@ -102,3 +102,28 @@
 #svi-go{min-height:48px;font-size:17px;margin:0}
 @media (max-height:620px) and (orientation:portrait){#svi-pvc{width:60px;height:60px}.svi-grid button canvas{width:28px;height:28px}.svi-jobs button{min-height:30px}#svi-go{min-height:42px}#svi-char .svi-later{display:none}}
 @media (max-height:520px) and (orientation:landscape){#svi-char{width:min(96vw,760px)}.svi-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.svi-jobs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#svi-logo{top:22%}@media (orientation:landscape){#svi-logo{top:25%}}
+@media (orientation:portrait) and (min-aspect-ratio:3/5){#svi-logo{top:15%}}
+@media (orientation:portrait){#svi-tap{bottom:5%}}
+/* ---- 캐릭터 만들기: 원래 비율 + 동물 6x2, 직업은 작은 5x2 타일 ---- */
+#svi-char{width:min(94vw,460px);padding:16px 14px 14px;max-height:calc(100% - 16px)}
+#svi-char h2{font-size:21px;margin:0 0 6px}
+#svi-char .svi-later{display:block;font-size:12px;padding:5px 12px;margin:0 auto 10px}
+#svi-char .svi-pv{gap:12px;margin-bottom:10px}
+#svi-pvc{width:92px;height:92px;border-radius:14px}
+#svi-nick{height:42px;font-size:17px}#svi-dice{width:42px;height:42px}
+.svi-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.svi-grid button{padding:3px 0 4px;font-size:11.5px;border-radius:12px}
+.svi-grid button canvas{width:40px;height:40px}
+.svi-jobs{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.svi-jobs button{flex-direction:column;justify-content:center;gap:1px;min-height:0;height:44px;padding:2px;font-size:10.5px;line-height:1.1;text-align:center;border-radius:10px;white-space:nowrap}
+.svi-jobs button b{font-size:16px;line-height:1}
+.svi-jobs button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:620px) and (orientation:portrait){#svi-pvc{width:64px;height:64px}.svi-grid button canvas{width:32px;height:32px}.svi-jobs button{height:38px}#svi-char .svi-later{display:none}}
+@media (max-height:520px) and (orientation:landscape){.svi-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.svi-jobs{grid-template-columns:repeat(10,minmax(0,1fr))}}
+/* ---- 로고 톤 버튼: 크림 면 · 진갈색 테두리 · 하늘색 두께 ---- */
+#svi-tap,#svi-go,.svi-b.main{background:#FFF6E6;color:#4A2C2A;border:3px solid #4A2C2A;border-radius:10px;font-weight:900;text-shadow:0 2px 0 #fff;
+ box-shadow:inset 0 3px 0 #fffdf8,inset 0 -4px 0 #f0d9bd,0 5px 0 #7DB9E8,0 5px 0 3px #4A2C2A,0 10px 14px rgba(40,24,70,.3)}
+#svi-go:active,.svi-b.main:active{transform:translateY(3px);box-shadow:inset 0 3px 0 #fffdf8,inset 0 -4px 0 #f0d9bd,0 2px 0 #7DB9E8,0 2px 0 3px #4A2C2A}
+#svi-tap{padding:10px 22px;letter-spacing:.04em}
+#svi-go{min-height:52px;font-size:18px;margin:0 0 6px}
