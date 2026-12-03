@@ -329,52 +329,65 @@ window.kiteDesigner=function(){
  const gd=ppOpen('연 디자인 공방','<div class="ppw"><div class="pp"></div></div>');if(!gd)return;
  const GW=16,GH=20,PAL=['#fffaf0','#1f1a2e','#d9453f','#ef8a3c','#f5d049','#6dbb59','#2f9e8f','#3b7ddd','#5b4bc4','#c75fb5','#f4a6bd','#8a5a3b','#b0b0b8','#6b6b78','#ffd9a8','#a0e0f0'];
  const inMask=(x,y)=>{if(x<1||x>14||y<1||y>18)return false;if((x<=2||x>=13)&&(y>=17))return false;if(Math.hypot(x-7.5,y-9.5)<=2.1)return false;return true};
- let px=(LS('sv_kite')&&LS('sv_kite').length===GW*GH)?LS('sv_kite').slice():new Array(GW*GH).fill(-1);
- let tool='pen',col=2,sym=true,down=false,kz=1,pan=null;
+ const ld0=k=>{const v=LS(k);return v&&v.length===GW*GH?v.slice():null};
+ let px=ld0('sv_kdraft')||ld0('sv_kite')||new Array(GW*GH).fill(-1);
+ let tool='pen',col=2,sym=false,down=false;
+ /* 확대 단계(디자인 툴처럼): 버튼·두 손가락 벌리기·Ctrl+휠 */
+ const ZS=[1,1.5,2,3,4];let kz=1;
+ const hist=[];const snap=()=>{hist.push(px.slice());if(hist.length>60)hist.shift()};
  const tdy=()=>{try{return new Date().toLocaleDateString('sv')}catch(e){return new Date().toISOString().slice(0,10)}};
  let kc=LS('sv_kc')||null,kmsg='';
  if(kc&&!kc.res&&kc.date!==tdy()){let h=7;for(const ch of (kc.date+kc.n))h=(h*31+ch.charCodeAt(0))>>>0;kc.res=(h%100<50)?'win':'lose';LS('sv_kc',kc);kmsg=kc.res==='win'?'🎉 공모전 당첨! 판매 등록을 할 수 있어요.':'아쉽게도 이번엔 낙선이에요. 다시 도전해 봐요!'}
  const kstat=()=>{if(!kc)return '';const t=kc.res==='win'?(kc.sale?'🏆 당첨작 · 상점에서 판매 중':'🏆 당첨! 판매 등록을 해 주세요'):kc.res==='lose'?'낙선 · 새 작품으로 다시 도전해요':'📮 출품 완료 · 결과는 내일 발표돼요';
   const bt=kc.res==='win'?(kc.sale?(kc.pay===tdy()?'':'<button class="pp-b go" id="kdpay" style="min-width:0;height:2.2em;padding:0 .8em">판매 수익 받기 (40냥)</button>'):'<button class="pp-b go" id="kdsale" style="min-width:0;height:2.2em;padding:0 .8em">상점에 판매 등록</button>'):'';
   return `<div class="pp-box" style="text-align:center;display:flex;flex-direction:column;gap:.4em;align-items:center"><b>${t}</b>${bt}</div>`};
- const KCSS='<style>.kd-zm button{width:2em;height:2em;border-radius:.5em;border:2px solid #8a4a34;background:#fff8e6;color:#4a2f20;font-weight:900;font-size:1em;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 0 #8a4a34}.kd-zm button:disabled{opacity:.4}.sh-back:not(.sh-web) .kd .pp-say,.sh-back:not(.sh-web) .kd #kdp{display:none!important}.sh-back:not(.sh-web) .kd #kpal{grid-template-columns:repeat(8,1.8em)!important}.sh-back:not(.sh-web) .kd #kpal button{width:1.8em!important;height:1.8em!important}.sh-back:not(.sh-web) .kd{gap:.5em!important}.kd .sp-tabs button{white-space:nowrap}</style>';
- const html=()=>KCSS+`<div class="ppw"><div class="pp kd sh-nopg sh-fit"><div class="pp-say" style="justify-content:center;min-height:0">나만의 방패연을 도트로 그려 보세요! 완성하면 공모전에 출품할 수 있어요. 당첨되면 상점에서 판매돼요!</div>
-  <div style="display:flex;gap:1em;justify-content:center;align-items:flex-start;flex-wrap:wrap;width:100%">
-   <div style="display:flex;flex-direction:column;align-items:center;gap:.5em"><div style="position:relative"><div id="kdsc" style="width:12em;height:15em;overflow:hidden;border:3px solid #8a5a3b;border-radius:.5em;background:#e9dcc4"><canvas id="kdc" width="${GW*10}" height="${GH*10}" style="display:block;width:${12*kz}em;height:${15*kz}em;image-rendering:pixelated;touch-action:none;cursor:${tool==='pan'?'grab':'crosshair'}"></canvas></div><div class="kd-zm" style="position:absolute;right:.35em;bottom:.35em;display:flex;gap:.3em"><button type="button" data-z="-1" aria-label="축소" ${kz<=1?'disabled':''}>−</button><button type="button" data-z="1" aria-label="확대" ${kz>=3?'disabled':''}>+</button></div></div>
-    <canvas id="kdp" width="64" height="96" style="width:4.2em;height:6.3em;image-rendering:pixelated"></canvas></div>
-   <div style="display:flex;flex-direction:column;gap:.6em;align-items:center">
-    <div id="kpal" style="display:grid;grid-template-columns:repeat(4,2em);gap:.3em">${PAL.map((c,i)=>`<button data-c="${i}" style="width:2em;height:2em;border-radius:.4em;border:3px solid ${i===col?'#c0503c':'#d9b873'};background:${c};cursor:pointer;padding:0"></button>`).join('')}</div>
-    <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-t="pen" class="${tool==='pen'?'on':''}" style="padding:0 .8em">연필</button><button data-t="era" class="${tool==='era'?'on':''}" style="padding:0 .8em">지우개</button><button data-t="fill" class="${tool==='fill'?'on':''}" style="padding:0 .8em">채우기</button>${kz>1?`<button data-t="pan" class="${tool==='pan'?'on':''}" style="padding:0 .8em">이동</button>`:''}</div>
-    <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-a="sym" class="${sym?'on':''}" style="padding:0 .8em">좌우대칭 ${sym?'켬':'끔'}</button><button data-a="clr" style="padding:0 .8em">모두 지우기</button></div>
-    <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-p="1" style="padding:0 .7em">줄무늬</button><button data-p="2" style="padding:0 .7em">태극</button><button data-p="3" style="padding:0 .7em">체크</button></div>
-   </div></div>
-  ${kstat()}<div class="pp-bt"><button class="pp-b go big" id="kdsave">공모전 출품</button><button class="pp-b big" id="kdno">닫기</button></div><p class="pp-m" id="kdmsg"></p></div></div>`;
+ const KCSS='<style>.kd{gap:.6em!important}.kd-top{display:flex;gap:.8em;justify-content:center;align-items:flex-start;width:100%}.kd-cv{display:flex;flex-direction:column;align-items:center;gap:.45em}#kdsc{width:12em;height:15em;overflow:auto;border:3px solid #8a5a3b;border-radius:.5em;background:#e9dcc4;touch-action:none;overscroll-behavior:contain;position:relative}#kdsc::-webkit-scrollbar{width:6px;height:6px}#kdsc::-webkit-scrollbar-thumb{background:#c9a56e;border-radius:3px}#kdc{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;margin:auto}#kpal{display:grid;grid-template-columns:repeat(2,1.7em);gap:.28em}#kpal button{width:1.7em;height:1.7em;border-radius:.4em;padding:0;cursor:pointer}.kd-zm{display:flex;gap:.35em;align-items:center;justify-content:center}.kd-zm button{min-width:2.1em;height:2.1em;border-radius:.55em;border:2px solid #8a4a34;background:#fff8e6;color:#4a2f20;font-weight:900;font-size:.95em;line-height:1;padding:0 .4em;cursor:pointer;box-shadow:0 2px 0 #8a4a34;font-family:inherit}.kd-zm button:disabled{opacity:.35;box-shadow:none}.kd-zm b{min-width:3.1em;text-align:center;font-size:.85em;color:#8a6a4e}.kd .sp-tabs button{white-space:nowrap;padding:0 .75em}.sh-back:not(.sh-web) .kd .pp-say{display:none!important}</style>';
+ const pct=()=>Math.round(kz*100)+'%';
+ const html=()=>KCSS+`<div class="ppw"><div class="pp kd sh-nopg sh-fit"><div class="pp-say" style="justify-content:center;min-height:0">나만의 방패연을 도트로 그려 보세요! 완성하면 공모전에 출품할 수 있어요.</div>
+  <div class="kd-top"><div class="kd-cv"><div id="kdsc"><canvas id="kdc" width="${GW*10}" height="${GH*10}" style="width:${12*kz}em;height:${15*kz}em"></canvas></div>
+   <div class="kd-zm"><button type="button" data-z="-1" aria-label="축소" ${kz<=ZS[0]?'disabled':''}>−</button><b id="kdzl">${pct()}</b><button type="button" data-z="1" aria-label="확대" ${kz>=ZS[ZS.length-1]?'disabled':''}>+</button><button type="button" id="kdun" aria-label="되돌리기" ${hist.length?'':'disabled'}>↶ 되돌리기</button></div></div>
+   <div id="kpal">${PAL.map((c,i)=>`<button type="button" data-c="${i}" style="border:3px solid ${i===col?'#c0503c':'#d9b873'};background:${c};${i===col?'box-shadow:0 0 0 2px #fff8e6,0 0 0 4px #c0503c':''}"></button>`).join('')}</div></div>
+  <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-t="pen" class="${tool==='pen'?'on':''}">연필</button><button data-t="era" class="${tool==='era'?'on':''}">지우개</button><button data-a="all">모두 채우기</button><button data-a="clr">모두 지우기</button></div>
+  ${kstat()}<div class="pp-bt"><button class="pp-b big" id="kdtmp">임시 저장</button><button class="pp-b go big" id="kdsave">출품하기</button></div><p class="pp-m" id="kdmsg">${kmsg||''}</p></div></div>`;
  const draw=()=>{const c=$('#kdc'),g2=c.getContext('2d');g2.clearRect(0,0,c.width,c.height);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const v=px[y*GW+x],m=inMask(x,y);
    if(!m){g2.fillStyle=(x+y)%2?'#d5c7aa':'#cdbf9f';g2.fillRect(x*10,y*10,10,10);continue}
    g2.fillStyle=v<0?((x+y)%2?'#fffaf0':'#f4ecdc'):PAL[v];g2.fillRect(x*10,y*10,10,10)}
   g2.strokeStyle='rgba(120,90,60,.25)';g2.lineWidth=1;for(let i=0;i<=GW;i++){g2.beginPath();g2.moveTo(i*10+.5,0);g2.lineTo(i*10+.5,GH*10);g2.stroke()}for(let i=0;i<=GH;i++){g2.beginPath();g2.moveTo(0,i*10+.5);g2.lineTo(GW*10,i*10+.5);g2.stroke()}
-  const p=$('#kdp').getContext('2d');p.clearRect(0,0,64,96);p.imageSmoothingEnabled=false;p.fillStyle='#8a5a3b';p.fillRect(31,60,2,34);
-  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(!inMask(x,y))continue;const v=px[y*GW+x];p.fillStyle=v<0?'#fffaf0':PAL[v];p.fillRect(x*4,y*3,4,3)}
-  p.fillStyle='#1f1a2e';p.fillRect(0,0,64,1);p.fillRect(0,0,1,57);p.fillRect(63,0,1,57)};
+  const u=$('#kdun');if(u)u.disabled=!hist.length};
  const put=(x,y,v)=>{if(!inMask(x,y))return;px[y*GW+x]=v;if(sym){const mx=GW-1-x;if(inMask(mx,y))px[y*GW+mx]=v}};
- const flood=(x,y,v)=>{if(!inMask(x,y))return;const t=px[y*GW+x];if(t===v)return;const st=[[x,y]];while(st.length){const [a,b]=st.pop();if(!inMask(a,b)||px[b*GW+a]!==t)continue;px[b*GW+a]=v;st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}};
- const cell=e=>{const c=$('#kdc'),r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return [Math.floor((t.clientX-r.left)/r.width*GW),Math.floor((t.clientY-r.top)/r.height*GH)]};
- const act=e=>{const [x,y]=cell(e);if(x<0||y<0||x>=GW||y>=GH)return;if(tool==='fill')flood(x,y,col);else put(x,y,tool==='era'?-1:col);draw()};
- const bind=()=>{const c=$('#kdc');
-  const sc=$('#kdsc');/* 확대했을 때 '이동' 도구로 끌어서 보기 */
-  c.onpointerdown=e=>{c.setPointerCapture&&c.setPointerCapture(e.pointerId);e.preventDefault();if(tool==='pan'){pan=[e.clientX,e.clientY,sc.scrollLeft,sc.scrollTop];return}down=true;act(e)};c.onpointermove=e=>{if(pan){sc.scrollLeft=pan[2]-(e.clientX-pan[0]);sc.scrollTop=pan[3]-(e.clientY-pan[1]);return}if(down&&tool!=='fill')act(e)};c.onpointerup=c.onpointercancel=()=>{down=false;pan=null};
-  $$('.kd-zm button').forEach(b=>b.onclick=()=>{const nz=Math.max(1,Math.min(3,kz+ +b.dataset.z));if(nz===kz)return;const cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;kz=nz;if(kz===1&&tool==='pan')tool='pen';ui([cx,cy])});
+ const cell=t=>{const c=$('#kdc'),r=c.getBoundingClientRect();return [Math.floor((t.clientX-r.left)/r.width*GW),Math.floor((t.clientY-r.top)/r.height*GH)]};
+ const act=t=>{const [x,y]=cell(t);if(x<0||y<0||x>=GW||y>=GH)return;put(x,y,tool==='era'?-1:col);draw()};
+ /* 확대: 화면의 한 점(fx,fy)을 고정한 채로 배율 변경 */
+ const setZ=(nz,fx,fy)=>{const sc=$('#kdsc'),c=$('#kdc');if(!sc||!c)return;nz=Math.max(ZS[0],Math.min(ZS[ZS.length-1],nz));const r=sc.getBoundingClientRect();if(fx===undefined){fx=r.left+r.width/2;fy=r.top+r.height/2}
+  const cr=c.getBoundingClientRect(),ux=(fx-cr.left)/cr.width,uy=(fy-cr.top)/cr.height;kz=nz;c.style.width=(12*kz)+'em';c.style.height=(15*kz)+'em';
+  const cr2=c.getBoundingClientRect();sc.scrollLeft+=(cr2.left+ux*cr2.width)-fx;sc.scrollTop+=(cr2.top+uy*cr2.height)-fy;
+  const l=$('#kdzl');if(l)l.textContent=pct();const bm=$('.kd-zm button[data-z="-1"]'),bp=$('.kd-zm button[data-z="1"]');if(bm)bm.disabled=kz<=ZS[0];if(bp)bp.disabled=kz>=ZS[ZS.length-1]};
+ const step=d=>{let i=ZS.findIndex(z=>z>=kz-1e-6);if(i<0)i=ZS.length-1;if(d>0)i=ZS[i]>kz+1e-6?i:i+1;else i=ZS[i]<kz-1e-6?i:i-1;return ZS[Math.max(0,Math.min(ZS.length-1,i))]};
+ const bind=()=>{const c=$('#kdc'),sc=$('#kdsc');
+  /* 한 손가락=그리기, 두 손가락=끌어서 이동 + 벌려서 확대 */
+  const P=new Map();let g=null,pre=null;
+  const mid=()=>{const a=[...P.values()];return [(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]};
+  sc.onpointerdown=e=>{e.preventDefault();sc.setPointerCapture&&sc.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(P.size===1&&e.button!==1){pre=px.slice();down=true;act(e)}
+   else if(P.size===2){if(down&&pre){px=pre;draw()}down=false;pre=null;const m=mid();g={x:m[0],y:m[1],d:m[2]||1,z:kz}}};
+  sc.onpointermove=e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(g&&P.size>=2){const m=mid();sc.scrollLeft-=m[0]-g.x;sc.scrollTop-=m[1]-g.y;setZ(g.z*(m[2]/g.d),m[0],m[1]);g.x=m[0];g.y=m[1];return}
+   if(down)act(e)};
+  const up=e=>{P.delete(e.pointerId);if(down&&pre){if(pre.some((v,i)=>v!==px[i])){hist.push(pre);if(hist.length>60)hist.shift();draw()}}down=false;pre=null;if(P.size<2)g=null};
+  sc.onpointerup=sc.onpointercancel=up;
+  sc.onwheel=e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZ(kz*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)}};
+  $$('.kd-zm button[data-z]').forEach(b=>b.onclick=()=>setZ(step(+b.dataset.z)));
+  $('#kdun').onclick=()=>{const p=hist.pop();if(p){px=p;draw()}};
   $$('#kpal button').forEach(b=>b.onclick=()=>{col=+b.dataset.c;if(tool==='era')tool='pen';ui()});
   $$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;ui()});
-  $$('.sp-tabs button[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='sym')sym=!sym;else px.fill(-1);ui()});
-  $$('.sp-tabs button[data-p]').forEach(b=>b.onclick=()=>{const k=+b.dataset.p;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(!inMask(x,y))continue;let v=-1;if(k===1)v=y%4<2?2:4;else if(k===2)v=(Math.hypot(x-7.5,y-9.5)<6.5)?((x+(y>9?-2:2)>7.5)?7:2):0;else v=((x>>1)+(y>>1))%2?3:0;px[y*GW+x]=v}ui()});
-  $('#kdno').onclick=()=>SnowHelp.close();
-  $('#kdsave').onclick=()=>{if(kc&&!kc.res){$('#kdmsg').textContent='이미 출품한 작품의 결과를 기다리는 중이에요. 내일 다시 와요!';return}LS('sv_kite',px);kc={date:tdy(),n:px.filter(v=>v>=0).length+'_'+px.join('').length,res:null,sale:0,pay:''};LS('sv_kc',kc);window.qTick&&window.qTick('kite');window.kqHook&&window.kqHook('m');ui();$('#kdmsg').textContent='공모전에 출품했어요! 결과는 내일 발표돼요.'};
-  const ks=$('#kdsale');if(ks)ks.onclick=()=>{kc.sale=1;LS('sv_kc',kc);ui();$('#kdmsg').textContent='상점에 판매 등록했어요!'};
-  const kp=$('#kdpay');if(kp)kp.onclick=()=>{kc.pay=tdy();LS('sv_kc',kc);setCoins(coins+40);hudUp();chime();ui();$('#kdmsg').textContent='판매 수익 40냥을 받았어요!'};
+  $$('.sp-tabs button[data-a]').forEach(b=>b.onclick=()=>{snap();for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(inMask(x,y))px[y*GW+x]=b.dataset.a==='all'?col:-1;draw()});
+  $('#kdtmp').onclick=()=>{LS('sv_kdraft',px);kmsg='';$('#kdmsg').textContent='임시 저장했어요! 다음에 이어서 그릴 수 있어요.'};
+  $('#kdsave').onclick=()=>{if(kc&&!kc.res){$('#kdmsg').textContent='이미 출품한 작품의 결과를 기다리는 중이에요. 내일 다시 와요!';return}LS('sv_kite',px);LS('sv_kdraft',px);kc={date:tdy(),n:px.filter(v=>v>=0).length+'_'+px.join('').length,res:null,sale:0,pay:''};LS('sv_kc',kc);window.qTick&&window.qTick('kite');window.kqHook&&window.kqHook('m');kmsg='공모전에 출품했어요! 결과는 내일 발표돼요.';ui()};
+  const ks=$('#kdsale');if(ks)ks.onclick=()=>{kc.sale=1;LS('sv_kc',kc);kmsg='상점에 판매 등록했어요!';ui()};
+  const kp=$('#kdpay');if(kp)kp.onclick=()=>{kc.pay=tdy();LS('sv_kc',kc);setCoins(coins+40);hudUp();chime();kmsg='판매 수익 40냥을 받았어요!';ui()};
  };
- const ui=(ctr)=>{const s0=$('#kdsc'),sv=s0?[s0.scrollLeft,s0.scrollTop]:[0,0];$('.sh-guide').innerHTML=html();bind();draw();const s=$('#kdsc');if(s){if(ctr){s.scrollLeft=ctr[0]*s.scrollWidth-s.clientWidth/2;s.scrollTop=ctr[1]*s.scrollHeight-s.clientHeight/2}else{s.scrollLeft=sv[0];s.scrollTop=sv[1]}}setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
+ const ui=()=>{const s0=$('#kdsc'),sv=s0?[s0.scrollLeft,s0.scrollTop]:[0,0];$('.sh-guide').innerHTML=html();bind();draw();const s=$('#kdsc');if(s){s.scrollLeft=sv[0];s.scrollTop=sv[1]}setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
  ui()};
 
 
