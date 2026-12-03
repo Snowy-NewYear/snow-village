@@ -51,7 +51,8 @@ window.SnowHelp = (() => {
 .sh-x img{width:44px;height:44px}
 .sh-body{position:relative;padding:2px 14px 6px!important;background:#fffaf0;border-radius:10px;user-select:none;-webkit-user-select:none}
 .sh-item{display:flex;gap:12px;padding:8px 0!important;border-bottom:1px solid #ecdcc0}
-.sh-item img{flex:none;width:32px;height:28px;margin-top:2px!important}
+.sh-ic{flex:none;width:36px;display:flex;justify-content:center;padding-top:2px!important}.sh-ic img{width:32px;height:28px;object-fit:contain;image-rendering:pixelated}.sh-ic b{font-size:26px;line-height:28px}
+.sh-item>div{flex:1;min-width:0}
 .sh-back h3{font-size:16px;line-height:22px;font-weight:700;color:#a8442f;margin-bottom:2px!important}
 .sh-item p{white-space:nowrap}
 .sh-back b{font-weight:700}
@@ -68,13 +69,13 @@ window.SnowHelp = (() => {
 .sh-sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
 .sh-toggle[aria-checked=true] .sh-sw{background:#5f9a72}.sh-toggle[aria-checked=true] .sh-sw::after{left:21px}
 .sh-back button:focus-visible{outline:3px solid #d8523f;outline-offset:1px}
-@media (orientation:landscape) and (max-height:600px){.sh-back:not(.sh-web) .sh-scroll{width:640px;padding-top:74px}.sh-back:not(.sh-web) .sh-body{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.sh-back:not(.sh-web) .sh-guide>.sh-item{grid-column:1}.sh-back:not(.sh-web) .sh-game{grid-column:2;grid-row:1/span 2;align-self:center;margin-top:0!important}.sh-back:not(.sh-web) .sh-guide>.sh-item:nth-of-type(3){border-bottom:0}.sh-back:not(.sh-web) .sh-row{grid-column:2;grid-row:3;align-self:center;margin-top:0!important}}
+@media (orientation:landscape) and (max-height:600px){.sh-back:not(.sh-web) .sh-scroll{width:640px;padding-top:74px}.sh-back:not(.sh-web) .sh-body{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.sh-back:not(.sh-web) .sh-guide>.sh-item{grid-column:auto}.sh-back:not(.sh-web) .sh-game{grid-column:2;grid-row:1/span 2;align-self:center;margin-top:0!important}.sh-back:not(.sh-web) .sh-row{grid-column:2;grid-row:3;align-self:center;margin-top:0!important}}
 .sh-back.sh-web i.sh-paper,.sh-back.sh-web i.sh-band,.sh-back.sh-web .sh-rod,.sh-back.sh-web .sh-title{display:none}
 .sh-back.sh-web .sh-scroll{width:960px;height:808px;padding:74px 76px 70px;background:url(${A.webFrame}) 0 0/960px 808px no-repeat;image-rendering:pixelated}
 .sh-back.sh-web .sh-x{right:76px;top:14px}
-.sh-back.sh-web .sh-body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 60px;gap:16px;height:100%;padding:22px!important;border-radius:14px}
+.sh-back.sh-web .sh-body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:16px;height:100%;padding:22px!important;border-radius:14px}
 .sh-web .sh-item{display:flex;gap:18px;padding:30px 24px!important;border:0;border-radius:14px;background:#fbf1de;min-width:0}
-.sh-back.sh-web .sh-item{align-items:center}.sh-back.sh-web .sh-item img{width:64px;height:56px;margin:0!important}
+.sh-back.sh-web .sh-item{align-items:center}.sh-back.sh-web .sh-item img{width:64px;height:56px;margin:0!important}.sh-back.sh-web .sh-ic{width:64px;padding:0!important}
 .sh-back.sh-web .sh-game{display:flex;flex-direction:column;justify-content:center}
 .sh-web h3{font-size:26px;line-height:36px;margin-bottom:12px!important}
 .sh-web .sh-item p{font-size:18px;line-height:32px}
@@ -87,20 +88,23 @@ window.SnowHelp = (() => {
 .sh-web .sh-sw{width:60px;height:32px;border-radius:16px}.sh-web .sh-sw::after{width:24px;height:24px;top:4px;left:4px}
 .sh-web .sh-toggle[aria-checked=true] .sh-sw::after{left:32px}`;
 
-  const item = (icon, name, lines) => `<section class="sh-item">${A[icon]?`<img src="${A[icon]}" alt="">`:`<b style="font-size:44px;line-height:1;flex:none;width:1.2em;text-align:center">${icon}</b>`}<div><h3>${name}</h3>${lines.map(t => `<p>${t}</p>`).join('')}</div></section>`;
+  /* 호패 픽셀 그림(이미지 파일을 늘리지 않으려고 실행 중에 그림) */
+  const hopae = () => { try { const P = ['.....rr.....', '....r..r....', '....r..r....', '..oooooooo..', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.owwwwwwwwo.', '..oooooooo..', '.....rr.....', '....rrrr....', '.....rr.....'], C = {o: '#5a3218', y: '#e8b96a', w: '#c98a44', d: '#7a4a24', r: '#d8523f'}, c = document.createElement('canvas'); c.width = 12; c.height = 18; const g = c.getContext('2d'); P.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) { g.fillStyle = C[ch]; g.fillRect(x, y, 1, 1); } })); return c.toDataURL(); } catch (e) { return ''; } };
+  const ICX = n => n === '🎒' ? ((document.querySelector('#bInv img') || {}).src || '') : n === '🪪' ? (ICX.h || (ICX.h = hopae())) : '';
+  const item = (icon, name, lines) => { const src = A[icon] || ICX(icon); return `<section class="sh-item"><span class="sh-ic">${src ? `<img src="${src}" alt="">` : `<b>${icon}</b>`}</span><div><h3>${name}</h3>${lines.map(t => `<p>${t}</p>`).join('')}</div></section>`; };
   const k = t => `<em>${t}</em>`;
   function guide() {
     const touch = matchMedia('(pointer: coarse)').matches;
     return item(touch ? 'pad' : 'move', '이동', touch
-        ? ['화면 아래 <b>둥근 화살표</b>를', '누르면 걸어가요.']
-        : [`<b>방향키</b>나 ${k('W')} ${k('A')} ${k('S')} ${k('D')}를`, '누르면 걸어가요.'])
+        ? [`화면 아래 ${k('둥근 화살표')}를`, '누르면 걸어가요.']
+        : [`${k('방향키')}나 ${k('W')} ${k('A')} ${k('S')} ${k('D')}를`, '누르면 걸어가요.'])
       + item('map', '지도', touch
         ? [`오른쪽 위 ${k('M')} 버튼을 누르면`, '마을 지도가 열려요.', '바깥을 누르면 닫혀요.']
         : [`${k('M')} 키를 누르면 지도가 열려요.`, `${k('M')} 이나 ${k('Esc')}로 닫아요.`])
-      + item('🎒', '행낭', ['모은 물건과 옷을 볼 수 있어요.', '아래 <b>행낭</b> 버튼을 눌러요.'])
-      + item('🪪', '호패', ['내 이름과 한마디를 적은 카드예요.', '아래 <b>호패</b> 버튼을 눌러요.'])
+      + item('🎒', '행낭', ['모은 물건과 옷을 볼 수 있어요.', `아래 ${k('행낭')} 버튼을 눌러요.`])
+      + item('🪪', '호패', ['내 이름과 한마디를 적은 카드예요.', `아래 ${k('호패')} 버튼을 눌러요.`])
       + item('zoom', '미니맵', ['오른쪽 위의 작은 지도예요.', `${k('+')} 크게 보기, ${k('−')} 작게 보기`])
-      + `<section class="sh-game"><h3><img src="${A.game}" alt="">게임 하는 법</h3><ol><li>게임맵으로 걸어가요</li><li><b>도착하면 놀이 시작</b></li></ol></section>`;
+      + item('game', '게임 하는 법', [`${k('1')} 게임맵으로 걸어가요`, `${k('2')} 도착하면 놀이 시작`]);
   }
   const toggle = (id, name) => `<button type="button" class="sh-toggle" role="switch" data-k="${id}"><span>${name}</span><i class="sh-sw"></i></button>`;
   let root, scroll, opt = {}, state = {sound: true, music: true};
