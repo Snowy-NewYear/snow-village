@@ -158,9 +158,9 @@ function loop(T){raf=requestAnimationFrame(loop);
  else scene(T)}
 function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root.classList.toggle('lg',s==='logo');if(s!=='logo')root.classList.remove('tap');root.classList.toggle('ld',s==='load');
  $('#svi-login').classList.toggle('on',s==='login');$('#svi-char').classList.toggle('on',s==='char');
- if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);clearTimeout(go._t);go._t=setTimeout(()=>{if(state==='logo')afterLogo()},5200)}
+ if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);clearTimeout(go._t);go._t=setTimeout(()=>{if(state==='logo')afterLogo()},6500)}
  if(s==='char')charUI();if(s==='load'){loadT0=performance.now();tipT=performance.now();tip()}}
-function afterLogo(){go(LSg('sv_char')?'load':'char')}
+function afterLogo(){go('login');loginUI()}
 root.addEventListener('click',()=>{if(state==='logo'&&root.classList.contains('tap'))afterLogo()});
 function finish(){if(state==='done')return;state='done';root.classList.add('out');window.__introOn=false;try{window.__svApplyChar&&window.__svApplyChar()}catch(e){}
  try{dispatchEvent(new Event('sv-intro-done'))}catch(e){}setTimeout(()=>{cancelAnimationFrame(raf);root.remove()},800)}
@@ -193,7 +193,7 @@ function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
 async function enter(mode,prov){
  const prev=LSg('sv_auth')||{};LSs('sv_auth',{mode,provider:prov||null,uid:mode==='save'&&session?session.user.id:null,t:Date.now()});
  if(mode==='save'&&session){$('#svi-msg')&&($('#svi-msg').textContent='저장된 기록을 불러오는 중...');await cloudPull(prev)}
- go('logo')}
+ go(LSg('sv_char')?'load':'char')}
 // 클라우드 기록 내려받기: 계정 기록이 더 새것이면 localStorage 에 덮어쓰고 한 번 새로고침
 const SKIP=k=>k==='sv_auth'||k==='sv_cloud_t';
 async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
@@ -230,5 +230,5 @@ layout();addEventListener('resize',()=>{if(state!=='done')layout()});
 raf=requestAnimationFrame(loop);
 if(SSg('sv_after_cloud')){SSs('sv_after_cloud',null);go('load')}
 else if(SSg('sv_oauth')){go('login');loginUI('로그인 확인 중...');sbReady.then(()=>{const p=SSg('sv_oauth');SSs('sv_oauth',null);if(session)enter('save',p);else loginUI('<span class="svi-err">로그인이 완료되지 않았어요. 다시 시도해 주세요.</span>')})}
-else{go('login');loginUI();sbReady.then(()=>{if(state==='login'&&session)loginUI()})}
+else{go('logo');sbReady.then(()=>{if(state==='login'&&session)loginUI()})}
 })();

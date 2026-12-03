@@ -79,3 +79,26 @@
 @media (max-width:600px){#svi-logo .t{text-shadow:3px 0 0 #3b2d6b,-3px 0 0 #3b2d6b,0 3px 0 #3b2d6b,0 -3px 0 #3b2d6b,2px 2px 0 #3b2d6b,-2px 2px 0 #3b2d6b,2px -2px 0 #3b2d6b,-2px -2px 0 #3b2d6b,0 6px 0 #3b2d6b,0 10px 16px rgba(20,10,40,.55)}#svi-logo{top:19%}}
 #svi-logo canvas.pxlogo{display:block;margin:0 auto;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(20,12,40,.35))}
 @media (orientation:landscape){#svi-logo{top:11%}}
+/* ---- 폰 피드백 반영: 로고는 하늘 가운데쯤, 시작하기 밝게, 캐릭터 만들기 한 화면 ---- */
+#svi-logo{top:36%;transform:translate(-50%,-50%)}
+@media (orientation:landscape){#svi-logo{top:25%}}
+@keyframes svi-drop{0%{opacity:0;transform:translate(-50%,calc(-50% - 60px)) scale(.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#svi-tap{bottom:13%;padding:11px 24px;background:rgba(255,250,242,.95);color:#5b3f8f;text-shadow:none;border:2px solid #fff;box-shadow:0 4px 0 rgba(60,40,110,.35),0 0 20px rgba(255,236,250,.7);font-size:clamp(16px,4.2vw,20px)}
+@keyframes svi-blink{0%,100%{opacity:1;transform:translateX(-50%) scale(1)}50%{opacity:.7;transform:translateX(-50%) scale(.97)}}
+#svi-char{width:min(96vw,520px);padding:12px;max-height:calc(100% - 16px)}
+#svi-char h2{font-size:19px;margin:0 0 6px}
+#svi-char .svi-later{font-size:11.5px;padding:4px 10px;margin:0 auto 8px;text-align:center}
+#svi-char .svi-pv{gap:10px;margin-bottom:8px}
+#svi-pvc{width:76px;height:76px;border-radius:12px}
+#svi-char .svi-lb{font-size:12.5px;margin:0 0 4px}
+#svi-nick{height:40px;font-size:16px}#svi-dice{width:40px;height:40px}
+#svi-char .svi-pv .meta{margin-top:4px;font-size:12px}
+.svi-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.svi-grid button{padding:2px 0 3px;font-size:11px;border-radius:10px}
+.svi-grid button canvas{width:34px;height:34px}
+.svi-jobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.svi-jobs button{min-height:34px;padding:4px 6px;font-size:12px;gap:4px;border-radius:10px;white-space:nowrap;overflow:hidden}
+.svi-jobs button b{font-size:15px}
+#svi-go{min-height:48px;font-size:17px;margin:0}
+@media (max-height:620px) and (orientation:portrait){#svi-pvc{width:60px;height:60px}.svi-grid button canvas{width:28px;height:28px}.svi-jobs button{min-height:30px}#svi-go{min-height:42px}#svi-char .svi-later{display:none}}
+@media (max-height:520px) and (orientation:landscape){#svi-char{width:min(96vw,760px)}.svi-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.svi-jobs{grid-template-columns:repeat(5,minmax(0,1fr))}}
