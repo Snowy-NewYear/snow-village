@@ -21,7 +21,7 @@
 // minigames/games.js
 MINIGAMES.yut = 'minigames/yut/index.html';
 ```
-rksk
+
 게임 안에서:
 ```js
 parent.postMessage({sv:1, type:'reward', coins:30, pouch:1, lines:['🪙 엽전 30개']}, '*'); // 보상
