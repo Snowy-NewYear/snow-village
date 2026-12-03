@@ -1,0 +1,210 @@
+/* 눈꽃마을 시작 화면: 로그인(임베드) → 로고 화면 → 캐릭터 만들기(처음 한 번) → 로딩 → 마을
+   - 월드 아틀라스가 풀리기 전에 바로 뜨도록 world.html 맨 앞에서 실행된다(intro_build.py).
+   - 그림은 window.__INTRO_IMG(기존 에셋 묶음 한 장) + 코드로 그린 픽셀.
+   - 온라인 설정은 online/config.js 의 window.SV_ONLINE (없으면 로컬 테스트 모드). */
+(function(){
+'use strict';
+const CFG=window.SV_ONLINE||{};
+const ANIMALS=[['rabbit','토끼','🐰'],['tiger','호랑이','🐯'],['dragon','용','🐲'],['horse','말','🐴'],['sheep','양','🐑'],['monkey','원숭이','🐵'],['chicken','닭','🐔'],['dog','강아지','🐶'],['pig','돼지','🐷'],['mouse','쥐','🐭'],['cow','소','🐮'],['snake','뱀','🐍']];
+const JOBS=[['떡 장인','🍡'],['연 장인','🪁'],['전 요리사','🍳'],['풍등 장인','🏮'],['장터 상인','🧺'],['서당 학동','📜'],['농부','🌾'],['썰매 선수','🛷'],['나그네','🎒'],['한량','🍵']];
+window.SV_CHAR_DATA={ANIMALS,JOBS};
+const TIPS=['사실 호야네 어머니는 호야가 먹을 전을 미리 빼둔답니다.','토순이는 쥐돌이 보려고 모자를 93개나 구매했어요.','1월 1일에 소원나무에서 소원을 빌면 이뤄진다고 해요.',
+ '원숭이는 상자를 쓰고 놀다가 머리가 꼈대요. 참기름이 필요해요!','기니 훈장님은 눈꽃당 마루 밑에 몰래 간식을 숨겨 두신대요.','아기 양은 엄마 연 공방이 잘되길 매일 빌고 있어요.',
+ '용 사장님 가게에선 큰돈을 벌 수도… 다 잃을 수도 있어요.','눈사람은 마을에 숨은 눈송이를 찾고 있어요.','쥐 사장님은 구쮜 모자 하나에 자존심을 걸었대요.',
+ '뱀은 물린 주식이 떡상하길 소원나무에 빌었대요.','소는 군고구마를 팔면서 몰래 하나씩 먹는대요.','호랑이는 연날리기만 하면 "야르렁~" 하고 신이 난대요.',
+ '꿀팁: M 키를 누르면 마을 지도가 열려요.','꿀팁: 호패에서 닉네임·동물·직업을 언제든 바꿀 수 있어요.','꿀팁: 매일 바뀌는 "오늘의 심부름"을 하면 엽전을 받아요.',
+ '꿀팁: 포탈 위에 서면 미니게임을 시작할 수 있어요.','꿀팁: 채팅을 치면 친구들 머리 위에 말풍선이 떠요.','꿀팁: "저장하고 하기"로 들어오면 다른 기기에서도 이어 할 수 있어요.'];
+const LSg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const SSg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+const SSs=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+window.__introOn=true;
+
+/* ---------- DOM ---------- */
+const root=document.createElement('div');root.id='svi';
+root.innerHTML=`<canvas id="svi-scene"></canvas>
+<div id="svi-logo"><div class="lg-in"></div></div><div id="svi-tap">화면을 눌러 시작하기</div>
+<div class="svi-card" id="svi-login"></div>
+<div class="svi-card" id="svi-char"></div>
+<div id="svi-load"><canvas id="svi-mo" width="200" height="100"></canvas><canvas id="svi-sp" width="190" height="44"></canvas>
+ <div id="svi-lt"></div><div id="svi-pct"><i></i></div><div id="svi-tip"></div></div>`;
+(document.body||document.documentElement).appendChild(root);
+const $=s=>root.querySelector(s);
+{const t='송편 빚는 중...';$('#svi-lt').innerHTML=[...t].map((c,i)=>`<span style="animation-delay:${i*.08}s">${c===' '?'&nbsp;':c}</span>`).join('')}
+// 로고: assets/logo.png 가 있으면 그걸 쓰고, 없으면 글자 로고
+{const box=$('#svi-logo .lg-in');const txt=()=>{box.innerHTML='<span class="t"><i>눈</i><i>꽃</i><i>마</i><i>을</i></span><span class="fl" style="left:12%;top:-6%">❄</span><span class="fl" style="right:13%;top:30%;animation-duration:8s">❅</span><span class="s">설날 픽셀 마을</span>'};
+ txt();if(CFG.logo){const li=new Image();li.onload=()=>{box.innerHTML='';box.appendChild(li)};li.src=CFG.logo}}
+
+/* ---------- 에셋 ---------- */
+const IMG=new Image();const MAP=window.__INTRO_MAP||{};let imgOk=false;
+window.__svIntroImg=IMG;IMG.onload=()=>{imgOk=true;thumbs()};IMG.src=window.__INTRO_IMG||'';
+const spr=(c,k,x,y,flip)=>{const m=MAP[k];if(!m||!imgOk)return;x=Math.round(x);y=Math.round(y);if(flip){c.save();c.translate(x+m[2],y);c.scale(-1,1);c.drawImage(IMG,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);c.restore()}else c.drawImage(IMG,m[0],m[1],m[2],m[3],x,y,m[2],m[3])};
+const frm=(c,k,fx,fy,x,y,s=1)=>{const m=MAP[k];if(!m||!imgOk)return;c.drawImage(IMG,m[0]+fx*32,m[1]+fy*32,32,32,Math.round(x),Math.round(y),32*s,32*s)};
+const sz=k=>MAP[k]||[0,0,0,0];
+
+/* ---------- 타이틀 장면 (평화로운 눈꽃마을) ---------- */
+const sc=$('#svi-scene'),g=sc.getContext('2d');let W=480,H=360,BG=null,STARS=[],SNOW=[],ITEMS=[],WALK=[],LAN=[],SMOKE=[],CLOUD=[];
+function rnd(a){let s=a*9301+49297;return()=>((s=(s*9301+49297)%233280)/233280)}
+function layout(){
+ const a=innerWidth/Math.max(1,innerHeight);if(a>=1){H=360;W=Math.round(Math.min(900,Math.max(480,H*a)))}else{W=360;H=Math.round(Math.min(900,W/a))}
+ sc.width=W;sc.height=H;const gy=H-46,cx=W/2,R=rnd(7);
+ BG=document.createElement('canvas');BG.width=W;BG.height=H;const b=BG.getContext('2d');
+ const sk=b.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#211b46');sk.addColorStop(.42,'#463c84');sk.addColorStop(.74,'#9c7bb8');sk.addColorStop(1,'#f4b8a8');b.fillStyle=sk;b.fillRect(0,0,W,gy+4);
+ // 먼 산 / 가까운 산 (눈 덮인 능선)
+ const ridge=(base,amp,f1,f2,ph,col,cap)=>{for(let x=0;x<W;x++){const y=Math.round(base-amp*(.6*Math.sin(x/f1+ph)+.4*Math.sin(x/f2+ph*2.1)));b.fillStyle=col;b.fillRect(x,y,1,H-y);b.fillStyle=cap;b.fillRect(x,y,1,y<base-amp*.35?4:2)}};
+ ridge(gy-62,30,57,23,1.3,'#7a70b4','#dcd5f4');ridge(gy-30,16,41,17,4.2,'#a198d2','#f0ecfc');
+ // 눈 덮인 땅 + 길
+ for(let x=0;x<W;x++){const y=Math.round(gy-8-3*Math.sin(x/29)-2*Math.sin(x/11+1));b.fillStyle='#f4f1fb';b.fillRect(x,y,1,H-y);b.fillStyle='#ffffff';b.fillRect(x,y,1,1)}
+ b.fillStyle='#e7e1f3';b.fillRect(0,H-34,W,18);b.fillStyle='#dad2ea';b.fillRect(0,H-34,W,1);b.fillRect(0,H-17,W,1);
+ for(let i=0;i<W/9;i++){b.fillStyle=R()<.5?'#d3cbe6':'#cdc4e2';b.fillRect(Math.floor(R()*W),H-32+Math.floor(R()*14),2+Math.floor(R()*3),1)}
+ for(let i=0;i<W/14;i++){b.fillStyle='#e3ddf1';b.fillRect(Math.floor(R()*W),gy-2+Math.floor(R()*(H-gy-40)),3,1)}
+ STARS=[];for(let i=0;i<Math.round(W*H/2600);i++)STARS.push([Math.floor(R()*W),Math.floor(R()*gy*.6),R()*6.28,R()<.15?2:1]);
+ SNOW=[];for(let i=0;i<Math.round(W*H/1100);i++)SNOW.push({x:R()*W,y:R()*H,v:.12+R()*.32,s:R()<.18?2:1,p:R()*6.28});
+ CLOUD=[];for(let i=0;i<4;i++)CLOUD.push({x:R()*W,y:gy*(.12+R()*.4),w:40+R()*60,v:.02+R()*.03});
+ // 건물·나무 배치 (가운데 기준, 화면 폭에 따라 양옆이 보이거나 잘림)
+ const it=(k,x,bot,o={})=>{const s=sz(k);ITEMS.push(Object.assign({k,x:Math.round(x-s[2]/2),y:Math.round(bot-s[3]),b:bot},o))};ITEMS=[];
+ it('hall',cx,gy-32);it('pine2',cx-158,gy-20);it('pine2',cx+158,gy-20,{f:1});
+ it('hut',cx-410,gy-4);it('hut',cx+410,gy-4,{f:1});it('hanok',cx-238,gy-2);it('house',cx+232,gy-2);
+ it('plum',cx-122,gy+8);it('cam',cx+122,gy+8);it('pine',cx-330,gy+14);it('pine',cx+332,gy+14,{f:1});
+ it('bigpine',cx-500,gy+12);it('wishtree',cx+505,gy+10);it('jar',cx-178,gy+6);it('hay',cx+178,gy+6);
+ [-292,-176,-60,60,176,292].forEach(dx=>it('lamp',cx+dx,H-33,{lamp:1}));
+ ITEMS.sort((p,q)=>p.b-q.b);
+ SMOKE=[[cx+232+40,gy-2-112],[cx-410+44,gy-4-88],[cx+410-44,gy-4-88]].map(q=>({x:q[0],y:q[1],ps:[]}));
+ WALK=[['dog',1,.32,0],['sheep',-1,.22,.3],['pig',1,.26,.62],['chicken',-1,.36,.85],['horse',1,.4,.15]].map(q=>({a:q[0],d:q[1],v:q[2],x:q[3]*(W+80)-40}));
+ LAN=[];for(let i=0;i<6;i++)LAN.push({x:R()*W,y:gy*(.3+R()*.7),v:.06+R()*.06,p:R()*6.28});
+}
+function kite(c,k,hx,hy,kx,ky,T,ph){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+kx)/2+12,(hy+ky)/2+30,kx+12,ky+26);c.stroke();
+ for(let i=0;i<6;i++){c.fillStyle=i%2?'#ffd36a':'#e0403a';c.fillRect(Math.round(kx+12+Math.sin(T/260+i*.9+ph)*3),Math.round(ky+30+i*4),2,2)}spr(c,k,kx,ky)}
+function scene(T){
+ if(!BG)return;g.imageSmoothingEnabled=false;g.drawImage(BG,0,0);const gy=H-46,cx=W/2;
+ STARS.forEach(s=>{g.globalAlpha=.45+.55*Math.abs(Math.sin(T/900+s[2]));g.fillStyle='#fff8e8';g.fillRect(s[0],s[1],s[3],s[3])});g.globalAlpha=1;
+ const mx=Math.round(W*.83),my=Math.round(gy*.2);g.fillStyle='rgba(255,236,190,.12)';g.beginPath();g.arc(mx,my,26,0,7);g.fill();g.fillStyle='rgba(255,236,190,.2)';g.beginPath();g.arc(mx,my,18,0,7);g.fill();g.fillStyle='#fff3d2';g.beginPath();g.arc(mx,my,12,0,7);g.fill();g.fillStyle='#f3e0b4';g.fillRect(mx-4,my-3,3,3);g.fillRect(mx+3,my+3,2,2);
+ CLOUD.forEach(cl=>{cl.x+=cl.v;if(cl.x>W+cl.w)cl.x=-cl.w;g.fillStyle='rgba(255,240,250,.16)';const x=Math.round(cl.x),y=Math.round(cl.y);g.fillRect(x,y,cl.w,5);g.fillRect(x+8,y-4,cl.w*.55,4);g.fillRect(x+cl.w*.4,y-7,cl.w*.3,3)});
+ // 하늘로 올라가는 풍등
+ LAN.forEach(l=>{l.y-=l.v;if(l.y<-40){l.y=gy*.95;l.x=Math.random()*W}const x=l.x+Math.sin(T/1700+l.p)*6,a=Math.min(1,(l.y+40)/60);g.globalAlpha=a*.3;g.fillStyle='#ffcf7a';g.beginPath();g.arc(x+11,l.y+18,13,0,7);g.fill();g.globalAlpha=a;spr(g,'fly',x,l.y);g.globalAlpha=1});
+ // 하늘의 연 (원숭이·토끼·호랑이가 날림)
+ const kids=[['kmonkey',cx+64,'kA',cx+64+70,gy*.34,0],['i_rabbit',cx-70,'kB',cx-70-90,gy*.28,2.1],['i_tiger',cx-205,'kC',cx-205+40,gy*.46,4]];
+ kids.forEach(q=>{const kx=q[3]+Math.sin(T/2300+q[5])*16,ky=q[4]+Math.sin(T/1900+q[5]*1.3)*10;kite(g,q[2],q[1]+9,H-26-14,kx,ky,T,q[5])});
+ ITEMS.forEach(o=>{spr(g,o.k,o.x,o.y,o.f);if(o.lamp){const a=.22+.08*Math.sin(T/500+o.x);g.globalAlpha=a;g.fillStyle='#ffd88a';g.beginPath();g.arc(o.x+7,o.y+8,14,0,7);g.fill();g.globalAlpha=1}});
+ // 굴뚝 연기
+ SMOKE.forEach(s=>{if(Math.random()<.03)s.ps.push({x:s.x,y:s.y,t:T});s.ps=s.ps.filter(p=>T-p.t<5000);s.ps.forEach(p=>{const u=(T-p.t)/5000;g.globalAlpha=(1-u)*.45;g.fillStyle='#f4eefc';const r=2+u*5;g.fillRect(Math.round(p.x+Math.sin(u*5)*4+u*10-r/2),Math.round(p.y-u*44),Math.round(r),Math.round(r))});g.globalAlpha=1});
+ // 길 위의 주민들
+ const fy=H-22;
+ kids.forEach((q,i)=>{const b=Math.sin(T/430+i)>.4?-1:0;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(q[1]-8,fy-1,16,2);frm(g,q[0],0,0,q[1]-16,fy-30+b)});
+ WALK.forEach((w,i)=>{w.x+=w.v*w.d;if(w.d>0&&w.x>W+40)w.x=-40;if(w.d<0&&w.x<-40)w.x=W+40;const y=fy+2+(i%2)*4;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(Math.round(w.x)-8,y-1,16,2);frm(g,'w_'+w.a,Math.floor(T/150+i)%4,w.d>0?2:1,w.x-16,y-30)});
+ SNOW.forEach(s=>{s.y+=s.v;s.x+=Math.sin(T/1400+s.p)*.15;if(s.y>H){s.y=-2;s.x=Math.random()*W}g.fillStyle=s.s>1?'#ffffff':'rgba(255,255,255,.8)';g.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s)});
+}
+
+/* ---------- 로딩: 연 날리는 원숭이 + 송편 빚기 ---------- */
+const mo=$('#svi-mo').getContext('2d'),sp=$('#svi-sp').getContext('2d');
+function motion(T){const c=mo;c.imageSmoothingEnabled=false;const sk=c.createLinearGradient(0,0,0,100);sk.addColorStop(0,'#9fd3f2');sk.addColorStop(1,'#e8f5ff');c.fillStyle=sk;c.fillRect(0,0,200,100);
+ const off=T*.03;c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<3;i++){const x=Math.round(((i*90-off*.4)%270+270)%270-40),y=12+i*9;c.fillRect(x,y,26,5);c.fillRect(x+5,y-3,14,3)}
+ for(let x=0;x<200;x++){const u=x+off*.6,y=Math.round(70-6*Math.sin(u/23)-3*Math.sin(u/9));c.fillStyle='#c6d8f0';c.fillRect(x,y,1,100-y);c.fillStyle='#eef4ff';c.fillRect(x,y,1,2)}
+ c.fillStyle='#f6f8ff';c.fillRect(0,84,200,16);for(let i=0;i<12;i++){c.fillStyle='#dfe6f6';c.fillRect(Math.round(((i*23-off*1.6)%220+220)%220-10),88+(i%3)*3,4,1)}
+ const mx=62,my=86,hx=mx+9,hy=my-16,kx=136+Math.sin(T/700)*10,ky=14+Math.sin(T/520)*6;
+ c.strokeStyle='rgba(90,60,40,.7)';c.lineWidth=1;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+kx)/2,(hy+ky)/2+22,kx+12,ky+26);c.stroke();
+ for(let i=0;i<7;i++){c.fillStyle=i%2?'#ffd36a':'#e0403a';c.fillRect(Math.round(kx+12+Math.sin(T/200+i)*3-i*1.5),Math.round(ky+30+i*4),2,2)}
+ spr(c,'kA',kx,ky);c.fillStyle='rgba(80,90,130,.25)';c.fillRect(mx-9,my-1,18,2);frm(c,'w_monkey',Math.floor(T/110)%4,2,mx-16,my-31);
+ // 흩날리는 눈 & 땀방울(낑낑)
+ if(Math.floor(T/600)%2){c.fillStyle='#7fc4ff';c.fillRect(mx-12,my-30,2,3);c.fillRect(mx-15,my-26,2,2)}
+ for(let i=0;i<14;i++){c.fillStyle='#fff';c.fillRect(Math.round(((i*37-T*.02)%200+200)%200),Math.round(((i*53+T*.025)%100)),1,1)}}
+const SPC=['#fbf6ee','#f7b6c8','#a8d48a','#f6d77a','#c9a8e0','#fbf6ee','#f7b6c8','#a8d48a'];
+const SPM=(()=>{const m=[];for(let y=0;y<10;y++){const r=[];for(let x=0;x<16;x++){const dx=(x-7.5)/7.6,dy=(y-9.4)/9.4;r.push(dx*dx+dy*dy<=1?1:0)}m.push(r)}return m})();
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g2=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r*k|0));g2=Math.max(0,Math.min(255,g2*k|0));b=Math.max(0,Math.min(255,b*k|0));return 'rgb('+r+','+g2+','+b+')'};
+function songpyeon(c,x,y,col,sq){const P=(a,b,cl)=>{c.fillStyle=cl;c.fillRect(x+a,y+b,1,1)};const dk=shade(col,.62),md=shade(col,.86),hi='#ffffff';
+ c.save();c.translate(x+8,y+10);c.scale(1+sq*.25,1-sq*.25);c.translate(-x-8,-y-10);
+ for(let j=0;j<10;j++)for(let i=0;i<16;i++){if(!SPM[j][i])continue;const edge=!SPM[j-1]||!SPM[j-1][i]||!SPM[j][i-1]||!SPM[j][i+1]||j===9;P(i,j,edge?dk:(j>6?md:col))}
+ for(let i=3;i<13;i+=2)P(i,(i<5||i>10)?3:1,dk);P(4,4,hi);P(5,3,hi);P(6,3,hi);c.restore()}
+function songs(T){const c=sp;c.clearRect(0,0,190,44);c.imageSmoothingEnabled=false;
+ c.fillStyle='#b77a45';c.fillRect(6,32,178,8);c.fillStyle='#d69a5c';c.fillRect(8,30,174,4);c.fillStyle='#8a5530';c.fillRect(6,39,178,2);c.fillStyle='#e9b77a';c.fillRect(10,30,170,1);
+ // 솔잎
+ c.fillStyle='#4f9e48';for(let i=0;i<40;i++)c.fillRect(12+i*4.2|0,28+(i%3),3,1);
+ const CY=4400,u=T%CY,n=Math.min(8,Math.floor(u/420)+1);
+ for(let i=0;i<8;i++){if(i>=n)break;const t0=i*420,e=u-t0;let dy=0,sq=0;if(e<260){const k=e/260;dy=-(1-k)*(1-k)*18;sq=k>.8?(1-k)*2:0}
+  let hop=0;if(u>3600){hop=-Math.abs(Math.sin((u-3600)/120+i*.5))*3}const al=u>4100?1-(u-4100)/300:1;c.globalAlpha=Math.max(0,al);songpyeon(c,15+i*21,15+dy+hop,SPC[i],sq);c.globalAlpha=1}}
+let tipI=Math.floor(Math.random()*TIPS.length),tipT=0;
+function tip(){const s=TIPS[tipI%TIPS.length];tipI++;const isTip=s.startsWith('꿀팁:');$('#svi-tip').innerHTML='<b>'+(isTip?'🍯 꿀팁':'📜 마을 이야기')+'</b>'+esc(isTip?s.slice(3).trim():s)}
+
+/* ---------- 상태 흐름 ---------- */
+let state='',raf=0,loadT0=0;
+function loop(T){raf=requestAnimationFrame(loop);
+ if(state==='load'){motion(T);songs(T);if(T-tipT>3600){tipT=T;const e=$('#svi-tip');e.classList.add('fade');setTimeout(()=>{tip();e.classList.remove('fade')},380)}
+  const el=performance.now()-loadT0,rdy=!!window.__rdy,p=Math.min(rdy?100:88,el/38);$('#svi-pct i').style.width=p+'%';if(rdy&&el>3900||el>30000)finish()}
+ else scene(T)}
+function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root.classList.toggle('lg',s==='logo');if(s!=='logo')root.classList.remove('tap');root.classList.toggle('ld',s==='load');
+ $('#svi-login').classList.toggle('on',s==='login');$('#svi-char').classList.toggle('on',s==='char');
+ if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);clearTimeout(go._t);go._t=setTimeout(()=>{if(state==='logo')afterLogo()},5200)}
+ if(s==='char')charUI();if(s==='load'){loadT0=performance.now();tipT=performance.now();tip()}}
+function afterLogo(){go(LSg('sv_char')?'load':'char')}
+root.addEventListener('click',()=>{if(state==='logo'&&root.classList.contains('tap'))afterLogo()});
+function finish(){if(state==='done')return;state='done';root.classList.add('out');window.__introOn=false;try{window.__svApplyChar&&window.__svApplyChar()}catch(e){}
+ try{dispatchEvent(new Event('sv-intro-done'))}catch(e){}setTimeout(()=>{cancelAnimationFrame(raf);root.remove()},800)}
+window.__svIntro={go,finish};
+
+/* ---------- 온라인(로그인) ---------- */
+const ON=!!(CFG.url&&CFG.anonKey);let session=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const sbReady=(async()=>{if(!ON)return null;try{if(!window.supabase)await loadScript(CFG.sdk||'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+ const c=window.__sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data}=await c.auth.getSession();session=data&&data.session||null;return c}catch(e){console.warn('[눈꽃마을] 로그인 서버 연결 실패',e);return null}})();
+window.__svOnlineReady=sbReady;
+const PROV={kakao:'카카오',google:'구글'};
+function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
+ const cont=(session&&a&&a.mode==='save')?`<button class="svi-b cont" id="svi-cont"><span class="ic">🏡</span><span>${esc(nk||'친구')}님, 이어서 하기<small>${PROV[a.provider]||'저장된'} 계정으로 이어서 해요</small></span></button>`:'';
+ $('#svi-login').innerHTML=`<h2>❄ 눈꽃마을에 어서 와요!</h2><p class="sub">친구들과 함께 걷고, 놀고, 심부름도 해요.<br>어떻게 들어갈까요?</p>${cont}
+ <button class="svi-b main" id="svi-guest"><span class="ic">⛄</span><span>일회성으로 바로 시작<small>가입 없이 바로! 기록은 이 기기에만 남아요</small></span></button>
+ <button class="svi-b" id="svi-save"><span class="ic">💾</span><span>저장하고 하기<small>계정에 저장해서 어디서든 이어 해요</small></span></button>
+ <div id="svi-prov"><button class="svi-b kakao" data-p="kakao"><span class="ic">💬</span><span>카카오로 시작</span></button><button class="svi-b google" data-p="google"><span class="ic">🌐</span><span>구글로 시작</span></button></div>
+ <p class="svi-note" id="svi-msg">${msg||(ON?'':'지금은 로컬 테스트 모드예요 (같은 브라우저 탭끼리만 함께 보여요)')}</p>`;
+ const m=t=>{$('#svi-msg').innerHTML=t};
+ $('#svi-guest').onclick=()=>enter('guest');
+ $('#svi-save').onclick=()=>$('#svi-prov').classList.toggle('on');
+ const ct=$('#svi-cont');if(ct)ct.onclick=()=>enter('save',a.provider);
+ root.querySelectorAll('#svi-prov [data-p]').forEach(b=>b.onclick=async()=>{const p=b.dataset.p;const c=await sbReady;
+  if(!c){m('<span class="svi-err">아직 로그인 서버가 연결되지 않았어요.</span><br>우선 "일회성으로 바로 시작"으로 놀아 주세요!');return}
+  m('로그인 화면으로 이동하는 중...');SSs('sv_oauth',p);LSs('sv_auth',{mode:'save',provider:p});
+  const {error}=await c.auth.signInWithOAuth({provider:p,options:{redirectTo:location.href.split('#')[0].split('?')[0]}});
+  if(error){SSs('sv_oauth',null);m('<span class="svi-err">로그인을 시작하지 못했어요: '+esc(error.message)+'</span>')}})}
+async function enter(mode,prov){
+ const prev=LSg('sv_auth')||{};LSs('sv_auth',{mode,provider:prov||null,uid:mode==='save'&&session?session.user.id:null,t:Date.now()});
+ if(mode==='save'&&session){$('#svi-msg')&&($('#svi-msg').textContent='저장된 기록을 불러오는 중...');await cloudPull(prev)}
+ go('logo')}
+// 클라우드 기록 내려받기: 계정 기록이 더 새것이면 localStorage 에 덮어쓰고 한 번 새로고침
+const SKIP=k=>k==='sv_auth'||k==='sv_cloud_t';
+async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
+ const uid=session.user.id;const {data,error}=await c.from(CFG.table||'sv_saves').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;
+ const d=data&&data.data;if(!d)return;const ct=+d.__t||0,lt=+(localStorage.getItem('sv_cloud_t')||0);
+ if(ct>lt||(prev.uid&&prev.uid!==uid)){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&!SKIP(k))||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
+  Object.keys(d).forEach(k=>{if(k!=='__t')localStorage.setItem(k,d[k])});localStorage.setItem('sv_cloud_t',String(ct));SSs('sv_after_cloud','1');location.reload();await new Promise(()=>{})}}
+ catch(e){console.warn('[눈꽃마을] 기록 불러오기 실패',e)}}
+
+/* ---------- 캐릭터 만들기 ---------- */
+const ADJ=['포근한','말랑한','반짝','졸린','신난','배고픈','수줍은','용감한','달콤한','느긋한'],NOUN=['송편','꿀떡','눈송이','군밤','곶감','약과','호떡','만두','유과','강정'];
+const rname=()=>ADJ[Math.random()*ADJ.length|0]+NOUN[Math.random()*NOUN.length|0];
+let CH={animal:'rabbit',job:JOBS[0][0],nick:''};let pvT=0;
+function thumbs(){root.querySelectorAll('.svi-grid canvas').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'i_'+cv.dataset.a,0,0,0,0)})}
+function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;CH.job=old.job||CH.job;CH.nick=localStorage.getItem('nick')||rname();
+ $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 닉네임·동물·직업은 나중에 호패에서 언제든 바꿀 수 있어요</span>
+ <div class="svi-pv"><canvas id="svi-pvc" width="32" height="32"></canvas><div class="nm"><label class="svi-lb">① 닉네임</label><div class="svi-row"><input id="svi-nick" maxlength="8" value="${esc(CH.nick)}" placeholder="최대 8글자"><button id="svi-dice" title="아무 이름">🎲</button></div><div class="meta" id="svi-meta"></div></div></div>
+ <label class="svi-lb">② 동물</label><div class="svi-grid">${ANIMALS.map(a=>`<button data-a="${a[0]}"><canvas width="32" height="32" data-a="${a[0]}"></canvas>${a[1]}</button>`).join('')}</div>
+ <label class="svi-lb">③ 직업</label><div class="svi-jobs">${JOBS.map(j=>`<button data-j="${j[0]}"><b>${j[1]}</b>${j[0]}</button>`).join('')}</div>
+ <button class="svi-b main" id="svi-go">마을로 출발! ❄</button><p class="svi-note" id="svi-cmsg"></p>`;
+ const upd=()=>{root.querySelectorAll('.svi-grid button').forEach(b=>b.classList.toggle('on',b.dataset.a===CH.animal));root.querySelectorAll('.svi-jobs button').forEach(b=>b.classList.toggle('on',b.dataset.j===CH.job));
+  const a=ANIMALS.find(x=>x[0]===CH.animal),j=JOBS.find(x=>x[0]===CH.job)||['?',''];$('#svi-meta').textContent=a[2]+' '+a[1]+' · '+j[1]+' '+j[0]};
+ root.querySelectorAll('.svi-grid button').forEach(b=>b.onclick=()=>{CH.animal=b.dataset.a;upd()});
+ root.querySelectorAll('.svi-jobs button').forEach(b=>b.onclick=()=>{CH.job=b.dataset.j;upd()});
+ $('#svi-dice').onclick=()=>{$('#svi-nick').value=rname()};
+ $('#svi-nick').addEventListener('keydown',e=>e.stopPropagation());
+ $('#svi-go').onclick=()=>{const n=$('#svi-nick').value.trim().slice(0,8);if(!n){$('#svi-cmsg').innerHTML='<span class="svi-err">닉네임을 적어 주세요!</span>';return}
+  try{localStorage.setItem('nick',n)}catch(e){}LSs('sv_char',{animal:CH.animal,job:CH.job,t:Date.now()});go('load')};
+ upd();thumbs();
+ const pv=()=>{if(state!=='char')return;const c=$('#svi-pvc').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'w_'+CH.animal,Math.floor(performance.now()/150)%4,0,0,0);requestAnimationFrame(pv)};pv()}
+
+/* ---------- 시작 ---------- */
+layout();addEventListener('resize',()=>{if(state!=='done')layout()});
+raf=requestAnimationFrame(loop);
+if(SSg('sv_after_cloud')){SSs('sv_after_cloud',null);go('load')}
+else if(SSg('sv_oauth')){go('login');loginUI('로그인 확인 중...');sbReady.then(()=>{const p=SSg('sv_oauth');SSs('sv_oauth',null);if(session)enter('save',p);else loginUI('<span class="svi-err">로그인이 완료되지 않았어요. 다시 시도해 주세요.</span>')})}
+else{go('login');loginUI();sbReady.then(()=>{if(state==='login'&&session)loginUI()})}
+})();

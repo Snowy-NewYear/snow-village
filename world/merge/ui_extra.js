@@ -355,13 +355,13 @@ window.kiteDesigner=function(){
   const bx=28,by=56,bw=158,bh=244;rr(c,bx,by,bw,bh,14);const sg=c.createLinearGradient(0,by,0,by+bh);sg.addColorStop(0,'#cfe8f7');sg.addColorStop(1,'#f4f9fd');c.fillStyle=sg;c.fill();c.lineWidth=4;c.strokeStyle='#fff';c.stroke();
   c.save();rr(c,bx,by,bw,bh,14);c.clip();c.fillStyle='#fff';for(let i=0;i<16;i++){c.fillRect(bx+(i*37%bw),by+(i*53%150),2,2)}c.fillStyle='#f4f9fd';c.fillRect(bx,by+bh-30,bw,30);c.fillStyle='rgba(120,100,150,.25)';c.beginPath();c.ellipse(bx+bw/2,by+bh-30,34,7,0,0,7);c.fill();
   const sc=4.2,ox=bx+bw/2-16*sc,oy=by+bh-30-44*sc;
-  if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
+  const _MI=(window.__ME_CH||RAB).i;if(_MI.complete)c.drawImage(_MI,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
   for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}
   c.restore();
   const nm=[...NICK].slice(0,5).join(''),ntd=WEAR.nametag&&NT_DATA[WEAR.nametag],nti=ntd&&NTI[WEAR.nametag];
   if(ntd&&nti&&nti.complete&&nti.naturalWidth){const s2=.85,x0=bx+bw/2-ntd.anchor[0]*s2,y0=by+bh-12-ntd.anchor[1]*s2;c.drawImage(nti,x0,y0,ntd.size[0]*s2,ntd.size[1]*s2);c.font='700 10px '+FONT;c.fillStyle=ntd.color;const q=ntd.box;c.textAlign='center';c.fillText(nm,x0+(q[0]+q[2])/2*s2,y0+(q[1]+q[3])/2*s2+.5)}
   const rx=206,rw=W-26-rx;
-  const rows=[['이름',NICK],['동물','토끼'],['직업','평민']];
+  const _ch=window.svChar?svChar():{animal:'rabbit',job:'평민'};const rows=[['이름',NICK],['동물',window.svAnimalName?svAnimalName(_ch.animal):'토끼'],['직업',_ch.job]];
   rows.forEach((r,i)=>{const y=70+i*40;c.textAlign='left';c.fillStyle='#f0904e';c.font='800 14px '+FONT;c.fillText('♥ '+r[0],rx,y+8);c.textAlign='right';c.fillStyle='#5a3a2a';c.font='700 17px '+FONT;c.fillText(r[1],W-30,y+8);c.strokeStyle='#e9b98b';c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(rx,y+26);c.lineTo(W-26,y+26);c.stroke();c.setLineDash([])});
   c.textAlign='left';c.fillStyle='#f0904e';c.font='800 14px '+FONT;c.fillText('♥ 한마디',rx,196);
   rr(c,rx,206,rw,38,12);c.fillStyle='#ffd9d2';c.fill();c.lineWidth=3;c.strokeStyle='#ff9d96';c.stroke();rr(c,rx+4,210,rw-8,30,9);c.fillStyle='#fff7f3';c.fill();
@@ -382,13 +382,13 @@ window.kiteDesigner=function(){
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div style="${rowS}">
    <b>이름</b><input id="pfn" maxlength="8" value="${NICK.replace(/"/g,'')}" ${sel.replace('min-width:0','')}>
    <b>한마디</b><input id="pfs" maxlength="24" value="${P.say.replace(/"/g,'')}" ${sel.replace('min-width:0','')}>
-   <b>동물</b><span>토끼</span><b>직업</b><span>평민</span><b>칭호</b><span style="font-size:.9em;line-height:1.35">${tn}</span></div>
+   <b>동물</b><select id="pfa" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.ANIMALS:[['rabbit','토끼','🐰']]).map(a=>`<option value="${a[0]}" ${a[0]===(window.svChar?svChar().animal:'rabbit')?'selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select><b>직업</b><select id="pfj" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.JOBS:[['평민','🙂']]).map(j=>`<option value="${j[0]}" ${j[0]===(window.svChar?svChar().job:'')?'selected':''}>${j[1]} ${j[0]}</option>`).join('')}</select><b>칭호</b><span style="font-size:.9em;line-height:1.35">${tn}</span></div>
   <canvas id="pfc" width="560" height="326" style="display:none"></canvas><div id="pfimgw" style="width:100%;display:flex;justify-content:center"></div>
   <div class="pp-bt"><button class="pp-b go big" id="pfsv">이미지 저장</button><button class="pp-b big" id="pfno">닫기</button></div><p class="pp-m" id="pfmsg"></p></div></div>`;
   const cv=$('#pfc');
-  const upd=()=>{if(!$('#pfc'))return;const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}
+  const upd=()=>{if(!$('#pfc'))return;const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}if($('#pfa')){LS('sv_char',Object.assign({},LS('sv_char')||{},{animal:$('#pfa').value,job:$('#pfj').value}));if(window.__svApplyChar)window.__svApplyChar()}
    const o=Object.assign({},ld(),{say:$('#pfs').value.slice(0,24)});LS('sv_prof',o);window.qTick('prof');render(cv,o)};
-  ['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});
+  ['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});
   $('#pfno').onclick=()=>SnowHelp.close();
   $('#pfsv').onclick=()=>{upd();try{const u=cv.toDataURL('image/png');const im=new Image();im.src=u;im.style.cssText='width:min(30em,100%);image-rendering:pixelated;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto';im.id='pfimg';const w=$('#pfimgw');w.innerHTML='';w.appendChild(im);$('#pfmsg').textContent='이미지를 길게 눌러서 저장하세요!'}catch(e){$('#pfmsg').textContent='저장하지 못했어요. 화면을 캡처해 주세요.'}};
   render(cv,P);
@@ -536,7 +536,7 @@ window.tigerUI=function(){
  };
  const ALWAYS=false;/* 테스트용: 재접속해도 항상 튜토리얼 */
  if(ALWAYS||!LS('sv_tut')){window.__tour=true;document.body.classList.add('tour')}
- const boot=()=>{if(!ALWAYS&&LS('sv_tut'))return;if(!window.__rdy||(window.SnowHelp&&SnowHelp.isOpen)){setTimeout(boot,800);return}window.tgTour()};
+ const boot=()=>{if(!ALWAYS&&LS('sv_tut'))return;if(!window.__rdy||window.__introOn||(window.SnowHelp&&SnowHelp.isOpen)){setTimeout(boot,800);return}window.tgTour()};
  setTimeout(boot,2600);
 })();
 

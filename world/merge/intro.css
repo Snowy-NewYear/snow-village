@@ -1,0 +1,78 @@
+#svi{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#2b2350;font-family:"SnowText","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#4a2f20;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .7s ease}
+#svi.out{opacity:0;pointer-events:none}
+#svi *{box-sizing:border-box}
+#svi-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;transition:filter .6s ease}
+#svi.dim #svi-scene{filter:brightness(.62) saturate(.9) blur(1.5px)}
+/* 로고 */
+#svi-logo{position:absolute;left:50%;top:6%;z-index:1;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;width:100%}
+#svi.lg #svi-logo{animation:svi-drop 1.1s cubic-bezier(.2,1.4,.4,1) both}
+#svi-logo .lg-in{display:inline-block;animation:svi-float 3.6s ease-in-out 1.1s infinite}
+#svi-logo img{max-width:min(78vw,560px);max-height:30vh;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(40,24,70,.35))}
+#svi-logo .t{display:block;font-weight:900;font-size:clamp(50px,12vw,108px);line-height:1.05;letter-spacing:.04em;color:#fff;-webkit-text-stroke:0;
+ text-shadow:4px 0 0 #3b2d6b,-4px 0 0 #3b2d6b,0 4px 0 #3b2d6b,0 -4px 0 #3b2d6b,3px 3px 0 #3b2d6b,-3px 3px 0 #3b2d6b,3px -3px 0 #3b2d6b,-3px -3px 0 #3b2d6b,0 9px 0 #3b2d6b,4px 8px 0 #3b2d6b,-4px 8px 0 #3b2d6b,0 14px 22px rgba(20,10,40,.55)}
+#svi-logo::before{content:"";position:absolute;left:50%;top:48%;width:min(90vw,640px);height:150%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(33,27,70,.55),rgba(33,27,70,0));z-index:-1}
+#svi-logo .t i{font-style:normal;display:inline-block;color:#fff6fb}
+#svi-logo .t i:nth-child(2){color:#ffe3ef}#svi-logo .t i:nth-child(4){color:#e6f2ff}
+#svi-logo .fl{position:absolute;font-size:clamp(18px,4vw,34px);color:#fff;text-shadow:0 2px 0 #3b2d6b;animation:svi-spin 6s linear infinite}
+#svi-logo .s{display:inline-block;margin-top:clamp(12px,2.4vh,22px);padding:.38em 1.1em .42em;border-radius:6px;background:#d8463c;color:#fff6e4;font-weight:800;font-size:clamp(13px,2.6vw,19px);letter-spacing:.18em;box-shadow:0 3px 0 #8f2c20,0 0 0 3px #fff3dc inset}
+#svi-tap{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:rgba(33,27,70,.6);white-space:nowrap;text-align:center;color:#fff;font-weight:800;font-size:clamp(15px,3.6vw,20px);text-shadow:0 2px 0 #3b2d6b,0 0 10px rgba(40,20,80,.6);opacity:0;pointer-events:none}
+#svi.tap #svi-tap{opacity:1;animation:svi-blink 1.6s ease-in-out infinite}
+/* 카드 공통 */
+.svi-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(92vw,420px);max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff8ec;border:3px solid #e9c99a;border-radius:20px;box-shadow:0 6px 0 #c99b62,0 18px 40px rgba(20,10,40,.45);padding:22px 20px 18px;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.svi-card.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.svi-card h2{margin:0 0 4px;text-align:center;font-size:22px;font-weight:900;color:#3b2d6b}
+.svi-card .sub{margin:0 0 16px;text-align:center;font-size:13.5px;color:#8a6a52;line-height:1.45}
+.svi-b{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 10px;padding:10px 16px;border-radius:14px;border:2px solid #e2c08c;background:#fff;color:#4a2f20;font:inherit;font-weight:800;font-size:16.5px;text-align:left;cursor:pointer;box-shadow:0 3px 0 #e2c08c;touch-action:manipulation}
+.svi-b:active{transform:translateY(2px);box-shadow:0 1px 0 #e2c08c}
+.svi-b .ic{font-size:26px;line-height:1;flex:none;width:32px;text-align:center}
+.svi-b small{display:block;font-weight:600;font-size:12.5px;color:#9a7a60;margin-top:2px}
+.svi-b.main{background:#ffe8a8;border-color:#e0a83c;box-shadow:0 3px 0 #c98a24}
+.svi-b.kakao{background:#fee500;border-color:#e0c800;color:#191600;box-shadow:0 3px 0 #b8a400}
+.svi-b.google{background:#fff;border-color:#d6d6e0;color:#333;box-shadow:0 3px 0 #c8c8d4}
+.svi-b.cont{background:#e6f4ff;border-color:#9cc8ec;box-shadow:0 3px 0 #7aaedb}
+#svi-prov{overflow:hidden;max-height:0;transition:max-height .35s ease}
+#svi-prov.on{max-height:220px}
+#svi-prov .svi-b{min-height:50px;font-size:15.5px;margin-left:14px;width:calc(100% - 14px)}
+.svi-note{margin:8px 0 0;text-align:center;font-size:12px;color:#a0836a;line-height:1.45}
+.svi-err{color:#c0453a;font-weight:700}
+/* 캐릭터 만들기 */
+#svi-char{width:min(94vw,520px);padding:18px 16px 16px}
+.svi-later{display:block;margin:0 auto 12px;width:fit-content;padding:5px 12px;border-radius:999px;background:#eaf6e4;color:#3f7a3a;font-size:12.5px;font-weight:800}
+.svi-pv{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+#svi-pvc{flex:none;width:112px;height:112px;border-radius:16px;background:linear-gradient(#cfe8f7,#f4f9fd);border:3px solid #fff;box-shadow:0 0 0 2px #e2c08c;image-rendering:pixelated}
+.svi-pv .nm{flex:1;min-width:0}
+.svi-lb{display:block;margin:0 0 6px;font-size:13.5px;font-weight:900;color:#d0612f}
+.svi-row{display:flex;gap:6px}
+#svi-nick{flex:1;min-width:0;height:44px;border-radius:12px;border:2px solid #d9b873;background:#fff;color:#4a2f20;font:inherit;font-weight:800;font-size:17px;padding:0 12px;-webkit-user-select:text;user-select:text}
+#svi-dice{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid #d9b873;background:#fff3d6;font-size:20px;cursor:pointer}
+.svi-pv .meta{margin-top:6px;font-size:13px;color:#8a6a52;font-weight:700}
+.svi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.svi-grid button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 5px;border-radius:12px;border:2px solid #ead6b4;background:#fff;font:inherit;font-size:11.5px;font-weight:800;color:#6a4a35;cursor:pointer;touch-action:manipulation}
+.svi-grid button canvas{width:40px;height:40px;image-rendering:pixelated}
+.svi-grid button.on{border-color:#f0904e;background:#fff0dc;box-shadow:0 0 0 2px #f0904e inset}
+.svi-jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}
+.svi-jobs button{display:flex;align-items:center;gap:6px;min-height:42px;padding:6px 9px;border-radius:12px;border:2px solid #ead6b4;background:#fff;font:inherit;font-size:13.5px;font-weight:800;color:#5a3a2a;text-align:left;cursor:pointer;touch-action:manipulation}
+.svi-jobs button b{font-size:19px}
+.svi-jobs button.on{border-color:#5aa0d8;background:#e9f4ff;box-shadow:0 0 0 2px #5aa0d8 inset}
+#svi-go{justify-content:center;font-size:18px;margin:4px 0 0}
+@media (max-width:420px){.svi-grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-height:520px) and (orientation:landscape){#svi-char{width:min(96vw,760px)}.svi-grid{grid-template-columns:repeat(12,1fr)}.svi-jobs{grid-template-columns:repeat(5,1fr)}}
+/* 로딩 */
+#svi-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);opacity:0;pointer-events:none;transition:opacity .5s ease;
+ background:radial-gradient(circle at 50% 38%,#fff8ea 0,#fbe9cf 55%,#f3d6b4 100%)}
+#svi-load::before{content:"";position:absolute;inset:0;opacity:.35;background-image:radial-gradient(#e7c49a 1.2px,transparent 1.3px),radial-gradient(#e7c49a 1.2px,transparent 1.3px);background-size:26px 26px;background-position:0 0,13px 13px}
+#svi.ld #svi-load{opacity:1;pointer-events:auto}
+#svi-mo{position:relative;width:min(88vw,420px);aspect-ratio:2/1;image-rendering:pixelated;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 0 6px #e9c99a,0 10px 24px rgba(120,70,30,.25)}
+#svi-sp{position:relative;width:min(80vw,380px);aspect-ratio:380/88;image-rendering:pixelated}
+#svi-lt{position:relative;font-weight:900;font-size:clamp(16px,3.8vw,20px);color:#8a4f2e;letter-spacing:.02em}
+#svi-lt span{display:inline-block;animation:svi-hop 1.2s ease-in-out infinite}
+#svi-tip{position:relative;max-width:min(88vw,460px);min-height:3.2em;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.72);border:2px dashed #e5c29a;text-align:center;font-size:clamp(13.5px,3.4vw,16px);font-weight:700;color:#5a3a2a;line-height:1.5;transition:opacity .4s ease}
+#svi-tip b{display:block;font-size:12px;color:#d0612f;margin-bottom:2px}
+#svi-tip.fade{opacity:0}
+#svi-pct{position:relative;width:min(70vw,300px);height:10px;border-radius:99px;background:#f0d7b6;overflow:hidden;box-shadow:0 0 0 2px #fff}
+#svi-pct i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(45deg,#f08a6a 0 8px,#f4a07e 8px 16px);border-radius:99px;transition:width .3s ease}
+@keyframes svi-drop{0%{opacity:0;transform:translate(-50%,-60px) scale(.8)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes svi-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes svi-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes svi-spin{to{transform:rotate(360deg)}}
+@keyframes svi-hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}

@@ -10,6 +10,11 @@
   - `zones.js` — 구역별 NPC/상점(VEN, ROAM, NPC 배열)·구역 이미지
   - `mk_world.py` — 모든 조각을 모아 `world.html` 생성(이미지는 아틀라스로 묶음)
   - `outfit_data.js`(의상 데이터), `snow_help.js`, `snow_inventory.js`
+  - `intro.js`/`intro.css` — 시작 화면(로그인 → 로고 → 캐릭터 만들기 → 로딩). 아틀라스보다 먼저 떠야 해서 `intro_build.py`가 atlas_pack **뒤에** body 맨 앞에 끼움. 그림은 기존 에셋을 묶은 intro sheet 1장(동물 12종 idle/walk 포함)
+  - `online.js` — 멀티플레이(Supabase Realtime broadcast / 없으면 BroadcastChannel), 내 동물(`window.__ME_CH`), 호패 동물·직업, 클라우드 저장
+  - `post.py` — 빌드 마지막 단계: 코드 패치(멱등) + online.js + 시작 화면 삽입
+- `world/base/world_base.html.gz` — `world/merge/ph/`(gitignore됨)가 없을 때 쓰는 기존 빌드 결과. build.sh가 ph/ 없으면 이것에 post.py만 적용
+- `online/config.js` — Supabase url/anonKey(비우면 로컬 테스트 모드). 설정법 `docs/온라인_설정.md`
 - `world/{kite,jeon,lantern,wish,pond,tteok,market,pilot,chars}/`, `world/merge/ph/`, `world/merge/dressed/` — 원본 그림 에셋
 - `minigames/games.js` — 친구들이 게임을 붙이는 곳(빌드 불필요), `minigames/example/`
 - `docs/` — NPC 서사 의뢰서, 심부름(퀘스트) 목록
@@ -26,8 +31,13 @@
 - 충돌은 `wHit`(PHBLW 사각형 + 구역 `block`)이고, 꾸밈 소품은 통과 가능하게 해 둠.
 - 대사는 모바일 말풍선에 맞게 짧게. 심부름 용어는 "퀘스트" 아닌 **"심부름"**.
 - 튜토리얼 테스트 플래그 `ALWAYS=false` 유지(true면 새로고침마다 튜토리얼).
+- 캐릭터: `sv_char`={animal,job}, 닉네임은 기존 `nick`. 로그인 모드 `sv_auth`, 클라우드 동기 시각 `sv_cloud_t`.
+- 시작 화면 동안 `window.__introOn=true`(이동 막힘, 튜토리얼 대기). 끝나면 `sv-intro-done` 이벤트.
+- 플레이어 그림은 각 구역 `spr('rabbit',…)`도 `window.__ME_CH`를 쓰게 패치돼 있음(키 이름은 rabbit 그대로).
 
 ## 하던 일 / 남은 일
 - NPC 서사 확장(docs/ 참고), 뱀 어망 심부름 비어 있음, 이야기 심부름이 "오늘의 심부름" 목록에 안 뜸, 용 상점 대화 없음.
 - 미니게임: 윷놀이/전/연날리기/풍등/소원나무/눈썰매/떡국 — 친구들이 `minigames/games.js`로 연결.
-- 호패(프로필) 동물이 토끼로 고정.
+- 의상 오버레이는 토끼 몸 기준이라 다른 동물에선 위치가 살짝 어긋날 수 있음.
+- 로고 이미지·레퍼런스 영상은 아직 없음 → 글자 로고. `online/config.js`의 `logo`에 경로를 넣으면 이미지로 바뀜.
+- Supabase 프로젝트 미연결(실제 카카오/구글 로그인·원격 멀티는 미검증).
