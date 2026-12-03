@@ -130,7 +130,24 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   const pic = src => { const i = document.createElement('img'); i.src = A[src] || src; i.alt = ''; return i; };
 
   function build() {
-    const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    const style = document.createElement('style'); style.textContent = CSS + `
+/* 폰: 다른 메뉴(지도)와 같은 창 크기로 고정, 아이템 칸 줄 수는 남는 높이에 맞춰 자동 */
+.si-back:not(.si-web) .si-scroll{height:457px;display:flex;flex-direction:column}
+.si-back:not(.si-web) .si-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.si-back:not(.si-web) .si-left{display:contents}
+.si-back:not(.si-web) .si-grid{flex:1 1 0;min-height:44px;height:auto}.si-back:not(.si-web) .si-page{grid-auto-rows:var(--sr,50px)}.si-back:not(.si-web) .si-slot img{max-width:90%;max-height:90%}
+.si-back:not(.si-web) .si-moon{width:48px;height:48px;border-width:3px}.si-back:not(.si-web) .si-moon img{width:42px;height:42px}
+.si-back:not(.si-web) .si-me h3{margin-bottom:2px!important}
+.si-back:not(.si-web) .si-tabs{margin:4px 0 4px!important}.si-back:not(.si-web) .si-tab{height:28px}
+.si-back:not(.si-web) .si-wear{margin-top:4px!important}.si-back:not(.si-web) .si-part b{width:36px;height:36px}.si-back:not(.si-web) .si-part b img{width:30px;height:30px}
+.si-back:not(.si-web) .si-info{height:48px}.si-back:not(.si-web) .si-info img{width:40px;height:40px}
+.si-back:not(.si-web) .si-pager{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);z-index:3;margin:0!important;height:auto;padding:3px 8px!important;background:#fff6e4;border:2px solid #8a4a2a;border-radius:999px;box-shadow:0 2px 0 rgba(60,30,10,.25)}
+.si-back:not(.si-web) .si-pager button{width:30px;height:26px;border-radius:13px;background:#c0503c}
+.si-back:not(.si-web) .si-pager span{font-size:13px;color:#4a2412}
+@media (orientation:landscape) and (max-height:600px){.si-back:not(.si-web) .si-scroll{width:640px;height:380px;padding-bottom:50px}.si-back:not(.si-web) .si-pager{bottom:-36px}
+.si-back:not(.si-web) .si-body{display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
+.si-back:not(.si-web) .si-info{grid-row:3}.si-back:not(.si-web) .si-grid{grid-row:2/4;align-self:stretch;min-height:0;margin-top:6px!important}}
+`; document.head.appendChild(style);
     root = el('div', 'si-back'); root.hidden = true;
     root.innerHTML = `<div class="si-scroll" role="dialog" aria-modal="true" aria-label="행낭">
 <i class="si-paper"></i><i class="si-band t"></i><i class="si-band b"></i>
@@ -174,6 +191,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     }, {passive: false});
   }
   const pages = () => $('.si-grid').children.length;
+  /* 칸 줄 수 = 남은 높이에 들어가는 만큼(한 줄 50px + 간격 6px) */
+  let rowsLast = 3; const rowsNow = () => { const g = $('.si-grid'), h = g && g.clientHeight; if (h) { rowsLast = Math.max(1, Math.round((h + 6) / 56)); g.style.setProperty('--sr', Math.min(54, (h - 6 * (rowsLast - 1)) / rowsLast) + 'px'); } return rowsLast; };
   function pager() {
     $('.si-pager').classList.toggle('one', pages() < 2); $('.si-pager span').textContent = `${page + 1} / ${pages()}`;
     $('.si-pager .prev').disabled = page <= 0; $('.si-pager .next').disabled = page >= pages() - 1;
@@ -191,7 +210,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     }
     const list = items.filter(i => (tab === 'all' || i.cat === tab) && (!part || i.part === part));
     if (!list.includes(picked)) picked = list[0] || null;
-    const grid = $('.si-grid'), size = web ? 20 : 12; grid.textContent = '';
+    const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(); grid.textContent = '';
     const slots = [];
     for (const it of list) {
       const b = el('button', 'si-slot'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', String(it === picked));
@@ -215,7 +234,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   function fit() {
     if (!root || root.hidden) return;
     const w = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
+    const r0 = rowsLast;
     if (w !== web) { web = w; root.classList.toggle('si-web', web); page = 0; paint(); }
+    else if (!web && rowsNow() !== r0) paint();
     scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
     /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */

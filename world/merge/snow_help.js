@@ -104,9 +104,23 @@ window.SnowHelp = (() => {
   }
   const toggle = (id, name) => `<button type="button" class="sh-toggle" role="switch" data-k="${id}"><span>${name}</span><i class="sh-sw"></i></button>`;
   let root, scroll, opt = {}, state = {sound: true, music: true};
+  const PGCSS = `
+/* 폰: 모든 창을 지도 창 크기로 고정, 넘치면 ◀ ▶ 로 넘기기 */
+.sh-back:not(.sh-web) .sh-scroll{height:457px;display:flex;flex-direction:column}
+.sh-back:not(.sh-web) .sh-body{flex:1;min-height:0;overflow:hidden}
+.sh-pgn{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;align-items:center;gap:10px;padding:3px 8px;border-radius:999px;background:#fff6e4;border:2px solid #8a4a2a;box-shadow:0 2px 0 rgba(60,30,10,.25)}
+.sh-pgn.on{display:flex}
+.sh-pgn button{width:30px;height:26px;border:0;border-radius:13px;background:#c0503c;color:#fff;font:700 13px/26px 'SnowText',sans-serif;cursor:pointer;touch-action:manipulation}
+.sh-pgn button:disabled{background:#cbbfb6;cursor:default}
+.sh-pgn span{min-width:34px;text-align:center;font:700 13px/1 'SnowText',sans-serif;color:#4a2412}
+@media (orientation:landscape) and (max-height:600px){.sh-back:not(.sh-web) .sh-scroll{height:380px;padding-bottom:50px}
+.sh-back:not(.sh-web) .sh-mob .mt b{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;background:rgba(255,246,228,.92)}
+.sh-back:not(.sh-web) .sh-mob{margin:0 auto}.sh-back:not(.sh-web) .sh-mob .mh{margin-top:6px!important}}
+`;
+  let pg = 0, pgN = 1, pgL = null, pgBusy = false, pgMo = null;
 
   function build() {
-    const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    const style = document.createElement('style'); style.textContent = CSS + PGCSS; document.head.appendChild(style);
     root = document.createElement('div'); root.className = 'sh-back'; root.hidden = true;
     root.innerHTML = `<div class="sh-scroll" role="dialog" aria-modal="true" aria-label="사용법">
 <i class="sh-paper"></i><i class="sh-band t"></i><i class="sh-band b"></i>
@@ -114,10 +128,16 @@ window.SnowHelp = (() => {
 <img class="sh-title" src="${A.title}" alt="사용법"><div class="sh-mt">눈꽃마을 지도</div><button type="button" class="sh-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="sh-body">
 <div class="sh-guide" style="display:contents"></div>
-</div></div>`;
+</div><div class="sh-pgn"><button type="button" class="sh-pv" aria-label="이전">◀</button><span></span><button type="button" class="sh-nx" aria-label="다음">▶</button></div></div>`;
     document.body.appendChild(root);
     scroll = root.querySelector('.sh-scroll');
     root.querySelector('.sh-x').addEventListener('click', close);
+    root.querySelector('.sh-pv').addEventListener('click', () => go(pg - 1));
+    root.querySelector('.sh-nx').addEventListener('click', () => go(pg + 1));
+    { let sx = null; const bd = root.querySelector('.sh-body');
+      bd.addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, {passive: true});
+      bd.addEventListener('touchend', e => { if (sx == null || pgN < 2) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 45) go(pg + (dx < 0 ? 1 : -1)); }, {passive: true}); }
+    pgMo = new MutationObserver(() => { if (!pgBusy && !root.hidden) requestAnimationFrame(() => paginate(true)); });
     root.addEventListener('click', e => { if (e.target === root) close(); });
     for (const t of root.querySelectorAll('.sh-toggle')) t.addEventListener('click', () => {
       const k = t.dataset.k; state[k] = !state[k]; paint();
@@ -138,16 +158,55 @@ window.SnowHelp = (() => {
     if (!root || root.hidden) return;
     const web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('sh-web', web);
+    paginate(false);
     scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
     /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */
     if (s < .85) { const z = Math.min(.85, (root.clientWidth - gap) / scroll.offsetWidth); scroll.style.zoom = z; scroll.style.margin = '6px auto'; root.style.overflowY = 'auto'; root.style.alignItems = 'flex-start'; }
     else if (s < 1) scroll.style.transform = `scale(${s})`;
   }
+
+  /* 폰 창: 높이가 넘치면 목록을 쪽으로 나눔(지도는 쪽 대신 칸 크기를 줄임) */
+  function paginate(keep) {
+    if (!root || root.hidden) return;
+    pgBusy = true;
+    /* 그림이 늦게 뜨면 높이가 바뀌므로 다 뜬 뒤 다시 계산 */
+    for (const im of root.querySelectorAll('.sh-guide img')) if (!im.complete && !im.dataset.pgw) { im.dataset.pgw = 1; im.addEventListener('load', () => requestAnimationFrame(() => paginate(true)), {once: true}); }
+    const body = root.querySelector('.sh-body'), gd = root.querySelector('.sh-guide'), nav = root.querySelector('.sh-pgn');
+    for (const e of gd.querySelectorAll('[data-pgh]')) { e.style.display = e.dataset.pgd || ''; e.removeAttribute('data-pgh'); }
+    const mob = gd.querySelector('.sh-mob'); if (mob) mob.style.maxWidth = '';
+    const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
+    /* 안쪽 상자가 스스로 잘라 버리는 경우도 있어, 보이는 요소의 아래 끝이 창 아래를 넘는지로 판단 */
+    const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
+    if (!root.classList.contains('sh-web')) {
+      if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
+      else if (over()) {
+        let L = gd, best = -1; /* 같은 모양(태그+클래스) 자식이 가장 많은 상자 = 넘길 목록 */const walk = el => { const m = {}; let n = 0; for (const c of el.children) { const k = c.tagName + '.' + c.className; m[k] = (m[k] || 0) + 1; if (m[k] > n) n = m[k]; } if (n >= 2 && n > best) { best = n; L = el; } for (const c of el.children) walk(c); }; walk(gd);
+        const kids = [...L.children].filter(c => getComputedStyle(c).display !== 'none' && c.tagName !== 'STYLE' && c.tagName !== 'SCRIPT');
+        const hide = (c, h) => { if (h) { if (!c.hasAttribute('data-pgh')) c.dataset.pgd = c.style.display; c.style.display = 'none'; c.setAttribute('data-pgh', ''); } else { if (c.hasAttribute('data-pgh')) c.style.display = c.dataset.pgd || ''; c.removeAttribute('data-pgh'); } };
+        kids.forEach(c => hide(c, true));
+        let i = 0;
+        while (i < kids.length) { const st = i; hide(kids[i], false); i++; while (i < kids.length) { hide(kids[i], false); if (over()) { hide(kids[i], true); break; } i++; } pgs.push([st, i]); for (let j = st; j < i; j++) hide(kids[j], true); }
+        pgL = kids; pgN = pgs.length;
+      }
+    }
+    pg = Math.min(prev, pgN - 1); show();
+    nav.classList.toggle('on', pgN > 1);
+    pgMo && (pgMo.disconnect(), pgMo.observe(gd, {childList: true, subtree: true, characterData: true}));
+    pgBusy = false;
+  }
+  let pgs = [];
+  function show() {
+    const nav = root.querySelector('.sh-pgn');
+    if (pgL) pgL.forEach((c, j) => { const [a, b] = pgs[pg]; const on = j >= a && j < b, was = c.hasAttribute('data-pgh'); if (on) { if (was) c.style.display = c.dataset.pgd || ''; c.removeAttribute('data-pgh'); } else { if (!was) c.dataset.pgd = c.style.display; c.style.display = 'none'; c.setAttribute('data-pgh', ''); } });
+    nav.querySelector('span').textContent = `${pg + 1} / ${pgN}`;
+    nav.querySelector('.sh-pv').disabled = pg <= 0; nav.querySelector('.sh-nx').disabled = pg >= pgN - 1;
+  }
+  function go(n) { if (n < 0 || n >= pgN || n === pg) return; pgBusy = true; pg = n; show(); pgBusy = false; }
   function open(o = {}) {
     if (!root) build();
     opt = o; for (const k of ['sound','music']) if (o[k] !== undefined) state[k] = o[k];
-    const gd = root.querySelector('.sh-guide'); root.classList.toggle('sh-map', !!o.map); root.classList.toggle('sh-tt', !o.map); gd.style.display = o.map ? 'block' : 'contents'; gd.style.width = o.map ? '100%' : ''; root.querySelector('.sh-mt').textContent = o.title || (o.map ? '눈꽃마을 지도' : '사용법'); root.querySelector('.sh-title').src = A.titleMap; gd.innerHTML = o.map || guide(); paint(); root.hidden = false; fit();
+    const gd = root.querySelector('.sh-guide'); root.classList.toggle('sh-map', !!o.map); root.classList.toggle('sh-tt', !o.map); gd.style.display = o.map ? 'block' : 'contents'; gd.style.width = o.map ? '100%' : ''; root.querySelector('.sh-mt').textContent = o.title || (o.map ? '눈꽃마을 지도' : '사용법'); root.querySelector('.sh-title').src = A.titleMap; pg = 0; gd.innerHTML = o.map || guide(); paint(); root.hidden = false; fit();
   }
   function close() {
     if (!root || root.hidden) return;
