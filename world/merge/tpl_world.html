@@ -445,7 +445,7 @@ const phHit=(x,y)=>[x-5,x,x+5].some(xx=>phBlk(xx,y));
 for(const name in ORG){const [ox,oy,col,row]=ORG[name];let z=null;
  if(ZM[name]){z=ZM[name]((x,y)=>wHit(x+ox,y+oy),RMfn(name));const h0=z.hit;Zs.push({name,ox,oy,z});TILE[col][row]={ox,oy,hit:(x,y)=>h0(x,y)}}
  else TILE[col][row]={ox,oy,hit:(x,y)=>phHit(x+ox,y+oy)}}
-function wHit(x,y){if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;if(PHBLW.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;if(x>=@PLX@&&x<@PLX@+240&&y>=@PLY@&&y<@PLY@+160){const t=TILE[1][1];return t.hit(x-t.ox,y-t.oy)}if(inC(x,y))return false;if(y>=TOP+TH*3+GP)return phHit(x,y);
+function wHit(x,y){if(!wHit.f){wHit.f=1;/* 떡국 만들기 위 밭: 장식 충돌 빼서 들어갈 수 있게 */const OFF=['948,684,1016,712','972,652,1016,678'];for(let i=PHBLW.length-1;i>=0;i--)if(OFF.includes(PHBLW[i].slice(0,4).join(',')))PHBLW.splice(i,1)}if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;if(PHBLW.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;if(x>=@PLX@&&x<@PLX@+240&&y>=@PLY@&&y<@PLY@+160){const t=TILE[1][1];return t.hit(x-t.ox,y-t.oy)}if(inC(x,y))return false;if(y>=TOP+TH*3+GP)return phHit(x,y);
  const [col,row]=tileOf(x,y);const t=TILE[col][row];return t.hit(x-t.ox,y-t.oy)}
 // ---- 장식 구역(임시): 월드 좌표 객체
 const PH=Object.assign({},{});
