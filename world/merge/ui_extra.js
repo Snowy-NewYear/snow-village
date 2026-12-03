@@ -221,7 +221,8 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
 #npct .nt{flex:1;line-height:1.55;font-size:1.1em;font-weight:700;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;display:flex;align-items:center;min-height:4.5em}
 #npct .np{flex:0 0 auto;width:7em;height:7em;border:.2em solid #c88a4a;border-radius:.8em;background:linear-gradient(#d9efff,#f3fbff);overflow:hidden;align-self:center}#npct .np.big{overflow:visible}#npct .np.big canvas{width:132%;height:132%;margin:-12% 0 0 -16%;position:relative}#npct .np canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 #npct .nv{position:absolute;right:9.6em;bottom:.5em;color:#d4742a;font-size:1.1em;animation:npb .7s infinite alternate}@keyframes npb{to{transform:translateY(.25em)}}
-@media (max-height:420px){#npct .np{width:5.2em;height:5.2em}#npct .nb{min-height:5.4em!important;padding:.9em 1em .7em!important}#npct .nt{min-height:3em!important}}`;
+@media (max-height:420px){#npct .np{width:5.2em;height:5.2em}#npct .nb{min-height:5.4em!important;padding:.9em 1em .7em!important}#npct .nt{min-height:3em!important}}
+@media (orientation:landscape) and (max-height:520px){#npct{font-size:11px!important;padding-bottom:6px!important}#npct .nw{width:min(48vw,480px)!important}#npct .nb{min-height:0!important;padding:.75em .9em .5em!important;gap:.6em!important}#npct .nt{min-height:2.8em!important;font-size:1.05em!important;line-height:1.4!important}#npct .np{width:2.9em!important;height:2.9em!important}#npct .nv{right:5em!important;bottom:.3em!important}#npct .nn{font-size:.95em!important;top:-1.2em!important}}`;
  document.head.appendChild(css);
  const root=document.createElement('div');root.id='npct';root.innerHTML='<div class="nw"><div class="nch"></div><div class="nb"><div class="nn"></div><div class="nt"></div><div class="np"><canvas width="100" height="100"></canvas></div><div class="nv">▼</div></div></div>';
  document.body.appendChild(root);
