@@ -74,10 +74,10 @@ function layout(){
  const a=innerWidth/Math.max(1,innerHeight);if(a>=1){H=360;W=Math.round(Math.min(900,Math.max(480,H*a)))}else{W=360;H=Math.round(Math.min(900,W/a))}
  sc.width=W;sc.height=H;const gy=H-46,cx=W/2,R=rnd(7);
  BG=document.createElement('canvas');BG.width=W;BG.height=H;const b=BG.getContext('2d');
- const sk=b.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#211b46');sk.addColorStop(.42,'#463c84');sk.addColorStop(.74,'#9c7bb8');sk.addColorStop(1,'#f4b8a8');b.fillStyle=sk;b.fillRect(0,0,W,gy+4);
+ const sk=b.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#5d5299');sk.addColorStop(.42,'#8e80c6');sk.addColorStop(.74,'#c6aad9');sk.addColorStop(1,'#f9cdbd');b.fillStyle=sk;b.fillRect(0,0,W,gy+4);
  // 먼 산 / 가까운 산 (눈 덮인 능선)
  const ridge=(base,amp,f1,f2,ph,col,cap)=>{for(let x=0;x<W;x++){const y=Math.round(base-amp*(.6*Math.sin(x/f1+ph)+.4*Math.sin(x/f2+ph*2.1)));b.fillStyle=col;b.fillRect(x,y,1,H-y);b.fillStyle=cap;b.fillRect(x,y,1,y<base-amp*.35?4:2)}};
- ridge(gy-62,30,57,23,1.3,'#7a70b4','#dcd5f4');ridge(gy-30,16,41,17,4.2,'#a198d2','#f0ecfc');
+ ridge(gy-62,30,57,23,1.3,'#9c92cf','#ece7fb');ridge(gy-30,16,41,17,4.2,'#b9b0e2','#f6f3fe');
  // 눈 덮인 땅 + 길
  for(let x=0;x<W;x++){const y=Math.round(gy-8-3*Math.sin(x/29)-2*Math.sin(x/11+1));b.fillStyle='#f4f1fb';b.fillRect(x,y,1,H-y);b.fillStyle='#ffffff';b.fillRect(x,y,1,1)}
  b.fillStyle='#e7e1f3';b.fillRect(0,H-34,W,18);b.fillStyle='#dad2ea';b.fillRect(0,H-34,W,1);b.fillRect(0,H-17,W,1);
@@ -102,7 +102,7 @@ function kite(c,k,hx,hy,kx,ky,T,ph){c.strokeStyle='rgba(255,255,255,.55)';c.line
  for(let i=0;i<6;i++){c.fillStyle=i%2?'#ffd36a':'#e0403a';c.fillRect(Math.round(kx+12+Math.sin(T/260+i*.9+ph)*3),Math.round(ky+30+i*4),2,2)}spr(c,k,kx,ky)}
 function scene(T){
  if(!BG)return;g.imageSmoothingEnabled=false;g.drawImage(BG,0,0);const gy=H-46,cx=W/2;
- STARS.forEach(s=>{g.globalAlpha=.45+.55*Math.abs(Math.sin(T/900+s[2]));g.fillStyle='#fff8e8';g.fillRect(s[0],s[1],s[3],s[3])});g.globalAlpha=1;
+ STARS.forEach(s=>{g.globalAlpha=.3+.5*Math.abs(Math.sin(T/900+s[2]));g.fillStyle='#fff8e8';g.fillRect(s[0],s[1],s[3],s[3])});g.globalAlpha=1;
  const mx=Math.round(W*.83),my=Math.round(gy*.2);g.fillStyle='rgba(255,236,190,.12)';g.beginPath();g.arc(mx,my,26,0,7);g.fill();g.fillStyle='rgba(255,236,190,.2)';g.beginPath();g.arc(mx,my,18,0,7);g.fill();g.fillStyle='#fff3d2';g.beginPath();g.arc(mx,my,12,0,7);g.fill();g.fillStyle='#f3e0b4';g.fillRect(mx-4,my-3,3,3);g.fillRect(mx+3,my+3,2,2);
  CLOUD.forEach(cl=>{cl.x+=cl.v;if(cl.x>W+cl.w)cl.x=-cl.w;g.fillStyle='rgba(255,240,250,.16)';const x=Math.round(cl.x),y=Math.round(cl.y);g.fillRect(x,y,cl.w,5);g.fillRect(x+8,y-4,cl.w*.55,4);g.fillRect(x+cl.w*.4,y-7,cl.w*.3,3)});
  // 하늘로 올라가는 풍등
