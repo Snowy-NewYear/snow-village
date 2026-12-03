@@ -330,20 +330,21 @@ window.kiteDesigner=function(){
  const GW=16,GH=20,PAL=['#fffaf0','#1f1a2e','#d9453f','#ef8a3c','#f5d049','#6dbb59','#2f9e8f','#3b7ddd','#5b4bc4','#c75fb5','#f4a6bd','#8a5a3b','#b0b0b8','#6b6b78','#ffd9a8','#a0e0f0'];
  const inMask=(x,y)=>{if(x<1||x>14||y<1||y>18)return false;if((x<=2||x>=13)&&(y>=17))return false;if(Math.hypot(x-7.5,y-9.5)<=2.1)return false;return true};
  let px=(LS('sv_kite')&&LS('sv_kite').length===GW*GH)?LS('sv_kite').slice():new Array(GW*GH).fill(-1);
- let tool='pen',col=2,sym=true,down=false;
+ let tool='pen',col=2,sym=true,down=false,kz=1,pan=null;
  const tdy=()=>{try{return new Date().toLocaleDateString('sv')}catch(e){return new Date().toISOString().slice(0,10)}};
  let kc=LS('sv_kc')||null,kmsg='';
  if(kc&&!kc.res&&kc.date!==tdy()){let h=7;for(const ch of (kc.date+kc.n))h=(h*31+ch.charCodeAt(0))>>>0;kc.res=(h%100<50)?'win':'lose';LS('sv_kc',kc);kmsg=kc.res==='win'?'🎉 공모전 당첨! 판매 등록을 할 수 있어요.':'아쉽게도 이번엔 낙선이에요. 다시 도전해 봐요!'}
  const kstat=()=>{if(!kc)return '';const t=kc.res==='win'?(kc.sale?'🏆 당첨작 · 상점에서 판매 중':'🏆 당첨! 판매 등록을 해 주세요'):kc.res==='lose'?'낙선 · 새 작품으로 다시 도전해요':'📮 출품 완료 · 결과는 내일 발표돼요';
   const bt=kc.res==='win'?(kc.sale?(kc.pay===tdy()?'':'<button class="pp-b go" id="kdpay" style="min-width:0;height:2.2em;padding:0 .8em">판매 수익 받기 (40냥)</button>'):'<button class="pp-b go" id="kdsale" style="min-width:0;height:2.2em;padding:0 .8em">상점에 판매 등록</button>'):'';
   return `<div class="pp-box" style="text-align:center;display:flex;flex-direction:column;gap:.4em;align-items:center"><b>${t}</b>${bt}</div>`};
- const html=()=>`<div class="ppw"><div class="pp"><div class="pp-say" style="justify-content:center;min-height:0">나만의 방패연을 도트로 그려 보세요! 완성하면 공모전에 출품할 수 있어요. 당첨되면 상점에서 판매돼요!</div>
+ const KCSS='<style>.kd-zm button{width:2em;height:2em;border-radius:.5em;border:2px solid #8a4a34;background:#fff8e6;color:#4a2f20;font-weight:900;font-size:1em;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 0 #8a4a34}.kd-zm button:disabled{opacity:.4}.sh-back:not(.sh-web) .kd .pp-say,.sh-back:not(.sh-web) .kd #kdp{display:none!important}.sh-back:not(.sh-web) .kd #kpal{grid-template-columns:repeat(8,1.8em)!important}.sh-back:not(.sh-web) .kd #kpal button{width:1.8em!important;height:1.8em!important}.sh-back:not(.sh-web) .kd{gap:.5em!important}.kd .sp-tabs button{white-space:nowrap}</style>';
+ const html=()=>KCSS+`<div class="ppw"><div class="pp kd sh-nopg sh-fit"><div class="pp-say" style="justify-content:center;min-height:0">나만의 방패연을 도트로 그려 보세요! 완성하면 공모전에 출품할 수 있어요. 당첨되면 상점에서 판매돼요!</div>
   <div style="display:flex;gap:1em;justify-content:center;align-items:flex-start;flex-wrap:wrap;width:100%">
-   <div style="display:flex;flex-direction:column;align-items:center;gap:.5em"><canvas id="kdc" width="${GW*10}" height="${GH*10}" style="width:12em;height:15em;image-rendering:pixelated;border:3px solid #8a5a3b;border-radius:.5em;background:#e9dcc4;touch-action:none;cursor:crosshair"></canvas>
+   <div style="display:flex;flex-direction:column;align-items:center;gap:.5em"><div style="position:relative"><div id="kdsc" style="width:12em;height:15em;overflow:hidden;border:3px solid #8a5a3b;border-radius:.5em;background:#e9dcc4"><canvas id="kdc" width="${GW*10}" height="${GH*10}" style="display:block;width:${12*kz}em;height:${15*kz}em;image-rendering:pixelated;touch-action:none;cursor:${tool==='pan'?'grab':'crosshair'}"></canvas></div><div class="kd-zm" style="position:absolute;right:.35em;bottom:.35em;display:flex;gap:.3em"><button type="button" data-z="-1" aria-label="축소" ${kz<=1?'disabled':''}>−</button><button type="button" data-z="1" aria-label="확대" ${kz>=3?'disabled':''}>+</button></div></div>
     <canvas id="kdp" width="64" height="96" style="width:4.2em;height:6.3em;image-rendering:pixelated"></canvas></div>
    <div style="display:flex;flex-direction:column;gap:.6em;align-items:center">
     <div id="kpal" style="display:grid;grid-template-columns:repeat(4,2em);gap:.3em">${PAL.map((c,i)=>`<button data-c="${i}" style="width:2em;height:2em;border-radius:.4em;border:3px solid ${i===col?'#c0503c':'#d9b873'};background:${c};cursor:pointer;padding:0"></button>`).join('')}</div>
-    <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-t="pen" class="${tool==='pen'?'on':''}" style="padding:0 .8em">연필</button><button data-t="era" class="${tool==='era'?'on':''}" style="padding:0 .8em">지우개</button><button data-t="fill" class="${tool==='fill'?'on':''}" style="padding:0 .8em">채우기</button></div>
+    <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-t="pen" class="${tool==='pen'?'on':''}" style="padding:0 .8em">연필</button><button data-t="era" class="${tool==='era'?'on':''}" style="padding:0 .8em">지우개</button><button data-t="fill" class="${tool==='fill'?'on':''}" style="padding:0 .8em">채우기</button>${kz>1?`<button data-t="pan" class="${tool==='pan'?'on':''}" style="padding:0 .8em">이동</button>`:''}</div>
     <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-a="sym" class="${sym?'on':''}" style="padding:0 .8em">좌우대칭 ${sym?'켬':'끔'}</button><button data-a="clr" style="padding:0 .8em">모두 지우기</button></div>
     <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-p="1" style="padding:0 .7em">줄무늬</button><button data-p="2" style="padding:0 .7em">태극</button><button data-p="3" style="padding:0 .7em">체크</button></div>
    </div></div>
@@ -361,7 +362,9 @@ window.kiteDesigner=function(){
  const cell=e=>{const c=$('#kdc'),r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return [Math.floor((t.clientX-r.left)/r.width*GW),Math.floor((t.clientY-r.top)/r.height*GH)]};
  const act=e=>{const [x,y]=cell(e);if(x<0||y<0||x>=GW||y>=GH)return;if(tool==='fill')flood(x,y,col);else put(x,y,tool==='era'?-1:col);draw()};
  const bind=()=>{const c=$('#kdc');
-  c.onpointerdown=e=>{down=true;c.setPointerCapture&&c.setPointerCapture(e.pointerId);act(e);e.preventDefault()};c.onpointermove=e=>{if(down&&tool!=='fill')act(e)};c.onpointerup=c.onpointercancel=()=>{down=false};
+  const sc=$('#kdsc');/* 확대했을 때 '이동' 도구로 끌어서 보기 */
+  c.onpointerdown=e=>{c.setPointerCapture&&c.setPointerCapture(e.pointerId);e.preventDefault();if(tool==='pan'){pan=[e.clientX,e.clientY,sc.scrollLeft,sc.scrollTop];return}down=true;act(e)};c.onpointermove=e=>{if(pan){sc.scrollLeft=pan[2]-(e.clientX-pan[0]);sc.scrollTop=pan[3]-(e.clientY-pan[1]);return}if(down&&tool!=='fill')act(e)};c.onpointerup=c.onpointercancel=()=>{down=false;pan=null};
+  $$('.kd-zm button').forEach(b=>b.onclick=()=>{const nz=Math.max(1,Math.min(3,kz+ +b.dataset.z));if(nz===kz)return;const cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth,cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;kz=nz;if(kz===1&&tool==='pan')tool='pen';ui([cx,cy])});
   $$('#kpal button').forEach(b=>b.onclick=()=>{col=+b.dataset.c;if(tool==='era')tool='pen';ui()});
   $$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;ui()});
   $$('.sp-tabs button[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a==='sym')sym=!sym;else px.fill(-1);ui()});
@@ -371,7 +374,7 @@ window.kiteDesigner=function(){
   const ks=$('#kdsale');if(ks)ks.onclick=()=>{kc.sale=1;LS('sv_kc',kc);ui();$('#kdmsg').textContent='상점에 판매 등록했어요!'};
   const kp=$('#kdpay');if(kp)kp.onclick=()=>{kc.pay=tdy();LS('sv_kc',kc);setCoins(coins+40);hudUp();chime();ui();$('#kdmsg').textContent='판매 수익 40냥을 받았어요!'};
  };
- const ui=()=>{$('.sh-guide').innerHTML=html();bind();draw();setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
+ const ui=(ctr)=>{const s0=$('#kdsc'),sv=s0?[s0.scrollLeft,s0.scrollTop]:[0,0];$('.sh-guide').innerHTML=html();bind();draw();const s=$('#kdsc');if(s){if(ctr){s.scrollLeft=ctr[0]*s.scrollWidth-s.clientWidth/2;s.scrollTop=ctr[1]*s.scrollHeight-s.clientHeight/2}else{s.scrollLeft=sv[0];s.scrollTop=sv[1]}}setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
  ui()};
 
 
