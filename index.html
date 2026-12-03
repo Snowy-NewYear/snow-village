@@ -407,11 +407,14 @@ window.SnowHelp = (() => {
     const body = root.querySelector('.sh-body'), gd = root.querySelector('.sh-guide'), nav = root.querySelector('.sh-pgn');
     for (const e of gd.querySelectorAll('[data-pgh]')) { e.style.display = e.dataset.pgd || ''; e.removeAttribute('data-pgh'); }
     const mob = gd.querySelector('.sh-mob'); if (mob) mob.style.maxWidth = '';
+    const fit = gd.querySelector('.sh-fit'); if (fit) fit.style.fontSize = '';
     const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
     /* 안쪽 상자가 스스로 잘라 버리는 경우도 있어, 보이는 요소의 아래 끝이 창 아래를 넘는지로 판단 */
     const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
     if (!root.classList.contains('sh-web')) {
-      if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
+      /* .sh-fit: 넘기지 않고 글자 크기를 줄여서 한 화면에 맞춤(호패처럼 한 덩어리인 화면) */
+      if (fit) { for (let s = .95; s > .55 && over(); s -= .05) fit.style.fontSize = s + 'em'; }
+      else if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
       else if (over()) {
         let L = gd, best = -1; /* 같은 모양(태그+클래스) 자식이 가장 많은 상자 = 넘길 목록 */const walk = el => { const m = {}; let n = 0; for (const c of el.children) { const k = c.tagName + '.' + c.className; m[k] = (m[k] || 0) + 1; if (m[k] > n) n = m[k]; } if (n >= 2 && n > best) { best = n; L = el; } for (const c of el.children) walk(c); }; walk(gd);
         const kids = [...L.children].filter(c => getComputedStyle(c).display !== 'none' && c.tagName !== 'STYLE' && c.tagName !== 'SCRIPT');
@@ -1980,10 +1983,10 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
   /* 기본 화면 */
   const main=()=>{const P=ld(),own=['hunjang','medal'].concat(Object.keys(NT_DATA)).filter(id=>inv[id]),ak=window.svAnimalNow?svAnimalNow():'rabbit';
    const ics=own.map(id=>{const c=CAT.find(x=>x.id===id);return c&&c.icon?`<img src="${c.icon}" alt="${c.nm}" title="${c.nm}" style="width:2.3em;height:2.3em;image-rendering:pixelated;object-fit:contain;background:#fff6e4;border:2px solid #e6d3b0;border-radius:.6em;padding:.15em;box-sizing:border-box">`:''}).join('');
-   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp" style="gap:.7em"><div style="width:6.6em;height:6.6em;border-radius:50%;overflow:hidden;border:4px solid #8a4a34;box-shadow:0 0 0 3px #e8b955;background:linear-gradient(#c3dcf3 0 72%,#fff 72%);display:flex;align-items:flex-end;justify-content:center"><canvas id="pfav" width="32" height="44" style="width:4.6em;height:6.3em;image-rendering:pixelated"></canvas></div><div style="display:flex;flex-wrap:wrap;gap:.35em;justify-content:center;align-items:center;min-height:2.3em">${ics||'<span style="font-size:.85em;color:#b99a80">아직 얻은 칭호가 없어요</span>'}</div><div style="${card};display:grid;grid-template-columns:4em 1fr 4.4em;gap:.5em .6em;align-items:center;text-align:left;font-size:1.05em">
+   $('.sh-guide').innerHTML=`<style>@media (orientation:landscape) and (max-height:520px){.pp.sh-fit{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:1.4em!important}.pp.sh-fit>.pf-l{flex:0 0 auto;max-width:9em}}</style><div class="ppw"><div class="pp sh-fit" style="gap:.7em"><div class="pf-l" style="display:flex;flex-direction:column;align-items:center;gap:.7em"><div style="width:6.6em;height:6.6em;border-radius:50%;overflow:hidden;border:4px solid #8a4a34;box-shadow:0 0 0 3px #e8b955;background:linear-gradient(#c3dcf3 0 72%,#fff 72%);display:flex;align-items:flex-end;justify-content:center"><canvas id="pfav" width="32" height="44" style="width:4.6em;height:6.3em;image-rendering:pixelated"></canvas></div><div style="display:flex;flex-wrap:wrap;gap:.35em;justify-content:center;align-items:center;min-height:2.3em">${ics||'<span style="font-size:.85em;color:#b99a80">아직 얻은 칭호가 없어요</span>'}</div></div><div style="${card};display:grid;grid-template-columns:4em 1fr 4.4em;gap:.5em .6em;align-items:center;text-align:left;font-size:1.05em">
    <b>이름</b><input id="pfn" maxlength="8" value="${NICK.replace(/"/g,'')}" style="${inp}">${pen}
-   <b>동물</b><span style="${val}">${(window.ANI_N||[])[(window.ANI_K||[]).indexOf(ak)]||'토끼'}</span><button type="button" id="pfab" style="${btn}">바꾸기</button>
-   <b>직업</b><span style="${val}">${P.job||'평민'}</span><button type="button" id="pfjb" style="${btn}">고르기</button>
+   <b>동물</b><span id="pfav2" style="${val};cursor:pointer">${(window.ANI_N||[])[(window.ANI_K||[]).indexOf(ak)]||'토끼'}</span><button type="button" id="pfab" style="${btn}">바꾸기</button>
+   <b>직업</b><span id="pfjv" style="${val};cursor:pointer">${P.job||'평민'}</span><button type="button" id="pfjb" style="${btn}">고르기</button>
    <b>한마디</b><input id="pfs" maxlength="24" value="${(P.say||'').replace(/"/g,'')}" style="${inp}">${pen}</div></div></div>`;
    const av=()=>window.svDrawAv($('#pfav'));
    const upd=()=>{if(!$('#pfn'))return;const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}
@@ -1991,14 +1994,24 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
    ['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd;const im=e.nextElementSibling;if(im)im.onclick=()=>e.focus()});
    $('#pfab').onclick=()=>pick('어떤 띠로 할까요?',window.ANI_K||[],ak,k=>{try{localStorage.setItem('sv_animal',k)}catch(_){}window.svAnimal(k);[0,80,300].forEach(t=>setTimeout(()=>{if($('#pfav'))av()},t))},k=>(window.ANI_N||[])[(window.ANI_K||[]).indexOf(k)],true);
    $('#pfjb').onclick=()=>pick('어떤 일을 할까요?',JOBS,P.job||'평민',j=>{LS('sv_prof',Object.assign({},ld(),{job:j}));window.qTick('prof')},j=>j,false);
+   $('#pfav2').onclick=$('#pfab').onclick;$('#pfjv').onclick=$('#pfjb').onclick;
    av();[150,500,1200].forEach(t=>setTimeout(()=>{if($('#pfav'))av()},t));
    setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
-  /* 고르기 화면(동물/직업 공용): 고르면 바로 기본 화면으로 */
+  /* 고르기 창(동물/직업 공용): 호패 위에 새 창으로 뜨고, 고르면 닫히며 호패에 바로 반영 */
   const pick=(q,list,cur,done,name,ani)=>{
-   const it=k=>`<button type="button" data-k="${k}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;min-height:${ani?'4.6em':'2.6em'};padding:.25em .2em;border-radius:.7em;border:2px solid ${k===cur?'#8a4a34':'#d9b873'};background:${k===cur?'#e8b955':'#fffaf0'};color:#4a2f20;font-weight:700;font-size:.9em;font-family:inherit;cursor:pointer">${ani?`<canvas width="32" height="32" style="width:2.6em;height:2.6em;image-rendering:pixelated"></canvas>`:''}<span>${name(k)}</span></button>`;
-   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp" style="gap:.6em"><p style="margin:0;font-weight:700;color:#8a5a3a">${q}</p><div style="${card};display:grid;grid-template-columns:repeat(${ani?4:3},1fr);gap:.4em">${list.map(it).join('')}</div><button type="button" id="pfbk" style="${btn}">돌아가기</button></div></div>`;
-   $('.sh-guide').querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k,c=e.querySelector('canvas');if(c)window.svAniIcon(c,k);e.onclick=()=>{done(k);main()}});
-   $('#pfbk').onclick=main;setTimeout(()=>window.dispatchEvent(new Event('resize')),0)};
+   const old=document.getElementById('pfpk');if(old)old.remove();
+   const it=k=>`<button type="button" data-k="${k}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;min-height:${ani?'4.4em':'2.5em'};padding:.25em .2em;border-radius:.7em;border:2px solid ${k===cur?'#8a4a34':'#d9b873'};background:${k===cur?'#e8b955':'#fffaf0'};color:#4a2f20;font-weight:700;font-size:.9em;font-family:inherit;cursor:pointer">${ani?`<canvas width="32" height="32" style="width:2.5em;height:2.5em;image-rendering:pixelated"></canvas>`:''}<span>${name(k)}</span></button>`;
+   const o=document.createElement('div');o.id='pfpk';
+   o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(40,24,16,.55);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font-family:'SnowText','Noto Sans KR',sans-serif;font-size:min(16px,3.9vw,4.4vh)";
+   o.innerHTML=`<div style="position:relative;width:min(24em,100%);max-height:100%;overflow:auto;box-sizing:border-box;background:#fffaf0;border:4px solid #8a4a34;border-radius:1em;box-shadow:0 0 0 3px #e8b955,0 8px 0 rgba(0,0,0,.25);padding:1em .9em .9em;text-align:center">
+    <button type="button" id="pfpx" aria-label="닫기" style="position:absolute;top:.35em;right:.35em;width:2em;height:2em;border-radius:.5em;border:2px solid #8a2f22;background:#e0563e;color:#fff;font-weight:900;font-size:1em;line-height:1;cursor:pointer">✕</button>
+    <p style="margin:.1em 0 .8em;font-weight:700;color:#8a5a3a;font-size:1.05em">${q}</p>
+    <div style="display:grid;grid-template-columns:repeat(${ani?4:3},1fr);gap:.4em">${list.map(it).join('')}</div></div>`;
+   ['click','pointerdown','touchstart','keydown'].forEach(ev=>o.addEventListener(ev,e=>e.stopPropagation()));
+   const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};
+   document.body.appendChild(o);
+   o.querySelector('#pfpx').onclick=close;
+   o.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k,c=e.querySelector('canvas');if(c)window.svAniIcon(c,k);e.onclick=()=>{done(k);close();if($('#pfn'))main()}})};
   main()};
  const b=document.createElement('button');b.className='tb';b.id='bProf';b.type='button';b.innerHTML='<b style="font-size:22px;line-height:1">🪪</b><span>호패</span>';
  const st=document.getElementById('bSet');if(st&&st.parentNode)st.parentNode.insertBefore(b,st);b.onclick=()=>window.profileUI();
