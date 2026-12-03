@@ -492,7 +492,7 @@ window.tigerUI=function(){
  const bub=document.createElement('div');bub.id='tgbub';bub.textContent='혹시 위치를 모르면 날 눌러봐!';document.body.appendChild(bub);
  const fade=document.createElement('div');fade.id='tgfade';document.body.appendChild(fade);
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const HOME={x:800,y:1004};const TG=window.__tg;TG.face='f';TG.hy=0;
+ const HOME={x:620,y:1020};/* 정문 왼쪽 눈밭(길·조이스틱에 안 가리게) */const TG=window.__tg;TG.face='f';TG.hy=0;
  let glowEl=null;
  const hl=id=>{bub.style.display='none';if(glowEl){glowEl.classList.remove('tgg');glowEl=null}if(id==='quest'){const t=document.getElementById('qtrk');id=(t&&t.style.display!=='none'&&t.offsetParent)?'qtrk':'bQuest'}const e=id&&document.getElementById(id);if(!e||!e.getBoundingClientRect().width||getComputedStyle(e).display==='none'){ring.style.display='none';return}const r=e.getBoundingClientRect();ring.style.cssText='display:block;left:'+(r.left-5)+'px;top:'+(r.top-5)+'px;width:'+(r.width+6)+'px;height:'+(r.height+6)+'px';e.classList.add('tgg');glowEl=e;};
  const black=async fn=>{fade.style.opacity=1;await sleep(520);fn&&fn();await sleep(300);fade.style.opacity=0;await sleep(480)};
@@ -524,7 +524,7 @@ window.tigerUI=function(){
    await talk(['마침 곤경에 처한 친구가 보이는군.','가서 이야기를 들어주게나!']);
    await poofTo(HOME.x,HOME.y);
   }catch(e){if(e!=='skip')console.error(e)}
-  finally{LS('sv_tut',1);window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
+  finally{LS('sv_tut',1);if(window.__skip||Math.hypot(TG.x-HOME.x,TG.y-HOME.y)>4){TG.x=HOME.x;TG.y=HOME.y;TG.face='f'}window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  window.tgUI=function(){
   if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 엽전을 받게나.'],ch:[{t:'🎁 엽전 받기',go:()=>{LS('sv_tgrw',1);setCoins(coins+300);hudUp();chime();try{toast('엽전 300냥을 받았어요! 🪙')}catch(e){}return {say:['엽전 300냥을 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
