@@ -62,7 +62,7 @@ window.SnowInventory = (() => {
 .si-left{display:contents}
 .si-slot{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid #e6d3b0;border-radius:14px;background:#fbf0da;font:inherit;color:inherit}
 button.si-slot{cursor:pointer;border-color:#c9a56e}
-.si-slot img{width:48px;height:48px}
+.si-slot img{width:48px;height:48px;object-fit:contain}.si-back img{object-fit:contain}
 .si-slot i{position:absolute;left:2px;top:2px;padding:0 4px!important;font:700 10px/14px 'SnowText',sans-serif;font-style:normal;color:#fff;background:#5f9a72;border-radius:7px}
 .si-wear{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:7px!important;padding:4px 4px 2px!important;background:#f2eef9;border-radius:10px}
 .si-part{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;font:700 11px/16px 'SnowText',sans-serif;color:#5a4a7a;cursor:pointer;white-space:nowrap}
@@ -123,7 +123,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     {id:'plum',cat:'deco',name:'매화 가지',desc:'눈 속에서 핀 꽃이에요.',count:2,icon:'plum'}
   ];
   const TABS = [['all','전체'],['wear','의상'],['food','음식'],['play','놀이'],['deco','장식']];
-  const PARTS = [['hat','모자','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['shoes','신발','shoes'],['arm','팔·팔찌','band']];
+  const PARTS = [['hat','모자','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['shoes','신발','shoes'],['arm','장신구','band']];
   let root, scroll, opt = {}, items = [], tab = 'all', part = null, picked = null, worn = {}, page = 0, web = false, wheelAt = 0;
   const $ = q => root.querySelector(q);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -186,7 +186,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (const b of root.querySelectorAll('.si-tab')) b.addEventListener('click', () => { tab = b.dataset.t; part = null; picked = null; page = 0; paint(); });
     // 착용칸: 입은 옷이 있으면 설명을 보여주고, 비어 있으면 그 부위의 옷만 모아 보기
     for (const b of root.querySelectorAll('.si-part')) b.addEventListener('click', () => {
-      const p = b.dataset.p; tab = 'wear'; part = p; picked = items.find(i => i.id === worn[p]) || null; page = 0; paint();
+      const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
+      if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
+      tab = 'wear'; part = p; picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});
@@ -221,6 +223,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     g.scrollTo({left: page * g.clientWidth, behavior: 'smooth'}); pager();
   }
   function paint() {
+    if (opt.worn) worn = opt.worn();
+    if (opt.drawAvatar && window.__siAvD) window.__siAvD();
     for (const b of root.querySelectorAll('.si-tab')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
     for (const b of root.querySelectorAll('.si-part')) {
       const [p, name, ghost] = PARTS.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
@@ -234,7 +238,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (const it of list) {
       const b = el('button', 'si-slot'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', String(it === picked));
       b.append(pic(it.icon)); if (it.part && worn[it.part] === it.id) b.append(el('i', '', '착용')); if (it.count > 1) b.append(el('span', '', it.count));
-      b.addEventListener('click', () => { picked = it; paint(); opt.onSelect && opt.onSelect(it); });
+      b.addEventListener('click', () => { picked = it; if (it.part && opt.toggle) opt.toggle(it); paint(); opt.onSelect && opt.onSelect(it); });
       slots.push(b);
     }
     for (let n = list.length; n < Math.max(1, Math.ceil(list.length / size)) * size; n++) slots.push(el('div', 'si-slot'));
@@ -246,7 +250,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     if (picked.part) {
       const it = picked, on = worn[it.part] === it.id, btn = el('button', 'si-act' + (on ? ' off' : ''), on ? '벗기' : '착용');
       btn.type = 'button';
-      btn.addEventListener('click', () => { if (on) delete worn[it.part]; else worn[it.part] = it.id; paint(); opt.onEquip && opt.onEquip({...worn}, it); });
+      btn.addEventListener('click', () => { if (opt.toggle) { opt.toggle(it); paint(); return; } if (on) delete worn[it.part]; else worn[it.part] = it.id; paint(); opt.onEquip && opt.onEquip({...worn}, it); });
       info.append(btn);
     }
   }
@@ -273,7 +277,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   function open(o = {}) {
     if (!root) build();
     opt = o; items = o.items || SAMPLE; worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = 'all'; part = null; picked = null;
-    $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit; $('.si-flk b').textContent = o.flakes ?? 0; $('.si-flk').style.display = o.flakes == null ? 'none' : ''; { const cv = $('.si-av'), f = $('.si-face'); if (o.drawAvatar) { cv.style.display = 'block'; f.style.display = 'none'; const d = () => { try { o.drawAvatar(cv); } catch (e) {} }; d(); [200, 700].forEach(t => setTimeout(d, t)); } else { cv.style.display = 'none'; f.style.display = ''; } }
+    $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit; $('.si-flk b').textContent = o.flakes ?? 0; $('.si-flk').style.display = o.flakes == null ? 'none' : ''; { const cv = $('.si-av'), f = $('.si-face'); if (o.drawAvatar) { cv.style.display = 'block'; f.style.display = 'none'; const d = () => { try { o.drawAvatar(cv); } catch (e) {} }; window.__siAvD = d; d(); [200, 700].forEach(t => setTimeout(d, t)); } else { cv.style.display = 'none'; f.style.display = ''; } }
     root.hidden = false; page = 0;
     web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('si-web', web); paint(); fit();

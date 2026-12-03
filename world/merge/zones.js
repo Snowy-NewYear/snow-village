@@ -55,7 +55,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['kite']={L,CH}),{name:'kite',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -117,7 +117,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['wish']={L,CH}),{name:'wish',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -164,7 +164,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>{if(o.name.startsWith('rib')){const im=L[o.name],h=im.height;for(let x=0;x<im.width;x+=2){const dy=Math.round(1.3*Math.sin(t/1000-(o.x+x)/16));g.drawImage(im,x,0,2,h,o.x+x,o.y+dy,2,h)}}else g.drawImage(L[o.name],o.x,o.y)}}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['market']={L,CH}),{name:'market',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -223,7 +223,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['jeon']={L,CH}),{name:'jeon',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -270,7 +270,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['tteok']={L,CH}),{name:'tteok',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -339,7 +339,7 @@ BL.push([180,79,190,106],[190,99,300,106]);
 
 var DOCKS_L=[[400,119,480,146]];function onDock(){return DOCKS_L.some(b=>p.x>=b[0]&&p.x<b[2]&&p.y>=b[1]&&p.y<b[3])}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 RM(OBJ,L);
 function __phys(tx,tgy){if(onIce()){const r=1-Math.pow(1-(p.mv?.06:.025),window.DTF||1);svx+=(tx-svx)*r;svy+=(tgy-svy)*r}else{svx=tx;svy=tgy}
  if(Math.abs(svx)+Math.abs(svy)>.03){const nx=p.x+svx;const lane0=inLane(p.x,p.y),ty=lane0?p.y+(dY(nx)-dY(p.x)):p.y;if(!WH(nx,ty)){p.x=nx;p.y=ty}else if(!WH(nx,p.y))p.x=nx;else svx=-svx*.3;const ny=p.y+svy;if(!WH(p.x,ny))p.y=ny;else svy=-svy*.3}}
@@ -386,7 +386,7 @@ const YL=[[['monkey',47,58,'내가 오늘 여기서 인생역전 한다'],['cow'
 function yutSay(t){BUB.length=0;const per=5280,tt=t+1300,u=tt%per;if(u>=4900)return;const set=YL[Math.floor(tt/per)%2];set.forEach(e=>{const i=NPC.findIndex(n=>n[0]==e[0]),c=(t+i*430)%1500,h=c<560?Math.round(8*Math.sin(Math.PI*c/560)):0;say(e[1],e[2]-34,e[3],0,100)})}
 
 const PX=110,PY=280;
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
 function ents(t){yutSay(t);const E=[];
  E.push({sy:-1e4,d:()=>{g.save();g.translate(PX,PY);g.drawImage(L.stage,0,0);g.drawImage(L.back,0,0);g.drawImage(L.sign,0,0);yutFx(t);g.restore()}});
  NPC.forEach((n,i)=>{const c=(t+i*430)%1500,h=c<560?Math.round(8*Math.sin(Math.PI*c/560)):0;
