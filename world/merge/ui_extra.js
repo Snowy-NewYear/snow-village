@@ -195,7 +195,22 @@ window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__hsSho
   $$('.sp-sub button').forEach(b=>b.onclick=()=>{sub=b.dataset.s;sel=0;qty=1;draw()});$$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub='all';sel=0;qty=1;msg=tab==='buy'?D.line:'어떤 걸 팔아 주실래요?';draw()});
   $$('.sp-it[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===sel&&tab==='buy'){tryOff=!tryOff}else{sel=i;tryOff=false}qty=1;keepS=true;draw()});
   $$('.sp-q button').forEach(b=>b.onclick=()=>{qty+=+b.dataset.q;keepS=true;draw()});
-  const go=$('#spgo');if(go)go.onclick=()=>{if(tab==='buy'&&c&&c.eq&&inv[c.id]){const on=WEAR[c.eq]!==c.wid;window.setWear(c.eq,on?c.wid:null);msg=on?'잘 어울려요!':'벗었어요.';chime();keepS=true;draw();return}if(!ok)return;if(tab==='buy'){if(c.fl){flakes-=c.fl*qty;LS('sv_fl',flakes);hudUp()}else setCoins(coins-c.price*qty);inv[c.id]=(inv[c.id]||0)+qty;msg='고마워요! 또 오세요~';window.qTick('buy');if(c.eq){window.setWear(c.eq,c.wid);msg='바로 입혀 줄게요! 잘 어울려요~'}chime()}else{inv[c.id]-=qty;if(inv[c.id]<=0)delete inv[c.id];setCoins(coins+unit(c)*qty);msg='좋은 값에 받았어요!'}LS('sv_inv',inv);keepS=true;draw()}}
+  const go=$('#spgo');if(go)go.onclick=()=>{if(tab==='buy'&&c&&c.eq&&inv[c.id]){const on=WEAR[c.eq]!==c.wid;window.setWear(c.eq,on?c.wid:null);msg=on?'잘 어울려요!':'벗었어요.';chime();keepS=true;draw();return}if(!ok)return;if(tab==='buy'&&!window.__spOK){/* 구매 확인 팝업: 가격 + (입어 본 다른 옷도 있으면) 목록 */
+  const ex=Object.entries(window.__tryW||{}).map(([eq,wid])=>D.items.map(cat).find(k=>k&&k.eq===eq&&k.wid===wid)).filter(k=>k&&k.id!==c.id&&!inv[k.id]&&!(k.own&&inv[k.id]));
+  const pr=(k,n)=>k.fl?(k.fl*n)+' ❄':(k.price*n).toLocaleString('ko-KR')+' 냥';
+  const rows=[[c,qty]].concat(ex.map(k=>[k,1]));
+  const sumC=rows.reduce((s,[k,n])=>s+(k.fl?0:k.price*n),0),sumF=rows.reduce((s,[k,n])=>s+(k.fl?k.fl*n:0),0);
+  const okAll=coins>=sumC&&flakes>=sumF;
+  const o=document.createElement('div');o.id='spcf';o.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(30,20,40,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML=`<div style="background:#fffaf0;border:3px solid #8a5a3b;border-radius:16px;padding:16px 18px;width:min(320px,100%);box-shadow:0 6px 0 #5a3a2a;font-family:inherit;color:#4a2f20;text-align:center"><b style="font-size:17px;color:#c0503c">정말 구매하시겠어요?</b>
+   <div style="margin:12px 0;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto">${rows.map(([k,n])=>`<div style="display:flex;justify-content:space-between;gap:10px;background:#fbf1de;border-radius:10px;padding:7px 10px;font-size:14px"><span style="text-align:left">${k.nm}${n>1?' × '+n:''}</span><b style="white-space:nowrap">${pr(k,n)}</b></div>`).join('')}</div>
+   ${rows.length>1?`<div style="display:flex;justify-content:space-between;font-size:15px;padding:0 4px 10px;border-bottom:1px dashed #d9b873;margin-bottom:10px"><span>합계 (${rows.length}개)</span><b style="color:#c0503c">${[sumC?sumC.toLocaleString('ko-KR')+' 냥':'',sumF?sumF+' ❄':''].filter(Boolean).join(' + ')}</b></div>`:''}
+   ${okAll?'':'<p style="margin:0 0 10px;color:#c0503c;font-size:13px">엽전(눈송이)이 모자라요!</p>'}
+   <div style="display:flex;gap:10px;justify-content:center"><button type="button" class="pp-b" data-x="no" style="min-width:6em">취소</button><button type="button" class="pp-b go" data-x="yes" ${okAll?'':'disabled'} style="min-width:6em">구매하기</button></div></div>`;
+  document.body.appendChild(o);const cl=()=>o.remove();o.onclick=e=>{if(e.target===o)cl()};o.querySelector('[data-x=no]').onclick=cl;
+  o.querySelector('[data-x=yes]').onclick=()=>{cl();ex.forEach(k=>{if(k.fl){flakes-=k.fl;LS('sv_fl',flakes)}else setCoins(coins-k.price);inv[k.id]=1;if(k.eq)window.setWear(k.eq,k.wid)});window.__spOK=true;try{go.onclick()}finally{window.__spOK=false}};
+  return}
+ if(tab==='buy'){if(c.fl){flakes-=c.fl*qty;LS('sv_fl',flakes);hudUp()}else setCoins(coins-c.price*qty);inv[c.id]=(inv[c.id]||0)+qty;msg='고마워요! 또 오세요~';window.qTick('buy');if(c.eq){window.setWear(c.eq,c.wid);msg='바로 입혀 줄게요! 잘 어울려요~'}chime()}else{inv[c.id]-=qty;if(inv[c.id]<=0)delete inv[c.id];setCoins(coins+unit(c)*qty);msg='좋은 값에 받았어요!'}LS('sv_inv',inv);keepS=true;draw()}}
  draw()};
 
 // ---- 실시간 랭킹 게시판
