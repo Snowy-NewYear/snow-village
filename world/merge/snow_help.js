@@ -163,6 +163,8 @@ window.SnowHelp = (() => {
   function paint() { for (const t of root.querySelectorAll('.sh-toggle')) t.setAttribute('aria-checked', String(state[t.dataset.k])); }
   function fit() {
     if (!root || root.hidden) return;
+    /* 글자 입력 중(키보드가 올라와 화면이 줄어든 경우)엔 창을 다시 맞추지 않음 → 호패가 위로 밀리지 않게 */
+    const ae = document.activeElement; if (ae && root.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
     const web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('sh-web', web);
     paginate(false);

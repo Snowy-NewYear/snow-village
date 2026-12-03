@@ -487,10 +487,11 @@ function kamaDraw(cx,Y,b){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.ro
  R(cx-22,top+25,8,1,GD);R(cx-13,top+25,8,1,GD);R(cx+5,top+25,8,1,GD);R(cx+14,top+25,8,1,GD);
  R(cx-72,Y-14+b,144,2,PL);R(cx-72,Y-12+b,144,1,'#3a1c12');R(cx-34,Y-12+b,2,7,'#d84a3a');R(cx-34,Y-5+b,2,2,'#2e5fa0');R(cx+32,Y-12+b,2,7,'#d84a3a');R(cx+32,Y-5+b,2,2,'#2e5fa0')}
 
+/* 옷 그림은 토끼 걷기(프레임별 위아래 0,+1,-1,-1)에 맞춰져 있어 다른 동물은 그 차이만큼 옮겨 그림 */const WREF=[0,1,-1,-1];let WOFc=null;function WOF(dir,wc){if(!wc)return 0;const W=RAB.w,I=RAB.i;if(!W||!I||!W.complete||!I.complete)return 0;if(!WOFc||WOFc.w!==W||WOFc.i!==I){const c=document.createElement('canvas');c.width=32;c.height=32;const q=c.getContext('2d');const top=(im,sx,sy)=>{q.clearRect(0,0,32,32);q.drawImage(im,sx,sy,32,32,0,0,32,32);const d=q.getImageData(0,0,32,32).data;for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(d[(y*32+x)*4+3]>40)return y;return 0};const a=[];try{for(let d=0;d<4;d++){const i0=top(I,[0,2,3,1][d]*32,0);a.push([0,1,2,3].map(f=>(top(W,f*32,d*32)-i0)-WREF[f]))}}catch(e){for(let d=0;d<4;d++)a.push([0,0,0,0])}WOFc={w:W,i:I,a}}return WOFc.a[dir][wc-1]||0}
 function sprR(x,y,dir,walk,t){const im=walk?RAB.w:RAB.i;if(!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);
  const by=Math.round(y-30-(window.BLIFT||0)+(walk?0:(Math.sin(t/430)>.4?-1:0)));
  if(walk)g.drawImage(im,(Math.floor(t/110)%4)*32,dir*32,32,32,Math.round(x-16),by,32,32);else g.drawImage(im,[0,2,3,1][dir]*32,0,32,32,Math.round(x-16),by,32,32);
- const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12,32,44)}}
+ const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12+(sl==='feet'?0:WOF(dir,wc)),32,44)}}
 let NICK='눈토끼';try{NICK=localStorage.getItem('nick')||NICK}catch(e){}
 const FP=[];let snx=-999,sny=-999,fpx=null,fpy=0,fps=0,AC=null,MUTE=false;
 function audInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*0.12|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;AC._nb=b}catch(e){AC=null}}
