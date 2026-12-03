@@ -183,13 +183,14 @@ window.SnowHelp = (() => {
     const body = root.querySelector('.sh-body'), gd = root.querySelector('.sh-guide'), nav = root.querySelector('.sh-pgn');
     for (const e of gd.querySelectorAll('[data-pgh]')) { e.style.display = e.dataset.pgd || ''; e.removeAttribute('data-pgh'); }
     const mob = gd.querySelector('.sh-mob'); if (mob) mob.style.maxWidth = '';
-    const fit = gd.querySelector('.sh-fit'); if (fit) fit.style.fontSize = '';
+    const fit = gd.querySelector('.sh-fit'); if (fit) { fit.style.fontSize = ''; fit.style.zoom = ''; }
+    const nopg = gd.querySelector('.sh-nopg'); /* 상점처럼 자체 스크롤이 있는 화면은 넘기기 안 함 */
     const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
     /* 안쪽 상자가 스스로 잘라 버리는 경우도 있어, 보이는 요소의 아래 끝이 창 아래를 넘는지로 판단 */
     const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
-    if (!root.classList.contains('sh-web')) {
+    if (!root.classList.contains('sh-web') && (!nopg || fit)) {
       /* .sh-fit: 넘기지 않고 글자 크기를 줄여서 한 화면에 맞춤(호패처럼 한 덩어리인 화면) */
-      if (fit) { for (let s = .95; s > .55 && over(); s -= .05) fit.style.fontSize = s + 'em'; }
+      if (fit) { for (let s = .96; s > .5 && over(); s -= .04) fit.style.zoom = s.toFixed(2); }
       else if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
       else if (over()) {
         let L = gd, best = -1; /* 같은 모양(태그+클래스) 자식이 가장 많은 상자 = 넘길 목록 */const walk = el => { const m = {}; let n = 0; for (const c of el.children) { const k = c.tagName + '.' + c.className; m[k] = (m[k] || 0) + 1; if (m[k] > n) n = m[k]; } if (n >= 2 && n > best) { best = n; L = el; } for (const c of el.children) walk(c); }; walk(gd);
