@@ -113,6 +113,8 @@ window.SnowHelp = (() => {
 .sh-back:not(.sh-web) .sh-scroll{height:457px;display:flex;flex-direction:column}
 .sh-back:not(.sh-web) .sh-body{flex:1;min-height:0;overflow:hidden}
 .sh-back.sh-map:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}/* 내용이 짧으면 창 가운데로 */
+.sh-back.sh-tt:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}.sh-back.sh-tt:not(.sh-web) .sh-item{width:min(100%,262px);margin-left:auto!important;margin-right:auto!important}.sh-back:not(.sh-web) .sh-item:last-child,.sh-back:not(.sh-web) .sh-item:has(+ [data-pgh]){border-bottom:0}
+@media (orientation:landscape) and (max-height:600px){.sh-back.sh-tt:not(.sh-web) .sh-body{display:grid;align-content:center}}
 .sh-pgn{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;align-items:center;gap:10px;padding:3px 8px;border-radius:999px;background:#fff6e4;border:2px solid #8a4a2a;box-shadow:0 2px 0 rgba(60,30,10,.25)}
 .sh-pgn.on{display:flex}
 .sh-pgn button{width:30px;height:26px;border:0;border-radius:13px;background:#c0503c;color:#fff;font:700 13px/26px 'SnowText',sans-serif;cursor:pointer;touch-action:manipulation}
