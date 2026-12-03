@@ -461,6 +461,7 @@ window.ANI_K=ANI_K;window.ANI_N=ANI_N;
 const aniRdy=f=>{if(ANIS.complete&&ANIS.naturalWidth)f();else ANIS.addEventListener('load',f,{once:true})};
 window.svAniIcon=(cv,k)=>{const n=ANI_K.indexOf(k);if(n<0||!cv)return;aniRdy(()=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(ANIS,(n%4)*128,(n/4|0)*160,32,32,0,0,cv.width,cv.height)})};
 window.svAnimal=k=>{const n=ANI_K.indexOf(k);if(n<0)return;aniRdy(()=>{const x=(n%4)*128,y=(n/4|0)*160,mk=(h,oy)=>{const c=document.createElement('canvas');c.width=128;c.height=h;c.getContext('2d').drawImage(ANIS,x,y+oy,128,h,0,0,128,h);c.complete=true;return c};RAB.i=mk(32,0);RAB.w=mk(128,32)})};
+window.__meSpr=()=>({i:RAB.i,w:RAB.w});
 window.svAnimalNow=()=>{try{const a=localStorage.getItem('sv_animal');return ANI_K.includes(a)?a:'rabbit'}catch(e){return 'rabbit'}};
 if(svAnimalNow()!=='rabbit')svAnimal(svAnimalNow());
 

@@ -455,20 +455,20 @@ setTimeout(()=>{try{if(!LS('sv_g300')){LS('sv_g300',1);setCoins(coins+300);hudUp
  const DQP=[{id:'buy',t:'장터 나들이',d:'상점에서 물건을 1번 구매해요.',key:'buy',need:1,r:{c:80}},{id:'wear',t:'멋쟁이 되기',d:'옷이나 장신구를 1번 입어 봐요.',key:'wear',need:1,r:{c:60}},{id:'kite',t:'나만의 연',d:'연 디자인 공방에서 연을 저장해요.',key:'kite',need:1,r:{c:100}},{id:'prof',t:'내 소개 쓰기',d:'호패를 한 번 꾸며 봐요.',key:'prof',need:1,r:{c:60}},{id:'dragon',t:'용 내기 도전',d:'용 내기에서 1번 이겨요.',key:'dragon',need:1,r:{c:120}},{id:'flake',t:'눈송이 사냥',d:'숨은 눈송이를 1개 찾아요.',key:'flake',need:1,r:{f:1}},{id:'flake2',t:'눈송이 수집가',d:'숨은 눈송이를 2개 찾아요.',key:'flake',need:2,r:{c:50,f:1}}];
  const today=()=>{try{return new Date().toLocaleDateString('sv')}catch(e){return new Date().toISOString().slice(0,10)}};
  const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
- const st=()=>{let d=LS('sv_dq');if(!d||d.d!==today()){d={d:today(),c:{},cl:{}};LS('sv_dq',d)}return d};
+ const st=()=>{let d=LS('sv_dq');if(!d||d.d!==today()){d={d:today(),c:{},cl:{},ac:{}};LS('sv_dq',d)}if(!d.ac)d.ac={};return d};
  const pick=()=>{let h=hash(st().d);const a=DQP.slice();for(let k=a.length-1;k>0;k--){h=(h*1103515245+12345)>>>0;const r=(h>>>8)%(k+1);[a[k],a[r]]=[a[r],a[k]]}return a.slice(0,3)};
- window.qTick=function(k){try{const d=st();d.c[k]=(d.c[k]||0)+1;LS('sv_dq',d)}catch(e){}};
+ /* 수락한 일일 심부름이 쓰는 행동만 셈 */window.qTick=function(k){try{const d=st();if(!pick().some(q=>q.key===k&&d.ac[q.id]))return;d.c[k]=(d.c[k]||0)+1;LS('sv_dq',d)}catch(e){}};
  const list=()=>[{id:'att',t:'출석 체크',d:'오늘도 눈꽃마을에 찾아왔어요!',key:'att',need:1,r:{c:50},att:1}].concat(pick());
  const rw=r=>[r.c?r.c+'냥':'',r.f?'눈송이 ❄'+r.f:''].filter(Boolean).join(' + ');
-window.__qlist=()=>{const d=st();return list().map(q=>({t:q.t,n:q.att?1:Math.min(q.need,d.c[q.key]||0),need:q.need,cl:!!d.cl[q.id]}))};
+window.__qlist=()=>{const d=st();return list().filter(q=>d.ac[q.id]&&!d.cl[q.id]).map(q=>({t:q.t,n:q.att?1:Math.min(q.need,d.c[q.key]||0),need:q.need,cl:false}))};
  window.questBoard=function(){
   if(!ppOpen('심부름 게시판','<div class="ppw"><div class="pp"></div></div>'))return;
   const draw=()=>{const d=st(),L=list();
    $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp">
-   <p style="margin:0 0 .8em;font-weight:700;color:#8a5a3a">오늘의 심부름이에요. 매일 새로 바뀌어요!</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.7em;width:100%">${L.map(q=>{const n=q.att?1:Math.min(q.need,d.c[q.key]||0),done=n>=q.need,cl=d.cl[q.id];
-    return `<div style="box-sizing:border-box;height:15.6em;background:#fbf3e1;border:2px dashed #d9b873;border-radius:.8em;padding:.7em .6em;display:flex;flex-direction:column;gap:.4em;text-align:center;box-shadow:0 2px 0 rgba(120,80,40,.15)"><b style="color:${q.att?'#c0503c':'#5a3a2a'}">${q.att?'📅 ':''}${q.t}</b><span style="font-size:.85em;line-height:1.35;flex:1;min-height:0;overflow:hidden">${q.d}</span><span style="font-size:.82em;color:#8a6a4e">진행 ${n} / ${q.need}</span><span style="font-size:.82em;background:#ffedcf;border-radius:.6em;padding:.2em .3em">🎁 ${rw(q.r)}</span><button class="pp-b ${done&&!cl?'go':''}" data-q="${q.id}" ${done&&!cl?'':'disabled'} style="min-width:0;height:2.4em;padding:0 .6em">${cl?'완료':done?'보상 받기':'진행 중'}</button></div>`}).join('')}</div>${wal()}</div></div>`;
+   <p style="margin:0 0 .8em;font-weight:700;color:#8a5a3a">오늘의 심부름이에요. 수락하면 시작돼요!</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.7em;width:100%">${L.map(q=>{const ac=d.ac[q.id],n=q.att?(ac?1:0):Math.min(q.need,d.c[q.key]||0),done=ac&&n>=q.need,cl=d.cl[q.id];
+    return `<div style="box-sizing:border-box;height:15.6em;background:#fbf3e1;border:2px dashed #d9b873;border-radius:.8em;padding:.7em .6em;display:flex;flex-direction:column;gap:.4em;text-align:center;box-shadow:0 2px 0 rgba(120,80,40,.15)"><b style="color:${q.att?'#c0503c':'#5a3a2a'}">${q.att?'📅 ':''}${q.t}</b><span style="font-size:.85em;line-height:1.35;flex:1;min-height:0;overflow:hidden">${q.d}</span><span style="font-size:.82em;color:#8a6a4e">진행 ${n} / ${q.need}</span><span style="font-size:.82em;background:#ffedcf;border-radius:.6em;padding:.2em .3em">🎁 ${rw(q.r)}</span><button class="pp-b ${(done&&!cl)||!ac?'go':''}" data-q="${q.id}" ${(done&&!cl)||!ac?'':'disabled'} style="min-width:0;height:2.4em;padding:0 .6em">${cl?'완료':!ac?'수락하기':done?'보상 받기':'진행 중'}</button></div>`}).join('')}</div>${wal()}</div></div>`;
    setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
-   $$('button[data-q]').forEach(b=>b.onclick=()=>{const d=st(),q=list().find(x=>x.id===b.dataset.q);if(!q||d.cl[q.id])return;const n=q.att?1:(d.c[q.key]||0);if(n<q.need)return;d.cl[q.id]=1;LS('sv_dq',d);if(q.r.c)setCoins(coins+q.r.c);if(q.r.f){flakes+=q.r.f;LS('sv_fl',flakes)}hudUp();chime();draw()})};
+   $$('button[data-q]').forEach(b=>b.onclick=()=>{const d=st(),q=list().find(x=>x.id===b.dataset.q);if(!q||d.cl[q.id])return;if(!d.ac[q.id]){d.ac[q.id]=1;LS('sv_dq',d);if(window.toast)toast('심부름 수락: '+q.t);chime();draw();return}const n=q.att?1:(d.c[q.key]||0);if(n<q.need)return;d.cl[q.id]=1;LS('sv_dq',d);if(q.r.c)setCoins(coins+q.r.c);if(q.r.f){flakes+=q.r.f;LS('sv_fl',flakes)}hudUp();chime();draw()})};
   draw()};
 })();
 
@@ -563,7 +563,7 @@ window.tigerUI=function(){
    await black(()=>{p.x=narrow?604:660;p.y=432;p.dir=3;TG.x=p.x-40;TG.y=432});
    await talk(['저기 게시판이 보이는가?\n이쪽은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.'],[null,null],[RB,RB]);
    if(narrow){window.__walk=true;p.dir=2;await new Promise(res=>{const x0=p.x,t0=performance.now(),D=1400;const st=n=>{const k=Math.min(1,(n-t0)/D);p.x=x0+(776-x0)*k;TG.x=p.x-40;if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});window.__walk=false;p.dir=3}
-   await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','오늘의 심부름은 여기에서도 볼 수 있지\n(휴대폰은 아래쪽 심부름 버튼이라네)','머리 위에 노란 느낌표가 뜬 친구는 부탁이 있는 친구라네','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!'],[null,'quest',null,null],[QB,null,null,null]);
+   await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','받은 심부름은 여기에서도 볼 수 있지\n(휴대폰은 아래쪽 심부름 버튼이라네)','머리 위에 노란 느낌표가 뜬 친구는 부탁이 있는 친구라네','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!'],[null,'quest',null,null],[QB,null,null,null]);
    await black(()=>{p.x=925;p.y=514;p.dir=0;TG.x=900;TG.y=486;window.__mkdemo=true});
    await talk(['마침 곤경에 처한 친구가 보이는군.','가서 이야기를 들어주게나!']);
    await poofTo(HOME.x,HOME.y);
@@ -597,10 +597,19 @@ window.tigerUI=function(){
  const bq=document.createElement('button');bq.className='tb';bq.id='bQuest';bq.type='button';bq.innerHTML='<b style="font-size:22px;line-height:1">📜</b><span>심부름</span>';
  const st0=document.getElementById('bSet');if(st0&&st0.parentNode)st0.parentNode.insertBefore(bq,st0);
  const open=()=>{if(window.questBoard)window.questBoard()};tr.onclick=open;bq.onclick=open;
+ /* NPC 일회성 심부름: 수락했고 아직 안 끝난 것만 */
+ const npcQ=()=>{const a=[],G=k=>LS(k),oil=(inv&&inv.sesame_oil)||0;try{
+  if(G('sv_qacc')&&!G('sv_qclaim')){const tot=SFL.length,got=Math.min(FOUND.length,tot);a.push({t:'눈송이 보물찾기',n:got,need:tot})}
+  if(G('sv_mka')&&!G('sv_mk'))a.push({t:'원숭이 가면 벗기기',n:oil?1:0,need:1,s:oil?'전해 주기!':'참기름 필요'});
+  if(G('sv_tgacc')&&!G('sv_oil')&&!oil&&!G('sv_mk'))a.push({t:'호랑이 도와주기',n:0,need:1,s:'포탈 가기'});
+  const k=Object.assign({a:0,m:0,p:0,d:0},G('sv_kq')||{});if(k.a&&!k.d)a.push({t:'엄마를 기쁘게',n:(k.m?1:0)+(k.p?1:0),need:2});
+  const lv=G('sv_lv')||0;if(lv>=1&&lv<=6)a.push({t:'쥐에게 선물하기',n:lv%2?0:1,need:1,s:lv%2?'선물 전하기':'토끼에게 가기'});
+  if(G('sv_snk'))a.push({t:'뱀의 어망',n:0,need:1,s:'준비 중'});
+ }catch(e){}return a};
  let last='';
  const upd=()=>{if(!window.__qlist)return;const mob=matchMedia('(max-width:899px), (hover:none)').matches;tr.style.display=mob?'none':'block';bq.style.display=mob?'':'none';
   if(mob)return;const hd=document.getElementById('hud');if(hd){const r=hd.getBoundingClientRect();tr.style.top=Math.round(r.bottom+8)+'px'}
-  const L=window.__qlist();const h='<h6><span>📜 오늘의 심부름</span></h6>'+L.map(q=>`<div class="qr ${q.cl?'dn':q.n>=q.need?'rd':''}"><span>${q.t}</span><span>${q.cl?'완료':q.n>=q.need?'받기!':q.n+'/'+q.need}</span></div>`).join('');
+  const L=window.__qlist().concat(npcQ());const h='<h6><span>📜 심부름</span></h6>'+(L.length?L.map(q=>`<div class="qr ${q.cl?'dn':q.n>=q.need?'rd':''}"><span>${q.t}</span><span>${q.s||(q.cl?'완료':q.n>=q.need?'받기!':q.n+'/'+q.need)}</span></div>`).join(''):'<div class="qr" style="opacity:.7"><span>받은 심부름이 없어요</span><span>게시판 ›</span></div>');
   if(h!==last){last=h;tr.innerHTML=h}};
  setInterval(upd,800);window.addEventListener('resize',()=>{last='';upd()});setTimeout(upd,600);
 })();
@@ -624,7 +633,7 @@ window.tigerUI=function(){
  const el=document.createElement('div');el.id='rwp';document.body.appendChild(el);let tm=0;
  window.__rwPop=ls=>{el.innerHTML='<small>획득!</small>'+ls.map(t=>'<div>'+t+'</div>').join('');el.classList.add('on');try{chime()}catch(e){}clearTimeout(tm);tm=setTimeout(()=>el.classList.remove('on'),2200)};
  const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
- window.__guideT=()=>{if(window.__tour||window.__talk||!window.__rdy)return null;
+ /* 튜토리얼이 끝난 뒤 길 안내 화살표는 띄우지 않음(요청) */window.__guideT=()=>{return null;if(window.__tour||window.__talk||!window.__rdy)return null;
   if(L('sv_mka')&&!L('sv_tgacc')&&!L('sv_mk'))return {x:296,y:570};
   if(L('sv_tgacc')&&!L('sv_oil')&&!L('sv_mk'))return {x:246,y:608};
   if(L('sv_oil')&&!L('sv_mk'))return {x:mkx(),y:562};
