@@ -131,6 +131,24 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 
   function build() {
     const style = document.createElement('style'); style.textContent = CSS + `
+.si-av{position:absolute;left:50%;bottom:0;height:92%;width:auto;aspect-ratio:32/44;transform:translateX(-50%);image-rendering:pixelated}
+/* 폰 세로: 위쪽은 왼쪽에 착용칸·지금 모습, 오른쪽에 이름·엽전·눈송이 / 아래쪽은 아이템 */
+@media (orientation:portrait),(min-height:601px){
+.si-back.si-back:not(.si-web) .si-left{display:grid!important;grid-template-columns:42px 76px 42px 1fr;grid-template-rows:repeat(3,40px);gap:5px 6px;align-items:center;padding:2px 0 4px!important}
+.si-back.si-back:not(.si-web) .si-me,.si-back.si-back:not(.si-web) .si-wear,.si-back.si-back:not(.si-web) .si-me>div:not(.si-moon){display:contents}
+.si-back.si-back:not(.si-web) .si-wear{margin:0!important;padding:0!important;background:none}
+.si-back.si-back:not(.si-web) .si-moon{grid-column:2;grid-row:1/4;align-self:stretch;width:auto;height:auto;border-radius:10px;border:3px solid #8a4a34;box-shadow:none;background:linear-gradient(#b9dbf5 0 72%,#cfe7c0 72%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.si-back.si-back:not(.si-web) .si-moon img{position:static;width:64px;height:64px}
+.si-back.si-back:not(.si-web) .si-av{position:static;transform:none;width:66px;height:91px;image-rendering:pixelated}
+.si-back.si-back:not(.si-web) .si-part{font-size:0!important;gap:0}
+.si-back.si-back:not(.si-web) .si-part b{width:40px;height:40px;border-radius:8px;background:#fbf0da;border-color:#d9c39a}
+.si-back.si-back:not(.si-web) .si-part:nth-child(1){grid-column:1;grid-row:1}.si-back.si-back:not(.si-web) .si-part:nth-child(2){grid-column:1;grid-row:2}.si-back.si-back:not(.si-web) .si-part:nth-child(3){grid-column:1;grid-row:3}
+.si-back.si-back:not(.si-web) .si-part:nth-child(4){grid-column:3;grid-row:1}.si-back.si-back:not(.si-web) .si-part:nth-child(5){grid-column:3;grid-row:2}
+.si-back.si-back:not(.si-web) .si-nick{grid-column:4;grid-row:1;justify-self:center;margin:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.si-back.si-back:not(.si-web) .si-money{grid-column:4;grid-row:2;justify-self:stretch;justify-content:center}
+.si-back.si-back:not(.si-web) .si-flk{grid-row:3}
+.si-back.si-back:not(.si-web) .si-tabs{margin:6px 0 4px!important}}
+
 /* 폰: 다른 메뉴(지도)와 같은 창 크기로 고정, 아이템 칸 줄 수는 남는 높이에 맞춰 자동 */
 .si-back:not(.si-web) .si-scroll{height:457px;display:flex;flex-direction:column}
 .si-back:not(.si-web) .si-body{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -154,7 +172,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 <div class="si-rod l"><i class="a"></i><i class="m"></i><i class="z"></i></div><div class="si-rod r"><i class="a"></i><i class="m"></i><i class="z"></i></div>
 <img class="si-title" src="${A.titleMap}" alt="행낭"><div class="si-mt">행낭</div><button type="button" class="si-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="si-body">
-<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""></div><div><h3 class="si-nick"></h3><div class="si-money"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2c94c;border:2px solid #b8862e;box-sizing:border-box;flex:none"></i>엽전 <b></b></div></div></div>
+<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""><canvas class="si-av" width="32" height="44" style="display:none"></canvas></div><div><h3 class="si-nick"></h3><div class="si-money"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2c94c;border:2px solid #b8862e;box-sizing:border-box;flex:none"></i>엽전 <b></b></div><div class="si-money si-flk"><i style="display:inline-block;width:16px;height:16px;flex:none;background:radial-gradient(circle,#fff 0 30%,#9cc7ef 31% 60%,transparent 61%)"></i>눈송이 <b></b></div></div></div>
 <div class="si-wear">${PARTS.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('')}</div></div>
 <div class="si-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('')}</div>
 <div class="si-grid"></div>
@@ -246,7 +264,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   function open(o = {}) {
     if (!root) build();
     opt = o; items = o.items || SAMPLE; worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = 'all'; part = null; picked = null;
-    $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit;
+    $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit; $('.si-flk b').textContent = o.flakes ?? 0; $('.si-flk').style.display = o.flakes == null ? 'none' : ''; { const cv = $('.si-av'), f = $('.si-face'); if (o.drawAvatar) { cv.style.display = 'block'; f.style.display = 'none'; const d = () => { try { o.drawAvatar(cv); } catch (e) {} }; d(); [200, 700].forEach(t => setTimeout(d, t)); } else { cv.style.display = 'none'; f.style.display = ''; } }
     root.hidden = false; page = 0;
     web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('si-web', web); paint(); fit();

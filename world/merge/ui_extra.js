@@ -373,6 +373,8 @@ window.kiteDesigner=function(){
   if(!own.length){c.textAlign='center';c.fillStyle='#b99a80';c.font='700 12px '+FONT;c.fillText('아직 얻은 칭호가 없어요',rx+rw/2,291)}
   else own.slice(0,6).forEach((id,i)=>{const im=icImg(id);if(im.complete&&im.naturalWidth)c.drawImage(im,rx+8+i*30,277,26,26);else im.onload=()=>{try{render(cv,P)}catch(e){}}});
  }
+ /* 지금 입은 모습을 32x44 캔버스에 그림(호패·행낭에서 같이 씀) */
+ window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
  window.profileUI=function(){
   const P=ld();
   if(!ppOpen('호패','<div class="ppw"><div class="pp"></div></div>'))return;
@@ -386,7 +388,7 @@ window.kiteDesigner=function(){
    <b>한마디</b><input id="pfs" maxlength="24" value="${P.say.replace(/"/g,'')}" ${sel.replace('min-width:0','')}>
    <b>동물</b><span>토끼</span><b>직업</b><span>평민</span></div></div></div>`;
   /* 지금 입은 모습 그리기(그림이 늦게 뜰 수 있어 몇 번 다시 그림) */
-  const av=()=>{const e=$('#pfav');if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
+  const av=()=>window.svDrawAv($('#pfav'));
   const upd=()=>{if(!$('#pfn'))return;const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}
    const o=Object.assign({},ld(),{say:$('#pfs').value.slice(0,24)});LS('sv_prof',o);window.qTick('prof')};
   ['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});
