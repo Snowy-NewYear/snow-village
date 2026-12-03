@@ -1066,7 +1066,7 @@ function zBtn(){const i=ZL.indexOf(Z),a=document.getElementById('mmp'),b=documen
 function rs(){const r=devicePixelRatio||1,cmp=isCmp();if(cmp!==zmode){zmode=cmp;zU=null}const web=innerWidth>=701||innerWidth>innerHeight,ch=innerHeight-(cmp?56:(web?88:66));cv.width=Math.round(innerWidth*r);cv.height=Math.round(ch*r);/* iOS는 100vh가 보이는 높이보다 커서 늘어나 보임 → 실제 크기로 고정 */cv.style.setProperty('width',innerWidth+'px','important');cv.style.setProperty('height',ch+'px','important');
  const bz=cmp?Math.max(1,Math.min(5,Math.floor(innerWidth/130),Math.floor(ch/120)))*Math.max(1,Math.round(r)):(innerWidth<700?Math.max(2,Math.floor(innerWidth*r/200)):Math.max(2,Math.floor(Math.min(innerWidth/130,5)))*Math.round(r));
  /* 기본 배율 D에서 축소 3단계(마지막=맵 전체 폭) · 확대 3단계. zU=단계 번호 */
- const base=bz+(cmp&&r>1?Math.round(r*4/3):0),lo=Math.max(cv.width/WW,cv.height/(WH+SKYX)),D=Math.max(lo,Math.round(base*.5)),hi=Math.max(D*1.5,base*1.6+r),q=v=>Math.round(v*8)/8;
+ const base=bz+(cmp&&r>1?Math.round(r*4/3):0),lo=Math.max(cv.width/WW,cv.height/(WH+SKYX)),D=Math.max(lo,Math.round(base*.5)*(!cmp&&innerWidth<700&&innerHeight>innerWidth?1.54:1)),hi=Math.max(D*1.5,base*1.6+r),q=v=>Math.round(v*8)/8;
  ZL=[];for(let k=-3;k<=3;k++){const v=Math.max(q(k<0?D*Math.pow(lo/D,-k/3):D*Math.pow(hi/D,k/3)),Math.ceil(lo*8)/8);if(!ZL.length||v>ZL[ZL.length-1])ZL.push(v)}
  const di=ZL.indexOf(Math.max(q(D),Math.ceil(lo*8)/8));if(zU==null||zU<0||zU>=ZL.length)zU=di>=0?di:Math.min(3,ZL.length-1);Z=ZL[zU];vw=cv.width;vh=cv.height;zBtn()}
 function zStep(d){zU=Math.min(ZL.length-1,Math.max(0,ZL.indexOf(Z)+d));rs()}
