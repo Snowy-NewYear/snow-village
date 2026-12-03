@@ -72,7 +72,7 @@ const sc=$('#svi-scene'),g=sc.getContext('2d');let W=480,H=360,GY=314,FY=338,FRO
 function rnd(a){let s=a*9301+49297;return()=>((s=(s*9301+49297)%233280)/233280)}
 function layout(){
  const a=innerWidth/Math.max(1,innerHeight);if(a>=1){H=360;W=Math.round(Math.min(900,Math.max(480,H*a)))}else{W=340;H=Math.round(Math.min(640,W/a))}
- sc.width=W;sc.height=H;const por=W<H,ground=por?Math.round(H*.3):46;GY=H-ground;FY=por?GY+Math.round(ground*.42):H-22;const gy=GY,cx=W/2,R=rnd(7);
+ sc.width=W;sc.height=H;const por=W<H,ground=por?Math.round(H*.3):46;GY=H-ground;FY=por?GY+22:H-22;const gy=GY,cx=W/2,R=rnd(7);
  BG=document.createElement('canvas');BG.width=W;BG.height=H;const b=BG.getContext('2d');
  const sk=b.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#5d5299');sk.addColorStop(.42,'#8e80c6');sk.addColorStop(.74,'#c6aad9');sk.addColorStop(1,'#f9cdbd');b.fillStyle=sk;b.fillRect(0,0,W,gy+4);
  // 먼 산 / 가까운 산 (눈 덮인 능선)
@@ -216,6 +216,21 @@ async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
   Object.keys(d).forEach(k=>{if(k!=='__t')localStorage.setItem(k,d[k])});localStorage.setItem('sv_cloud_t',String(ct));SSs('sv_after_cloud','1');location.reload();await new Promise(()=>{})}}
  catch(e){console.warn('[눈꽃마을] 기록 불러오기 실패',e)}}
 
+/* ---------- 직업 픽셀 아이콘 (12x12) ---------- */
+const JPAL={k:'#4A2C2A',w:'#FFF6E6',p:'#f7a8c0',g:'#7cc46a',G:'#3f8a4a',y:'#f6d36a',r:'#e0503a',b:'#7DB9E8',B:'#3f6fb0',n:'#c08a50',N:'#7a4f2a',s:'#c9c6dc',o:'#f39a3c',t:'#9fd4a0'};
+const JICON=[
+ ['.....nn.....','....kkkk....','...kppppk...','...kppppk...','....kkkk....','...kwwwwk...','...kwwwwk...','....kkkk....','...kggggk...','...kggggk...','....kkkk....','.....nn.....'],
+ ['.....kk.....','....kryk....','...krryyk...','..krrryyyk..','.krrrryyyyk.','kkkkkkkkkkkk','.kbbbbwwwwk.','..kbbbwwwk..','...kbbwwk...','....kbwk....','.....kk.....','......rr....'],
+ ['............','............','..kkkkkk....','.kssssssk...','ksyyyyyysk..','ksyoyyoysk..','ksyyyoyysk..','.kssssssk...','..kkkkkkkkkk','.........NNk','............','............'],
+ ['...kkkkkk...','..krrrrrrk..','.krryyyyrrk.','.kryyyyyyrk.','.kryyyyyyrk.','.krryyyyrrk.','..krrrrrrk..','...kkkkkk...','....kyyk....','.....oo.....','....o..o....','.....oo.....'],
+ ['....kkkk....','...k....k...','..k......k..','.kkrrkgkyykk','kkrrrkggkyyk','knnnnnnnnnnk','kNnNnNnNnNnk','knnnnnnnnnnk','kNnNnNnNnNnk','.knnnnnnnnk.','..kkkkkkkk..','............'],
+ ['............','.kkkk..kkkk.','kwwwwkkwwwwk','kwkkwkkwkkwk','kwwwwkkwwwwk','kwkkwkkwkkwk','kwwwwkkwwwwk','kwkkwkkwkkwk','kwwwwkkwwwwk','kBBBBkkBBBBk','.kkkkkkkkkk.','............'],
+ ['.y...y...y..','yky.yky.yky.','.y...y...y..','.g...g...g..','..g..g..g...','...g.g.g....','....ggg.....','...kNNNk....','....ggg.....','...g.g.g....','..g..g..g...','............'],
+ ['............','............','..kkkkkkkk..','.krrrrrrrrk.','.krrrrrrrrk.','..kkkkkkkk..','...k....k...','k..k....k...','kkkkkkkkkkk.','.kssssssssk.','..kkkkkkkk..','............'],
+ ['....kkkk....','...k....k...','..kkkkkkkk..','.krrrrrrrrk.','.krrrrrrrrk.','.kkkkkkkkkk.','.krryyyyrrk.','.krrykkyrrk.','.krryyyyrrk.','.krrrrrrrrk.','..kkkkkkkk..','............'],
+ ['....w..w....','.....w..w...','....w..w....','.kkkkkkkkk..','.ktttttttkkk','.kwwwwwwwk.k','.kwwwwwwwk.k','..kwwwwwkkk.','...kkkkkk...','.kkkkkkkkkk.','..ksssssk...','............']];
+function jicons(){root.querySelectorAll('canvas.ji').forEach(cv=>{const c=cv.getContext('2d'),m=JICON[+cv.dataset.i]||[];c.clearRect(0,0,12,12);m.forEach((r,y)=>{for(let x=0;x<12;x++){const k=r[x];if(k&&k!=='.'&&JPAL[k]){c.fillStyle=JPAL[k];c.fillRect(x,y,1,1)}}})})}
+
 /* ---------- 캐릭터 만들기 ---------- */
 const ADJ=['포근한','말랑한','반짝','졸린','신난','배고픈','수줍은','용감한','달콤한','느긋한'],NOUN=['송편','꿀떡','눈송이','군밤','곶감','약과','호떡','만두','유과','강정'];
 const rname=()=>ADJ[Math.random()*ADJ.length|0]+NOUN[Math.random()*NOUN.length|0];
@@ -225,17 +240,17 @@ function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;C
  $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 나중에 호패에서 언제든 바꿀 수 있어요</span>
  <div class="svi-pv"><canvas id="svi-pvc" width="32" height="32"></canvas><div class="nm"><label class="svi-lb">① 닉네임</label><div class="svi-row"><input id="svi-nick" maxlength="8" value="${esc(CH.nick)}" placeholder="최대 8글자"><button id="svi-dice" title="아무 이름">🎲</button></div><div class="meta" id="svi-meta"></div></div></div>
  <label class="svi-lb">② 동물</label><div class="svi-grid">${ANIMALS.map(a=>`<button data-a="${a[0]}"><canvas width="32" height="32" data-a="${a[0]}"></canvas>${a[1]}</button>`).join('')}</div>
- <label class="svi-lb">③ 직업</label><div class="svi-jobs">${JOBS.map(j=>`<button data-j="${j[0]}"><b>${j[1]}</b><span>${j[0]}</span></button>`).join('')}</div>
+ <label class="svi-lb">③ 직업</label><div class="svi-jobs">${JOBS.map((j,i)=>`<button data-j="${j[0]}"><canvas class="ji" width="12" height="12" data-i="${i}"></canvas><span>${j[0]}</span></button>`).join('')}</div>
  <button class="svi-b main" id="svi-go">마을로 출발! ❄</button><p class="svi-note" id="svi-cmsg"><a href="#" id="svi-back" style="color:#a0836a">← 들어가는 방법 다시 고르기</a></p>`;
  const upd=()=>{root.querySelectorAll('.svi-grid button').forEach(b=>b.classList.toggle('on',b.dataset.a===CH.animal));root.querySelectorAll('.svi-jobs button').forEach(b=>b.classList.toggle('on',b.dataset.j===CH.job));
-  const a=ANIMALS.find(x=>x[0]===CH.animal),j=JOBS.find(x=>x[0]===CH.job)||['?',''];$('#svi-meta').textContent=a[2]+' '+a[1]+' · '+j[1]+' '+j[0]};
+  const a=ANIMALS.find(x=>x[0]===CH.animal),j=JOBS.find(x=>x[0]===CH.job)||['?',''];$('#svi-meta').textContent=a[1]+' · '+j[0]};
  root.querySelectorAll('.svi-grid button').forEach(b=>b.onclick=()=>{CH.animal=b.dataset.a;upd()});
  root.querySelectorAll('.svi-jobs button').forEach(b=>b.onclick=()=>{CH.job=b.dataset.j;upd()});
  $('#svi-dice').onclick=()=>{$('#svi-nick').value=rname()};$('#svi-back').onclick=e=>{e.preventDefault();go('login');loginUI()};
  $('#svi-nick').addEventListener('keydown',e=>e.stopPropagation());
  $('#svi-go').onclick=()=>{const n=$('#svi-nick').value.trim().slice(0,8);if(!n){$('#svi-cmsg').innerHTML='<span class="svi-err">닉네임을 적어 주세요!</span>';return}
   try{localStorage.setItem('nick',n)}catch(e){}LSs('sv_char',{animal:CH.animal,job:CH.job,t:Date.now()});go('load')};
- upd();thumbs();
+ upd();thumbs();jicons();
  const pv=()=>{if(state!=='char')return;const c=$('#svi-pvc').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'w_'+CH.animal,Math.floor(performance.now()/150)%4,0,0,0);requestAnimationFrame(pv)};pv()}
 
 /* ---------- 시작 ---------- */
