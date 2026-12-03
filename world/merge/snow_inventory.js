@@ -245,7 +245,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (let n = 0; n < slots.length; n += size) { const p = el('div', 'si-page'); p.append(...slots.slice(n, n + size)); grid.append(p); }
     page = Math.min(page, pages() - 1); grid.scrollLeft = page * grid.clientWidth; pager();
     const info = $('.si-info'); info.textContent = ''; info.className = 'si-info' + (picked ? '' : ' none');
-    if (!picked) { info.textContent = part ? '이 부위의 옷이 아직 없어요' : '아직 아무것도 없어요'; return; }
+    if (!picked) { info.textContent = part ? '이 부위의 옷이 아직 없어요' : '아직 아무것도 없어요 · 저잣거리를 구경해 봐요'; return; }
     const d = el('div'); d.append(el('h4', '', picked.name), el('p', '', picked.desc || '')); info.append(pic(picked.icon), d);
     if (picked.part) {
       const it = picked, on = worn[it.part] === it.id, btn = el('button', 'si-act' + (on ? ' off' : ''), on ? '벗기' : '착용');
