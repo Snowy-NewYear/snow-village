@@ -216,10 +216,10 @@ window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__hsSho
 
 // ---- 실시간 랭킹 게시판
 window.reportScore=function(g,v){if(g==='dragon'&&v>0)window.qTick('dragon');const r=LS('sv_rank')||{};if(!(v<=(r[g]||0))){r[g]=v;LS('sv_rank',r)}};
-window.rankBoard=function(){const GS=[['kite','연날리기','점'],['yut','윷놀이','점'],['dragon','용 내기 최고 연승','연승'],['flake','눈송이 수집','개']];let cur=0;
- const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
+window.rankBoard=function(){const GS=[['kite','연날리기','점'],['yut','윷놀이','점'],['jeon','전 먹기','점'],['pond','썰매타기','점']];let cur=0;
+ const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',62],['호박전',55],['동그랑땡',48],['육전왕',41],['김치전',36],['꼬치전',30],['녹두',24],['배추전',18],['고추전',12],['깻잎전',7]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
  if(!ppOpen('실시간 랭킹','<div class="ppw"><div class="pp"></div></div>'))return;
- const me=()=>{const r=LS('sv_rank')||{};return{kite:r.kite||0,yut:r.yut||0,dragon:r.dragon||0,flake:flakes}};
+ const me=()=>{const r=LS('sv_rank')||{};return{kite:r.kite||0,yut:r.yut||0,jeon:r.jeon||0,pond:r.pond||0,dragon:r.dragon||0,flake:flakes}};
  function draw(){const[k,nm,u]=GS[cur],mv=me()[k],L=(window.RANKDATA&&window.RANKDATA[k])||SAMPLE[k].slice();L.push(['나 ('+(typeof NICK!=='undefined'?NICK:'눈토끼')+')',mv,1]);L.sort((a,b)=>b[1]-a[1]);const my=L.findIndex(x=>x[2])+1;
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${mv>0?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 게임에 도전해 봐요!'}</div></div>
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
@@ -370,7 +370,7 @@ window.kiteDesigner=function(){
  let px=ld0('sv_kdraft')||ld0('sv_kite')||new Array(GW*GH).fill(-1);
  let tool='pen',col=2,sym=false,down=false;
  /* 확대 단계(디자인 툴처럼): 버튼·두 손가락 벌리기·Ctrl+휠 */
- const ZS=[1,1.5,2,3,4];let kz=1;
+ const ZS=[1,1.5,2,3,4];let kz=1,hand=false;
  const hist=[];const snap=()=>{hist.push(px.slice());if(hist.length>60)hist.shift()};
  const tdy=()=>{try{return new Date().toLocaleDateString('sv')}catch(e){return new Date().toISOString().slice(0,10)}};
  let kc=LS('sv_kc')||null,kmsg='';
@@ -378,11 +378,11 @@ window.kiteDesigner=function(){
  const kstat=()=>{if(!kc)return '';const t=kc.res==='win'?(kc.sale?'🏆 당첨작 · 상점에서 판매 중':'🏆 당첨! 판매 등록을 해 주세요'):kc.res==='lose'?'낙선 · 새 작품으로 다시 도전해요':'📮 출품 완료 · 결과는 내일 발표돼요';
   const bt=kc.res==='win'?(kc.sale?(kc.pay===tdy()?'':'<button class="pp-b go" id="kdpay" style="min-width:0;height:2.2em;padding:0 .8em">판매 수익 받기 (40냥)</button>'):'<button class="pp-b go" id="kdsale" style="min-width:0;height:2.2em;padding:0 .8em">상점에 판매 등록</button>'):'';
   return `<div class="pp-box" style="text-align:center;display:flex;flex-direction:column;gap:.4em;align-items:center"><b>${t}</b>${bt}</div>`};
- const KCSS='<style>.kd{gap:.6em!important}.kd-top{display:flex;gap:.8em;justify-content:center;align-items:flex-start;width:100%}.kd-cv{display:flex;flex-direction:column;align-items:center;gap:.45em}#kdsc{width:12em;height:15em;overflow:auto;border:3px solid #8a5a3b;border-radius:.5em;background:#e9dcc4;touch-action:none;overscroll-behavior:contain;position:relative}#kdsc::-webkit-scrollbar{width:6px;height:6px}#kdsc::-webkit-scrollbar-thumb{background:#c9a56e;border-radius:3px}#kdc{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;margin:auto}#kpal{display:grid;grid-template-columns:repeat(2,1.7em);gap:.28em}#kpal button{width:1.7em;height:1.7em;border-radius:.4em;padding:0;cursor:pointer}.kd-zm{display:flex;gap:.35em;align-items:center;justify-content:center}.kd-zm button{min-width:2.1em;height:2.1em;border-radius:.55em;border:2px solid #8a4a34;background:#fff8e6;color:#4a2f20;font-weight:900;font-size:.95em;line-height:1;padding:0 .4em;cursor:pointer;box-shadow:0 2px 0 #8a4a34;font-family:inherit}.kd-zm button:disabled{opacity:.35;box-shadow:none}.kd-zm b{min-width:3.1em;text-align:center;font-size:.85em;color:#8a6a4e}.kd .sp-tabs button{white-space:nowrap;padding:0 .75em}.sh-back:not(.sh-web) .kd .pp-say{display:none!important}</style>';
+ const KCSS='<style>.kd{gap:.6em!important}.kd-top{display:flex;gap:.8em;justify-content:center;align-items:flex-start;width:100%}.kd-cv{display:flex;flex-direction:column;align-items:center;gap:.45em}#kdsc{width:12em;height:15em;overflow:auto;border:3px solid #8a5a3b;border-radius:.5em;background:#e9dcc4;touch-action:none;overscroll-behavior:contain;position:relative}#kdsc::-webkit-scrollbar{width:6px;height:6px}#kdsc::-webkit-scrollbar-thumb{background:#c9a56e;border-radius:3px}#kdc{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;margin:auto}#kpal{display:grid;grid-template-columns:repeat(2,1.7em);gap:.28em}#kpal button{width:1.7em;height:1.7em;border-radius:.4em;padding:0;cursor:pointer}.kd-zm{display:flex;gap:.35em;align-items:center;justify-content:center}.kd-zm button{min-width:2.1em;height:2.1em;border-radius:.55em;border:2px solid #8a4a34;background:#fff8e6;color:#4a2f20;font-weight:900;font-size:.95em;line-height:1;padding:0 .4em;cursor:pointer;box-shadow:0 2px 0 #8a4a34;font-family:inherit}.kd-zm button:disabled{opacity:.35;box-shadow:none}.kd-zm button.on{background:#c0503c;color:#fff;border-color:#8a2f22}.kd-zm b{min-width:3.1em;text-align:center;font-size:.85em;color:#8a6a4e}.kd .sp-tabs button{white-space:nowrap;padding:0 .75em}.sh-back:not(.sh-web) .kd .pp-say{display:none!important}</style>';
  const pct=()=>Math.round(kz*100)+'%';
  const html=()=>KCSS+`<div class="ppw"><div class="pp kd sh-nopg sh-fit"><div class="pp-say" style="justify-content:center;min-height:0">나만의 방패연을 도트로 그려 보세요! 완성하면 공모전에 출품할 수 있어요.</div>
   <div class="kd-top"><div class="kd-cv"><div id="kdsc"><canvas id="kdc" width="${GW*10}" height="${GH*10}" style="width:${12*kz}em;height:${15*kz}em"></canvas></div>
-   <div class="kd-zm"><button type="button" data-z="-1" aria-label="축소" ${kz<=ZS[0]?'disabled':''}>−</button><b id="kdzl">${pct()}</b><button type="button" data-z="1" aria-label="확대" ${kz>=ZS[ZS.length-1]?'disabled':''}>+</button><button type="button" id="kdun" aria-label="되돌리기" ${hist.length?'':'disabled'}>↶ 되돌리기</button></div></div>
+   <div class="kd-zm"><button type="button" data-z="-1" aria-label="축소" ${kz<=ZS[0]?'disabled':''}>−</button><b id="kdzl">${pct()}</b><button type="button" data-z="1" aria-label="확대" ${kz>=ZS[ZS.length-1]?'disabled':''}>+</button><button type="button" id="kdhd" aria-label="손으로 옮기기" class="${hand?'on':''}" ${kz>1?'':'disabled'}>✋ 이동</button><button type="button" id="kdun" aria-label="되돌리기" ${hist.length?'':'disabled'}>↶ 되돌리기</button></div></div>
    <div id="kpal">${PAL.map((c,i)=>`<button type="button" data-c="${i}" style="border:3px solid ${i===col?'#c0503c':'#d9b873'};background:${c};${i===col?'box-shadow:0 0 0 2px #fff8e6,0 0 0 4px #c0503c':''}"></button>`).join('')}</div></div>
   <div class="sp-tabs" style="width:auto;flex-wrap:wrap;justify-content:center"><button data-t="pen" class="${tool==='pen'?'on':''}">연필</button><button data-t="era" class="${tool==='era'?'on':''}">지우개</button><button data-a="all">모두 채우기</button><button data-a="clr">모두 지우기</button></div>
   ${kstat()}<div class="pp-bt"><button class="pp-b big" id="kdtmp">임시 저장</button><button class="pp-b go big" id="kdsave">출품하기</button></div><p class="pp-m" id="kdmsg">${kmsg||''}</p></div></div>`;
@@ -399,25 +399,28 @@ window.kiteDesigner=function(){
  const setZ=(nz,fx,fy)=>{const sc=$('#kdsc'),c=$('#kdc');if(!sc||!c)return;nz=Math.max(ZS[0],Math.min(ZS[ZS.length-1],nz));const r=sc.getBoundingClientRect();if(fx===undefined){fx=r.left+r.width/2;fy=r.top+r.height/2}
   const cr=c.getBoundingClientRect(),ux=(fx-cr.left)/cr.width,uy=(fy-cr.top)/cr.height;kz=nz;c.style.width=(12*kz)+'em';c.style.height=(15*kz)+'em';
   const cr2=c.getBoundingClientRect();sc.scrollLeft+=(cr2.left+ux*cr2.width)-fx;sc.scrollTop+=(cr2.top+uy*cr2.height)-fy;
-  const l=$('#kdzl');if(l)l.textContent=pct();const bm=$('.kd-zm button[data-z="-1"]'),bp=$('.kd-zm button[data-z="1"]');if(bm)bm.disabled=kz<=ZS[0];if(bp)bp.disabled=kz>=ZS[ZS.length-1]};
+  const l=$('#kdzl');if(l)l.textContent=pct();const bm=$('.kd-zm button[data-z="-1"]'),bp=$('.kd-zm button[data-z="1"]');if(bm)bm.disabled=kz<=ZS[0];if(bp)bp.disabled=kz>=ZS[ZS.length-1];const hb=$('#kdhd');if(hb){if(kz<=1&&hand){hand=false;hb.classList.remove('on');$('#kdc').style.cursor='crosshair'}hb.disabled=kz<=1}};
  const step=d=>{let i=ZS.findIndex(z=>z>=kz-1e-6);if(i<0)i=ZS.length-1;if(d>0)i=ZS[i]>kz+1e-6?i:i+1;else i=ZS[i]<kz-1e-6?i:i-1;return ZS[Math.max(0,Math.min(ZS.length-1,i))]};
  const bind=()=>{const c=$('#kdc'),sc=$('#kdsc');
   /* 한 손가락=그리기, 두 손가락=끌어서 이동 + 벌려서 확대 */
-  const P=new Map();let g=null,pre=null;
+  const P=new Map();let g=null,pre=null,pan=null;
   const mid=()=>{const a=[...P.values()];return [(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]};
   sc.onpointerdown=e=>{e.preventDefault();sc.setPointerCapture&&sc.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(P.size===1&&e.button!==1){pre=px.slice();down=true;act(e)}
+   if(P.size===1&&(hand||e.button===1)){pan={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop}}
+   else if(P.size===1){pre=px.slice();down=true;act(e)}
    else if(P.size===2){if(down&&pre){px=pre;draw()}down=false;pre=null;const m=mid();g={x:m[0],y:m[1],d:m[2]||1,z:kz}}};
   sc.onpointermove=e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(g&&P.size>=2){const m=mid();sc.scrollLeft-=m[0]-g.x;sc.scrollTop-=m[1]-g.y;setZ(g.z*(m[2]/g.d),m[0],m[1]);g.x=m[0];g.y=m[1];return}
+   if(pan&&P.size===1){sc.scrollLeft=pan.l-(e.clientX-pan.x);sc.scrollTop=pan.t-(e.clientY-pan.y);return}
    if(down)act(e)};
-  const up=e=>{P.delete(e.pointerId);if(down&&pre){if(pre.some((v,i)=>v!==px[i])){hist.push(pre);if(hist.length>60)hist.shift();draw()}}down=false;pre=null;if(P.size<2)g=null};
+  const up=e=>{P.delete(e.pointerId);if(!P.size)pan=null;if(down&&pre){if(pre.some((v,i)=>v!==px[i])){hist.push(pre);if(hist.length>60)hist.shift();draw()}}down=false;pre=null;if(P.size<2)g=null};
   sc.onpointerup=sc.onpointercancel=up;
   sc.onwheel=e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZ(kz*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)}};
   $$('.kd-zm button[data-z]').forEach(b=>b.onclick=()=>setZ(step(+b.dataset.z)));
   $('#kdun').onclick=()=>{const p=hist.pop();if(p){px=p;draw()}};
-  $$('#kpal button').forEach(b=>b.onclick=()=>{col=+b.dataset.c;if(tool==='era')tool='pen';ui()});
-  $$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;ui()});
+  $('#kdhd').onclick=()=>{if(kz<=1)return;hand=!hand;$('#kdhd').classList.toggle('on',hand);$('#kdc').style.cursor=hand?'grab':'crosshair'};
+  $$('#kpal button').forEach(b=>b.onclick=()=>{col=+b.dataset.c;if(tool==='era')tool='pen';hand=false;ui()});
+  $$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;hand=false;ui()});
   $$('.sp-tabs button[data-a]').forEach(b=>b.onclick=()=>{snap();for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(inMask(x,y))px[y*GW+x]=b.dataset.a==='all'?col:-1;draw()});
   $('#kdtmp').onclick=()=>{LS('sv_kdraft',px);kmsg='';$('#kdmsg').textContent='임시 저장했어요! 다음에 이어서 그릴 수 있어요.'};
   $('#kdsave').onclick=()=>{if(kc&&!kc.res){$('#kdmsg').textContent='이미 출품한 작품의 결과를 기다리는 중이에요. 다음 주에 발표돼요!';return}LS('sv_kite',px);LS('sv_kdraft',px);try{window.SV_KITE_API&&window.SV_KITE_API.add&&Promise.resolve(window.SV_KITE_API.add({name:typeof NICK!=='undefined'?NICK:'익명',px:px.slice()})).catch(()=>{})}catch(_){}kc={date:tdy(),n:px.filter(v=>v>=0).length+'_'+px.join('').length,res:null,sale:0,pay:''};LS('sv_kc',kc);window.qTick&&window.qTick('kite');window.kqHook&&window.kqHook('m');kmsg='공모전에 출품했어요! 결과는 다음 주에 발표돼요.';ui()};
