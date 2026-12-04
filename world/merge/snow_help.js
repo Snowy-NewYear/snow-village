@@ -51,7 +51,8 @@ window.SnowHelp = (() => {
 .sh-x img{width:44px;height:44px}
 .sh-body{position:relative;padding:2px 14px 6px!important;background:#fffaf0;border-radius:10px;user-select:none;-webkit-user-select:none}
 .sh-item{display:flex;gap:12px;padding:8px 0!important;border-bottom:1px solid #ecdcc0}
-.sh-item img{flex:none;width:32px;height:28px;margin-top:2px!important}
+.sh-ic{flex:none;width:36px;display:flex;justify-content:center;padding-top:2px!important}.sh-ic img{width:32px;height:28px;object-fit:contain;image-rendering:pixelated}.sh-ic b{font-size:26px;line-height:28px}
+.sh-item>div{flex:1;min-width:0}
 .sh-back h3{font-size:16px;line-height:22px;font-weight:700;color:#a8442f;margin-bottom:2px!important}
 .sh-item p{white-space:nowrap}
 .sh-back b{font-weight:700}
@@ -68,13 +69,13 @@ window.SnowHelp = (() => {
 .sh-sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
 .sh-toggle[aria-checked=true] .sh-sw{background:#5f9a72}.sh-toggle[aria-checked=true] .sh-sw::after{left:21px}
 .sh-back button:focus-visible{outline:3px solid #d8523f;outline-offset:1px}
-@media (orientation:landscape) and (max-height:600px){.sh-back:not(.sh-web) .sh-scroll{width:640px;padding-top:74px}.sh-back:not(.sh-web) .sh-body{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.sh-back:not(.sh-web) .sh-guide>.sh-item{grid-column:1}.sh-back:not(.sh-web) .sh-game{grid-column:2;grid-row:1/span 2;align-self:center;margin-top:0!important}.sh-back:not(.sh-web) .sh-guide>.sh-item:nth-of-type(3){border-bottom:0}.sh-back:not(.sh-web) .sh-row{grid-column:2;grid-row:3;align-self:center;margin-top:0!important}}
+@media (orientation:landscape) and (max-height:600px){.sh-back:not(.sh-web) .sh-scroll{width:640px;padding-top:74px}.sh-back:not(.sh-web) .sh-body{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.sh-back:not(.sh-web) .sh-guide>.sh-item{grid-column:auto}.sh-back:not(.sh-web) .sh-game{grid-column:2;grid-row:1/span 2;align-self:center;margin-top:0!important}.sh-back:not(.sh-web) .sh-row{grid-column:2;grid-row:3;align-self:center;margin-top:0!important}}
 .sh-back.sh-web i.sh-paper,.sh-back.sh-web i.sh-band,.sh-back.sh-web .sh-rod,.sh-back.sh-web .sh-title{display:none}
 .sh-back.sh-web .sh-scroll{width:960px;height:808px;padding:74px 76px 70px;background:url(${A.webFrame}) 0 0/960px 808px no-repeat;image-rendering:pixelated}
 .sh-back.sh-web .sh-x{right:76px;top:14px}
-.sh-back.sh-web .sh-body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 60px;gap:16px;height:100%;padding:22px!important;border-radius:14px}
+.sh-back.sh-web .sh-body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:16px;height:100%;padding:22px!important;border-radius:14px}
 .sh-web .sh-item{display:flex;gap:18px;padding:30px 24px!important;border:0;border-radius:14px;background:#fbf1de;min-width:0}
-.sh-back.sh-web .sh-item{align-items:center}.sh-back.sh-web .sh-item img{width:64px;height:56px;margin:0!important}
+.sh-back.sh-web .sh-item{align-items:center}.sh-back.sh-web .sh-item img{width:64px;height:56px;margin:0!important}.sh-back.sh-web .sh-ic{width:64px;padding:0!important}
 .sh-back.sh-web .sh-game{display:flex;flex-direction:column;justify-content:center}
 .sh-web h3{font-size:26px;line-height:36px;margin-bottom:12px!important}
 .sh-web .sh-item p{font-size:18px;line-height:32px}
@@ -87,26 +88,50 @@ window.SnowHelp = (() => {
 .sh-web .sh-sw{width:60px;height:32px;border-radius:16px}.sh-web .sh-sw::after{width:24px;height:24px;top:4px;left:4px}
 .sh-web .sh-toggle[aria-checked=true] .sh-sw::after{left:32px}`;
 
-  const item = (icon, name, lines) => `<section class="sh-item">${A[icon]?`<img src="${A[icon]}" alt="">`:`<b style="font-size:44px;line-height:1;flex:none;width:1.2em;text-align:center">${icon}</b>`}<div><h3>${name}</h3>${lines.map(t => `<p>${t}</p>`).join('')}</div></section>`;
+  /* 호패 픽셀 그림(이미지 파일을 늘리지 않으려고 실행 중에 그림) */
+  const hopae = () => { try { const P = ['.....rr.....', '....r..r....', '....r..r....', '..oooooooo..', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.owwwwwwwwo.', '..oooooooo..', '.....rr.....', '....rrrr....', '.....rr.....'], C = {o: '#5a3218', y: '#e8b96a', w: '#c98a44', d: '#7a4a24', r: '#d8523f'}, c = document.createElement('canvas'); c.width = 12; c.height = 18; const g = c.getContext('2d'); P.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) { g.fillStyle = C[ch]; g.fillRect(x, y, 1, 1); } })); return c.toDataURL(); } catch (e) { return ''; } };
+  const ICX = n => n === '🎒' ? ((document.querySelector('#bInv img') || {}).src || '') : n === '🪪' ? (ICX.h || (ICX.h = hopae())) : '';
+  const item = (icon, name, lines) => { const src = A[icon] || ICX(icon); return `<section class="sh-item"><span class="sh-ic">${src ? `<img src="${src}" alt="">` : `<b>${icon}</b>`}</span><div><h3>${name}</h3>${lines.map(t => `<p>${t}</p>`).join('')}</div></section>`; };
   const k = t => `<em>${t}</em>`;
   function guide() {
     const touch = matchMedia('(pointer: coarse)').matches;
     return item(touch ? 'pad' : 'move', '이동', touch
-        ? ['화면 아래 <b>둥근 화살표</b>를', '누르면 걸어가요.']
-        : [`<b>방향키</b>나 ${k('W')} ${k('A')} ${k('S')} ${k('D')}를`, '누르면 걸어가요.'])
+        ? [`화면 아래 ${k('둥근 화살표')}를`, '누르면 걸어가요.']
+        : [`${k('방향키')}나 ${k('W')} ${k('A')} ${k('S')} ${k('D')}를`, '누르면 걸어가요.'])
       + item('map', '지도', touch
-        ? [`오른쪽 위 ${k('M')} 버튼을 누르면`, '마을 지도가 열려요.', '바깥을 누르면 닫혀요.']
-        : [`${k('M')} 키를 누르면 지도가 열려요.`, `${k('M')} 이나 ${k('Esc')}로 닫아요.`])
-      + item('🎒', '행낭', ['모은 물건과 옷을 볼 수 있어요.', '아래 <b>행낭</b> 버튼을 눌러요.'])
-      + item('🪪', '호패', ['내 이름과 한마디를 적은 카드예요.', '아래 <b>호패</b> 버튼을 눌러요.'])
+        ? [`아래 ${k('지도')} 버튼을 누르면`, '마을 지도가 열려요.', '칸을 누르면 길을 알려 줘요.']
+        : [`${k('M')} 키나 아래 ${k('지도')} 버튼으로 열어요.`, '칸을 누르면 길을 알려 줘요.'])
+      + item('🎒', '행낭', ['모은 물건과 옷을 볼 수 있어요.', `아래 ${k('행낭')} 버튼을 눌러요.`])
+      + item('🪪', '호패', ['내 이름과 한마디를 적은 카드예요.', `아래 ${k('호패')} 버튼을 눌러요.`])
       + item('zoom', '미니맵', ['오른쪽 위의 작은 지도예요.', `${k('+')} 크게 보기, ${k('−')} 작게 보기`])
-      + `<section class="sh-game"><h3><img src="${A.game}" alt="">게임 하는 법</h3><ol><li>게임맵으로 걸어가요</li><li><b>도착하면 놀이 시작</b></li></ol></section>`;
+      + item('game', '게임 하는 법', [`${k('1')} 바닥의 빛나는 포탈로 걸어가요`, `${k('2')} 포탈 위에 서면 게임 시작!`])
+      + item('📜', '심부름', ['왼쪽 위 심부름 칸을 누르면', '오늘의 심부름을 고를 수 있어요.'])
+      + item('❗', '느낌표 친구', ['머리 위에 느낌표가 뜬 친구는', '부탁이 있어요. 말을 걸어 봐요!'])
+      + item('🪙', '엽전 · 눈송이', ['심부름과 게임으로 모아서', '저잣거리 상점에서 써요.'])
+      + item('🍠', '간식', [`행낭에서 간식을 ${k('두 번')} 누르면 먹어요.`, '잠깐 발걸음이 빨라져요!']);
   }
   const toggle = (id, name) => `<button type="button" class="sh-toggle" role="switch" data-k="${id}"><span>${name}</span><i class="sh-sw"></i></button>`;
   let root, scroll, opt = {}, state = {sound: true, music: true};
+  const PGCSS = `
+/* 폰: 모든 창을 지도 창 크기로 고정, 넘치면 ◀ ▶ 로 넘기기 */
+.sh-back:not(.sh-web) .sh-scroll{height:457px;display:flex;flex-direction:column}
+.sh-back:not(.sh-web) .sh-body{flex:1;min-height:0;overflow:hidden}
+.sh-back.sh-map:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}/* 내용이 짧으면 창 가운데로 */
+.sh-back.sh-tt:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}.sh-back.sh-tt:not(.sh-web) .sh-item{width:min(100%,262px);margin-left:auto!important;margin-right:auto!important}.sh-back:not(.sh-web) .sh-item:last-child,.sh-back:not(.sh-web) .sh-item:has(+ [data-pgh]){border-bottom:0}
+@media (orientation:landscape) and (max-height:600px){.sh-back.sh-tt:not(.sh-web) .sh-body{display:grid;align-content:center}}
+.sh-pgn{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;align-items:center;gap:10px;padding:3px 8px;border-radius:999px;background:#fff6e4;border:2px solid #8a4a2a;box-shadow:0 2px 0 rgba(60,30,10,.25)}
+.sh-pgn.on{display:flex}
+.sh-pgn button{width:30px;height:26px;border:0;border-radius:13px;background:#c0503c;color:#fff;font:700 13px/26px 'SnowText',sans-serif;cursor:pointer;touch-action:manipulation}
+.sh-pgn button:disabled{background:#cbbfb6;cursor:default}
+.sh-pgn span{min-width:34px;text-align:center;font:700 13px/1 'SnowText',sans-serif;color:#4a2412}
+@media (orientation:landscape) and (max-height:600px){.sh-back:not(.sh-web) .sh-scroll{height:380px;padding-bottom:50px}
+.sh-back:not(.sh-web) .sh-mob .mt b{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;background:rgba(255,246,228,.92)}
+.sh-back:not(.sh-web) .sh-mob{margin:0 auto}.sh-back:not(.sh-web) .sh-mob .mh{margin-top:6px!important}}
+`;
+  let pg = 0, pgN = 1, pgL = null, pgBusy = false, pgMo = null;
 
   function build() {
-    const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    const style = document.createElement('style'); style.textContent = CSS + PGCSS; document.head.appendChild(style);
     root = document.createElement('div'); root.className = 'sh-back'; root.hidden = true;
     root.innerHTML = `<div class="sh-scroll" role="dialog" aria-modal="true" aria-label="사용법">
 <i class="sh-paper"></i><i class="sh-band t"></i><i class="sh-band b"></i>
@@ -114,10 +139,16 @@ window.SnowHelp = (() => {
 <img class="sh-title" src="${A.title}" alt="사용법"><div class="sh-mt">눈꽃마을 지도</div><button type="button" class="sh-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="sh-body">
 <div class="sh-guide" style="display:contents"></div>
-</div></div>`;
+</div><div class="sh-pgn"><button type="button" class="sh-pv" aria-label="이전">◀</button><span></span><button type="button" class="sh-nx" aria-label="다음">▶</button></div></div>`;
     document.body.appendChild(root);
     scroll = root.querySelector('.sh-scroll');
     root.querySelector('.sh-x').addEventListener('click', close);
+    root.querySelector('.sh-pv').addEventListener('click', () => go(pg - 1));
+    root.querySelector('.sh-nx').addEventListener('click', () => go(pg + 1));
+    { let sx = null; const bd = root.querySelector('.sh-body');
+      bd.addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, {passive: true});
+      bd.addEventListener('touchend', e => { if (sx == null || pgN < 2) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 45) go(pg + (dx < 0 ? 1 : -1)); }, {passive: true}); }
+    pgMo = new MutationObserver(() => { if (!pgBusy && !root.hidden) requestAnimationFrame(() => paginate(true)); });
     root.addEventListener('click', e => { if (e.target === root) close(); });
     for (const t of root.querySelectorAll('.sh-toggle')) t.addEventListener('click', () => {
       const k = t.dataset.k; state[k] = !state[k]; paint();
@@ -136,16 +167,64 @@ window.SnowHelp = (() => {
   function paint() { for (const t of root.querySelectorAll('.sh-toggle')) t.setAttribute('aria-checked', String(state[t.dataset.k])); }
   function fit() {
     if (!root || root.hidden) return;
+    /* 글자 입력 중(키보드가 올라와 화면이 줄어든 경우)엔 창을 다시 맞추지 않음 → 호패가 위로 밀리지 않게 */
+    const ae = document.activeElement; if (ae && root.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
     const web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('sh-web', web);
-    scroll.style.transform = '';
+    paginate(false);
+    scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
-    if (s < 1) scroll.style.transform = `scale(${s})`;
+    /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */
+    /* 폰 창은 높이가 고정이라(넘치면 쪽 넘기기) 화면에 맞게 그냥 줄임 → 가로 화면에서 아래가 잘리지 않게 */
+    if (s < .85 && web) { const z = Math.min(.85, (root.clientWidth - gap) / scroll.offsetWidth); scroll.style.zoom = z; scroll.style.margin = '6px auto'; root.style.overflowY = 'auto'; root.style.alignItems = 'flex-start'; }
+    else if (s < 1) scroll.style.transform = `scale(${s})`;
   }
+
+  /* 폰 창: 높이가 넘치면 목록을 쪽으로 나눔(지도는 쪽 대신 칸 크기를 줄임) */
+  function paginate(keep) {
+    if (!root || root.hidden) return;
+    pgBusy = true;
+    /* 그림이 늦게 뜨면 높이가 바뀌므로 다 뜬 뒤 다시 계산 */
+    for (const im of root.querySelectorAll('.sh-guide img')) if (!im.complete && !im.dataset.pgw) { im.dataset.pgw = 1; im.addEventListener('load', () => requestAnimationFrame(() => paginate(true)), {once: true}); }
+    const body = root.querySelector('.sh-body'), gd = root.querySelector('.sh-guide'), nav = root.querySelector('.sh-pgn');
+    for (const e of gd.querySelectorAll('[data-pgh]')) { e.style.display = e.dataset.pgd || ''; e.removeAttribute('data-pgh'); }
+    const mob = gd.querySelector('.sh-mob'); if (mob) mob.style.maxWidth = '';
+    const fit = gd.querySelector('.sh-fit'); if (fit) { fit.style.fontSize = ''; fit.style.zoom = ''; }
+    const nopg = gd.querySelector('.sh-nopg'); /* 상점처럼 자체 스크롤이 있는 화면은 넘기기 안 함 */
+    const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
+    /* 안쪽 상자가 스스로 잘라 버리는 경우도 있어, 보이는 요소의 아래 끝이 창 아래를 넘는지로 판단 */
+    const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
+    if (!root.classList.contains('sh-web') && (!nopg || fit)) {
+      /* .sh-fit: 넘기지 않고 글자 크기를 줄여서 한 화면에 맞춤(호패처럼 한 덩어리인 화면) */
+      if (fit) { for (let s = .96; s > .5 && over(); s -= .04) fit.style.zoom = s.toFixed(2); }
+      else if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
+      else if (over()) {
+        let L = gd, best = -1; /* 같은 모양(태그+클래스) 자식이 가장 많은 상자 = 넘길 목록 */const walk = el => { const m = {}; let n = 0; for (const c of el.children) { const k = c.tagName + '.' + c.className; m[k] = (m[k] || 0) + 1; if (m[k] > n) n = m[k]; } if (n >= 2 && n > best) { best = n; L = el; } for (const c of el.children) walk(c); }; walk(gd);
+        const kids = [...L.children].filter(c => getComputedStyle(c).display !== 'none' && c.tagName !== 'STYLE' && c.tagName !== 'SCRIPT');
+        const hide = (c, h) => { if (h) { if (!c.hasAttribute('data-pgh')) c.dataset.pgd = c.style.display; c.style.display = 'none'; c.setAttribute('data-pgh', ''); } else { if (c.hasAttribute('data-pgh')) c.style.display = c.dataset.pgd || ''; c.removeAttribute('data-pgh'); } };
+        kids.forEach(c => hide(c, true));
+        let i = 0;
+        while (i < kids.length) { const st = i; hide(kids[i], false); i++; while (i < kids.length) { hide(kids[i], false); if (over()) { hide(kids[i], true); break; } i++; } pgs.push([st, i]); for (let j = st; j < i; j++) hide(kids[j], true); }
+        pgL = kids; pgN = pgs.length;
+      }
+    }
+    pg = Math.min(prev, pgN - 1); show();
+    nav.classList.toggle('on', pgN > 1);
+    pgMo && (pgMo.disconnect(), pgMo.observe(gd, {childList: true, subtree: true, characterData: true}));
+    pgBusy = false;
+  }
+  let pgs = [];
+  function show() {
+    const nav = root.querySelector('.sh-pgn');
+    if (pgL) pgL.forEach((c, j) => { const [a, b] = pgs[pg]; const on = j >= a && j < b, was = c.hasAttribute('data-pgh'); if (on) { if (was) c.style.display = c.dataset.pgd || ''; c.removeAttribute('data-pgh'); } else { if (!was) c.dataset.pgd = c.style.display; c.style.display = 'none'; c.setAttribute('data-pgh', ''); } });
+    nav.querySelector('span').textContent = `${pg + 1} / ${pgN}`;
+    nav.querySelector('.sh-pv').disabled = pg <= 0; nav.querySelector('.sh-nx').disabled = pg >= pgN - 1;
+  }
+  function go(n) { if (n < 0 || n >= pgN || n === pg) return; pgBusy = true; pg = n; show(); pgBusy = false; }
   function open(o = {}) {
     if (!root) build();
     opt = o; for (const k of ['sound','music']) if (o[k] !== undefined) state[k] = o[k];
-    const gd = root.querySelector('.sh-guide'); root.classList.toggle('sh-map', !!o.map); root.classList.toggle('sh-tt', !o.map); gd.style.display = o.map ? 'block' : 'contents'; gd.style.width = o.map ? '100%' : ''; root.querySelector('.sh-mt').textContent = o.title || (o.map ? '눈꽃마을 지도' : '사용법'); root.querySelector('.sh-title').src = A.titleMap; gd.innerHTML = o.map || guide(); paint(); root.hidden = false; fit();
+    const gd = root.querySelector('.sh-guide'); root.classList.toggle('sh-map', !!o.map); root.classList.toggle('sh-tt', !o.map); gd.style.display = o.map ? 'block' : 'contents'; gd.style.width = o.map ? '100%' : ''; root.querySelector('.sh-mt').textContent = o.title || (o.map ? '눈꽃마을 지도' : '사용법'); root.querySelector('.sh-title').src = A.titleMap; pg = 0; gd.innerHTML = o.map || guide(); paint(); root.hidden = false; fit();
   }
   function close() {
     if (!root || root.hidden) return;

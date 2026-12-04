@@ -4,10 +4,19 @@
    방법 1) iframe: 게임이 독립 HTML 이면 주소만 적기
      MINIGAMES.yut = 'minigames/yut/index.html';
      게임 안에서 월드로 보내는 메시지:
-       parent.postMessage({sv:1,type:'reward',coins:30,pouch:1,lines:['🪙 엽전 30개']},'*');  // 보상
+       parent.postMessage({sv:1,type:'reward',coins:30,lines:['🪙 엽전 30개']},'*');  // 보상
        parent.postMessage({sv:1,type:'exit'},'*');                                              // 나가기
 
    방법 2) 함수: 같은 페이지에 직접 그리기 (container=게임 영역 div, api=SnowVillage)
      MINIGAMES.kite = (box, api) => { box.innerHTML='...'; return () => { // 닫힐 때 정리 }; };
 */
 MINIGAMES.jeon = 'minigames/example/index.html';   // ← 예제 (지워도 됨)
+
+/* ── 만들어진 연 공유(선택) ──
+   서버(예: Supabase, Firebase)에 연을 모으면 '만들어진 연 보기'에 모든 유저 연이 떠요.
+   아래 두 함수만 채우면 됨. px = 16×20 칸 숫자 배열(-1=빈칸, 0~15=색).
+window.SV_KITE_API = {
+  list: async () => (await fetch('https://내서버/kites')).json(),          // → [{name:'토끼', px:[...]}, ...]
+  add:  async (k) => fetch('https://내서버/kites', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(k)}),
+};
+*/

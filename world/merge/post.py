@@ -22,10 +22,10 @@ PATCH = [
  ("  if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);", "  const _MI=(window.__ME_CH||RAB).i;if(_MI.complete)c.drawImage(_MI,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);", 1),
  ("const rows=[['이름',NICK],['동물','토끼'],['직업','평민']];", "const _ch=window.svChar?svChar():{animal:'rabbit',job:'평민'};const rows=[['이름',NICK],['동물',window.svAnimalName?svAnimalName(_ch.animal):'토끼'],['직업',_ch.job]];", 1),
  ("   <b>동물</b><span>토끼</span><b>직업</b><span>평민</span><b>칭호</b>",
-  "   <b>동물</b><select id=\"pfa\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.ANIMALS:[['rabbit','토끼','🐰']]).map(a=>`<option value=\"${a[0]}\" ${a[0]===(window.svChar?svChar().animal:'rabbit')?'selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select><b>직업</b><select id=\"pfj\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.JOBS:[['평민','🙂']]).map(j=>`<option value=\"${j[0]}\" ${j[0]===(window.svChar?svChar().job:'')?'selected':''}>${j[1]} ${j[0]}</option>`).join('')}</select><b>칭호</b>", 1),
+  "   <b>동물</b><select id=\"pfa\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.ANIMALS:[['rabbit','토끼','🐰']]).map(a=>`<option value=\"${a[0]}\" ${a[0]===(window.svChar?svChar().animal:'rabbit')?'selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select><b>직업</b><select id=\"pfj\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.JOBS:[['평민','🙂']]).map(j=>`<option value=\"${j[0]}\" ${j[0]===(window.svChar?svChar().job:'')?'selected':''}>${j[1]} ${j[0]}</option>`).join('')}</select><b>칭호</b>", 2),
  ("const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}\n",
-  "const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}if($('#pfa')){LS('sv_char',Object.assign({},LS('sv_char')||{},{animal:$('#pfa').value,job:$('#pfj').value}));if(window.__svApplyChar)window.__svApplyChar()}\n", 1),
- ("['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});", "['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});", 1),
+  "const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}if($('#pfa')){LS('sv_char',Object.assign({},LS('sv_char')||{},{animal:$('#pfa').value,job:$('#pfj').value}));if(window.__svApplyChar)window.__svApplyChar()}\n", 2),
+ ("['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});", "['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});", 2),
 ]
 
 def main(path):
@@ -33,7 +33,8 @@ def main(path):
     for old, new, n in PATCH:
         if new in t and old not in t: continue
         c = t.count(old)
-        assert c and (n == 0 or c == n), ('패치 위치를 못 찾음', old[:70], c)
+        if c == 0 and n == 2: continue   # 선택 패치(예전 호패 화면용): 새 호패 화면엔 없음
+        assert c and (n in (0, 2) or c == n), ('패치 위치를 못 찾음', old[:70], c)
         t = t.replace(old, new)
     if 'window.__svDrawOthers=function' not in t:   # 원본(base)에는 online.js 가 없음 → 호패 스크립트 뒤에 붙임
         k = t.index("window.profileUI=function(){"); k = t.index('</script>', k) + len('</script>')

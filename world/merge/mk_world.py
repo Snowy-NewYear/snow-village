@@ -361,5 +361,15 @@ t=t.replace('@OUTFIT@',open('/home/claude/merge/outfit_data.js').read());t=t.rep
 t=t.replace('@RABI@',json.dumps(b(glob.glob('/home/claude/chars/characters/rabbit/rabbit_idle_sheet_128x32.png')[0]))).replace('@RABW@',json.dumps(b(glob.glob('/home/claude/chars/characters/rabbit/rabbit_walk_sheet_128x128.png')[0])))
 # ---- 삽입 이미지를 아틀라스 몇 장으로 묶기 (공유 검토용 이미지 개수 줄이기)
 exec(open('/home/claude/merge/atlas_pack.py').read())
+def _anis():
+    from PIL import Image as _I
+    import io as _io
+    o=_I.new('RGBA',(512,480),(0,0,0,0))
+    for k,a in enumerate(['mouse','cow','tiger','rabbit','dragon','snake','horse','sheep','monkey','chicken','dog','pig']):
+        d=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','chars','characters',a)
+        o.paste(_I.open(f'{d}/{a}_idle_sheet_128x32.png').convert('RGBA'),((k%4)*128,(k//4)*160))
+        o.paste(_I.open(f'{d}/{a}_walk_sheet_128x128.png').convert('RGBA'),((k%4)*128,(k//4)*160+32))
+    bb=_io.BytesIO();o.save(bb,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(bb.getvalue()).decode()
+t=t.replace('@ANIS@',json.dumps(_anis()))
 t=atlas_pack(t)
 open('/home/claude/merge/world.html','w').write(t);print(len(t))

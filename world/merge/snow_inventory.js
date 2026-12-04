@@ -62,7 +62,7 @@ window.SnowInventory = (() => {
 .si-left{display:contents}
 .si-slot{position:relative;display:flex;align-items:center;justify-content:center;border:2px solid #e6d3b0;border-radius:14px;background:#fbf0da;font:inherit;color:inherit}
 button.si-slot{cursor:pointer;border-color:#c9a56e}
-.si-slot img{width:48px;height:48px}
+.si-slot img{width:48px;height:48px;object-fit:contain}.si-back img{object-fit:contain}
 .si-slot i{position:absolute;left:2px;top:2px;padding:0 4px!important;font:700 10px/14px 'SnowText',sans-serif;font-style:normal;color:#fff;background:#5f9a72;border-radius:7px}
 .si-wear{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:7px!important;padding:4px 4px 2px!important;background:#f2eef9;border-radius:10px}
 .si-part{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;font:700 11px/16px 'SnowText',sans-serif;color:#5a4a7a;cursor:pointer;white-space:nowrap}
@@ -123,26 +123,62 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     {id:'plum',cat:'deco',name:'매화 가지',desc:'눈 속에서 핀 꽃이에요.',count:2,icon:'plum'}
   ];
   const TABS = [['all','전체'],['wear','의상'],['food','음식'],['play','놀이'],['deco','장식']];
-  const PARTS = [['hat','모자','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['shoes','신발','shoes'],['arm','팔·팔찌','band']];
+  const PARTS = [['hat','모자','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['shoes','신발','shoes'],['arm','장신구','band']];
   let root, scroll, opt = {}, items = [], tab = 'all', part = null, picked = null, worn = {}, page = 0, web = false, wheelAt = 0;
   const $ = q => root.querySelector(q);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const pic = src => { const i = document.createElement('img'); i.src = A[src] || src; i.alt = ''; return i; };
 
   function build() {
-    const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    const style = document.createElement('style'); style.textContent = CSS + `
+.si-av{position:absolute;left:50%;bottom:0;height:92%;width:auto;aspect-ratio:32/44;transform:translateX(-50%);image-rendering:pixelated}
+
+.si-wallet{display:flex;gap:8px;justify-content:center;margin-top:6px!important}.si-wallet .si-money{flex:1;justify-content:center}
+/* 폰 세로: 위쪽은 왼쪽에 착용칸·지금 모습, 오른쪽에 이름·엽전·눈송이 / 아래쪽은 아이템 */
+@media (orientation:portrait),(min-height:601px){
+.si-back.si-back:not(.si-web) .si-left{display:grid!important;grid-template-columns:1fr 38px 110px 38px 1fr;grid-template-rows:repeat(3,36px);gap:4px 8px;align-items:center;padding:2px 0 4px!important}
+.si-back.si-back:not(.si-web) .si-me,.si-back.si-back:not(.si-web) .si-wear,.si-back.si-back:not(.si-web) .si-me>div:not(.si-moon){display:contents}
+.si-back.si-back:not(.si-web) .si-wear{margin:0!important;padding:0!important;background:none}
+.si-back.si-back:not(.si-web) .si-moon{grid-column:3;grid-row:1/4;align-self:stretch;width:auto;height:auto;border-radius:10px;border:3px solid #8a4a34;box-shadow:none;background:linear-gradient(#b9dbf5 0 80%,#cfe7c0 80%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.si-back.si-back:not(.si-web) .si-moon img{position:static;width:64px;height:64px}
+.si-back.si-back:not(.si-web) .si-av{position:static;transform:none;width:84px;height:116px;margin-bottom:0;flex:none;image-rendering:pixelated}
+.si-back.si-back:not(.si-web) .si-part{font-size:0!important;gap:0}
+.si-back.si-back:not(.si-web) .si-part b{width:36px;height:36px;border-radius:8px;background:#fbf0da;border-color:#d9c39a}
+.si-back.si-back:not(.si-web) .si-part:nth-child(1){grid-column:2;grid-row:1}.si-back.si-back:not(.si-web) .si-part:nth-child(2){grid-column:2;grid-row:2}.si-back.si-back:not(.si-web) .si-part:nth-child(3){grid-column:2;grid-row:3}
+.si-back.si-back:not(.si-web) .si-part:nth-child(4){grid-column:4;grid-row:1}.si-back.si-back:not(.si-web) .si-part:nth-child(5){grid-column:4;grid-row:2}
+.si-back.si-back:not(.si-web) .si-nick{display:none;grid-column:5;grid-row:1/4;align-self:center;justify-self:center;margin:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.si-back.si-back:not(.si-web) .si-tabs{margin:5px 0 4px!important}.si-back.si-back:not(.si-web) .si-info{height:42px}.si-back.si-back:not(.si-web) .si-wallet .si-money{padding-top:0!important;padding-bottom:0!important}}
+
+/* 폰: 다른 메뉴(지도)와 같은 창 크기로 고정, 아이템 칸 줄 수는 남는 높이에 맞춰 자동 */
+.si-back:not(.si-web) .si-scroll{height:457px;display:flex;flex-direction:column}
+.si-back:not(.si-web) .si-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.si-back:not(.si-web) .si-left{display:contents}
+.si-back:not(.si-web) .si-grid{flex:1 1 0;min-height:44px;height:auto}.si-back:not(.si-web) .si-page{grid-auto-rows:var(--sr,50px)}.si-back:not(.si-web) .si-slot img{max-width:90%;max-height:90%}
+.si-back:not(.si-web) .si-moon{width:48px;height:48px;border-width:3px}.si-back:not(.si-web) .si-moon img{width:42px;height:42px}
+.si-back:not(.si-web) .si-me h3{margin-bottom:2px!important}
+.si-back:not(.si-web) .si-tabs{margin:4px 0 4px!important}.si-back:not(.si-web) .si-tab{height:28px}
+.si-back:not(.si-web) .si-wear{margin-top:4px!important}.si-back:not(.si-web) .si-part b{width:36px;height:36px}.si-back:not(.si-web) .si-part b img{width:30px;height:30px}
+.si-back:not(.si-web) .si-info{height:48px}.si-back:not(.si-web) .si-info img{width:40px;height:40px}
+.si-back:not(.si-web) .si-pager{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);z-index:3;margin:0!important;height:auto;padding:3px 8px!important;background:#fff6e4;border:2px solid #8a4a2a;border-radius:999px;box-shadow:0 2px 0 rgba(60,30,10,.25)}
+.si-back:not(.si-web) .si-pager button{width:30px;height:26px;border-radius:13px;background:#c0503c}
+.si-back:not(.si-web) .si-pager span{font-size:13px;color:#4a2412}
+@media (orientation:landscape) and (max-height:600px){.si-back:not(.si-web) .si-scroll{width:640px;height:380px;padding-bottom:50px}.si-back:not(.si-web) .si-pager{bottom:-36px}
+.si-back:not(.si-web) .si-body{display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
+.si-back:not(.si-web) .si-info{grid-row:3}.si-back:not(.si-web) .si-grid{grid-row:2/4;align-self:stretch;min-height:0;margin-top:6px!important}}
+`; document.head.appendChild(style);
     root = el('div', 'si-back'); root.hidden = true;
     root.innerHTML = `<div class="si-scroll" role="dialog" aria-modal="true" aria-label="행낭">
 <i class="si-paper"></i><i class="si-band t"></i><i class="si-band b"></i>
 <div class="si-rod l"><i class="a"></i><i class="m"></i><i class="z"></i></div><div class="si-rod r"><i class="a"></i><i class="m"></i><i class="z"></i></div>
 <img class="si-title" src="${A.titleMap}" alt="행낭"><div class="si-mt">행낭</div><button type="button" class="si-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="si-body">
-<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""></div><div><h3 class="si-nick"></h3><div class="si-money"><img src="${A.pouch}" alt="">복주머니 <b></b></div></div></div>
+<div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""><canvas class="si-av" width="32" height="44" style="display:none"></canvas></div><div><h3 class="si-nick"></h3><div class="si-money"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2c94c;border:2px solid #b8862e;box-sizing:border-box;flex:none"></i>엽전 <b></b></div><div class="si-money si-flk"><i style="display:inline-block;width:16px;height:16px;flex:none;background:radial-gradient(circle,#fff 0 30%,#9cc7ef 31% 60%,transparent 61%)"></i>눈송이 <b></b></div></div></div>
 <div class="si-wear">${PARTS.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('')}</div></div>
 <div class="si-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('')}</div>
 <div class="si-grid"></div>
 <div class="si-pager"><button type="button" class="prev" aria-label="이전 쪽"></button><span aria-live="polite"></span><button type="button" class="next" aria-label="다음 쪽"></button></div>
 <div class="si-info" aria-live="polite"></div>
+<div class="si-wallet"></div>
 </div></div>`;
     document.body.appendChild(root); scroll = $('.si-scroll');
     $('.si-x').addEventListener('click', close);
@@ -150,7 +186,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (const b of root.querySelectorAll('.si-tab')) b.addEventListener('click', () => { tab = b.dataset.t; part = null; picked = null; page = 0; paint(); });
     // 착용칸: 입은 옷이 있으면 설명을 보여주고, 비어 있으면 그 부위의 옷만 모아 보기
     for (const b of root.querySelectorAll('.si-part')) b.addEventListener('click', () => {
-      const p = b.dataset.p; tab = 'wear'; part = p; picked = items.find(i => i.id === worn[p]) || null; page = 0; paint();
+      const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
+      if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
+      tab = 'wear'; part = p; picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});
@@ -174,6 +212,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     }, {passive: false});
   }
   const pages = () => $('.si-grid').children.length;
+  /* 칸 줄 수 = 남은 높이에 들어가는 만큼(한 줄 50px + 간격 6px) */
+  let rowsLast = 3; const rowsNow = () => { const g = $('.si-grid'), h = g && g.clientHeight; if (h) { rowsLast = Math.max(1, Math.round((h + 6) / 46)); g.style.setProperty('--sr', Math.min(54, (h - 6 * (rowsLast - 1)) / rowsLast) + 'px'); } return rowsLast; };
   function pager() {
     $('.si-pager').classList.toggle('one', pages() < 2); $('.si-pager span').textContent = `${page + 1} / ${pages()}`;
     $('.si-pager .prev').disabled = page <= 0; $('.si-pager .next').disabled = page >= pages() - 1;
@@ -183,6 +223,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     g.scrollTo({left: page * g.clientWidth, behavior: 'smooth'}); pager();
   }
   function paint() {
+    if (opt.worn) worn = opt.worn();
+    if (opt.drawAvatar && window.__siAvD) window.__siAvD();
     for (const b of root.querySelectorAll('.si-tab')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
     for (const b of root.querySelectorAll('.si-part')) {
       const [p, name, ghost] = PARTS.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
@@ -191,39 +233,51 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     }
     const list = items.filter(i => (tab === 'all' || i.cat === tab) && (!part || i.part === part));
     if (!list.includes(picked)) picked = list[0] || null;
-    const grid = $('.si-grid'), size = web ? 20 : 12; grid.textContent = '';
+    const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(); grid.textContent = '';
     const slots = [];
     for (const it of list) {
       const b = el('button', 'si-slot'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', String(it === picked));
       b.append(pic(it.icon)); if (it.part && worn[it.part] === it.id) b.append(el('i', '', '착용')); if (it.count > 1) b.append(el('span', '', it.count));
-      b.addEventListener('click', () => { picked = it; paint(); opt.onSelect && opt.onSelect(it); });
+      b.addEventListener('click', () => { picked = it; if (it.part && opt.toggle) opt.toggle(it); paint(); opt.onSelect && opt.onSelect(it); });
       slots.push(b);
     }
     for (let n = list.length; n < Math.max(1, Math.ceil(list.length / size)) * size; n++) slots.push(el('div', 'si-slot'));
     for (let n = 0; n < slots.length; n += size) { const p = el('div', 'si-page'); p.append(...slots.slice(n, n + size)); grid.append(p); }
     page = Math.min(page, pages() - 1); grid.scrollLeft = page * grid.clientWidth; pager();
     const info = $('.si-info'); info.textContent = ''; info.className = 'si-info' + (picked ? '' : ' none');
-    if (!picked) { info.textContent = part ? '이 부위의 옷이 아직 없어요' : '아직 아무것도 없어요'; return; }
+    if (!picked) { info.textContent = part ? '이 부위의 옷이 아직 없어요' : '아직 아무것도 없어요 · 저잣거리를 구경해 봐요'; return; }
     const d = el('div'); d.append(el('h4', '', picked.name), el('p', '', picked.desc || '')); info.append(pic(picked.icon), d);
     if (picked.part) {
       const it = picked, on = worn[it.part] === it.id, btn = el('button', 'si-act' + (on ? ' off' : ''), on ? '벗기' : '착용');
       btn.type = 'button';
-      btn.addEventListener('click', () => { if (on) delete worn[it.part]; else worn[it.part] = it.id; paint(); opt.onEquip && opt.onEquip({...worn}, it); });
+      btn.addEventListener('click', () => { if (opt.toggle) { opt.toggle(it); paint(); return; } if (on) delete worn[it.part]; else worn[it.part] = it.id; paint(); opt.onEquip && opt.onEquip({...worn}, it); });
       info.append(btn);
     }
   }
+  /* 폰 세로: 엽전·눈송이를 맨 아래 줄로 옮김(다른 화면에선 원래 자리) */
+  function wallet() {
+    const w = $('.si-wallet'), home = $('.si-nick').parentElement, low = !web && matchMedia('(orientation:portrait),(min-height:601px)').matches;
+    for (const m of root.querySelectorAll('.si-money')) { if (low && m.parentElement !== w) w.append(m); else if (!low && m.parentElement !== home) home.append(m); }
+    w.style.display = low ? '' : 'none';
+  }
   function fit() {
     if (!root || root.hidden) return;
+    wallet();
     const w = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
+    const r0 = rowsLast;
     if (w !== web) { web = w; root.classList.toggle('si-web', web); page = 0; paint(); }
-    scroll.style.transform = '';
+    else if (!web && rowsNow() !== r0) paint();
+    scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
-    if (s < 1) scroll.style.transform = `scale(${s})`;
+    /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */
+    /* 폰 창은 높이가 고정이라(넘치면 쪽 넘기기) 화면에 맞게 그냥 줄임 → 가로 화면에서 아래가 잘리지 않게 */
+    if (s < .85 && web) { const z = Math.min(.85, (root.clientWidth - gap) / scroll.offsetWidth); scroll.style.zoom = z; scroll.style.margin = '6px auto'; root.style.overflowY = 'auto'; root.style.alignItems = 'flex-start'; }
+    else if (s < 1) scroll.style.transform = `scale(${s})`;
   }
   function open(o = {}) {
     if (!root) build();
     opt = o; items = o.items || SAMPLE; worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = 'all'; part = null; picked = null;
-    $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit;
+    $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit; $('.si-flk b').textContent = o.flakes ?? 0; $('.si-flk').style.display = o.flakes == null ? 'none' : ''; { const cv = $('.si-av'), f = $('.si-face'); if (o.drawAvatar) { cv.style.display = 'block'; f.style.display = 'none'; const d = () => { try { o.drawAvatar(cv); } catch (e) {} }; window.__siAvD = d; d(); [200, 700].forEach(t => setTimeout(d, t)); } else { cv.style.display = 'none'; f.style.display = ''; } }
     root.hidden = false; page = 0;
     web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('si-web', web); paint(); fit();

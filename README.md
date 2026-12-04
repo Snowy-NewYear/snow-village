@@ -24,7 +24,7 @@ MINIGAMES.yut = 'minigames/yut/index.html';
 ```
 게임 안에서:
 ```js
-parent.postMessage({sv:1, type:'reward', coins:30, pouch:1, lines:['🪙 엽전 30개']}, '*'); // 보상
+parent.postMessage({sv:1, type:'reward', coins:30, lines:['🪙 엽전 30개']}, '*'); // 보상
 parent.postMessage({sv:1, type:'exit'}, '*');                                              // 나가기
 ```
 
@@ -33,7 +33,7 @@ parent.postMessage({sv:1, type:'exit'}, '*');                                   
 MINIGAMES.kite = (box, api) => { box.innerHTML = '…'; return () => { // 닫힐 때 정리 }; };
 ```
 
-**월드 API (`window.SnowVillage`)**: `coins() pouch() flakes()` · `addCoins(n) addPouch(n)` · `toast(text)` · `reward(['줄1','줄2'])` · `open(id, src)` · `close()`
+**월드 API (`window.SnowVillage`)**: `coins() flakes()` · `addCoins(n)` (화폐는 엽전 하나) · `toast(text)` · `reward(['줄1','줄2'])` · `open(id, src)` · `close()`
 
 게임이 열리면 화면 위에 전체화면으로 뜨고 "✕ 나가기" 버튼이 항상 있어요.
 
@@ -42,7 +42,7 @@ MINIGAMES.kite = (box, api) => { box.innerHTML = '…'; return () => { // 닫힐
 마을에서는 같은 방(`room`)에 들어온 친구들의 캐릭터·닉네임·채팅 말풍선이 보여요. `online/config.js`가 비어 있으면 같은 브라우저 탭끼리만 보이는 로컬 테스트 모드예요.
 
 ## 알려진 사항
-- 튜토리얼은 처음 한 번만 나와요. 다시 보려면 브라우저 저장 데이터(localStorage의 `sv_tut`)를 지우면 돼요.
+- 튜토리얼은 처음 한 번만 나와요. 다시 보려면 **설정 → 튜토리얼 다시 보기** 또는 기니 훈장님께 말을 걸면 돼요.
 - 저장은 브라우저 localStorage(`sv_*` 키)예요. "저장하고 하기"로 로그인하면 계정(Supabase)에도 저장돼 기기 간에 이어져요.
 - 실제 폰 테스트는 아직 충분히 못 했어요.
 

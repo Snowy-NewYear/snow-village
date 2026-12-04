@@ -10,7 +10,15 @@ def atlas_pack(t):
         if u not in seen:seen[u]=len(uris);uris.append(u)
     ims=[Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA') for u in uris]
     big=[k for k,im in enumerate(ims) if im.width*im.height>600000]
-    small=[k for k in range(len(uris)) if k not in big]
+    # 인코딩만 다르고 픽셀이 같은 그림은 한 번만 넣기
+    import hashlib as _hl
+    _hk={};dup={}
+    for k,im in enumerate(ims):
+        if k in big:continue
+        h=_hl.md5(repr(im.size).encode()+im.tobytes()).hexdigest()
+        if h in _hk:dup[k]=_hk[h]
+        else:_hk[h]=k
+    small=[k for k in range(len(uris)) if k not in big and k not in dup]
     small.sort(key=lambda k:(-ims[k].height,-ims[k].width))
     AW=2048;MAXH=4096
     atl=[];place={}  # atl: list of [h_used, rows state]
@@ -25,6 +33,7 @@ def atlas_pack(t):
             cur=newatlas();atl.append(cur)
         cur['items'].append((k,cur['x'],cur['y']));place[k]=(len(atl)-1,cur['x'],cur['y'],w,h)
         cur['x']+=w;cur['rh']=max(cur['rh'],h)
+    for k,o in dup.items():place[k]=place[o]
     ATL=[]
     for a in atl:
         H=max(y+ims[k].height for k,x,y in a['items'])
