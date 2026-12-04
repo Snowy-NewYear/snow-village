@@ -106,3 +106,37 @@ function ground(y,s,ox){const B=PX.B,W=PX.W;for(let yy=Math.max(0,Math.round(y))
 function speedLines(cx,cy,t,col,n){n=n||36;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+hash(i+Math.floor(t*12))*.12;const r0=150+hash(i*3+Math.floor(t*12))*70,r1=420;const w=hash(i*5)*2+1;
  PX.part([0,0,PX.W,PX.H],(px,py)=>{const dx=px-cx,dy=py-cy;const r=Math.hypot(dx,dy);if(r<r0||r>r1)return false;const aa=Math.atan2(dy,dx);let d=Math.abs(((aa-a+Math.PI*3)%(Math.PI*2))-Math.PI);return d*r<w*(r-r0)/(r1-r0)*2},col||'#ffffff',null,0)}}
 return {hash,sky,sun,cloud,mountains,hanok,palace,choga,pine,plum,lanterns,wall,stream,bridge,kite,snowfall,ground,speedLines,ow}})();
+// ===== 게임 하늘(world/merge/build_world.py의 sky_top 그리는 법을 옮김): 9단 디더 그라데이션·소용돌이 구름·큰 해·돔 산·분홍 안개·별
+const GSK=(()=>{const hash=BG.hash;
+const stops=[[0,[118,132,200]],[.3,[150,152,210]],[.55,[204,172,216]],[.8,[247,202,204]],[1,[255,208,168]]];
+const skc=f=>{for(let i=0;i<stops.length-1;i++){const [a,ca]=stops[i],[b,cb]=stops[i+1];if(f<=b){const u=(f-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*u))}}return stops[4][1]};
+const NB=9,LV=[];for(let l=0;l<=NB;l++){const c=skc(l/NB);LV.push(((255<<24)|(c[2]<<16)|(c[1]<<8)|c[0])>>>0)}
+const P=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+// 하늘: hz=지평선 화면 y, span=꼭대기~지평선 거리
+function sky(hz,span){const B=PX.B,W=PX.W,H=PX.H;for(let y=0;y<H;y++){const f=Math.min(1,Math.max(0,1-(hz-y)/span));for(let x=0;x<W;x++){const t=f*NB,lo=Math.floor(t),fr=t-lo;const l=Math.min(NB,lo+(fr>PX.bay(x,y)?1:0));B[y*W+x]=LV[l]}}}
+function stars(t,oy,n){n=n||70;for(let i=0;i<n;i++){const x=Math.floor(hash(i*3.1)*PX.W),y=Math.floor(hash(i*7.7)*PX.H*1.6-PX.H*.3+(oy||0));if(y<0||y>=PX.H)continue;const tw=Math.sin(t*3+i*2.3);PX.pset(x,y,PX.col('#fff6d6'));if(i%4===0&&tw>.2)[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>PX.pset(x+a,y+b,PX.col('#d6c8ec')))}}
+// 소용돌이 구름(크기 s배). 윗면은 둥근 봉우리 여러 개, 아래는 납작
+function cloud(cx,cy,w,h,seed,sw){cx=Math.round(cx);cy=Math.round(cy);sw=sw===undefined?Math.max(1,Math.round(w/60)):sw;const c1=PX.col('#ffeeee'),c2=PX.col('#fce0e2'),c3=PX.col('#f2ccd8'),c4=PX.col('#fff8f6');
+ const hw=Math.floor(w/2);for(let xx=-hw;xx<=hw;xx++){const u=(xx/(w/2))**2;const lump=h*(.55+.45*Math.abs(Math.sin(xx/(w/6)+seed)))*Math.pow(1-u,.6);const bot=Math.floor(h/4*Math.pow(1-u,.3));
+  for(let yy=Math.floor(-lump);yy<=bot;yy++){let c=yy<-lump*.3?c1:(yy<h/8?c2:c3);if(yy<-lump+1.5&&yy<-lump*.5)c=c4;PX.pset(cx+xx,cy+yy,c)}}
+ for(let k=0;k<sw;k++){const sx=cx-w/3+Math.floor(k*w*.55/Math.max(1,sw-1||1)),sy=cy-h/4;for(let t=0;t<90;t++){const a=t*.28,r=1+t*.14;if(r>h*.55)break;PX.pset(Math.round(sx+r*Math.cos(a)),Math.round(sy+r*Math.sin(a)*.9),PX.col('#ecb0c4'))}}}
+// 큰 해(게임의 노란 원 + 사선 무늬 + 디더 후광)
+function sun(mx,my,R){mx=Math.round(mx);my=Math.round(my);const a=PX.col('#ffdea0'),b=PX.col('#ffc882'),c=PX.col('#fab674'),rim=PX.col('#ffeec8'),hl=PX.col('#ffd6c4');
+ for(let yy=-R-24;yy<=R+24;yy++)for(let xx=-R-24;xx<=R+24;xx++){const d=Math.hypot(xx,yy);let col=0;
+  if(d<=R){col=((xx+yy)%7+7)%7?a:b;if(((xx*3+yy*5)%53+53)%53===0&&d<R-6)col=c}else if(d<=R+2)col=rim;else if(d<=R+20&&((xx+yy)%3+3)%3===0&&d<R+3+18*hash(Math.floor(xx/3)*7+Math.floor(yy/3)))col=hl;
+  if(col)PX.pset(mx+xx,my+yy,col)}}
+// 돔 산 한 겹: peaks=[[cx,hw,hh]], base=산 밑 화면 y
+function mountains(peaks,base,ct,cb,cs,snow,seed,ox){ox=ox||0;const W=PX.W;const top=new Float32Array(W).fill(1e9);
+ peaks.forEach(([cx,hw,hh])=>{cx-=ox;for(let x=Math.max(0,Math.floor(cx-hw));x<=Math.min(W-1,cx+hw);x++){const y=base-hh*Math.pow(Math.max(0,1-((x-cx)/hw)**2),.62)+1.4*Math.sin((x+ox)/6+seed);if(y<top[x])top[x]=y}});
+ for(let x=0;x<W;x++){const t0=Math.floor(top[x]);if(t0>=1e8)continue;let pk=null,bd=1e9;peaks.forEach(p=>{const d=Math.abs(p[0]-ox-x);if(d<bd){bd=d;pk=p}});
+  for(let y=Math.max(0,t0);y<Math.min(PX.H,base+60);y++){const f=Math.min(1,(y-t0)/90);let c=ct.map((v,i)=>v+(cb[i]-v)*f);const rel=(x-(pk[0]-ox))/pk[1];if(rel>.12+.25*((y-t0)/90))c=c.map((v,i)=>v*.88+cs[i]*.12);if((x+y)%2===0&&f<.7)c=c.map(v=>v*.985);PX.pset(x,y,PX.col(P(...c.map(Math.round))))}
+  PX.pset(x,t0-1,PX.col('#766aaa'));
+  if(snow){const cap=Math.floor(snow*Math.pow(1-Math.min(1,bd/pk[1]),1.3)+2*Math.sin((x+ox)/2.5+seed));for(let y=t0;y<t0+Math.max(0,cap);y++)PX.pset(x,y,PX.col((y<t0+cap-2||(x+y)%2)?'#fef6fa':'#eedef0'))}}}
+function mist(y0,hh,col){y0=Math.round(y0);const c=PX.col(col);for(let y=Math.max(0,y0);y<Math.min(PX.H,y0+hh);y++){const f=(y-y0)/hh;for(let x=0;x<PX.W;x++)if(PX.bay(x,y)<Math.pow(f,.9)&&hash(Math.floor(x/11)*13+Math.floor(y/5)*7)>.18)PX.pset(x,y,c)}}
+const pk=(seed,w0,w1,h0,h1,g0,g1,x0,X1)=>{const out=[];let x=x0,i=0;while(x<X1){out.push([x,w0+hash(seed+i*3)*(w1-w0),h0+hash(seed+i*5+1)*(h1-h0)]);x+=g0+hash(seed+i*7+2)*(g1-g0);i++}return out};
+const L1=pk(1,90,140,110,160,140,210,-60,1400),L2=pk(5,75,115,70,110,110,170,-30,1400),L3=pk(9,65,100,40,70,100,150,-40,1400);
+// 산 3겹 + 안개(게임 순서 그대로). ox: 가로 시차
+function range3(base,ox){mountains(L1,base,[192,178,230],[242,204,218],[150,134,200],15,1,ox*.4);mist(base-70,40,'#fad2d8');
+ mountains(L2,base,[146,168,212],[222,196,222],[110,122,184],11,5,ox*.6);mist(base-46,34,'#ffd4be');
+ mountains(L3,base,[128,142,198],[204,170,202],[92,100,160],6,9,ox*.8);mist(base-22,26,'#ffdabe')}
+return {sky,stars,cloud,sun,mountains,mist,range3}})();

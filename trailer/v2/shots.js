@@ -62,9 +62,12 @@ function yut(x,y,a,flat){const L=22,w=5.6,c=Math.cos(a),s=Math.sin(a);const P=(u
  else{const a1=P(-L+2,-1.4),b1=P(L-2,-1.4);PX.px1(a1[0],a1[1],b1[0],b1[1],'#e8b878')}}
 
 // ================= CUT 01~04: 하늘 → 연 → 마을 전경 → 소나무 데마이
-const CLOUDS=[[90,70,2.2,1,.25],[300,40,1.5,4,.2],[520,95,1.8,7,.3],[200,150,1.2,9,.35],[610,30,1.1,3,.15]];
-function skyLayer(hz,t,L){BG.sky(hz,520);BG.sun(500,70+L*.35,15);
- CLOUDS.forEach(([x,y,s,sd,sp],i)=>BG.cloud(((x+t*sp*14)%760)-60,y+L*(.3+i*.03),s,sd))}
+// 구름: [오프닝(L=620)일 때 화면 x, y, 폭, 높이, 시드, 흐르는 속도, 시차]
+const CLOUDS=[[110,250,190,30,1,3,.42],[430,205,230,34,4,2.4,.45],[300,300,150,24,7,3.6,.4],[600,280,170,26,2,2.8,.43],
+ [60,120,150,24,9,2,.36],[330,90,200,30,3,1.8,.34],[560,140,130,20,5,2.2,.37],[200,30,120,18,6,1.5,.3],[480,20,160,22,8,1.4,.31],
+ [150,-120,170,26,11,1.6,.25],[470,-170,200,28,12,1.3,.24],[620,-60,120,18,13,2,.27]];
+function skyLayer(hz,t,L){GSK.sky(hz,560);GSK.stars(t,L*.25);GSK.sun(505,R(205-620*.35+L*.35),26);
+ CLOUDS.forEach(([x,y,w,h,sd,sp,p])=>{const yy=y-620*p+L*p;if(yy<-40||yy>H+40)return;GSK.cloud(((x+t*sp*6+80)%800)-80,yy,w,h,sd)})}
 const HOP=(t,ph,f)=>Math.abs(Math.sin(t*(f||5)+ph));
 function village(t){
  const L=t<2?lerp(640,600,t/2):(t<4?lerp(600,330,sm(2,4,t)):(t<6.5?lerp(330,0,sm(4,6.5,t)):lerp(0,-12,sm(6.5,8.6,t))));
@@ -75,7 +78,7 @@ function village(t){
  const kin=1-eo(1.4,3.4,t);
  [['kA',170,-250,0],['kB',330,-300,1],['kC',470,-235,2],['kB',90,-330,3],['kA',560,-320,4]].forEach(([k,x,y,s],i)=>kite(k,x+kin*(260+i*60)-cx*.7+Math.sin(t*.9+i)*8,160+y+L*.86+Math.sin(t*1.3+i*2)*5,t,s));
  // 먼 산
- BG.mountains(R(190+L*.5),62,'#b3aee3','#eef0fb',1,cx*.3,95);BG.mountains(R(205+L*.55),42,'#9a96d0','#e6e8f8',4,200+cx*.4,60);
+ GSK.range3(R(232+L*.58),cx);
  // 층1: 눈꽃당 + 소나무
  const l1=(x)=>x-cx*.6,y1=L*.6;
  groundFill(R(228+y1),'#e6e2f4');
@@ -101,8 +104,8 @@ function pineWipe(t){if(t<7.5||t>9.3)return;const u=(t-7.5)/1.8;const x=lerp(900
 // ================= CUT 05: 윷놀이
 function yutScene(t){
  const pan=lerp(8,-8,sm(8.4,12,t));const P=(x)=>x+pan,Pb=(x)=>x+pan*.5;
- BG.sky(170,260);CLOUDS.slice(0,3).forEach(([x,y,s,sd],i)=>BG.cloud(((x+t*4)%760)-60,y-20,s*.8,sd));
- BG.mountains(150,40,'#b3aee3','#eef0fb',2,pan*.2,80);
+ GSK.sky(180,300);GSK.stars(t,-60);[[120,40,170,26,1],[420,30,210,30,4],[620,70,130,20,7]].forEach(([x,y,w,h,sd])=>GSK.cloud(((x+t*5+80)%800)-80,y,w,h,sd));
+ GSK.range3(186,-pan*2);
  groundFill(176,'#eeeaf8');
  S('hut',Pb(150),196,2);S('mpine0',Pb(350),178,2);S('houseL',Pb(530),196,2);S('pine0',Pb(660),190,2);
  groundFill(196,'#f4f0fa','#e2dcf0');
@@ -137,7 +140,7 @@ function yutScene(t){
 // ================= CUT 06: 강아지 CU (왼쪽 바라봄 → 꼬르륵)
 function dogCU(t){
  // 흐린 배경(보케)
- BG.sky(250,300);PX.hazeAll('#f4e6f4',.35);
+ GSK.sky(250,320);PX.hazeAll('#f4e6f4',.35);
  for(let i=0;i<9;i++){const x=hash(i*4.1)*W,y=40+hash(i*2.7)*170,r=14+hash(i)*20;const c=['#ffb0b6','#ffd36a','#8fc8f0','#ffffff'][i%4];PX.part([x-r,y-r,x+r,y+r],PX.ellIn(x,y,r,r),(a,b)=>PX.bay(a,b)<.35?c:null,null,0)}
  groundFill(250,'#f6f2fb');
  const g=12.45;let k='dog_L',dx=0,dy=0;
@@ -151,7 +154,7 @@ function dogCU(t){
 // ================= CUT 07~08: 배 ECU → 오른쪽 패닝 → 떡국 마당
 function tteokWorld(ox,t){ // ox: 월드→화면 x 이동
  const X=(x)=>x+ox,Xb=(x)=>x*1+ox*.85;
- BG.sky(150,230);BG.mountains(130,30,'#b3aee3','#eef0fb',3,-ox*.2,80);
+ GSK.sky(170,280);GSK.cloud(((120+t*5)%800)-80,40,170,24,3);GSK.cloud(((520+t*4)%800)-80,24,150,22,6);GSK.range3(238,-ox*.3);
  groundFill(236,'#f4f0fa','#e2dcf0');
  S('house',Xb(360),252,2);S('chim',Xb(600),244,2);
  for(let i=-6;i<0;i++)S('fence',X(30+i*148),248,2);S('fence',X(700),248,2);S('fence',X(848),248,2);
@@ -194,7 +197,7 @@ function jeonECU(t){
  txt('지글지글',36,'#ffe896','#733d2f',500+R(Math.sin(t*45)*3),46);
 }
 // ================= CUT 10~11: 전 가게
-function stallBG(t,ox,oy){ox=ox||0;oy=oy||0;BG.sky(130,200);groundFill(230+oy,'#f4f0fa','#e2dcf0');S('hanok',300+ox*.5,250+oy,2);S('lamp',20+ox*.5,246+oy,2);S('lamp',600+ox*.5,246+oy,2);BG.snowfall(t,40,.5,false)}
+function stallBG(t,ox,oy){ox=ox||0;oy=oy||0;GSK.sky(160,260);GSK.cloud(((90+t*5)%800)-80,30,170,24,2);GSK.cloud(((560+t*4)%800)-80,50,150,22,9);groundFill(230+oy,'#f4f0fa','#e2dcf0');S('hanok',300+ox*.5,250+oy,2);S('lamp',20+ox*.5,246+oy,2);S('lamp',600+ox*.5,246+oy,2);BG.snowfall(t,40,.5,false)}
 function ots(t){
  stallBG(t,0,0);
  const hum=R(Math.abs(Math.sin(t*5))*3);
@@ -240,9 +243,7 @@ function jump(t){
 // ================= CUT 12: 전 추적 틸트업 → 슬로모션 → 하늘 위 로고
 function rise(t){
  const T=gt(t),T0=gt(24.5),T1=gt(28.4);const u=cl((T-T0)/(T1-T0),0,1);const V=lerp(0,1,1-Math.pow(1-u,1.6));
- const hz=lerp(150,472,V)+0;
- BG.sky(R(hz),520);BG.sun(500,R(lerp(-200,70,V)),15);
- CLOUDS.forEach(([x,y,s,sd,sp],i)=>BG.cloud(((x+T*sp*14)%760)-60,R(y+(1-V)*(260+i*60)),s,sd));
+ const Lr=lerp(0,620,V);skyLayer(R(160+Lr*.62),T,Lr);
  // 지붕들이 아래로 빠져나감
  const yr=R(250+V*420),yn=R(330+V*700);
  groundFill(yr,'#eeeaf8');S('hanokB',90,yr+6,2);S('hanokB',560,yr+10,2);S('mpine0',330,yr+20,2);
