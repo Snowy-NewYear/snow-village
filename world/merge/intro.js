@@ -96,6 +96,8 @@ function layout(){
  for(let x=0;x<W;x++){const y=Math.round(gy-8-3*Math.sin(x/29)-2*Math.sin(x/11+1));b.fillStyle='#f4f1fb';b.fillRect(x,y,1,H-y);b.fillStyle='#ffffff';b.fillRect(x,y,1,1)}
  b.fillStyle='#e7e1f3';b.fillRect(0,FY-12,W,18);b.fillStyle='#dad2ea';b.fillRect(0,FY-12,W,1);b.fillRect(0,FY+5,W,1);
  for(let i=0;i<W/9;i++){b.fillStyle=R()<.5?'#d3cbe6':'#cdc4e2';b.fillRect(Math.floor(R()*W),FY-10+Math.floor(R()*14),2+Math.floor(R()*3),1)}
+ if(W<H){const Y2=H-50;b.fillStyle='#e7e1f3';b.fillRect(0,Y2-14,W,20);b.fillStyle='#dad2ea';b.fillRect(0,Y2-14,W,1);b.fillRect(0,Y2+5,W,1);
+  for(let i=0;i<W/8;i++){b.fillStyle=R()<.5?'#d3cbe6':'#cdc4e2';b.fillRect(Math.floor(R()*W),Y2-12+Math.floor(R()*16),2+Math.floor(R()*3),1)}}
  for(let i=0;i<W/14;i++){b.fillStyle='#e3ddf1';b.fillRect(Math.floor(R()*W),gy-2+Math.floor(R()*(H-gy)),3,1)}
  STARS=[];for(let i=0;i<Math.round(W*H/2600);i++)STARS.push([Math.floor(R()*W),Math.floor(R()*gy*.6),R()*6.28,R()<.15?2:1]);
  SNOW=[];for(let i=0;i<Math.round(W*H/1100);i++)SNOW.push({x:R()*W,y:R()*H,v:.12+R()*.32,s:R()<.18?2:1,p:R()*6.28});
@@ -213,7 +215,7 @@ const PROV={kakao:'카카오',google:'구글'};
 function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
  const cont=(session&&a&&a.mode==='save')?`<button class="svi-b cont" id="svi-cont"><span class="ic">🏡</span><span>${esc(nk||'친구')}님, 이어서 하기<small>${PROV[a.provider]||'저장된'} 계정으로 이어서 해요</small></span></button>`:'';
  $('#svi-login').innerHTML=`<h2>❄ 눈꽃마을에 어서 와요!</h2><p class="sub">친구들과 함께 걷고, 놀고, 심부름도 해요.<br>어떻게 들어갈까요?</p>${cont}
- <button class="svi-b main" id="svi-guest"><span class="ic">⛄</span><span>일회성으로 바로 시작<small>가입 없이 바로! 기록은 이 기기에만 남아요</small></span></button>
+ <button class="svi-b" id="svi-guest"><span class="ic">⛄</span><span>일회성으로 바로 시작<small>가입 없이 바로! 기록은 이 기기에만 남아요</small></span></button>
  <button class="svi-b" id="svi-save"><span class="ic">💾</span><span>저장하고 하기<small>계정에 저장해서 어디서든 이어 해요</small></span></button>
  <div id="svi-prov"><button class="svi-b kakao" data-p="kakao"><span class="ic">💬</span><span>카카오로 시작</span></button><button class="svi-b google" data-p="google"><span class="ic">🌐</span><span>구글로 시작</span></button></div>
  <p class="svi-note" id="svi-msg">${msg||(ON?'':'지금은 로컬 테스트 모드예요 (같은 브라우저 탭끼리만 함께 보여요)')}</p>`;
