@@ -36,3 +36,7 @@ CH['mom_O']=eyes_ring(CH['mom'].copy(),[(10,23,2,3),(20,23,2,3)],'#ffd2d3')
 os.makedirs(os.path.join(HERE,'sp'),exist_ok=True)
 for n,a in CH.items():Image.fromarray(shade(a,2)).save(os.path.join(HERE,'sp',n+'.png'))
 print('ok',len(CH))
+# 월드맵 하늘 전체: sky_top(위 130줄) + world_ground 맨 위 98줄(산 아랫부분·지평선) — 게임과 같은 이어붙임
+sk=Image.open(os.path.join(W,'merge','sky_top.png')).convert('RGBA');gr=Image.open(os.path.join(W,'merge','world_ground.png')).convert('RGBA')
+full=Image.new('RGBA',(sk.width,sk.height+98));full.paste(sk,(0,0));full.paste(gr.crop((0,0,gr.width,98)),(0,sk.height))
+full.save(os.path.join(HERE,'sp','sky_full.png'));print('sky_full',full.size)

@@ -18,6 +18,7 @@ const M={};
 ['dog','dog_L','dog_D','dog_O','mom','mom_O','mom_a','tiger','tiger_s','tiger_b','jcow','jdrg','monkey','pig','sheep','rabbit','cow','horse','chicken','gp'].forEach(k=>M[k]=SP+k+'.png');
 // 파노라마용 원본 크기 마을 주민
 [['o_rabbit','kite/v_rabbit'],['o_sheep','lantern/v_sheep'],['o_horse','lantern/v_horse'],['o_chicken','lantern/v_chicken'],['o_pig','lantern/v_pig'],['o_monkey','lantern/v_monkey'],['o_dog','jeon/v_dog'],['o_tiger','jeon/v_tiger']].forEach(([k,p])=>M[k]=WR+p+'.png');
+M.skyfull=SP+'sky_full.png';
 Object.assign(M,{hall:'merge/hall_ref',pineBig:'merge/bigpine_src',pine3:'pond/o_pine3',pine0:'pond/o_pine0',mpine0:'market/o_pine0',mpine2:'market/o_pine2',plum:'pond/o_plum',plumA:'market/o_plumA',
  hanok:'jeon/o_hanok',hut:'lantern/o_hut',houseL:'market/o_house_l',hanokB:'market/o_hanok_b',pav:'pond/o_pavilion',camel:'market/o_camellia',jangdok:'market/o_jangdok',
  kstall:'kite/o_kstall',lstall:'lantern/o_stall',ltab:'lantern/o_tab',lA:'lantern/o_lA',lB:'lantern/o_lB',flyA:'lantern/o_flyA',flyB:'lantern/o_flyB',lamp:'jeon/o_lamp',llamp:'lantern/o_lamp',
@@ -41,8 +42,16 @@ function hspeed(t,dens,col){for(let i=0;i<dens;i++){const y=R(hash(i*7.1+Math.fl
 function vspeed(t,dens,col,a){for(let i=0;i<dens;i++){const x=R(hash(i*7.1)*W);const y=R(((hash(i*3.3)*H*2+t*900)%(H+200))-100);const l=30+hash(i)*80;PX.drect(x,y,1,l,col||'#ffffff',a||.6)}}
 function groundFill(y,c,c2){PX.rect(0,y,W,H-y,c);if(c2)for(let i=0;i<60;i++){const x=hash(i*5.3)*W,yy=y+4+hash(i*2.1)*(H-y);PX.rect(x,yy,6+hash(i)*10,1,c2)}}
 // 연 꼬리
-function kite(k,x,y,t,seed){const sw=Math.sin(t*2.1+seed)*.08;S(k,x,y,2,{ay:.5,rot:sw});const tl=[];for(let i=0;i<14;i++)tl.push([x+Math.sin(t*3.2+i*.6+seed)*(2+i*.9)-i*.6,y+28+i*5]);PX.pline(tl,1.2,seed%2?'#e85a6e':'#3f5fae',null,0);
- for(let i=2;i<14;i+=3)PX.ell(tl[i][0],tl[i][1],2.4,1.6,'#ffd36a','#4a2c2a',1)}
+// 네모연(게임 drawKite의 type0 도안을 픽셀 그대로) → 스프라이트로 한 번 만들어 둠
+function mkRectKite(name,c1,c2){if(PX.SPR[name])return;const w=16,h=24,d=new Uint32Array(w*h);const F=(x,y,ww,hh,c)=>{c=PX.col(c);for(let j=y;j<y+hh;j++)for(let i=x;i<x+ww;i++)d[(j+12)*w+(i+8)]=c};
+ F(-8,-12,16,24,'#3a2640');F(-7,-11,14,22,'#fdf3d8');F(-7,-11,14,6,c1);F(-7,8,14,3,c2);F(-2,-4,4,8,c1);F(-4,-2,8,4,c1);F(-3,-3,6,6,c1);F(-2,-2,4,4,'#fdf3d8');F(-1,-1,2,2,c1);F(0,0,1,1,'#ffd04a');PX.SPR[name]={w,h,d}}
+const KC={kb:['#4a8fe0','#bfe0ff'],kp:['#f2679c','#ffd0e2'],ky:['#f5c542','#e8962c'],kg:['#5fb08e','#bff0d6']};
+// 연줄: 은은하게(점선 디더, 하늘보다 조금 진한 보라)
+function kstring(ax,ay,bx,by,t,seed){const n=Math.ceil(Math.hypot(bx-ax,by-ay));const c=PX.col('#8c7cae');for(let i=0;i<=n;i++){const u=i/n;const sag=Math.sin(u*Math.PI)*(18+Math.sin(t*.8+seed)*4);const x=Math.round(ax+(bx-ax)*u+sag*.6),y=Math.round(ay+(by-ay)*u+sag*.25);if(PX.bay(x,y)<.55)PX.pset(x,y,c)}}
+function kite(k,x,y,t,seed,anchor){const sw=Math.sin(t*1.7+seed)*.12;const n=2;x=R(x);y=R(y);
+ if(anchor)kstring(x,y+(KC[k]?22:20),anchor[0],anchor[1],t,seed);
+ if(KC[k]){mkRectKite(k,...KC[k]);S(k,x,y,n,{ay:.5,rot:sw});const tail=(ox,c)=>{for(let j=0;j<9;j++)PX.rect(R(x+ox*n+Math.sin(t*3+j*.7+seed+ox)*3*n/2-n),R(y+12*n+j*2.5*n),2*n,3*n,c)};tail(-3,KC[k][0]);tail(3,KC[k][1])}
+ else{S(k,x,y,n,{ay:.5,rot:sw});const tl=[];for(let i=0;i<14;i++)tl.push([x+Math.sin(t*3.2+i*.6+seed)*(2+i*.9)-i*.6,y+28+i*5]);PX.pline(tl,1.2,seed%2?'#e85a6e':'#3f5fae',null,0);for(let i=2;i<14;i+=3)PX.ell(tl[i][0],tl[i][1],2.4,1.6,'#ffd36a','#4a2c2a',1)}}
 // 전(고해상 도트): 그리드 1px 단위 절차적
 function jeon(cx,cy,R0,rot,tilt,seed){const N=Math.ceil(R0)+2,cr=Math.cos(rot),sr=Math.sin(rot);tilt=Math.max(.08,tilt);
  // 두께
@@ -66,19 +75,20 @@ function yut(x,y,a,flat){const L=22,w=5.6,c=Math.cos(a),s=Math.sin(a);const P=(u
 const CLOUDS=[[110,250,190,30,1,3,.42],[430,205,230,34,4,2.4,.45],[300,300,150,24,7,3.6,.4],[600,280,170,26,2,2.8,.43],
  [60,120,150,24,9,2,.36],[330,90,200,30,3,1.8,.34],[560,140,130,20,5,2.2,.37],[200,30,120,18,6,1.5,.3],[480,20,160,22,8,1.4,.31],
  [150,-120,170,26,11,1.6,.25],[470,-170,200,28,12,1.3,.24],[620,-60,120,18,13,2,.27]];
+// 월드맵 하늘(sky_top.png 원본 그대로, 2배). 그림 위쪽은 맨 윗색으로 이어 칠함
+function worldSky(L,cx,t){PX.clear('#7684c8');GSK.stars(t,-200+L*.3,40);S('skyfull',R(-900-cx*.3),R(424+L*.11),2,{ax:0});}
 function skyLayer(hz,t,L){GSK.sky(hz,560);GSK.stars(t,L*.25);GSK.sun(505,R(205-620*.35+L*.35),26);
  CLOUDS.forEach(([x,y,w,h,sd,sp,p])=>{const yy=y-620*p+L*p;if(yy<-40||yy>H+40)return;GSK.cloud(((x+t*sp*6+80)%800)-80,yy,w,h,sd)})}
 const HOP=(t,ph,f)=>Math.abs(Math.sin(t*(f||5)+ph));
 function village(t){
  const L=t<2?lerp(640,600,t/2):(t<4?lerp(600,330,sm(2,4,t)):(t<6.5?lerp(330,0,sm(4,6.5,t)):lerp(0,-12,sm(6.5,8.6,t))));
  const cx=lerp(0,300,ei(6.3,8.6,t)*.6+sm(6.3,8.6,t)*.4);
- const hz=160+L*.62;
- skyLayer(hz,t,L);
+ worldSky(L,cx,t);
  // 연: 2초부터 바람 타고 화면 안으로
  const kin=1-eo(1.4,3.4,t);
- [['kA',170,-250,0],['kB',330,-300,1],['kC',470,-235,2],['kB',90,-330,3],['kA',560,-320,4]].forEach(([k,x,y,s],i)=>kite(k,x+kin*(260+i*60)-cx*.7+Math.sin(t*.9+i)*8,160+y+L*.86+Math.sin(t*1.3+i*2)*5,t,s));
+ // 높이 제각각: [종류, x, 지평선 위 높이, 시드]
+ [['kb',95,-430,0],['kA',205,-250,1],['kp',330,-360,2],['ky',455,-205,3],['kC',540,-470,4],['kg',610,-300,5]].forEach(([k,x,y,s],i)=>{const kx=x+kin*(260+i*60)-cx*.7+Math.sin(t*.9+i)*8,ky=160+y+L*.86+Math.sin(t*1.3+i*2)*6;kite(k,kx,ky,t,s,[kx-40-i*12,R(400+L*.92)])});
  // 먼 산
- GSK.range3(R(232+L*.58),cx);
  // 층1: 눈꽃당 + 소나무
  const l1=(x)=>x-cx*.6,y1=L*.6;
  groundFill(R(228+y1),'#e6e2f4');
@@ -243,7 +253,7 @@ function jump(t){
 // ================= CUT 12: 전 추적 틸트업 → 슬로모션 → 하늘 위 로고
 function rise(t){
  const T=gt(t),T0=gt(24.5),T1=gt(28.4);const u=cl((T-T0)/(T1-T0),0,1);const V=lerp(0,1,1-Math.pow(1-u,1.6));
- const Lr=lerp(0,620,V);skyLayer(R(160+Lr*.62),T,Lr);
+ const Lr=lerp(0,640,V);worldSky(Lr,0,T);
  // 지붕들이 아래로 빠져나감
  const yr=R(250+V*420),yn=R(330+V*700);
  groundFill(yr,'#eeeaf8');S('hanokB',90,yr+6,2);S('hanokB',560,yr+10,2);S('mpine0',330,yr+20,2);
