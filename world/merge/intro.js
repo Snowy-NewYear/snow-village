@@ -6,8 +6,8 @@
 'use strict';
 const CFG=window.SV_ONLINE||{};
 const ANIMALS=[['rabbit','토끼','🐰'],['tiger','호랑이','🐯'],['dragon','용','🐲'],['horse','말','🐴'],['sheep','양','🐑'],['monkey','원숭이','🐵'],['chicken','닭','🐔'],['dog','강아지','🐶'],['pig','돼지','🐷'],['mouse','쥐','🐭'],['cow','소','🐮'],['snake','뱀','🐍']];
-const JOBS=[['떡 장인','🍡'],['연 장인','🪁'],['전 요리사','🍳'],['풍등 장인','🏮'],['장터 상인','🧺'],['서당 학동','📜'],['농부','🌾'],['썰매 선수','🛷'],['나그네','🎒'],['한량','🍵']];
-window.SV_CHAR_DATA={ANIMALS,JOBS};
+
+window.SV_CHAR_DATA={ANIMALS};
 const TIPS=['사실 호야네 어머니는 호야가 먹을 전을 미리 빼둔답니다.','토순이는 쥐돌이 보려고 모자를 93개나 구매했어요.','1월 1일에 소원나무에서 소원을 빌면 이뤄진다고 해요.',
  '원숭이는 상자를 쓰고 놀다가 머리가 꼈대요. 참기름이 필요해요!','기니 훈장님은 눈꽃당 마루 밑에 몰래 간식을 숨겨 두신대요.','아기 양은 엄마 연 공방이 잘되길 매일 빌고 있어요.',
  '용 사장님 가게에선 큰돈을 벌 수도… 다 잃을 수도 있어요.','눈사람은 마을에 숨은 눈송이를 찾고 있어요.','쥐 사장님은 구쮜 모자 하나에 자존심을 걸었대요.',
@@ -243,38 +243,28 @@ async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
 
 /* ---------- 직업 픽셀 아이콘 (12x12) ---------- */
 const JPAL={k:'#4A2C2A',w:'#FFF6E6',p:'#f7a8c0',g:'#7cc46a',G:'#3f8a4a',y:'#f6d36a',r:'#e0503a',b:'#7DB9E8',B:'#3f6fb0',n:'#c08a50',N:'#7a4f2a',s:'#c9c6dc',o:'#f39a3c',t:'#9fd4a0'};
-const JICON=[
- ['.....nn.....','....kkkk....','...kppppk...','...kppppk...','....kkkk....','...kwwwwk...','...kwwwwk...','....kkkk....','...kggggk...','...kggggk...','....kkkk....','.....nn.....'],
- ['.....kk.....','....kryk....','...krryyk...','..krrryyyk..','.krrrryyyyk.','kkkkkkkkkkkk','.kbbbbwwwwk.','..kbbbwwwk..','...kbbwwk...','....kbwk....','.....kk.....','......rr....'],
- ['............','............','..kkkkkk....','.kssssssk...','ksyyyyyysk..','ksyoyyoysk..','ksyyyoyysk..','.kssssssk...','..kkkkkkkkkk','.........NNk','............','............'],
- ['...kkkkkk...','..krrrrrrk..','.krryyyyrrk.','.kryyyyyyrk.','.kryyyyyyrk.','.krryyyyrrk.','..krrrrrrk..','...kkkkkk...','....kyyk....','.....oo.....','....o..o....','.....oo.....'],
- ['....kkkk....','...k....k...','..k......k..','.kkrrkgkyykk','kkrrrkggkyyk','knnnnnnnnnnk','kNnNnNnNnNnk','knnnnnnnnnnk','kNnNnNnNnNnk','.knnnnnnnnk.','..kkkkkkkk..','............'],
- ['............','.kkkk..kkkk.','kwwwwkkwwwwk','kwkkwkkwkkwk','kwwwwkkwwwwk','kwkkwkkwkkwk','kwwwwkkwwwwk','kwkkwkkwkkwk','kwwwwkkwwwwk','kBBBBkkBBBBk','.kkkkkkkkkk.','............'],
- ['.y...y...y..','yky.yky.yky.','.y...y...y..','.g...g...g..','..g..g..g...','...g.g.g....','....ggg.....','...kNNNk....','....ggg.....','...g.g.g....','..g..g..g...','............'],
- ['............','............','..kkkkkkkk..','.krrrrrrrrk.','.krrrrrrrrk.','..kkkkkkkk..','...k....k...','k..k....k...','kkkkkkkkkkk.','.kssssssssk.','..kkkkkkkk..','............'],
- ['....kkkk....','...k....k...','..kkkkkkkk..','.krrrrrrrrk.','.krrrrrrrrk.','.kkkkkkkkkk.','.krryyyyrrk.','.krrykkyrrk.','.krryyyyrrk.','.krrrrrrrrk.','..kkkkkkkk..','............'],
- ['....w..w....','.....w..w...','....w..w....','.kkkkkkkkk..','.ktttttttkkk','.kwwwwwwwk.k','.kwwwwwwwk.k','..kwwwwwkkk.','...kkkkkk...','.kkkkkkkkkk.','..ksssssk...','............']];
-function jicons(){root.querySelectorAll('canvas.ji').forEach(cv=>{const c=cv.getContext('2d'),m=JICON[+cv.dataset.i]||[];c.clearRect(0,0,12,12);m.forEach((r,y)=>{for(let x=0;x<12;x++){const k=r[x];if(k&&k!=='.'&&JPAL[k]){c.fillStyle=JPAL[k];c.fillRect(x,y,1,1)}}})})}
+
+
 
 /* ---------- 캐릭터 만들기 ---------- */
 const ADJ=['포근한','말랑한','반짝','졸린','신난','배고픈','수줍은','용감한','달콤한','느긋한'],NOUN=['송편','꿀떡','눈송이','군밤','곶감','약과','호떡','만두','유과','강정'];
 const rname=()=>ADJ[Math.random()*ADJ.length|0]+NOUN[Math.random()*NOUN.length|0];
-let CH={animal:'rabbit',job:'나그네',nick:''};let pvT=0;
+let CH={animal:'rabbit',nick:''};let pvT=0;
 function thumbs(){root.querySelectorAll('.svi-grid canvas').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'i_'+cv.dataset.a,0,0,0,0)})}
-function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;CH.job=old.job||CH.job;CH.nick=localStorage.getItem('nick')||rname();
+function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;CH.nick=localStorage.getItem('nick')||rname();
  $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 나중에 호패에서 언제든 바꿀 수 있어요</span>
  <div class="svi-pv"><canvas id="svi-pvc" width="32" height="32"></canvas><div class="nm"><label class="svi-lb">① 닉네임</label><div class="svi-row"><input id="svi-nick" maxlength="8" value="${esc(CH.nick)}" placeholder="최대 8글자"><button id="svi-dice" title="아무 이름">🎲</button></div><div class="meta" id="svi-meta"></div></div></div>
  <label class="svi-lb">② 동물</label><div class="svi-grid">${ANIMALS.map(a=>`<button data-a="${a[0]}"><canvas width="32" height="32" data-a="${a[0]}"></canvas>${a[1]}</button>`).join('')}</div>
  <button class="svi-b main" id="svi-go">마을로 출발! ❄</button><p class="svi-note" id="svi-cmsg"><a href="#" id="svi-back" style="color:#a0836a">← 들어가는 방법 다시 고르기</a></p>`;
- const upd=()=>{root.querySelectorAll('.svi-grid button').forEach(b=>b.classList.toggle('on',b.dataset.a===CH.animal));root.querySelectorAll('.svi-jobs button').forEach(b=>b.classList.toggle('on',b.dataset.j===CH.job));
+ const upd=()=>{root.querySelectorAll('.svi-grid button').forEach(b=>b.classList.toggle('on',b.dataset.a===CH.animal));
   const a=ANIMALS.find(x=>x[0]===CH.animal);$('#svi-meta').textContent=a[1]};
  root.querySelectorAll('.svi-grid button').forEach(b=>b.onclick=()=>{CH.animal=b.dataset.a;upd()});
- root.querySelectorAll('.svi-jobs button').forEach(b=>b.onclick=()=>{CH.job=b.dataset.j;upd()});
+ 
  $('#svi-dice').onclick=()=>{$('#svi-nick').value=rname()};$('#svi-back').onclick=e=>{e.preventDefault();go('login');loginUI()};
  $('#svi-nick').addEventListener('keydown',e=>e.stopPropagation());
  $('#svi-go').onclick=()=>{const n=$('#svi-nick').value.trim().slice(0,8);if(!n){$('#svi-cmsg').innerHTML='<span class="svi-err">닉네임을 적어 주세요!</span>';return}
-  try{localStorage.setItem('nick',n)}catch(e){}LSs('sv_char',{animal:CH.animal,job:CH.job,t:Date.now()});go('load')};
- upd();thumbs();jicons();
+  try{localStorage.setItem('nick',n)}catch(e){}LSs('sv_char',{animal:CH.animal,t:Date.now()});go('load')};
+ upd();thumbs();
  const pv=()=>{if(state!=='char')return;const c=$('#svi-pvc').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'w_'+CH.animal,Math.floor(performance.now()/150)%4,0,0,0);requestAnimationFrame(pv)};pv()}
 
 /* ---------- 시작 ---------- */
