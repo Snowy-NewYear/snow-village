@@ -16,8 +16,10 @@
 
 ## 빌드/확인
 ```
-./build.sh          # index.html 재생성 (python3 + Pillow 필요)
+./build.sh          # index.html 재생성 (python3 + Pillow + numpy 필요)
 ```
+- 물체 그림은 `world/merge/ph/o_*.png`(저장소에 포함). 없어지면 build.sh가 `extract_ph.py`로 지금 index.html에서 자동 복구.
+- 소스(`world/merge/*`)를 고친 뒤 build.sh로 index.html을 만들 것. index.html만 고치면 다음 빌드 때 사라짐.
 확인은 헤드리스 브라우저(Playwright)로 `index.html`을 열어 콘솔 에러/화면 확인. **실제 폰 확인은 못 한 상태**이므로 모바일 UI 변경은 그렇게 말할 것.
 
 ## 꼭 지킬 것

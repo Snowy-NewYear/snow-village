@@ -1,6 +1,5 @@
 __pycache__/
 *.pyc
-ph/
 bak_*/
 world_noscroll.html
 .DS_Store

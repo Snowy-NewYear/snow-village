@@ -1,14 +1,25 @@
 #!/bin/bash
 # 월드 빌드: world/ 소스 → index.html (한 파일)
-# 필요: python3 + Pillow(PIL). 어디서 실행해도 됨(절대경로는 임시 폴더로 자동 치환).
-set -e
-ROOT="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"
+# 필요: python3 + Pillow(PIL) + numpy. 어디서 실행해도 됨(소스 속 /home/claude 경로는 임시 폴더로 자동 치환).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+python3 -c "import PIL, numpy" 2>/dev/null || { echo "❌ python3 Pillow, numpy 가 필요해요:  pip install Pillow numpy"; exit 1; }
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 cp -r "$ROOT/world" "$T/hc"; cd "$T/hc/merge"
-sed -i "s#/home/claude#$T/hc#g" *.py ph/*.py
+mkdir -p ph
+# ph 그림(물체 그림)이 없으면 지금 index.html 안에서 꺼내 씀
+if ! ls ph/o_*.png >/dev/null 2>&1; then
+  echo "ph 그림이 없어 index.html에서 복구해요"; python3 extract_ph.py "$ROOT/index.html" ph
+fi
+sed -i "s#/home/claude#$T/hc#g" *.py
+if ls ph/*.py >/dev/null 2>&1; then sed -i "s#/home/claude#$T/hc#g" ph/*.py; fi
 python3 mk_world.py
-python3 - "$T/hc/merge/world.html" "$ROOT/index.html" <<'P'
+python3 - "$T/hc/merge/world.html" "$T/out.html" <<'P'
 import sys
 s=open(sys.argv[1]).read();i=s.rindex('</body>')
 open(sys.argv[2],'w').write(s[:i]+'<script src="minigames/games.js"></script>\n'+s[i:])
 P
-rm -rf "$T"; echo "OK → $ROOT/index.html"
+# 결과가 멀쩡할 때만 index.html 교체
+grep -q 'PHIM=' "$T/out.html" && grep -q 'window.__AT=' "$T/out.html" || { echo "❌ 빌드 결과가 이상해서 index.html은 그대로 뒀어요"; exit 1; }
+mv "$T/out.html" "$ROOT/index.html"
+echo "OK → $ROOT/index.html"
