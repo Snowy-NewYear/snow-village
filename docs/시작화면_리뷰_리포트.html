@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈꽃마을 시작 화면 리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정한 기획 메모 — 결론 먼저, 짧은 문장
+   IDEA: 눈꽃마을 호패/심부름 게시판처럼 생긴 리뷰 문서
+   PICTURE: 첫 화면의 우선순위 막대(지금 → 다음 → 나중)가 한눈에
+   COLOUR and TYPE: 연보라 바탕 · 남보라 글씨 · 하늘색 강조(로고 톤), Jua 제목 + Noto Sans KR
+   LAYOUT: 한 줄 요약 → 우선순위 표 → 이번 수정본 → 기획자/유저 관점 상세 → 결정할 것 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#1e1a33);--card:light-dark(#ffffff,#2a2547);--ink:light-dark(#2f2552,#efeaff);--mute:light-dark(#6b6290,#b9b1da);--line:light-dark(#e2dcf2,#3b3562);--acc:light-dark(#3f86c8,#8cc4f2);--hot:light-dark(#d8463c,#ff8a7e);--ok:light-dark(#3f8a4a,#8fd69a);--chip:light-dark(#ece7fb,#352f5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,46px)}
+h2{font-size:clamp(23px,4vw,30px);margin:0 0 14px}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.lede{font-size:17px;color:var(--mute);max-width:62ch;margin-top:12px}
+.hero{background:linear-gradient(180deg,#8e80c6 0%,#c6aad9 70%,var(--bg) 100%);color:#fff}
+.hero .lede{color:#fbf6ff}
+.hero small{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.22);font-weight:700;font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:#FFF6E6;color:#4A2C2A;border:3px solid #4A2C2A;box-shadow:0 4px 0 #7DB9E8,0 4px 0 3px #4A2C2A;font-weight:700;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;margin-bottom:16px}
+.pri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pri .card h3{margin-top:0;font-family:Jua,sans-serif;font-weight:400;font-size:21px}
+.pri ol{margin:0 0 10px;padding-left:1.2em}.pri li{margin-bottom:6px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--mute);margin-right:6px;white-space:nowrap}
+.tag.now{background:var(--hot);color:#fff}.tag.next{background:var(--acc);color:#fff}
+ul.done{list-style:none;padding:0;margin:0 0 8px}ul.done li{padding:8px 0 8px 28px;border-top:1px solid var(--line);position:relative}
+ul.done li:first-child{border-top:0}
+ul.done li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;border-top:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.q{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:0 0 12px}
+.foot{color:var(--mute);font-size:13.5px}
+@media(max-width:700px){.pri{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-weight:700;font-size:12.5px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band hero"><div class="wrap">
+ <small>2026년 12월 3일 · 시작 화면 + 함께 하기 리뷰</small>
+ <h1>시작 흐름은 완성, 진짜 "같이 노는" 마을까지는 서버 연결과 몇 가지 장치가 남았어요</h1>
+ <p class="lede">로고 → 로그인 → 캐릭터 → 로딩 → 마을까지 한 번에 이어지고, 같은 브라우저 안에서는 친구가 보이고 채팅도 돼요. 다만 다른 기기 친구와 만나려면 Supabase 연결이 먼저예요. 그다음은 동물별 옷 맞춤, 닉네임 정리, 같이 놀 이유 만들기 순서를 추천해요.</p>
+ <div class="links"><a href="https://claude.ai/artifact/76CBuacuPWftq6NhLLowEG">최신 수정본 열기</a></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <h2>우선순위 한눈에</h2>
+ <div class="pri">
+  <div class="card"><h3><span class="tag now">지금</span>먼저 할 것</h3><ol>
+   <li>Supabase 연결 (진짜 멀티·카카오/구글 로그인)</li>
+   <li>동물별 옷 위치 맞추기</li>
+   <li>닉네임 금칙어·중복 처리</li>
+   <li>일회성/저장 기록 분리</li></ol></div>
+  <div class="card"><h3><span class="tag next">다음</span>같이 놀 이유</h3><ol>
+   <li>인사·하트 이모트 버튼</li>
+   <li>미니맵에 친구 위치 점</li>
+   <li>"게임 중" 표시</li>
+   <li>직업별 작은 혜택·칭호</li></ol></div>
+  <div class="card"><h3><span class="tag">나중</span>완성도</h3><ol>
+   <li>버튼·송편 효과음</li>
+   <li>캐릭터 미리보기에 옷 반영</li>
+   <li>접속자 많을 때 가까운 친구만</li>
+   <li>신고·차단</li></ol></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>이번 밤에 고친 수정본</h2>
+ <div class="card"><ul class="done">
+  <li><b>월드맵 연결</b>: 로딩이 끝나면 바로 마을로 들어가고, 상단에 "눈꽃마을" 도착 배너가 떠요. 처음 온 유저는 시작 화면이 끝난 뒤 기니 훈장님 튜토리얼이 이어지고, 재방문 유저에게는 "어서 와요, ○○님!" 인사가 나와요.</li>
+  <li><b>재방문 로딩 단축</b>: 튜토리얼을 마친 유저는 로딩이 3.9초에서 2.6초로 짧아져요.</li>
+  <li><b>되돌아가기</b>: 캐릭터 만들기에서 "← 들어가는 방법 다시 고르기"로 로그인 선택으로 돌아갈 수 있어요.</li>
+  <li><b>채팅 도배 방지</b>: 0.7초에 한 번만 보내고 받아요. 받은 닉네임에서 특수기호와 제어문자는 걸러요.</li>
+  <li><b>접속자 목록</b>: 위의 "N명 접속 중"을 누르면 닉네임·동물·직업이 함께 보여요.</li>
+  <li><b>꿀팁 문구</b>: "M 키" 안내를 폰 기준 "아래 지도 버튼"으로 바꿨어요.</li>
+  <li><b>움직임 줄이기</b>: 기기에서 "동작 줄이기"를 켜 두면 시작 화면 애니메이션을 멈춰요.</li>
+  <li><b>오늘 피드백 반영분</b>: 픽셀 로고, 연보라 하늘, 땅 비율 키우기, 로고 톤 버튼, 직업 5×2 타일로 한 화면에 들어가는 캐릭터 만들기, 원숭이 뒤를 통통 따라오는 친구들과 하트까지 들어가 있어요.</li>
+ </ul></div>
+ <p class="foot">헤드리스 브라우저(폰 크기 390×750, 375×580과 PC)에서 콘솔 에러 없이 끝까지 돌려 봤어요. 실제 폰 확인은 아침에 부탁해요.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>기획자 관점</h2>
+ <table class="stack"><thead><tr><th>항목</th><th>지금 상태</th><th>아쉬운 점</th><th>제안</th></tr></thead><tbody>
+  <tr><td>멀티플레이</td><td>같은 브라우저 탭끼리만 보이는 로컬 모드</td><td>친구 링크를 보내도 서로 안 보여요</td><td>Supabase 무료 프로젝트 연결 (docs/온라인_설정.md 따라 10~20분)</td></tr>
+  <tr><td>동물 선택</td><td>12종 모두 마을에서 걸어 다녀요</td><td>옷 그림이 토끼 몸 기준이라 다른 동물은 어긋나요</td><td>동물별 머리·몸 위치 보정표, 또는 동물별 옷 시트</td></tr>
+  <tr><td>직업</td><td>호패·접속자 목록에만 표시</td><td>골라도 게임이 달라지지 않아요</td><td>직업별 전용 심부름 1개 + 칭호 1개 (예: 연 장인 → 연 가게 할인)</td></tr>
+  <tr><td>저장</td><td>일회성은 기기에만, 저장하고 하기는 계정에도</td><td>같은 기기에서 둘을 섞으면 일회성 기록이 계정으로 올라갈 수 있어요</td><td>일회성은 시작 때 기존 기록을 따로 보관해 두고 끝나면 되돌리기</td></tr>
+  <tr><td>로그인 순서</td><td>로고 → 로그인 → 캐릭터</td><td>로그인 버튼 3개가 처음엔 헷갈릴 수 있어요</td><td>"일회성"을 "그냥 둘러보기"처럼 더 쉬운 말로 바꾸는 것도 고려</td></tr>
+  <tr><td>로딩</td><td>최소 2.6~3.9초 + 꿀팁</td><td>진행 막대는 실제 로딩과 일부만 연결돼 있어요</td><td>이미지 묶음 다운로드 진행률을 연결</td></tr>
+ </tbody></table>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>유저 관점</h2>
+ <div class="q"><b>"친구 링크 받고 들어왔는데 아무도 없어요."</b><br>서버 연결 전이라 생기는 일이에요. 연결 뒤에도 사람이 적은 시간을 대비해, 마을이 비어 있을 때 "친구 초대하기" 버튼을 두면 좋아요.</div>
+ <div class="q"><b>"폰에서 채팅 치기 귀찮아요."</b><br>인사, 하트, 웃음, "같이 하자!" 같은 이모트 버튼 4개면 말 없이도 어울릴 수 있어요.</div>
+ <div class="q"><b>"친구가 어디 있는지 모르겠어요."</b><br>미니맵과 지도에 친구 위치를 점으로 보여 주고, 접속자 목록에서 누르면 길찾기 화살표를 띄우는 걸 추천해요.</div>
+ <div class="q"><b>"친구가 가만히 서 있어요."</b><br>미니게임 중인 친구는 마을에서 멈춰 보여요. 머리 위에 "🎮 게임 중" 표시를 띄우면 오해가 없어요.</div>
+ <div class="q"><b>"이상한 닉네임이 보여요."</b><br>여러 사람이 만나는 순간 금칙어와 신고·차단이 필요해져요. 최소한 금칙어 목록과 내 화면에서 숨기기 기능을 먼저 넣는 걸 추천해요.</div>
+ <div class="q"><b>"옷 산 게 다른 동물한테는 이상하게 보여요."</b><br>위의 동물별 옷 위치 보정과 같은 문제예요. 그 전까지는 토끼 외 동물에게 "옷 미리보기"를 보여 주고 안내하는 방법도 있어요.</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>정해 주시면 바로 진행할 것</h2>
+ <div class="card"><ol>
+  <li>Supabase 프로젝트를 만들어 주소와 공개키를 알려 주시면 연결하고, 두 기기에서 만나는지 확인할게요.</li>
+  <li>직업 혜택을 넣을지, 넣는다면 직업마다 어떤 느낌일지 (전용 심부름 / 상점 할인 / 칭호).</li>
+  <li>"일회성으로 바로 시작" 이름을 그대로 둘지, 더 쉬운 말로 바꿀지.</li>
+  <li>이모트·친구 위치 표시 중 무엇부터 할지.</li>
+ </ol></div>
+ <p class="foot">게임 소스는 브랜치 claude/quirky-fermat-xqi5mp에 올라가 있고, 이 리포트도 docs/시작화면_리뷰_리포트.html로 함께 들어 있어요.</p>
+</div></section>
+</body>
+</html>

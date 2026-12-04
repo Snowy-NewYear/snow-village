@@ -1,0 +1,45 @@
+# 빌드 마지막 단계: 함께 하기(온라인) + 시작 화면 붙이기
+# 사용: python3 post.py <world.html>   (제자리 수정)
+# - 전체 빌드(mk_world.py) 결과든, world/base/world_base.html.gz(ph/ 폴더가 없을 때 쓰는 원본)든 똑같이 처리한다.
+# - 아래 코드 패치는 소스(tpl_world.html, ui_extra.js)에도 이미 들어가 있으므로, 이미 적용돼 있으면 건너뛴다.
+import sys, os
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
+import intro_build
+
+PATCH = [
+ # 내 캐릭터 그림: 고른 동물로 (월드 / 각 구역)
+ ("function sprR(x,y,dir,walk,t){const im=walk?RAB.w:RAB.i;", "function sprR(x,y,dir,walk,t){const _C=window.__ME_CH||RAB,im=walk?_C.w:_C.i;", 1),
+ ("const c=CH[k],im=walk?c.w:c.i;", "const c=(k==='rabbit'&&window.__ME_CH)||CH[k],im=walk?c.w:c.i;", 0),
+ # 시작 화면 동안 못 움직이게
+ ("if(window.__talk||(window.__tour&&!window.__free)){dx=0;dy=0}", "if(window.__talk||window.__introOn||(window.__tour&&!window.__free)){dx=0;dy=0}", 1),
+ # 다른 친구들 그리기
+ ("if(!cur)E.push({sy:p.y,d:()=>sprR(p.x,p.y,p.dir,p.mv,t)});", "if(!cur)E.push({sy:p.y,d:()=>sprR(p.x,p.y,p.dir,p.mv,t)});if(window.__svDrawOthers)window.__svDrawOthers(E,t,vis);", 1),
+ # 채팅 보내기
+ ("PB={t:v,at:performance.now()};chIn.value=''}", "PB={t:v,at:performance.now()};chIn.value='';if(window.__svChat)window.__svChat(v)}", 1),
+ # 튜토리얼은 시작 화면이 끝난 뒤
+ ("if(!window.__rdy||(window.SnowHelp&&SnowHelp.isOpen)){setTimeout(boot,800);return}window.tgTour()};", "if(!window.__rdy||window.__introOn||(window.SnowHelp&&SnowHelp.isOpen)){setTimeout(boot,800);return}window.tgTour()};", 1),
+ # 호패: 동물/직업
+ ("  if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);", "  const _MI=(window.__ME_CH||RAB).i;if(_MI.complete)c.drawImage(_MI,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);", 1),
+ ("const rows=[['이름',NICK],['동물','토끼'],['직업','평민']];", "const _ch=window.svChar?svChar():{animal:'rabbit',job:'평민'};const rows=[['이름',NICK],['동물',window.svAnimalName?svAnimalName(_ch.animal):'토끼'],['직업',_ch.job]];", 1),
+ ("   <b>동물</b><span>토끼</span><b>직업</b><span>평민</span><b>칭호</b>",
+  "   <b>동물</b><select id=\"pfa\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.ANIMALS:[['rabbit','토끼','🐰']]).map(a=>`<option value=\"${a[0]}\" ${a[0]===(window.svChar?svChar().animal:'rabbit')?'selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select><b>직업</b><select id=\"pfj\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.JOBS:[['평민','🙂']]).map(j=>`<option value=\"${j[0]}\" ${j[0]===(window.svChar?svChar().job:'')?'selected':''}>${j[1]} ${j[0]}</option>`).join('')}</select><b>칭호</b>", 2),
+ ("const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}\n",
+  "const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}if($('#pfa')){LS('sv_char',Object.assign({},LS('sv_char')||{},{animal:$('#pfa').value,job:$('#pfj').value}));if(window.__svApplyChar)window.__svApplyChar()}\n", 2),
+ ("['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});", "['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});", 2),
+]
+
+def main(path):
+    t = open(path, encoding='utf-8').read()
+    for old, new, n in PATCH:
+        if new in t and old not in t: continue
+        c = t.count(old)
+        if c == 0 and n == 2: continue   # 선택 패치(예전 호패 화면용): 새 호패 화면엔 없음
+        assert c and (n in (0, 2) or c == n), ('패치 위치를 못 찾음', old[:70], c)
+        t = t.replace(old, new)
+    if 'window.__svDrawOthers=function' not in t:   # 원본(base)에는 online.js 가 없음 → 호패 스크립트 뒤에 붙임
+        k = t.index("window.profileUI=function(){"); k = t.index('</script>', k) + len('</script>')
+        t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/online.js', encoding='utf-8').read() + '</script>' + t[k:]
+    if 'id="svi-css"' not in t: t = intro_build.inject(t)
+    open(path, 'w', encoding='utf-8').write(t); print('post OK', len(t))
+
+if __name__ == '__main__': main(sys.argv[1])

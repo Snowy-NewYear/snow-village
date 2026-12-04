@@ -1,0 +1,76 @@
+// ---- 함께 하기(멀티플레이) · 내 캐릭터(동물/직업) · 클라우드 저장
+// 전송: online/config.js 에 Supabase 가 설정돼 있으면 Supabase Realtime(broadcast),
+//       없으면 BroadcastChannel(같은 브라우저의 탭끼리만 = 로컬 테스트 모드).
+(function(){
+ const CFG=window.SV_ONLINE||{};
+ const D=window.SV_CHAR_DATA||{ANIMALS:[['rabbit','토끼','🐰']],JOBS:[['평민','🙂']]};
+ const AN={};D.ANIMALS.forEach(a=>AN[a[0]]=a);
+ const Lg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+ const char=()=>Object.assign({animal:'rabbit',job:'나그네'},Lg('sv_char')||{});
+ // 동물 그림: 시작 화면 묶음(intro sheet)에서 잘라 캔버스로 (월드 아틀라스에 이미지를 더 늘리지 않음)
+ const AIM={};const cut=(k)=>{const M=window.__INTRO_MAP||{},I=window.__svIntroImg,m=M[k];if(!m||!I||!I.complete||!I.naturalWidth)return null;const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(I,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);c.complete=true;c.naturalWidth=m[2];return c};
+ const chOf=a=>{if(a==='rabbit')return RAB;if(AIM[a])return AIM[a];const i=cut('i_'+a),w=cut('w_'+a);if(i&&w)return AIM[a]={i,w};return RAB};
+ if(window.__svIntroImg&&!window.__svIntroImg.complete)window.__svIntroImg.addEventListener('load',()=>{if(window.__svApplyChar)window.__svApplyChar()});
+ // 내 캐릭터 그림(월드 sprR + 각 구역 spr('rabbit') 이 window.__ME_CH 를 씀)
+ let myChar=char();
+ window.__svApplyChar=function(){const c=myChar=char();window.__ME_CH=chOf(c.animal);try{const n=localStorage.getItem('nick');if(n)NICK=n}catch(e){}hello(true)};
+ window.svChar=char;window.svAnimalName=a=>(AN[a]||AN.rabbit)[1];
+ window.__ME_CH=chOf(char().animal);
+
+ // ---------- 전송 계층 ----------
+ let myId='';try{myId=sessionStorage.getItem('sv_pid')}catch(e){}
+ if(!myId){myId=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('sv_pid',myId)}catch(e){}}
+ const OT={};window.__svOthers=OT;
+ let send=()=>{},mode='off';
+ function recv(m){if(!m||m.id===myId)return;if(m.k==='bye'){delete OT[m.id];return}
+  let o=OT[m.id];if(!o){o=OT[m.id]={x:m.x||0,y:m.y||0,tx:m.x||0,ty:m.y||0,d:0,m:false,bub:null};if(m.k!=='hi')hello(true);else setTimeout(()=>hello(true),150+Math.random()*400)}
+  o.last=performance.now();
+  if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';o.j=String(m.j||'').slice(0,10);o.w=m.w&&typeof m.w==='object'?m.w:{}}
+  if(typeof m.x==='number'){o.tx=m.x;o.ty=m.y;o.d=m.d|0;o.m=!!m.m;if(Math.hypot(o.tx-o.x,o.ty-o.y)>200){o.x=o.tx;o.y=o.ty}}
+  if(m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}}
+ async function connect(){
+  const sb=window.__svOnlineReady?await window.__svOnlineReady:null;
+  if(sb){try{const ch=sb.channel(CFG.room||'sv-village',{config:{broadcast:{self:false}}});
+    ch.on('broadcast',{event:'m'},({payload})=>recv(payload));
+    await new Promise((ok,no)=>{ch.subscribe(s=>{if(s==='SUBSCRIBED')ok();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')no(new Error(s))})});
+    send=m=>{ch.send({type:'broadcast',event:'m',payload:m})};mode='online';badge();hello(true);return}catch(e){console.warn('[눈꽃마을] 온라인 연결 실패 → 로컬 모드',e)}}
+  if('BroadcastChannel' in window){const bc=new BroadcastChannel('sv-village');bc.onmessage=e=>recv(e.data);send=m=>{try{bc.postMessage(m)}catch(e){}};mode='local';badge();hello(true)}}
+ const info=()=>{const c=myChar;return{n:NICK,a:c.animal,j:c.job,w:typeof WEAR==='object'?WEAR:{}}};
+ let lastHi=0,lx=-1,ly=-1,ld=-1,lm=null,lastMv=0;
+ function hello(force){const T=performance.now();if(!force&&T-lastHi<3000)return;if(force&&T-lastHi<120)return;lastHi=T;send(Object.assign({k:'hi',id:myId,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv},info()))}
+ setInterval(()=>{if(window.__introOn||mode==='off')return;const T=performance.now();
+  if(Math.round(p.x)!==lx||Math.round(p.y)!==ly||p.dir!==ld||p.mv!==lm){if(T-lastMv>=160){lastMv=T;lx=Math.round(p.x);ly=Math.round(p.y);ld=p.dir;lm=p.mv;send({k:'mv',id:myId,x:lx,y:ly,d:ld,m:lm})}}
+  hello(false);for(const id in OT)if(T-OT[id].last>12000)delete OT[id]},80);
+ addEventListener('pagehide',()=>send({k:'bye',id:myId}));
+ let lastSend=0;window.__svChat=t=>{const T=performance.now();if(T-lastSend<700)return;lastSend=T;send({k:'chat',id:myId,t,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv})};
+
+ // ---------- 다른 친구들 그리기 ----------
+ const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+ function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,im=walk?ch.w:ch.i;if(!im||!im.complete)return;
+  const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);const by=y-30+(walk?0:(Math.sin(t/430+x)>.4?-1:0));
+  if(walk)g.drawImage(im,(Math.floor(t/110)%4)*32,o.d*32,32,32,x-16,by,32,32);else g.drawImage(im,[0,2,3,1][o.d]*32,0,32,32,x-16,by,32,32);
+  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}}
+ function tagOther(o){const nm=o.n||'친구';g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?54:44));
+  g.fillStyle='#2f6f8f';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#fff';g.fillText(nm,o.x,y+h/2+.5);g.restore()}
+ window.__svDrawOthers=function(E,t,vis){const T=performance.now();for(const id in OT){const o=OT[id];if(!o.n)continue;const k=Math.min(1,.18*(window.DTF||1));o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;
+  if(!vis(o.x-20,o.y-60,o.x+20,o.y+10))continue;E.push({sy:o.y,d:()=>drawOther(o,t)});E.push({sy:1e6-6,d:()=>{tagOther(o);if(o.bub&&T-o.bub.at<5000&&typeof wbub==='function')wbub(o.x,o.y-36-(o.w&&o.w.head?10:0),o.bub.t)}})}};
+
+ // ---------- 접속 인원 표시 ----------
+ const css=document.createElement('style');css.textContent='#svon{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:31;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(34,26,60,.82);border:2px solid rgba(255,244,220,.55);color:#fff4dc;font:800 13px/1 "SnowText","Noto Sans KR",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#svon i{width:8px;height:8px;border-radius:50%;background:#6ee07a;box-shadow:0 0 6px #6ee07a}#svon.local i{background:#ffc84a;box-shadow:0 0 6px #ffc84a}body.tour #svon{display:none}';document.head.appendChild(css);
+ let bd=null;function badge(){if(!bd){bd=document.createElement('div');bd.id='svon';document.body.appendChild(bd);bd.onclick=()=>{const L=Object.values(OT).filter(o=>o.n).map(o=>o.n+'('+window.svAnimalName(o.a)+(o.j?'·'+o.j:'')+')');if(window.toast)toast(L.length?'함께 있는 친구: '+L.slice(0,8).join(', ')+(L.length>8?' 외 '+(L.length-8)+'명':''):(mode==='local'?'로컬 테스트 모드: 같은 브라우저의 다른 탭만 보여요':'아직 마을에 다른 친구가 없어요'))}}
+  const n=1+Object.values(OT).filter(o=>o.n).length;bd.className=mode==='local'?'local':'';bd.innerHTML='<i></i>'+n+'명 접속 중'}
+ setInterval(()=>{if(bd)badge()},1500);
+
+ // ---------- 클라우드 저장 (저장하고 하기) ----------
+ const snap=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth'&&k!=='sv_cloud_t')||k==='nick')d[k]=localStorage.getItem(k)}return d};
+ let lastJ='',busy=false;
+ async function push(){const a=Lg('sv_auth');if(!a||a.mode!=='save'||busy)return;const sb=window.__svOnlineReady&&await window.__svOnlineReady;if(!sb)return;
+  const {data}=await sb.auth.getSession();const s=data&&data.session;if(!s)return;const d=snap(),j=JSON.stringify(d);if(j===lastJ)return;busy=true;
+  try{d.__t=Date.now();const {error}=await sb.from(CFG.table||'sv_saves').upsert({user_id:s.user.id,data:d,updated_at:new Date().toISOString()});if(error)throw error;lastJ=j;localStorage.setItem('sv_cloud_t',String(d.__t))}
+  catch(e){console.warn('[눈꽃마을] 클라우드 저장 실패',e)}finally{busy=false}}
+ window.svCloudSave=push;setInterval(push,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+
+ // 시작 화면 → 마을: 도착 인사 + 구역 이름 배너
+ const start=()=>{window.__svApplyChar();connect();setTimeout(()=>{try{if(typeof showZone==='function')showZone('눈꽃마을');if(window.toast&&LS('sv_tut'))toast('어서 와요, '+NICK+'님! ❄')}catch(e){}},700)};
+ if(window.__introOn)addEventListener('sv-intro-done',start,{once:true});else start();
+})();
