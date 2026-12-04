@@ -259,16 +259,15 @@ function jicons(){root.querySelectorAll('canvas.ji').forEach(cv=>{const c=cv.get
 /* ---------- 캐릭터 만들기 ---------- */
 const ADJ=['포근한','말랑한','반짝','졸린','신난','배고픈','수줍은','용감한','달콤한','느긋한'],NOUN=['송편','꿀떡','눈송이','군밤','곶감','약과','호떡','만두','유과','강정'];
 const rname=()=>ADJ[Math.random()*ADJ.length|0]+NOUN[Math.random()*NOUN.length|0];
-let CH={animal:'rabbit',job:JOBS[0][0],nick:''};let pvT=0;
+let CH={animal:'rabbit',job:'나그네',nick:''};let pvT=0;
 function thumbs(){root.querySelectorAll('.svi-grid canvas').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'i_'+cv.dataset.a,0,0,0,0)})}
 function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;CH.job=old.job||CH.job;CH.nick=localStorage.getItem('nick')||rname();
  $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 나중에 호패에서 언제든 바꿀 수 있어요</span>
  <div class="svi-pv"><canvas id="svi-pvc" width="32" height="32"></canvas><div class="nm"><label class="svi-lb">① 닉네임</label><div class="svi-row"><input id="svi-nick" maxlength="8" value="${esc(CH.nick)}" placeholder="최대 8글자"><button id="svi-dice" title="아무 이름">🎲</button></div><div class="meta" id="svi-meta"></div></div></div>
  <label class="svi-lb">② 동물</label><div class="svi-grid">${ANIMALS.map(a=>`<button data-a="${a[0]}"><canvas width="32" height="32" data-a="${a[0]}"></canvas>${a[1]}</button>`).join('')}</div>
- <label class="svi-lb">③ 직업</label><div class="svi-jobs">${JOBS.map((j,i)=>`<button data-j="${j[0]}"><canvas class="ji" width="12" height="12" data-i="${i}"></canvas><span>${j[0]}</span></button>`).join('')}</div>
  <button class="svi-b main" id="svi-go">마을로 출발! ❄</button><p class="svi-note" id="svi-cmsg"><a href="#" id="svi-back" style="color:#a0836a">← 들어가는 방법 다시 고르기</a></p>`;
  const upd=()=>{root.querySelectorAll('.svi-grid button').forEach(b=>b.classList.toggle('on',b.dataset.a===CH.animal));root.querySelectorAll('.svi-jobs button').forEach(b=>b.classList.toggle('on',b.dataset.j===CH.job));
-  const a=ANIMALS.find(x=>x[0]===CH.animal),j=JOBS.find(x=>x[0]===CH.job)||['?',''];$('#svi-meta').textContent=a[1]+' · '+j[0]};
+  const a=ANIMALS.find(x=>x[0]===CH.animal);$('#svi-meta').textContent=a[1]};
  root.querySelectorAll('.svi-grid button').forEach(b=>b.onclick=()=>{CH.animal=b.dataset.a;upd()});
  root.querySelectorAll('.svi-jobs button').forEach(b=>b.onclick=()=>{CH.job=b.dataset.j;upd()});
  $('#svi-dice').onclick=()=>{$('#svi-nick').value=rname()};$('#svi-back').onclick=e=>{e.preventDefault();go('login');loginUI()};

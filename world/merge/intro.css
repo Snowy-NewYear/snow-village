@@ -151,3 +151,4 @@
 #svi-tap{padding-left:42px}
 /* ---- 로딩 화면: 폰 아래 주소창 때문에 위로 붙어 보여서 살짝 아래로 ---- */
 @media (orientation:portrait){#svi-load{padding-top:9vh;box-sizing:border-box}}
+@media (max-height:620px) and (orientation:portrait){#svi-char .svi-later{display:inline-block}}
