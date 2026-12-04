@@ -215,7 +215,7 @@ const PROV={kakao:'카카오',google:'구글'};
 function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
  const cont=(session&&a&&a.mode==='save')?`<button class="svi-b cont" id="svi-cont"><span class="ic">🏡</span><span>${esc(nk||'친구')}님, 이어서 하기<small>${PROV[a.provider]||'저장된'} 계정으로 이어서 해요</small></span></button>`:'';
  $('#svi-login').innerHTML=`<h2>❄ 눈꽃마을에 어서 와요!</h2><p class="sub">친구들과 함께 걷고, 놀고, 심부름도 해요.<br>어떻게 들어갈까요?</p>${cont}
- <button class="svi-b" id="svi-guest"><span class="ic">⛄</span><span>그냥 바로 놀기<small>가입 없이 시작! 이 폰에만 저장돼요</small></span></button>
+ <button class="svi-b" id="svi-guest"><span class="ic">⛄</span><span>바로 시작하기<small>가입 없이 바로 시작해요</small></span></button>
  <button class="svi-b" id="svi-save"><span class="ic">💾</span><span>저장하고 하기<small>계정에 저장해서 어디서든 이어 해요</small></span></button>
  <div id="svi-prov"><button class="svi-b kakao" data-p="kakao"><span class="ic">💬</span><span>카카오로 시작</span></button><button class="svi-b google" data-p="google"><span class="ic">🌐</span><span>구글로 시작</span></button></div>
  <p class="svi-note" id="svi-msg">${msg||(ON?'':'지금은 로컬 테스트 모드예요 (같은 브라우저 탭끼리만 함께 보여요)')}</p>`;
@@ -224,7 +224,7 @@ function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
  $('#svi-save').onclick=()=>$('#svi-prov').classList.toggle('on');
  const ct=$('#svi-cont');if(ct)ct.onclick=()=>enter('save',a.provider);
  root.querySelectorAll('#svi-prov [data-p]').forEach(b=>b.onclick=async()=>{const p=b.dataset.p;const c=await sbReady;
-  if(!c){m('<span class="svi-err">아직 로그인 서버가 연결되지 않았어요.</span><br>우선 "그냥 바로 놀기"로 놀아 주세요!');return}
+  if(!c){m('<span class="svi-err">아직 로그인 서버가 연결되지 않았어요.</span><br>우선 "바로 시작하기"로 놀아 주세요!');return}
   m('로그인 화면으로 이동하는 중...');SSs('sv_oauth',p);LSs('sv_auth',{mode:'save',provider:p});
   const {error}=await c.auth.signInWithOAuth({provider:p,options:{redirectTo:location.href.split('#')[0].split('?')[0]}});
   if(error){SSs('sv_oauth',null);m('<span class="svi-err">로그인을 시작하지 못했어요: '+esc(error.message)+'</span>')}})}
