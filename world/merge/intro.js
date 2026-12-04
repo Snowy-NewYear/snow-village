@@ -223,19 +223,34 @@ const NICK_OK=n=>{if(typeof n!=='string')return null;const t=n.trim(),l=[...t].l
 async function acct(){const c=await sbReady;if(!c)return null;const a=LSg('sv_auth');if(!a||a.mode!=='save')return null;
  const {data}=await c.auth.getSession();const s=data&&data.session;return s?{c,uid:s.user.id}:null}
 // 계정 닉네임 읽기 → {nick, tooLong} (읽기 실패면 failed:true)
+// (읽기에 성공하면 S.known 에 계정 닉네임을 적어 둔다. 계정에 없거나 너무 길면 null)
 async function loadNick(){const A=await acct();if(!A)return{nick:null,tooLong:false};
  try{const {data,error}=await A.c.from('profiles').select('nickname').eq('id',A.uid).maybeSingle();if(error)throw error;
-  const raw=data&&data.nickname;if(!raw)return{nick:null,tooLong:false};const ok=NICK_OK(raw);return ok?{nick:ok,tooLong:false}:{nick:null,tooLong:true}}
+  const raw=data&&data.nickname;const ok=raw?NICK_OK(raw):null;S.known=ok;
+  if(!raw)return{nick:null,tooLong:false};return ok?{nick:ok,tooLong:false}:{nick:null,tooLong:true}}
  catch(e){console.warn('[눈꽃마을] 닉네임 불러오기 실패',e);return{nick:null,tooLong:false,failed:true}}}
 // 계정 닉네임 저장 (로그인 상태일 때만). 성공하면 true
 async function saveNick(n){const v=NICK_OK(n);if(!v)return false;const A=await acct();if(!A)return false;
- try{const {error}=await A.c.from('profiles').upsert({id:A.uid,nickname:v});if(error)throw error;return true}
+ try{const {error}=await A.c.from('profiles').upsert({id:A.uid,nickname:v});if(error)throw error;S.known=v;if(S.pending===v)S.pending=null;return true}
  catch(e){console.warn('[눈꽃마을] 닉네임 저장 실패',e);return false}}
 // 윷놀이가 같은 이름으로 열리게 윷놀이 저장 키에도 쓴다 (손님 이름. 로그인한 사람은 윷놀이가 계정 닉네임을 쓴다)
 const shareName=n=>{const v=NICK_OK(n);if(v)try{localStorage.setItem('yut.name',v)}catch(e){}};
 // 로그아웃: Supabase 로그인을 끊고 입구(로그인 화면)로. 맵 기록(sv_*)과 닉네임은 지우지 않는다
-async function signOut(){const c=await sbReady;try{if(c)await c.auth.signOut()}catch(e){}try{localStorage.removeItem('sv_auth')}catch(e){}location.reload()}
-window.svAccount={NICK_OK,loadNick,saveNick,shareName,signOut};
+// 로그인 끊기는 "이 기기만" 한다 (아무 옵션 없이 부르면 그 계정의 모든 기기가 로그아웃된다)
+const outLocal=c=>c.auth.signOut({scope:'local'});
+async function signOut(){const c=await sbReady;try{if(c)await outLocal(c)}catch(e){}try{localStorage.removeItem('sv_auth')}catch(e){}location.reload()}
+// 마을에서 이름이 바뀌었을 때 계정 닉네임과 맞춘다. 끝났으면 true, 나중에 다시 해야 하면 false
+// - 계정 닉네임을 아직 못 읽었으면(S.known===undefined) 먼저 읽는다. 계정에 다른 이름이 있으면 그 이름을 따른다
+//   (이 기기에 남은 옛 이름으로 계정을 덮어쓰지 않게). 단, 캐릭터 화면에서 막 고른 이름(S.pending)은 저장한다
+// - 계정 닉네임과 다를 때만 저장한다
+async function syncNick(v){const a=LSg('sv_auth');if(!a||a.mode!=='save')return true;
+ if(S.known===undefined){const r=await S.loadNick();if(r.failed)return false;
+  if(r.nick&&r.nick!==v&&S.pending!==v){NICK=r.nick;try{localStorage.setItem('nick',r.nick)}catch(e){}shareName(r.nick);return true}}
+ if(v===S.known)return true;
+ return await S.saveNick(v)}
+// known: 계정에 저장돼 있다고 확인된 닉네임 (undefined = 아직 못 읽음), pending: 캐릭터 화면에서 골라 아직 저장 못 한 닉네임
+const S={NICK_OK,loadNick,saveNick,shareName,signOut,syncNick,known:undefined,pending:null};
+window.svAccount=S;
 let nickMsg='';// 캐릭터 화면에 띄울 닉네임 안내 (계정 닉네임이 너무 길 때)
 // 들어가기 직전: 어느 화면으로 갈지. 로그인한 사람은 계정 닉네임을 가져오고, 없거나 너무 길면 캐릭터 화면에서 정하게 한다
 async function nextStep(){const a=LSg('sv_auth');
@@ -263,7 +278,7 @@ function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
 async function enter(mode,prov){
  const prev=LSg('sv_auth')||{};LSs('sv_auth',{mode,provider:prov||null,uid:mode==='save'&&session?session.user.id:null,t:Date.now()});
  // 손님을 고르면 예전 로그인이 남아 있어도 끊는다 (윷놀이가 남은 로그인을 집어 계정으로 들어가지 않게)
- if(mode==='guest'){const c=await sbReady;if(c&&session){try{await c.auth.signOut()}catch(e){}session=null}}
+ if(mode==='guest'){const c=await sbReady;if(c&&session){try{await outLocal(c)}catch(e){}session=null}}
  if(mode==='save'&&session){$('#svi-msg')&&($('#svi-msg').textContent='저장된 기록을 불러오는 중...');await cloudPull(prev)}
  go(await nextStep())}
 // 클라우드 기록 내려받기: 계정 기록이 더 새것이면 localStorage 에 덮어쓰고 한 번 새로고침
@@ -297,7 +312,7 @@ function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;C
  $('#svi-dice').onclick=()=>{$('#svi-nick').value=rname()};$('#svi-back').onclick=e=>{e.preventDefault();go('login');loginUI()};
  $('#svi-nick').addEventListener('keydown',e=>e.stopPropagation());
  $('#svi-go').onclick=()=>{const raw=$('#svi-nick').value,n=NICK_OK(raw);if(!n){$('#svi-cmsg').innerHTML='<span class="svi-err">'+(raw.trim()?TOO_LONG:'닉네임을 적어 주세요!')+'</span>';return}
-  try{localStorage.setItem('nick',n)}catch(e){}shareName(n);saveNick(n);nickMsg='';// 계정 저장은 기다리지 않는다 (실패하면 마을에서 다시 시도)
+  try{localStorage.setItem('nick',n)}catch(e){}shareName(n);S.pending=n;S.saveNick(n);nickMsg='';// 계정 저장은 기다리지 않는다 (실패하면 마을에서 다시 시도)
   LSs('sv_char',{animal:CH.animal,t:Date.now()});go('load')};
  upd();thumbs();
  const pv=()=>{if(state!=='char')return;const c=$('#svi-pvc').getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'w_'+CH.animal,Math.floor(performance.now()/150)%4,0,0,0);requestAnimationFrame(pv)};pv()}
