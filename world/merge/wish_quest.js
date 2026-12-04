@@ -1,0 +1,236 @@
+/* ===== 소원 할매 심부름 — 첫 번째 쪽지: 연 가게 강아지 사장님 =====
+   흐름(sv_wg.st)
+   0 아직 → (이야기 심부름 하나 끝낸 뒤) 유저가 선 자리로 까치가 날아옴 → 연못가 할매에게 안내
+   1 할매 만나러 가는 중   2 쪽지 받음: 가오리연 사기   3 연 날리기(연날리기 마을 광장)
+   4 할매에게 가 보기   5 떡국 사다 주기(시장 호랑이네) → 강아지에게   6 할매에게 돌아가기
+   7 보따리 전하기 → 편지 → 떡국 끓이는 장면   8 첫 쪽지 끝
+   그림: 할매는 빌드 때 픽셀 지도로 넣음(data:image 안 늘림). 까치·연·부엌 장면은 코드로 그림 */
+window.__WQ_VER=1;
+(function(){
+const GM_MAP="@WQ_GM@",GMH_MAP="@WQ_GMH@",WARM_SRC='@WQ_BGM@';
+const GX=1300,GY=262;          // 할매: 소원나무 옆 연못가(눈에 덜 띄는 곳)
+const KSX=380,KSY=240;         // 연 날릴 자리: 연날리기 마을 광장
+const DOGN={x:185,y:214,n:'연 가게'},TIGN={x:988,y:600,n:'호랑이네 가게'},GMN={x:GX-24,y:GY+14,n:'소원나무 연못'};
+const W=()=>Object.assign({st:0},LS('sv_wg')||{});
+const setW=o=>LS('sv_wg',Object.assign(W(),o));
+const has=id=>(inv[id]||0)>0;
+const addItem=id=>{inv[id]=(inv[id]||0)+1;LS('sv_inv',inv)};
+const lose=id=>{if(!inv[id])return;inv[id]--;if(inv[id]<=0)delete inv[id];LS('sv_inv',inv)};
+const give=(o,lines)=>{if(o.c)setCoins(coins+o.c);if(o.f){flakes+=o.f;LS('sv_fl',flakes)}hudUp();try{chime()}catch(e){}if(window.__rwPop&&lines&&lines.length)window.__rwPop(lines)};
+const tq=t=>{try{toast(t)}catch(e){}};
+const nav=n=>{window.__navT=n?{x:n.x,y:n.y,n:n.n}:null};
+const NOW=()=>performance.now();
+const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+/* 열리는 때: 튜토리얼 끝 + 이야기 심부름 하나라도 끝냄 */
+const unlocked=()=>{if(!LS('sv_tut'))return false;const k=LS('sv_kq')||{};return !!(k.d||LS('sv_snk')===2||(LS('sv_lv')||0)>=7||LS('sv_mk')||LS('sv_nyg')===2)};
+
+/* ---------- 그림 ---------- */
+const mkSpr=m=>{const c=document.createElement('canvas');c.width=m.r[0].length;c.height=m.r.length;const x=c.getContext('2d');
+ m.r.forEach((row,y)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;const k=ch>='a'?ch.charCodeAt(0)-97+26:ch.charCodeAt(0)-65;x.fillStyle=m.p[k];x.fillRect(i,y,1,1)}});return c};
+const GMS=mkSpr(GM_MAP),GMHS=mkSpr(GMH_MAP);
+const KF={up:["......kk..........","...b.kkkk.........","..bbkkwkkk........","..bbkkkkkky.......",".bbbkkkkkk........","bbb.kkwwwk........","....kwwwwkk.......","....kkwwkkkkk.....","......kk..kkkkkk..","......d.d....kkkk.","..............kk.."],
+ dn:["......kk..........",".....kkkk.........","....kkwkkk........","....kkkkkky.......","....kkkkkk........","..bbkwwwwk........",".bbbkwwwwkk.......","bbbkkkwwkkkkk.....","bb....kk..kkkkkk..","......d.d....kkkk.","..............kk.."],
+ sit:["......kk..........",".....kkkk.........","....kkwkkk........","....kkkkkky.......","....kkkkkk........","...bkwwwwk........","...bkwwwwkk.......","...bkkwwkkkkk.....","......kk..kkkkk...","......d.d....kkk..","..................."]};
+const KC={k:'#2a2433',w:'#fbf8ff',b:'#4f7fd0',d:'#8a6a5a',y:'#f0b14a'};
+function kkOn(c,x,y,f,flip,s){const m=KF[f];c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);
+ for(let r=0;r<m.length;r++)for(let q=0;q<m[r].length;q++){const ch=m[r][q];if(KC[ch]){c.fillStyle=KC[ch];c.fillRect((q-9)*s,(r-11)*s,s,s)}}c.restore()}
+const flap=(t,ms)=>((t/ms)|0)%2?'up':'dn';
+/* 대화창 초상화(48칸 기준으로 그림) */
+window.__wqPort=(c,k)=>{const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ if(k==='gm')q.drawImage(GMS,0,7,34,30,-3.36,.96,54.72,48);
+ else if(k==='gmh')q.drawImage(GMHS,0,16,34,26,1.44,8.64,45.12,33.84);
+ else if(k==='kk')kkOn(q,24,40,'sit',false,2)};
+const TEAR=q=>{q.save();q.setTransform(1,0,0,1,0,0);q.fillStyle='#8fd0ff';[[34,77,3,3],[33,80,5,3],[32,83,7,4],[33,87,5,2]].forEach(r=>q.fillRect(...r));q.fillStyle='#fff';q.fillRect(34,83,2,2);q.restore()};
+window.__wqTear=c=>{if(window.__wqTearOn)TEAR(c.getContext('2d'))};
+const portNow=k=>{const c=document.querySelector('#npct canvas');if(!c)return;const q=c.getContext('2d');
+ if(k==='tear'){TEAR(q);return}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);window.__wqPort(c,k);q.setTransform(1,0,0,1,0,0)};
+
+/* ---------- 까치 상태 ---------- */
+const K={mode:null,x:0,y:0,alt:0,flip:false,t0:0,sx:0,sy:0,sa:0,bub:null,bubT:0};
+let gmHide=0,kiteS=null,busy=false,idleT=NOW(),lastMv=0;
+const say=(t,ms)=>{K.bub=t;K.bubT=NOW()+(ms||2200)};
+function bubbleAt(x,y,t){const g0=g;g0.save();g0.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';const ls=t.split('\n'),w=Math.max(...ls.map(l=>g0.measureText(l).width))+8,h=ls.length*9+5,bx=Math.round(x-w/2),by=Math.round(y-h);
+ g0.fillStyle='#fffaf0';g0.strokeStyle='#6e4638';g0.lineWidth=1;g0.beginPath();g0.roundRect(bx+.5,by+.5,w,h,3);g0.fill();g0.stroke();g0.fillStyle='#fffaf0';g0.fillRect(Math.round(x)-1,by+h,3,2);
+ g0.fillStyle='#3a2a3f';g0.textAlign='center';g0.textBaseline='top';ls.forEach((l,i)=>g0.fillText(l,x,by+3+i*9));g0.restore()}
+function kiteDraw(x,y,s){const g0=g,now=NOW();g0.save();
+ g0.strokeStyle='#e8607a';g0.lineWidth=1;g0.beginPath();g0.moveTo(x,y+10*s);const tp=[];for(let i=1;i<=7;i++){const px=Math.round(x+Math.sin(now/280+i*.8)*(1+i*.45)),py=Math.round(y+10*s+i*4);g0.lineTo(px,py);tp.push([px,py])}g0.stroke();
+ tp.forEach(([px,py],i)=>{if(i%2)return;g0.fillStyle=i%4?'#6aa8f0':'#ffcf5a';g0.fillRect(px-3,py-1,2,2);g0.fillRect(px+1,py-1,2,2)});
+ const P=(c,r,col)=>{g0.fillStyle=col;g0.fillRect(Math.round(x)+c*s,Math.round(y)+r*s,s,s)};
+ for(let r=-10;r<=10;r++){const w=10-Math.abs(r);for(let c=-w;c<=w;c++){const edge=Math.abs(c)===w||Math.abs(r)===10;P(c,r,edge?'#6e4638':(r<0?(c<0?'#ffc6d4':'#ffd9e2'):(c<0?'#ffe39a':'#fff0bf')))}}
+ P(-5,-6,'#fff');P(-4,-6,'#fff');P(-6,-5,'#fff');P(-3,-2,'#3a2a3f');P(3,-2,'#3a2a3f');P(-3,-1,'#3a2a3f');P(3,-1,'#3a2a3f');P(-6,1,'#ff8fa8');P(-5,1,'#ff8fa8');P(5,1,'#ff8fa8');P(6,1,'#ff8fa8');P(-1,1,'#6e4638');P(0,2,'#6e4638');P(1,1,'#6e4638');g0.restore()}
+
+/* ---------- 월드에 그리기 + 매 프레임 갱신 ---------- */
+window.__wqDraw=function(E,t,vis){const s=W().st,now=NOW();
+ if(p.mv){lastMv=now}
+ // 할매
+ if(s>=1&&vis(GX-30,GY-60,GX+30,GY+10))E.push({sy:GY,d:()=>{const g0=g;g0.fillStyle='rgba(40,30,60,.22)';g0.beginPath();g0.ellipse(GX,GY,12,3.5,0,0,7);g0.fill();
+  const hid=now<gmHide,bob=hid?0:(((now/620)|0)%2);g0.drawImage(hid?GMHS:GMS,GX-17,GY-41+bob);
+  if(K.mode==='head'||(s===6&&!K.mode)){kkOn(g0,GX+2,GY-34+bob-(hid?-8:0),'sit',true,1)}}});
+ // 연 날릴 자리 표시
+ if(s===3&&!kiteS&&vis(KSX-20,KSY-20,KSX+20,KSY+20))E.push({sy:KSY-6,d:()=>{const g0=g,a=.35+.25*Math.sin(now/300);g0.globalAlpha=a;g0.strokeStyle='#ffd76a';g0.lineWidth=1.5;g0.beginPath();g0.ellipse(KSX,KSY,13,4.5,0,0,7);g0.stroke();g0.globalAlpha=1}});
+ updK(now,s);updKite(now);
+ if(K.mode&&K.mode!=='head'){const air=K.alt>2;E.push({sy:air?1e6-12:K.y,d:()=>{const g0=g;g0.fillStyle='rgba(40,30,60,'+(air?.16:.24)+')';g0.beginPath();g0.ellipse(K.x,K.y,air?5:6,1.6,0,0,7);g0.fill();
+  kkOn(g0,K.x,K.y-K.alt,K.alt>1.5?(K.f||flap(now,170)):'sit',K.flip,1);if(K.bub&&now<K.bubT)bubbleAt(K.x,K.y-K.alt-12,K.bub)}})}
+ if(kiteS)E.push({sy:1e6-13,d:()=>{const g0=g,k=kiteS;g0.strokeStyle='rgba(90,58,42,.75)';g0.lineWidth=.6;g0.beginPath();g0.moveTo(p.x+5,p.y-14);g0.quadraticCurveTo((p.x+k.x)/2-10,(p.y+k.y)/2+18,k.x,k.y+8);g0.stroke();kiteDraw(k.x,k.y,1)}});
+};
+function updK(now,s){if(!K.mode)return;const u=(now-K.t0)/1000;
+ if(K.mode==='arrive'){const tx=p.x+16,ty=p.y+2,w=ease(u/2.6);K.x=K.sx+(tx-K.sx)*w;K.y=K.sy+(ty-K.sy)*w;K.alt=K.sa+(30-K.sa)*w+Math.sin(u*2.4)*3*(1-w);K.flip=tx<K.sx;K.f=null;if(u>=2.6){K.mode='hover';K.t0=now}}
+ else if(K.mode==='hover'){K.x+=(p.x+16-K.x)*.1;K.y+=(p.y+2-K.y)*.1;K.alt=30+Math.sin(u*2.2)*3;K.f=flap(now,240);K.flip=true;if(u>=1.1){K.mode='land';K.t0=now}}
+ else if(K.mode==='land'){const w=ease(u/.7);K.alt=30*(1-w);K.f=w<1?flap(now,200):null;if(u>=.7){K.alt=0;K.mode='talk';K.t0=now;kkTalk()}}
+ else if(K.mode==='talk'){K.alt=0;K.flip=true}
+ else if(K.mode==='guide'){const G={x:GX,y:GY};const d=Math.hypot(p.x-GX,p.y-GY);
+  if(!K.ga||now-K.gat>260){K.gat=now;try{K.ga=window.__pf?window.__pf.dir(p,G,now):Math.atan2(GY-p.y,GX-p.x)}catch(e){K.ga=Math.atan2(GY-p.y,GX-p.x)}}
+  const a=K.ga,tx=p.x+Math.cos(a)*46,ty=p.y+Math.sin(a)*34;K.x+=(tx-K.x)*.05;K.y+=(ty-K.y)*.05;K.alt+=((24+Math.sin(u*2.3)*3)-K.alt)*.08;K.flip=Math.cos(a)<0?false:true;K.f=null;
+  if(d<K.min)K.min=d;else if(d>K.min+110&&now>K.strayT){K.strayT=now+6000;K.min=d;say('까악! 거기 아니야~\n이쪽!',2400)}
+  if(!K.c1&&u>6){K.c1=1;say('할머니 걸음이 느려서\n내가 대신 왔어.',2600)}
+  if(!K.c2&&u>17){K.c2=1;say('소원나무에\n쪽지가 엄청 많대!',2600)}
+  if(d<70&&!window.__talk){K.mode='toGm';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;nav(null);window.__talk=true}}
+ else if(K.mode==='toGm'){const w=ease(u/1);K.x=K.sx+(GX+2-K.sx)*w;K.y=K.sy+(GY+1-K.sy)*w;K.alt=K.sa+(35-K.sa)*w+Math.sin(Math.PI*w)*8;K.flip=true;K.f=null;if(u>=1){K.mode='head';fadeThen(()=>{window.__talk=false;gmTalk()})}}
+ else if(K.mode==='kiteIn'){if(!kiteS){K.mode=null;return}const tx=kiteS.x+26,ty=kiteS.y+40;const w=ease(u/1.6);K.x=K.sx+(tx-K.sx)*w;K.y=K.sy+(ty-K.sy)*w;K.alt=40;K.flip=true;K.f=null;if(u>=1.6){K.mode='kiteHold';K.t0=now;kiteTalk()}}
+ else if(K.mode==='kiteHold'){if(kiteS){K.x+=(kiteS.x+26-K.x)*.1;K.y+=(kiteS.y+40-K.y)*.1}K.alt=40+Math.sin(u*2.4)*3;K.f=flap(now,230)}
+ else if(K.mode==='away'){const w=ease(u/1.8);K.x=K.sx+w*230;K.y=K.sy-w*40;K.alt=K.sa+w*120;K.flip=true;K.f=flap(now,140);if(u>=1.8){K.mode=null;if(K.cb){const f=K.cb;K.cb=null;f()}}}
+}
+function updKite(now){const k=kiteS;if(!k)return;const u=(now-k.t0)/1000;
+ const hx=p.x+18,hy=p.y-30;let lift;
+ if(k.down==null)lift=ease(Math.min(1,u/3));else lift=1-ease(Math.min(1,(now-k.down)/1600));
+ k.x=hx+lift*22+Math.sin(u*1.3)*3*lift;k.y=hy-lift*78+Math.sin(u*1.7)*2*lift;
+ if(!k.kk&&u>2.6){k.kk=1;K.mode='kiteIn';K.t0=now;K.sx=p.x-150;K.sy=p.y-20;K.alt=40;window.__kkOn=true}
+ if(k.down!=null&&now-k.down>1650){kiteS=null;if(k.cb)k.cb()}}
+
+/* ---------- 화면 전환(살짝 어두워졌다 밝아짐) ---------- */
+function fadeThen(fn){let d=document.getElementById('wqFade');if(!d){d=document.createElement('div');d.id='wqFade';d.style.cssText='position:fixed;inset:0;background:#1e1634;opacity:0;pointer-events:none;transition:opacity .35s;z-index:9990';document.body.appendChild(d)}
+ requestAnimationFrame(()=>{d.style.opacity='1';setTimeout(()=>{try{fn()}catch(e){console.error(e)}d.style.opacity='0'},380)})}
+
+/* ---------- 까치 등장 ---------- */
+function canStart(){return !busy&&!K.mode&&!window.__introOn&&!window.__talk&&!window.__tour&&!window.__boardOn&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!(typeof mapOpen!=='undefined'&&mapOpen)&&document.visibilityState==='visible'&&window.__rdy}
+setInterval(()=>{try{const s=W().st;
+  if(s===0&&unlocked()&&canStart()&&NOW()-lastMv>1200)arrive();
+  else if(s===3&&!kiteS&&!busy&&!window.__talk&&Math.hypot(p.x-KSX,(p.y-KSY)*1.3)<16)kiteScene();
+ }catch(e){console.error(e)}},400);
+function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW();K.mode='arrive';K.t0=n;K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa;K.bub=null}
+function kkTalk(){window.__talk=false;setW({st:1});
+ const go=()=>({say:[],end:null});
+ const tail=['소원나무 옆 연못에서\n기다리고 계셔. 따라와!'];
+ const ok=npcTalk({name:'까치',port:'wq_kk',start:{say:['까치까치! 네가 요즘\n소문난 그 친구지?','소원나무 할머니가\n너를 찾으셔!','까치가 반가운 소식을 물어 오면\n설날이 오는 거래. 까까!'],
+  ch:[{t:'무슨 일인데?',go:()=>({say:['그건 할머니가\n직접 말씀하신대.'].concat(tail),end:startGuide})},
+      {t:'할머니? 어떤 할머니?',go:()=>({say:['소원나무 옆에 사시는\n거북이 할머니!','비밀을 꼭 지켜 주시는 분이라\n사람 많은 데는 안 나오셔.','연못가에서 기다리고 계셔.\n따라와!'],end:startGuide})}]}});
+ if(!ok){setTimeout(kkTalk,800)}}
+function startGuide(){busy=false;const n=NOW();if(Math.hypot(p.x-GX,p.y-GY)<70){K.mode='toGm';K.t0=n;K.sx=K.x;K.sy=K.y;K.sa=K.alt;window.__talk=true;return}
+ K.mode='guide';K.t0=n;K.min=1e9;K.strayT=0;K.c1=K.c2=0;K.ga=null;nav(GMN);tq('🐦 까치를 따라 소원나무 연못으로!')}
+
+/* ---------- 카메라 패닝(소원나무 보여 주기) ---------- */
+let panT=0,panRaf=0,venBak=null;const BLANK=document.createElement('canvas');BLANK.width=BLANK.height=1;
+function hideWish(on){window.__wqHide=on;const Z=window.__ZL&&window.__ZL.wish;if(!Z)return;const L=Z.L;
+ if(on&&!venBak){venBak={r:L.v_rabbit,s:L.v_snake};L.v_rabbit=BLANK;L.v_snake=BLANK}else if(!on&&venBak){L.v_rabbit=venBak.r;L.v_snake=venBak.s;venBak=null}}
+function pan(to){panT=to;if(to)hideWish(true);if(panRaf)return;const st=()=>{const c=window.__camOX||0,d=panT-c;if(Math.abs(d)<.6){window.__camOX=panT||0;panRaf=0;if(!panT){window.__camOX=0;hideWish(false)}return}window.__camOX=c+d*.045;panRaf=requestAnimationFrame(st)};panRaf=requestAnimationFrame(st)}
+
+/* ---------- 쪽지·편지 종이 ---------- */
+let fontOk=false;function fonts(){if(fontOk)return;fontOk=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap';document.head.appendChild(l)}
+const CSS=`#wqPaper{position:fixed;inset:0;z-index:9995;display:none;align-items:center;justify-content:center;background:rgba(30,22,52,.6);padding:7vw}
+#wqPaper.on{display:flex}#wqPaper .pp{position:relative;width:min(100%,420px);max-height:80vh;overflow:auto;background:#fffaf0;background-image:repeating-linear-gradient(transparent 0 1.85em,#eadfcb 1.85em calc(1.85em + 1px));border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.35);padding:1.1em 1.2em 1.8em;font:19px/1.85em Gaegu,cursive;color:#3c2e3a;cursor:pointer;-webkit-user-select:none;user-select:none}
+#wqPaper .pp.letter{font-size:18px;line-height:1.7em;background-image:repeating-linear-gradient(transparent 0 1.7em,#eadfcb 1.7em calc(1.7em + 1px))}#wqPaper .pp.letter .ln{min-height:1.7em}
+#wqPaper .pp.note{transform:rotate(-1.5deg);max-width:86%;background-color:#fff6d8}#wqPaper .ln{white-space:pre-wrap;min-height:1.85em}
+#wqPaper .ln.tilt:nth-child(odd){transform:rotate(-.6deg)}#wqPaper .ln.tilt:nth-child(even){transform:rotate(.5deg)}
+#wqPaper .hint{display:block;position:sticky;bottom:-1.8em;text-align:right;margin-top:.3em;font:13px sans-serif;color:#a0784e}
+#wqAnim{position:fixed;inset:0;z-index:9994;background:#0c0814;display:none;align-items:center;justify-content:center;flex-direction:column}#wqAnim.on{display:flex}
+#wqAnim canvas{width:min(100vw,calc(100vh*390/454));height:auto;aspect-ratio:390/454;image-rendering:pixelated;max-height:100vh}
+#wqAnim .sk{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));font:700 13px sans-serif;color:#fff8;background:none;border:1px solid #fff4;border-radius:14px;padding:6px 12px}
+#wqAnim .cd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vw,330px);background:#fffaf0;border:3px solid #733d2f;border-radius:14px;padding:18px 16px 14px;text-align:center;color:#4a3040;display:none;font-family:"Noto Sans KR",sans-serif;box-shadow:0 10px 30px #0008}
+#wqAnim .cd.on{display:block}#wqAnim .cd p{margin:0 0 6px;font-size:13px;opacity:.75}#wqAnim .cd h2{margin:4px 0 14px;font:22px/1.35 Jua,sans-serif;color:#733d2f}
+#wqAnim .cd button{font:700 15px "Noto Sans KR",sans-serif;background:#b2452e;color:#fff;border:0;border-radius:10px;padding:10px 22px}`;
+let ui=null;function UI(){if(ui)return ui;fonts();const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+ const pw=document.createElement('div');pw.id='wqPaper';pw.innerHTML='<div class="pp"></div>';document.body.appendChild(pw);
+ const an=document.createElement('div');an.id='wqAnim';an.innerHTML='<canvas width="390" height="454"></canvas><button class="sk" type="button">건너뛰기 ▸▸</button><div class="cd"></div>';document.body.appendChild(an);
+ return ui={pw,pp:pw.querySelector('.pp'),an,cv:an.querySelector('canvas'),sk:an.querySelector('.sk'),cd:an.querySelector('.cd')}}
+function paper(lines,cls,done,slow){const U=UI(),pages=Array.isArray(lines[0])?lines:[lines];let pg=0,i,busyP,skip,hint;const pp=U.pp;pp.className='pp '+(cls||'');U.pw.classList.add('on');window.__talk=true;
+ const page=()=>{pp.innerHTML='';i=0;busyP=true;skip=false;hint=document.createElement('span');hint.className='hint';pp.appendChild(hint);put()};
+ const put=()=>{const L0=pages[pg];if(i>=L0.length){busyP=false;hint.textContent=pg<pages.length-1?'다음 장 ▶':'눌러서 닫기 ▼';return}
+  const L=L0[i++];if(L&&L.pause){setTimeout(put,skip?0:800);return}const d=document.createElement('div');d.className='ln'+(cls==='note'?' tilt':'');pp.insertBefore(d,hint);const sc=()=>{pp.scrollTop=pp.scrollHeight};sc();
+  if(skip){d.textContent=L;setTimeout(put,0);return}
+  let k=0;const h=setInterval(()=>{if(skip){clearInterval(h);d.textContent=L;put();return}k++;d.textContent=L.slice(0,k);sc();if(k>=L.length){clearInterval(h);setTimeout(put,slow?420:160)}},slow?70:40)};
+ pp.onclick=()=>{if(busyP){skip=true;return}if(pg<pages.length-1){pg++;page();return}U.pw.classList.remove('on');pp.onclick=null;window.__talk=false;done&&done()};page()}
+const NOTE=['올해의 소원','엄마 아빠가 아프지 않았으면 좋겠어요.','제가 멀리 있어도','걱정하지 않았으면 좋겠어요.','저는 여기서 잘 지내고 있으니까요!','','— 연 가게 강아지 올림'];
+const LETTER=[['우리 강아지 보아라.','떡은 물에 좀 불려 놓고 끓여.','그래야 안 딱딱하다.','참기름은 많이 넣지 말고.','파는 마지막에 넣는 거 알지?'],
+ ['추운데 창문 열어 놓고 자지 말고,','이불은 꼭 덮고 자라.','끼니 거르지 말고.','너 좋아하는 떡 많이 썰었다.','',{pause:1},'작년에는 네가 없어서','떡이 좀 남더라.',{pause:1},'','새해 복 많이 받아, 우리 강아지.','엄마가.']];
+
+/* ---------- 행낭 아이템 ---------- */
+const icon=(e,bg)=>{const c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d');q.fillStyle=bg;q.beginPath();q.arc(24,24,22,0,7);q.fill();q.font='28px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(e,24,26);return c.toDataURL()};
+try{const CAT=window.__CAT;if(CAT&&!CAT.some(c=>c.id==='wg_note')){
+ CAT.push({id:'wg_note',nm:'소원 쪽지',d:'할매가 건네준 연 가게 강아지의 소원 쪽지. 자기 얘기는 하나도 없어요.',cat:'deco',icon:icon('📜','#fff1cf'),price:0,own:0});
+ CAT.push({id:'wg_bundle',nm:'멀리서 온 보따리',d:'까치들이 먼 데서 물어 온 보따리. 열어 보면 안 된대요!',cat:'deco',icon:icon('🎁','#ffe2d6'),price:0,own:0});
+ CAT.push({id:'wg_recipe',nm:'엄마 떡국 비법',d:'물에 불리고, 참기름은 조금, 파는 마지막에.',cat:'deco',icon:icon('🍲','#fbe7c6'),price:0,own:0})}}catch(e){}
+
+/* ---------- 할매 ---------- */
+function gmTalk(){const s=W().st;if(s<1)return;
+ if(s===1){window.__kkOn=true;
+  const secret=()=>({say:['사실 소원은 내가\n들어줬어. 300년 동안.','근데 요즘 다리가 느려서...\n배달이 밀렸구먼.','이 늙은이 좀\n도와주겠나?'],ch:[{t:'제가 도와드릴게요!',go:()=>({say:['호호, 고맙구먼.','그럼 쪽지를\n하나씩 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE,'note',()=>{
+    npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['...이 녀석 쪽지는\n자기 얘기가 하나도 없구먼.','연 가게 강아지 녀석이란다.','엽전 줄 테니, 연을 하나 사서\n높이 날려 보렴. 호호.'],end:()=>{
+     setW({st:2});addItem('wg_note');give({c:90},['🪙 엽전 90냥','📜 소원 쪽지']);window.__kkOn=false;nav(DOGN);tq('📜 심부름: 연 가게에서 가오리연 사기')}}})}),250)})}]});
+  npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼.\n까치야, 수고했다. 호호.','젊은이, 이 늙은이 좀\n도와주겠나?','소원나무에 소원이\n너무 많이 걸려서 말이야.','...나무가 다 못 들어줘.'],
+   onPage:i=>{if(i===2)pan(-200);else if(i===3)pan(0)},
+   ch:[{t:'나무가 소원을 들어주는 거 아니었어요?',go:()=>({say:['쉿! 목소리 낮추렴.','...누가 들으면 큰일 나.'],onPage:i=>{if(i===0){gmHide=NOW()+2600;portNow('gmh');setTimeout(()=>{if(document.querySelector('#npct.on'))portNow('gm')},2600)}},ch:[{t:'(조용히 고개를 끄덕인다)',go:secret}]})},
+       {t:'왜 연못에서 기다리셨어요?',go:()=>({say:['소원나무 앞은\n보는 눈이 많아서 말이야.','비밀 얘기는 조용한 데서\n하는 거란다. 호호.'],ch:[{t:'비밀이요?',go:secret}]})}]}});
+  return}
+ const T=(say,end)=>npcTalk({name:'소원 할매',port:'wq_gm',start:{say,end}});
+ if(s===2)return T(has('gaori')?['연이 있구먼!\n이제 높이 날려 보렴. 호호.']:['연 가게 강아지 녀석이란다.','가오리연 하나 사서\n높이 날려 보렴. 호호.'],()=>nav(has('gaori')?{x:KSX,y:KSY,n:'광장'}:DOGN));
+ if(s===3)return T(['연날리기 마을 광장이\n바람이 좋단다. 호호.'],()=>nav({x:KSX,y:KSY,n:'광장'}));
+ if(s===4)return T(['연 잘 날렸구먼. 호호.','까치는 먼 길 떠났단다.\n금방 올 게다.','그런데 그 녀석, 바쁘다고\n끼니를 자주 거른다더라.','따뜻한 떡국 한 그릇\n사다 주겠니?','시장 호랑이네 떡국이\n맛있단다. 엽전은 여기. 호호.'],()=>{setW({st:5});give({c:60},['🪙 엽전 60냥']);nav(TIGN);tq('🍲 심부름: 떡국 사서 강아지에게')});
+ if(s===5)return T(has('soup')?['떡국 샀구먼.\n식기 전에 갖다주렴. 호호.']:['시장 호랑이네서\n떡국 한 그릇 사 오렴.'],()=>nav(has('soup')?DOGN:TIGN));
+ if(s===6){window.__kkOn=true;return npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 다녀왔어!\n먼 데서 이거 물어 왔지!'],ch:[{t:'이게 뭐야?',go:()=>({say:['떡국까지 챙겨 줬구먼. 호호.','멀리서 온 보따리란다.\n까치들이 고생 좀 했지.','이건 그 녀석한테 전해 주렴.\n열어 보면 안 된다?'],onPage:i=>{if(i===0){document.querySelector('#npct .nn').textContent='소원 할매';portNow('gm')}},end:()=>{setW({st:7});addItem('wg_bundle');give({},['🎁 멀리서 온 보따리']);window.__kkOn=false;nav(DOGN);tq('🎁 심부름: 강아지 사장님께 보따리 전하기')}})}]}})}
+ if(s===7)return T(['그 보따리는\n강아지 녀석한테 주렴.','열어 보면 안 된다? 호호.'],()=>nav(DOGN));
+ return T(['강아지 녀석, 엄마 떡국 맛을\n찾았다더구먼. 호호.','오늘도 쪽지가 한가득이구먼.\n다음 쪽지는 또 보자꾸나.'])}
+
+/* ---------- 연 날리기 ---------- */
+function kiteScene(){busy=true;window.__talk=true;window.__kkOn=true;nav(null);kiteS={t0:NOW(),x:p.x,y:p.y};p.dir=1}
+function kiteTalk(){window.__talk=false;npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 연 높이 떴다!','나 먼 데 좀\n갔다 올게!','너는 할머니한테\n잠깐 가 봐! 까악!'],end:()=>{window.__talk=true;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;
+  K.cb=()=>{if(!kiteS)return;kiteS.down=NOW();kiteS.cb=()=>{busy=false;window.__talk=false;window.__kkOn=false;setW({st:4});nav(GMN);tq('🐢 할매에게 가 보자')}}}}})}
+
+/* ---------- 강아지 사장님(연 가게) 대화에 선택지 끼우기 ---------- */
+window.__wqCh=a=>{if(a!=='연가게')return[];const s=W().st;
+ if(s===2&&!has('gaori'))return [{t:'🪁 가오리연 주세요 (엽전 90)',go:()=>{if(coins<90)return {say:['엽전이 조금 모자라네~\n가오리연은 90냥이야. 멍!']};setCoins(coins-90);addItem('gaori');setW({st:3});
+  return {say:['연 날리기 좋은 날이지!','오늘 바람 딱 좋아.\n광장에서 높이 날려 봐! 멍!'],end:()=>{give({},['🪁 가오리연 1개']);nav({x:KSX,y:KSY,n:'광장'})}}}}];
+ if(s===2&&has('gaori'))return [{t:'🪁 연 날리러 갈게요',go:()=>{setW({st:3});return {say:['오늘 바람 딱 좋아.\n광장에서 높이 날려 봐! 멍!'],end:()=>nav({x:KSX,y:KSY,n:'광장'})}}}];
+ if(s===5&&has('soup'))return [{t:'🍲 떡국 드리기',go:()=>({say:['어? 나 주는 거야?','...사실 오늘 아무것도\n못 먹었어. 헤헤.','잘 먹을게! 멍!','(후루룩)\n...음! 맛있다!','나 사실\n떡국 엄청 좋아하거든.','그중에서도 우리 엄마 떡국이\n진짜 최고였어.','근데 이상하게, 내가 끓이면\n그 맛이 안 나더라.','헤헤, 멍!'],
+  onPage:i=>{if(i===0){lose('soup');setW({st:6});hudUp()}},end:()=>{tq('🍲 떡국을 전했어요. 할매에게 돌아가자');nav(GMN)}})}];
+ if(s===7&&has('wg_bundle'))return [{t:'🎁 보따리 전하기',go:finale}];
+ if(s>=8)return [{t:'🍲 떡국은 잘 끓였어?',go:()=>({say:['물에 불려 놨어.\n엄마가 그러라고 해서.','파는 마지막에. 헤헤, 멍!'],ch:[{t:'맛있겠다!',go:()=>null}]})}];
+ return []};
+
+/* ---------- 마지막: 보따리 → 편지 → 떡국 끓이는 장면 ---------- */
+const WARM=new Audio(WARM_SRC);WARM.loop=true;WARM.volume=0;
+function fadeA(a,to,ms,done){const fr=a.volume,t0=NOW();const f=()=>{const u=Math.min(1,(NOW()-t0)/ms);a.volume=Math.max(0,Math.min(1,fr+(to-fr)*(to<fr?1-(1-u)*(1-u):u*u)));if(u<1)setTimeout(f,40);else done&&done()};f()}
+try{const _bg=bgmGo;bgmGo=function(){if(window.__wqMusic){if(BGMON&&WARM.paused)WARM.play().catch(()=>{});return}_bg()}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!window.__wqMusic)return;if(document.hidden)WARM.pause();else if(BGMON)WARM.play().catch(()=>{})});
+setInterval(()=>{if(window.__wqMusic&&!BGMON&&!WARM.paused)WARM.pause();if(window.__wqMusic&&!BGM.paused)BGM.pause()},500);
+function warmOn(){window.__wqMusic=1;fadeA(BGM,0,2400,()=>BGM.pause());setTimeout(()=>{if(!window.__wqMusic||!BGMON)return;WARM.currentTime=0;WARM.volume=0;WARM.play().catch(()=>{});fadeA(WARM,.35,3200)},1700)}
+function warmOff(){window.__wqMusic=0;fadeA(WARM,0,2600,()=>WARM.pause());setTimeout(()=>{if(window.__wqMusic||!BGMON)return;BGM.volume=0;BGM.play().catch(()=>{});fadeA(BGM,.35,3200)},1800)}
+function finale(){warmOn();
+ return {say:['이게 뭐야? ...보따리?','어? 이거 우리 집에서\n쓰는 참기름 병인데?','이 떡도...\n엄마가 썰어 준 것 같아.','편지도 있네.'],end:()=>setTimeout(()=>paper(LETTER,'letter',()=>{
+   window.__wqTearOn=1;npcTalk({name:'강아지 사장님',port:'dog',start:{say:['……'],end:()=>{window.__wqTearOn=0;fadeThen(()=>playAnim(done))}}})},true),200)};
+ function done(){lose('wg_bundle');lose('wg_note');addItem('wg_recipe');setW({st:8});give({c:200,f:3},['🪙 엽전 200냥','❄ 눈송이 3개','🍲 엄마 떡국 비법']);warmOff();nav(null)}}
+
+/* 떡국 끓이는 장면(대사 없이 짧게). 그림은 전부 정수 배율 픽셀: 늘리거나 돌리지 않음 */
+let animRun=false;
+function playAnim(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;const CV=U.cv,g=CV.getContext('2d');g.imageSmoothingEnabled=false;
+ const ZLk=window.__ZL&&window.__ZL.kite;
+/*@ANIM@*/
+ VD=ZLk&&ZLk.L&&ZLk.L.v_dog;let anim={t0:NOW(),fin:0,done:()=>end()};let stop=false;
+ const fr=()=>{if(stop)return;try{g.clearRect(0,0,390,454);drawAnim(NOW())}catch(e){console.error(e);end();return}requestAnimationFrame(fr)};
+ U.an.classList.add('on');U.cd.classList.remove('on');U.sk.style.display='';U.sk.onclick=()=>end();requestAnimationFrame(fr);
+ function end(){if(stop)return;stop=true;U.sk.style.display='none';
+  U.cd.innerHTML='<p>📜 쪽지 1장 완료</p><h2>물에 불리고, 참기름은 조금,<br>파는 마지막에</h2><p>다음 쪽지는 할매에게!</p><button type="button">확인</button>';U.cd.classList.add('on');
+  U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;cb&&cb()}}}
+
+/* ---------- 심부름 칸 · 느낌표 · 말 걸기 ---------- */
+window.__wqQ=()=>{const s=W().st;if(s<1||s>=8)return[];const T='강아지의 소원 쪽지';
+ return [s===1?{t:'소원 할매 만나기',n:0,need:1,s:'연못가로'}:s===2?{t:T,n:0,need:1,s:'가오리연 사기'}:s===3?{t:T,n:0,need:1,s:'광장에서 연 날리기'}:s===4?{t:T,n:0,need:1,s:'할매에게 가 보기'}:s===5?{t:T,n:0,need:1,s:has('soup')?'강아지에게 떡국':'떡국 사기(호랑이네)'}:s===6?{t:T,n:0,need:1,s:'할매에게 돌아가기'}:{t:T,n:0,need:1,s:'보따리 전하기'}]};
+function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)return false;
+ window.__npcs=function(){const a=n0();if(W().st>=1&&K.mode!=='guide'&&K.mode!=='toGm')a.push({id:'nWQ',x:GX,y:GY,r:28,go:gmTalk});return a};window.__npcs.__wq=1;
+ window.__qmk=function(){const a=q0(),s=W().st;if(s===1&&K.mode!=='guide'||s===4||s===6)a.push({x:GX,y:GY-48});
+  if(s===2||(s===5&&has('soup'))||(s===7&&has('wg_bundle')))a.push({x:185,y:182-52});if(s===3)a.push({x:KSX,y:KSY-26});return a};return true}
+(function wait(n){if(hook())return;if(n<200)setTimeout(()=>wait(n+1),300)})(0);
+/* 다시 접속했을 때: 까치는 할매 머리 위 */
+(function(){const s=W().st;if(s===1||s===2||s===3||s===8){K.mode='head'}})();
+/* 시험용(개발자): window.__wqDev.set(n) */
+window.__wqDev={st:()=>W().st,set:n=>setW({st:n}),anim:()=>playAnim(()=>{}),K};
+})();

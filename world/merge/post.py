@@ -28,6 +28,30 @@ PATCH = [
  ("['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});", "['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});", 2),
 ]
 
+def wq_src():
+    """wish_quest.js + 할매 픽셀 지도 + 부엌 장면 코드 + 따뜻한 음악(data:audio, 이미지 개수엔 안 셈)"""
+    import json, base64
+    from PIL import Image
+    def pmap(f):
+        im = Image.open(f'{H}/{f}').convert('RGBA'); w, h = im.size; pal = []; rows = []
+        ab = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+        for y in range(h):
+            r = ''
+            for x in range(w):
+                c = im.getpixel((x, y))
+                if c[3] < 128: r += '.'; continue
+                hx = '#%02x%02x%02x' % c[:3]
+                if hx not in pal: pal.append(hx)
+                r += ab[pal.index(hx)]
+            rows.append(r)
+        assert len(pal) <= len(ab), f
+        return json.dumps({'p': pal, 'r': rows}, separators=(',', ':'))
+    s = open(f'{H}/wish_quest.js', encoding='utf-8').read()
+    s = s.replace('"@WQ_GM@"', pmap('wq_gm.png')).replace('"@WQ_GMH@"', pmap('wq_gmh.png'))
+    s = s.replace('/*@ANIM@*/', open(f'{H}/wq_anim.js', encoding='utf-8').read())
+    s = s.replace('@WQ_BGM@', 'data:audio/mpeg;base64,' + base64.b64encode(open(f'{H}/wq_warm.mp3', 'rb').read()).decode())
+    return s
+
 def main(path):
     t = open(path, encoding='utf-8').read()
     for old, new, n in PATCH:
@@ -39,6 +63,10 @@ def main(path):
     if 'window.__svDrawOthers=function' not in t:   # 원본(base)에는 online.js 가 없음 → 호패 스크립트 뒤에 붙임
         k = t.index("window.profileUI=function(){"); k = t.index('</script>', k) + len('</script>')
         t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/online.js', encoding='utf-8').read() + '</script>' + t[k:]
+    # 소원 할매 심부름(까치·할매·강아지 쪽지): online.js 뒤에 붙임
+    if 'window.__WQ_VER' not in t:
+        k = t.index('window.__svDrawOthers=function'); k = t.index('</script>', k) + len('</script>')
+        t = t[:k] + '<script type="text/x-boot">' + wq_src() + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
     # 게시판(애완동물 자랑·건의함): 시작 화면보다 먼저 떠야 해서 body 맨 앞에
     if 'window.SVBoard=' not in t: t = board_build.inject(t)

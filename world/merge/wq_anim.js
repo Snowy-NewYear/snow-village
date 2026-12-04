@@ -1,0 +1,189 @@
+/* 마지막 장면(대사 없이): ①저녁, 강아지 바스트샷 — 떡국 젓기 ②손 클로즈업 — 떡·참기름 한 방울·파 ③잘 차려진 떡국 한 그릇 ④한 숟갈 → "……" → "...엄마 맛이다." */
+let VD=null;
+const P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+/* 한옥 부엌 배경(저녁): 기둥·보, 창호지 살창, 옹기·백자 선반, 고추·마늘 타래, 청사초롱. 정적인 부분은 한 번만 그려 둠 */
+let HB=null;
+/* 한옥 부엌(저녁), 게임 픽셀 그림처럼 진한 테두리 + 따뜻한 나무색. u=3 */
+const OL='#3b2422',WD='#7a4630',WM='#a8643c',WL='#c98a52',WH='#e2ad6c';
+function hanokStatic(noMeju){const c=document.createElement('canvas');c.width=390;c.height=454;const x=c.getContext('2d');const u=3;
+ const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a*u,b*u,w*u,h*u)};
+ const O=(a,b,w,h,col)=>{R(a,b,w,h,OL);R(a+1,b+1,w-2,h-2,col)};
+ const wood=(a,b,w,h)=>{O(a,b,w,h,WM);R(a+1,b+1,w-2,1,WH);R(a+1,b+h-2,w-2,1,WD);for(let i=a+4;i<a+w-3;i+=11)R(i,b+2+(i%3),3,1,WL)};
+ const post=(a)=>{R(a,0,7,152,OL);R(a+1,0,5,152,WM);R(a+1,0,1,152,WH);R(a+5,0,1,152,WD);for(let b=20;b<152;b+=23)R(a+3,b,1,4,WL)};
+ // 회벽(따뜻한 크림색)
+ R(0,0,130,152,'#ead7b2');for(let k=0;k<90;k++){const a=(k*37)%126,b=(k*53)%92+12;R(a,b,1,1,k%2?'#dcc69c':'#f4e6c8')}
+ // 머름(아래 나무 판벽)
+ O(0,100,130,52,WM);for(let a=1;a<129;a+=16){R(a,101,1,50,OL);O(a+3,105,10,18,WL);R(a+4,106,8,1,WH);O(a+3,127,10,18,WL);R(a+4,128,8,1,WH)}R(1,101,128,1,WH);
+ // 대들보 + 서까래 끝
+ R(0,0,130,4,'#5a3424');for(let a=2;a<130;a+=8){O(a,0,6,5,WL);R(a+2,1,2,2,'#f0c88a')}wood(0,5,130,7);
+ // 인방(가운데 가로대)
+ wood(0,58,130,5);
+ // 기둥
+ for(const a of [0,61,123])post(a);
+ // 왼쪽 창호(용자살) — 밤이라 달빛에 푸르스름
+ O(10,15,46,40,WD);R(11,16,44,1,WM);
+ R(13,18,40,34,'#c6cdee');for(let a=13;a<53;a+=5)R(a,18,1,34,'#d4daf4');
+ for(let a=13;a<53;a+=10)R(a,18,1,34,WD);for(let b=18;b<52;b+=7)R(13,b,40,1,WD);R(32,18,2,34,OL);
+ R(12,52,42,2,WD);R(12,54,42,1,OL);
+ // 복조리 한 쌍(새해) — 가운데 기둥
+ const jori=(a,b)=>{R(a+3,b-6,1,6,'#c8322a');O(a,b,8,10,'#d8b26a');for(let i=1;i<7;i+=2)R(a+i,b+1,1,8,'#b48a44');R(a+1,b+1,6,1,'#f0d48e');R(a+3,b+10,2,5,'#9a7040')};
+ jori(56,66);jori(64,70);
+ // 메주(짚으로 매단 콩 덩이) — 왼쪽 인방 아래
+ const meju=(a,b)=>{R(a+3,63,1,b-63,'#c9a35a');O(a,b,8,7,'#c08848');R(a+1,b+1,6,1,'#dca866');R(a+2,b+3,1,1,'#8a5a30');R(a+5,b+4,1,1,'#8a5a30');R(a+3,b-1,2,1,'#c9a35a')};
+ if(!noMeju){meju(12,70);meju(24,74);meju(36,69)}
+ // 고추 타래 — 창 오른쪽
+ R(58,12,1,30,'#9a7040');for(let b=14;b<40;b+=3){O(55,b,4,3,'#d63a2e');O(59,b+1,4,3,'#e8543a');R(56,b,1,1,'#ff8a6a')}
+ // 오른쪽 찬장: 위는 선반, 아래는 장석 달린 문짝
+ O(70,14,51,86,WD);R(71,15,49,1,WM);
+ R(72,16,47,44,'#5e3626');R(72,16,47,2,'#4a2a1e');
+ O(71,36,49,3,WL);O(71,57,49,3,WL);
+ const jar=(a,b,w,h,col,hl)=>{O(a+1,b,w-2,h,col);O(a,b+2,w,h-4,col);R(a+2,b+2,w-4,1,hl);R(a+2,b+3,1,h-6,hl);R(a+(w>>1)-2,b-2,4,3,OL);R(a+(w>>1)-1,b-1,2,1,'#8a4a32')};
+ jar(73,26,10,10,'#6e3a28','#9a5a3e');jar(84,28,8,8,'#7a4430','#a66a48');
+ const bowl=(a,b,col,hl)=>{O(a,b,10,4,col);R(a+1,b+1,8,1,hl)};bowl(94,32,'#f2ede2','#ffffff');bowl(94,29,'#f2ede2','#ffffff');bowl(95,26,'#f2ede2','#ffffff');
+ bowl(106,32,'#e2b24a','#ffe08a');bowl(106,29,'#e2b24a','#ffe08a');R(110,27,2,2,'#ffe08a');// 놋그릇
+ O(73,49,13,8,'#d2aa64');R(74,50,11,1,'#ecc886');for(let a=75;a<85;a+=2)R(a,51,1,5,'#a8803e');// 소쿠리
+ jar(88,47,10,10,'#6e3a28','#9a5a3e');bowl(100,53,'#f2ede2','#ffffff');bowl(109,53,'#f2ede2','#ffffff');O(103,49,6,4,'#5a7fc8');
+ // 문짝 두 짝 + 놋쇠 장석
+ for(const a of [72,96]){O(a,62,24,36,WM);O(a+3,65,18,30,WL);R(a+4,66,16,1,WH);O(a+(a<90?19:1),76,4,6,'#e2b24a');R(a+(a<90?20:2),77,2,1,'#fff0b0')}
+ for(const b of [64,93]){O(72,b,4,4,'#e2b24a');O(116,b,4,4,'#e2b24a')}
+ return c}
+let HB2=null;
+function nightBG(t,noMeju){if(!HB)HB=hanokStatic();if(noMeju&&!HB2)HB2=hanokStatic(true);g.drawImage(noMeju?HB2:HB,0,0);
+ if(noMeju)pm(NOTEPX,NOTEP,36,174,3);
+ // 창호지에 비치는 눈 그림자
+ for(let i=0;i<7;i++){const R=Math.sin(i*77.3)*9999,fx=R-Math.floor(R);g.fillStyle='rgba(110,120,170,.32)';g.fillRect(Math.round((40+fx*116)/3)*3,Math.round((54+((t/1000*10+i*15)%100))/3)*3,3,3)}
+ // 청사초롱(픽셀, 테두리 포함)
+ const lx=342,ly=118,B=(a,b,w,h,c)=>P(lx+a*3,ly+b*3,w*3,h*3,c);
+ P(lx-1,36,3,ly-46,OL);B(-5,-4,11,4,OL);B(-4,-3,9,2,'#2f5bb8');B(-6,0,13,10,OL);B(-5,1,11,8,'#d8342c');B(-3,1,7,8,'#ffd36e');B(-1,1,3,8,'#fff2b8');B(-5,10,11,3,OL);B(-4,10,9,2,'#2f5bb8');B(-1,13,3,4,'#d8342c');B(-2,17,5,1,'#d8342c');
+ const fl=.30+.05*Math.sin(t/300)+.02*Math.sin(t/77);const gl=g.createRadialGradient(lx,ly+14,6,lx,ly+14,210);gl.addColorStop(0,'rgba(255,190,100,'+fl+')');gl.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=gl;g.fillRect(0,0,390,454);
+ // 아궁이 불빛이 아래서 따뜻하게
+ const fg=g.createLinearGradient(0,454,0,240);fg.addColorStop(0,'rgba(255,140,60,'+(.22+.03*Math.sin(t/140))+')');fg.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=fg;g.fillRect(0,240,390,214);
+ // 저녁 톤(살짝만)
+ g.fillStyle='rgba(60,36,96,.16)';g.fillRect(0,0,390,454)}
+
+function steam(cx,cy,w,k,t){for(let i=0;i<10;i++){const ph=((t/2000+i/10)%1),a=Math.sin(Math.PI*ph)*k;g.globalAlpha=.7*a;g.fillStyle='#fff';const z=Math.round((2+ph*3))*3,sx=Math.round((cx-w/2+(i%5)*(w/4)+Math.sin(ph*5+i)*8)/3)*3,sy=Math.round((cy-ph*120)/3)*3;g.fillRect(sx-z/2,sy-z/2,z,z);g.fillRect(sx-z/2-3,sy-z/2+3,z+6,z-6)}g.globalAlpha=1}
+/* 게임 원본 강아지(갓 포함)를 정수 배율로 그대로 키움. 앞발만 같은 픽셀 크기로 움직임 */
+const DS=7,DOX=83,DOY=26;
+function dogImg(S,ox,oy,r0,lift){if(!VD||VD.complete===false)return;const PX=6,PY=33,PW=4;// 앞발 영역(원본 그대로, 왼쪽 앞발)
+ g.save();g.beginPath();g.rect(0,0,390,454);g.rect(ox+PX*S,oy+(PY-r0)*S,PW*S,(40-PY)*S);g.clip('evenodd');g.drawImage(VD,0,r0,32,40-r0,ox,oy,32*S,(40-r0)*S);g.restore();
+ g.drawImage(VD,PX,PY,PW,40-PY,ox+PX*S,oy+(PY-r0-lift)*S,PW*S,(40-PY)*S)}
+function dogBust(t,closed,stir,dy){dy=dy||0;const OY=DOY+dy*DS;const lift=stir!=null&&Math.sin(stir)>0?1:0;
+ if(stir!=null){const B=(c,r,col)=>P(DOX+c*DS,OY+r*DS,DS,DS,col);// 국자 자루(앞발에 쥠)
+  for(let k=0;k<6;k++){B(9+k,37-lift+k,OL);B(9+k,36-lift+k,'#b07a48')}}
+ dogImg(DS,DOX,OY,0,lift);
+ const B=(c,r,col)=>P(DOX+c*DS,OY+r*DS,DS,DS,col);const FACE='#f8d396';
+ if(closed){for(const c of [10,11,20,21]){B(c,24,FACE);B(c,25,FACE);B(c,26,'#35222a')}}}
+function pot(x,y,w,full){// 가마솥(픽셀): 진한 테두리, 무쇠 하이라이트, 돌 아궁이 + 불
+ const u=Math.max(4,Math.floor(w/50)),ox=Math.round(x+w/2-25*u),top=y-14,now=performance.now();
+ const Q=(c,r,ww,hh,col)=>P(ox+c*u,top+r*u,ww*u,hh*u,col);
+ const ST='#8e7c72',SH='#6e5e58',SL='#ae9c8e',IR='#3e3644',IH='#64586c',IL='#7e7288',ID='#2a2430';
+ // 아궁이(돌)
+ const rows=Math.ceil((454-top)/u);Q(-7,10,64,rows,OL);Q(-6,11,62,rows,ST);
+ for(let r=11;r<rows;r+=5){Q(-6,r+4,62,1,SH);const off=((r-11)/5)%2?0:5;for(let c=-6+off;c<56;c+=10){Q(c,r,1,4,SH);Q(c+1,r,Math.min(8,55-c),1,SL)}}
+ // 아궁이 입구 + 불
+ Q(12,23,26,10,OL);Q(13,24,24,9,'#2a1418');Q(13,24,24,1,'#4a2a22');
+ for(let c=14;c<36;c+=2){const h=3+Math.round(2.4*Math.sin(now/110+c*1.7)+Math.sin(now/53+c));Q(c,33-h,2,h,'#e8542a');Q(c,33-Math.max(1,h-2),2,Math.max(1,h-2),'#ffa040');if(h>4)Q(c,32,2,1,'#ffe07a')}
+ for(let i=0;i<3;i++){const p=((now/700+i/3)%1);Q(18+i*6+Math.round(Math.sin(p*7+i)),Math.round(30-p*8),1,1,p<.6?'#ffd36a':'#ff7a3a')}
+ // 몸통(둥글게)
+ for(let r=10;r<=21;r++){const hw=Math.round(23*Math.sqrt(Math.max(0,1-((r-9)/13.2)**2)));Q(25-hw-1,r,2*hw+2,1,OL);Q(25-hw,r,2*hw,1,IR);Q(25-hw+1,r,2,1,IH);Q(25+hw-3,r,2,1,ID)}
+ {const hw=Math.round(23*Math.sqrt(1-(13/13.2)**2));Q(25-hw,22,2*hw,1,OL)}
+ Q(5,11,3,4,IL);Q(6,15,2,2,IH);
+ // 날개(솥전)
+ Q(-3,7,56,3,OL);Q(-2,8,54,1,IR);Q(-2,8,54,1,IH);Q(0,8,8,1,IL);Q(-3,9,56,1,OL);
+ // 어깨 + 아가리
+ Q(1,1,48,6,OL);Q(2,5,46,2,IR);Q(3,5,6,1,IH);Q(2,1,46,4,'#564c5c');
+ const soup=full?'#f6eedc':'#eadcc2',sh=full?'#fffaf0':'#f6ecd8';
+ Q(4,2,42,2,soup);Q(6,1,38,1,soup);Q(6,4,38,1,soup);Q(8,2,14,1,sh);Q(2,0,46,1,OL);
+ for(let i=0;i<4;i++){const p=((now/900+i*.27)%1);if(p<.5)Q(10+i*9+Math.round(p*4),3-(p<.25?0:1),1,1,'#ffffff')}}
+/* 벽에 붙인 소원 쪽지(픽셀) */
+const NOTEPX=['.....rr.......','....rrrr......','oooooooooooo..','opppppppppppo.','oplllllllllpo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oplllllllpppo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oppppppphhppo.','opppppphhhhpo.','oppppppphhppo.','opppppppppsso','oooooooooosso.','..........oo..'],NOTEP={o:'#5a3a30',p:'#fff6e2',l:'#c8b496',r:'#d9533c',h:'#e8707a',s:'#e8d6b0'};
+/* 픽셀 스프라이트(문자 지도) */
+function pm(map,pal,x,y,U,c2){const c=c2||g;for(let r=0;r<map.length;r++)for(let q=0;q<map[r].length;q++){const col=pal[map[r][q]];if(col){c.fillStyle=col;c.fillRect(Math.round(x+q*U),Math.round(y+r*U),U,U)}}}
+const TTEOK=['..ooooo..','.ohhfffo.','ohffffffo','offffffso','.ossssso.','..ooooo..'],TTP={o:'#a8957c',f:'#fffcf4',h:'#ffffff',s:'#ebe0cc'};
+const PA_F=['.ooo.','oglgo','olhlo','oglgo','.ooo.'],PA_S=['.ooo.','ogggo','.ooo.'],PA_L=['.ooooo.','oglhlgo','.ooooo.'],PAP={o:'#2f7a34',g:'#6cbc48',l:'#d6f0a0',h:'#9cd070'};
+const JIDAN=['oooooo','oyyyyo','oooooo'],JDP={o:'#c8901e',y:'#ffd75a'},GIM=['kk.','kkk'],GIP={k:'#1e1c22'},MEAT=['ooo','obo','ooo'],MTP={o:'#5a2e1e',b:'#9a5a38'};
+/* 떡국 그릇: 게임 떡국 아이콘처럼 파란 그릇 + 소복한 떡국 */
+let BW=null;
+function bowlSprite(){const W=62,H=36,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const BO='#5a3a30',CR='#fff6e2',CS='#f5dfae',CW='#fffdf6',BL='#5b86c8',BD='#46649a';
+ const ins=(i,r)=>{if(r<0||r>=H||i<0||i>=W)return 0;const dx=i-30.5;
+  if((dx/30)**2+((r-13)/12)**2<=1)return 1;if(r>=13&&(dx/30)**2+((r-13)/19)**2<=1)return 1;if(r>=28&&r<=34&&Math.abs(dx)<=12)return 1;return 0};
+ const soup=(i,r)=>((i-30.5)/28)**2+((r-12.5)/10.5)**2<=1&&r<=20;
+ const px=(i,r,col)=>{x.fillStyle=col;x.fillRect(i,r,1,1)};
+ for(let r=0;r<H;r++)for(let i=0;i<W;i++){if(!ins(i,r))continue;const dx=i-30.5;
+  if(!ins(i-1,r)||!ins(i+1,r)||!ins(i,r-1)||!ins(i,r+1)){px(i,r,BO);continue}
+  if(soup(i,r)){const e=((i-30.5)/28)**2+((r-12.5)/10.5)**2;px(i,r,e>.8?CR:(r>16?CS:CW));continue}
+  if(r>=30){px(i,r,BD);continue}
+  if(r===29){px(i,r,BO);continue}
+  let col=BL;if(soup(i,r-1)||soup(i,r-2)&&Math.abs(dx)>12)col=Math.abs(dx)>10?'#ffffff':BL;if(dx>22&&r>20)col=BD;px(i,r,col)}
+ // 떡(아이콘처럼 하얀 타원 + 연노랑 그림자)
+ const tt=(i,r)=>{x.fillStyle=CS;x.fillRect(i,r+2,6,1);x.fillRect(i-1,r+1,1,1);x.fillRect(i+6,r+1,1,1);x.fillStyle=CW;x.fillRect(i+1,r,4,1);x.fillRect(i,r+1,6,1);x.fillStyle='#ffffff';x.fillRect(i+1,r,2,1)};
+ [[8,9],[15,6],[23,4],[31,5],[39,6],[46,9],[11,13],[19,11],[27,9],[35,10],[43,13],[16,16],[25,14],[33,15],[40,17],[22,18]].forEach(q=>tt(...q));
+ for(const [i,r] of [[20,8],[22,8],[28,13],[30,13],[38,9],[13,11]]){x.fillStyle='#5f8f4a';x.fillRect(i,r,2,1)}
+ for(const [i,r] of [[37,13],[39,13],[41,13],[29,7],[31,7]]){x.fillStyle='#ffd35a';x.fillRect(i,r,2,1)}
+ for(const [i,r] of [[34,8],[24,12]]){x.fillStyle='#d9533c';x.fillRect(i,r,1,1)}
+ for(const [i,r] of [[32,11],[27,16],[18,14]]){x.fillStyle='#3a3030';x.fillRect(i,r,2,1)}
+ return c}
+function bowlPx(cx,top,u){if(!BW)BW=bowlSprite();const w=62*u;
+ for(let k=0;k<3;k++)P(cx-w/2+u*(12+k*4),top+(33+k)*u,w-u*(24+k*8),u,'rgba(30,14,20,'+(.24-k*.06)+')');
+ g.drawImage(BW,0,0,62,36,Math.round(cx-w/2),top,w,36*u)}
+function bowlScene(t,k){// 소반 위 떡국 한 그릇
+ nightBG(t);const u=4,Q=(a,b,w,h,c)=>P(a*u,b*u,w*u,h*u,c);
+ Q(0,49,98,66,'#8a4430');Q(0,49,98,1,OL);Q(0,50,98,1,'#b4623e');Q(0,51,98,1,'#a05238');for(let r=58;r<114;r+=9){Q(0,r,98,1,'#743626');Q((r*7)%80,r+3,10,1,'#9a5034')}
+ // 김치 종지
+ Q(4,72,18,6,OL);Q(5,73,16,4,'#fbf7f0');Q(5,76,16,1,'#e2dace');Q(7,71,12,3,OL);Q(8,71,10,2,'#d8402e');Q(9,70,3,2,'#e86a4a');Q(14,70,3,1,'#f08a5a');Q(10,71,2,1,'#ff9a7a');
+ bowlPx(195,196,4);
+ // 숟가락·젓가락
+ Q(80,58,13,1,OL);Q(80,59,13,1,'#cfd2dc');Q(80,60,13,1,OL);Q(75,57,6,4,OL);Q(76,58,4,2,'#e4e6ee');Q(76,58,2,1,'#ffffff');
+ Q(78,64,18,1,'#7a5430');Q(78,65,18,1,'#c8a06a');Q(79,67,17,1,'#7a5430');Q(79,68,17,1,'#c8a06a');
+ steam(195,236,150,k,t)}
+/* ② 솥 안 클로즈업 */
+let CB=null;const CU=4;
+function closeStatic(){const c=document.createElement('canvas');c.width=390;c.height=454;const x=c.getContext('2d');
+ const ell=(i,r,hw,hh)=>((i-48.5)/hw)**2+((r-114)/hh)**2<=1,out=(i,r)=>ell(i,r,74,40),inn=(i,r)=>ell(i,r,68,35);
+ for(let r=66;r<114;r++)for(let i=0;i<98;i++){if(!out(i,r))continue;let col;
+  if(!out(i,r-1)||!out(i-1,r)||!out(i+1,r))col=OL;
+  else if(inn(i,r)){if(!inn(i,r-1)||!inn(i,r-2))col='#2a2430';else{const e=((i-48.5)/68)**2+((r-114)/35)**2;col=e>.86?'#e6d2b0':((i*7+r*13)%23===0)?'#fffaf0':'#f6ead2'}}
+  else{const k=r-(114-40*Math.sqrt(Math.max(0,1-((i-48.5)/74)**2)));col=k<2?'#7e7288':k<3?'#64586c':'#3e3644';if(!inn(i,r+1)&&inn(i,r+2))col='#2a2430'}
+  x.fillStyle=col;x.fillRect(i*CU,r*CU,CU,CU)}
+ return c}
+const rot90=m=>{const H=m.length,W=Math.max(...m.map(r=>r.length));const o=[];for(let c=0;c<W;c++){let r='';for(let k=H-1;k>=0;k--)r+=(m[k][c]||'.');o.push(r)}return o};
+const BOT=['..dd..','..cc..','.dccd.','.doo..','doooo d','dlooood','dlwwwod','dlwwwod','dloooo d','dloooo d','.dddddd'].map(r=>r.replace(/ /g,'')),BTP={d:OL,c:'#8a5a3a',o:'#d89a38',l:'#f4c868',w:'#fff4dc'};
+const BOTR=rot90(BOT);
+const ZS=14,ZX=-29,ZY=-252,ZR=0;// 확대: 원본 전체 14배(배경도 2배)
+const ZT=document.createElement('canvas');ZT.width=390;ZT.height=454;const zt=ZT.getContext('2d');
+const PAWTIP=[ZX+8*ZS,ZY+(37-ZR)*ZS];
+const TK=[[30,92],[46,98],[62,90],[38,104],[56,106],[74,99]],PK=[...Array(14)].map((_,i)=>{const R=Math.sin(i*91.7)*9999,f=R-Math.floor(R),R2=Math.sin(i*33.1)*9999,f2=R2-Math.floor(R2);return [24+f*52,88+f2*18,i*.08]});
+function drawClose(t,u){if(!CB)CB=closeStatic();const U=CU,now=t/1000;
+ zt.clearRect(0,0,390,454);zt.drawImage(CV,0,0);g.drawImage(ZT,97,24,195,227,0,0,390,454);
+ const toss=(x1,y1,q)=>{const [x0,y0]=PAWTIP;return [x0+(x1-x0)*q,y0-12+(y1-y0+12)*q-70*Math.sin(Math.PI*q)]};
+ // 앞발이 움직일 때만 1px 들썩
+ let lift=0;TK.forEach((_,i)=>{const st=.1+i*.26;if(u>=st-.12&&u<st+.02)lift=1});
+ if(u>3.3&&u<4.6&&((u*7)|0)%2)lift=1;
+ const oil=u>=1.8&&u<3.25;
+ dogImg(ZS,ZX,ZY,ZR,lift?2:oil?1:0);
+ const blink=(t%3000)<130;if(blink){for(const c of [10,11,20,21]){P(ZX+c*ZS,ZY+(24-ZR)*ZS,ZS,ZS*2,'#f8d396');P(ZX+c*ZS,ZY+(26-ZR)*ZS,ZS,ZS,'#35222a')}}
+ if(oil){if(u<2.15)pm(BOT,BTP,PAWTIP[0]+8,PAWTIP[1]-84,6);else pm(BOTR,BTP,PAWTIP[0]+4,PAWTIP[1]-60,6);
+  if(u>2.3){const q=Math.min(1,(u-2.3)/.55);if(q<1){P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),6,6,'#e8b030');P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),3,3,'#fff0a0')}}}
+ g.drawImage(CB,0,0);
+ TK.forEach(([cx,cy],i)=>{const st=.1+i*.26,q=(u-st)/.5,lx=cx*U,ly=cy*U+Math.round(Math.sin(now*2+i))*U/2;
+  if(q>=1)pm(TTEOK,TTP,lx-18,ly-12,4);else if(q>=0){const [x,y]=toss(lx,ly,q);pm(TTEOK,TTP,x-18,y-12,4)}});
+ if(u>2.85){const a=Math.min(1,(u-2.85)/.4);g.globalAlpha=a*.85;for(const [dx,dy] of [[-3,0],[3,0],[-2,-1],[2,-1],[-2,1],[2,1],[0,-1],[0,1],[-1,0],[1,0]])P(PAWTIP[0]+69+dx*6,392+dy*4,6,4,(Math.abs(dx)<=1)&&dy==0?'#ffe48a':'#f2c050');g.globalAlpha=1}
+ if(u>3.3)PK.forEach(([cx,cy,d],i)=>{const q=(u-3.35-d)/.55;const lx=cx*U,ly=cy*U;if(q<0)return;
+   if(q>=1){pm(PA_L,PAP,lx-14,ly-6,4);return}const [x,y]=toss(lx,ly,q);const ph=((now*8+i)|0)%3;pm(ph==0?PA_F:ph==1?PA_S:PA_L,PAP,x-10,y-10,4)});
+ steam(195,340,220,Math.min(1,u/2),t)}
+function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,8.2,11,17.5];
+ if(v<T[1]){// ① 바스트샷: 떡국 젓기
+  nightBG(t);dogBust(t,(t%3200)<140,t/520,((t/700)|0)%2);pot(48,306,294,false);steam(195,296,220,Math.min(.55,v),t)}
+ else if(v<T[2]){// ② 클로즈업: 솥 안 + 앞발 — 떡 → 참기름 한 방울 → 파
+  const u=v-T[1];nightBG(t);drawClose(t,u)}
+ else if(v<T[3]){bowlScene(t,1)}// ③ 떡국 한 그릇
+ else{// ④ 한 숟갈 → 눈 감고 → 화면 까매지며 "...엄마 맛이다."
+  const u=v-T[3];nightBG(t,true);const sip=(u>.15&&u<.45)||(u>.7&&u<1)?1:0;dogBust(t,u>1.25,null,sip);
+  {const Q=(a,b,w,h,c)=>P(a*5,b*5,w*5,h*5,c);Q(0,66,78,25,'#8a4430');Q(0,66,78,1,OL);Q(0,67,78,1,'#b4623e');for(let r=72;r<91;r+=6)Q(0,r,78,1,'#743626')}bowlPx(195,318,4);
+  steam(195,316,200,u<1.6?.6:.3,t);
+  const k=Math.max(0,Math.min(1,(u-1.8)/1));if(k>0){g.fillStyle='rgba(12,8,20,'+k+')';g.fillRect(0,0,390,454)}
+  const q=Math.max(0,Math.min(1,(u-3)/1.2));if(q>0){g.globalAlpha=q;g.fillStyle='#fbf3e4';g.font='bold 22px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('...엄마 맛이다.',195,234);g.textAlign='left';g.globalAlpha=1}}
+ // 장면 사이 짧게 어두워졌다 밝아짐
+ let d=9;for(const b of T.slice(1,4))d=Math.min(d,Math.abs(v-b));if(d<.25){g.fillStyle='rgba(20,14,36,'+(1-d/.25)+')';g.fillRect(0,0,390,454)}
+ if(v>T[4]&&!anim.fin){anim.fin=1;anim.done()}}
