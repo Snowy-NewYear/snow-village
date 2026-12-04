@@ -40,6 +40,12 @@ def main(path):
         k = t.index("window.profileUI=function(){"); k = t.index('</script>', k) + len('</script>')
         t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/online.js', encoding='utf-8').read() + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
+    # 주소 뒤에 ?reset 을 붙이면 이 게임 기록(sv_*·nick·zbon)만 지우고 처음부터 (다른 사이트 기록은 그대로)
+    if 'id="sv-reset"' not in t:
+        RS = ('<script id="sv-reset">(function(){try{var q=new URLSearchParams(location.search);if(!q.has("reset"))return;'
+              'Object.keys(localStorage).forEach(function(k){if(k.indexOf("sv_")===0||k==="nick"||k==="zbon")localStorage.removeItem(k)});'
+              'q.delete("reset");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}})();</script>')
+        i = t.index('<head>') + len('<head>'); t = t[:i] + RS + t[i:]
     open(path, 'w', encoding='utf-8').write(t); print('post OK', len(t))
 
 if __name__ == '__main__': main(sys.argv[1])
