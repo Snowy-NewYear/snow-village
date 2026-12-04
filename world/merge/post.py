@@ -20,7 +20,7 @@ PATCH = [
  ("if(!window.__rdy||(window.SnowHelp&&SnowHelp.isOpen)){setTimeout(boot,800);return}window.tgTour()};", "if(!window.__rdy||window.__introOn||(window.SnowHelp&&SnowHelp.isOpen)){setTimeout(boot,800);return}window.tgTour()};", 1),
  # 호패: 동물/직업
  ("  if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);", "  const _MI=(window.__ME_CH||RAB).i;if(_MI.complete)c.drawImage(_MI,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);", 1),
- ("const rows=[['이름',NICK],['동물','토끼'],['직업','평민']];", "const _ch=window.svChar?svChar():{animal:'rabbit',job:'평민'};const rows=[['이름',NICK],['동물',window.svAnimalName?svAnimalName(_ch.animal):'토끼'],['직업',_ch.job]];", 1),
+ ("const rows=[['이름',NICK],['동물','토끼'],['직업','평민']];", "const _ch=window.svChar?svChar():{animal:'rabbit',job:'평민'};const rows=[['이름',NICK],['동물',window.svAnimalName?svAnimalName(_ch.animal):'토끼'],['직업',_ch.job]];", 2),
  ("   <b>동물</b><span>토끼</span><b>직업</b><span>평민</span><b>칭호</b>",
   "   <b>동물</b><select id=\"pfa\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.ANIMALS:[['rabbit','토끼','🐰']]).map(a=>`<option value=\"${a[0]}\" ${a[0]===(window.svChar?svChar().animal:'rabbit')?'selected':''}>${a[2]} ${a[1]}</option>`).join('')}</select><b>직업</b><select id=\"pfj\" ${sel}>${(window.SV_CHAR_DATA?SV_CHAR_DATA.JOBS:[['평민','🙂']]).map(j=>`<option value=\"${j[0]}\" ${j[0]===(window.svChar?svChar().job:'')?'selected':''}>${j[1]} ${j[0]}</option>`).join('')}</select><b>칭호</b>", 2),
  ("const n=$('#pfn').value.trim().slice(0,8);if(n){NICK=n;try{localStorage.setItem('nick',NICK)}catch(_){}}\n",
