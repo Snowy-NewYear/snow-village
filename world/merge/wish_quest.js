@@ -22,7 +22,7 @@ const nav=n=>{window.__navT=n?{x:n.x,y:n.y,n:n.n}:null};
 const NOW=()=>performance.now();
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
 /* 열리는 때: 튜토리얼 끝 + 이야기 심부름 하나라도 끝냄 */
-const unlocked=()=>{if(!LS('sv_tut'))return false;const k=LS('sv_kq')||{};return !!(k.d||LS('sv_snk')===2||(LS('sv_lv')||0)>=7||LS('sv_mk')||LS('sv_nyg')===2)};
+const unlocked=()=>{if(!LS('sv_tut'))return false;if(/[?&]wqtest/.test(location.search))return true;const k=LS('sv_kq')||{};return !!(k.d||LS('sv_snk')===2||(LS('sv_lv')||0)>=7||LS('sv_mk')||LS('sv_nyg')===2)};
 
 /* ---------- 그림 ---------- */
 const mkSpr=m=>{const c=document.createElement('canvas');c.width=m.r[0].length;c.height=m.r.length;const x=c.getContext('2d');
