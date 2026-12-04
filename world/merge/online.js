@@ -70,6 +70,18 @@
   catch(e){console.warn('[눈꽃마을] 클라우드 저장 실패',e)}finally{busy=false}}
  window.svCloudSave=push;setInterval(push,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 
+ // ---------- 닉네임을 계정(profiles)·윷놀이와 맞추기 ----------
+ // 설정·호패·사용법의 이름 칸은 모두 NICK을 바꾼다. 1초마다 보고, 바뀐 뒤 1.5초 그대로면
+ // 윷놀이 이름(yut.name)에 쓰고, 로그인 상태면 계정에도 저장한다. 저장이 실패하면 10초 뒤 다시 시도한다.
+ let nkSeen=null,nkAt=0,nkShared=null,nkSaved=null,nkBusy=false;
+ setInterval(async()=>{const A=window.svAccount;if(window.__introOn||nkBusy||!A)return;
+  const v=A.NICK_OK(typeof NICK==='string'?NICK:'');if(!v)return;const T=performance.now();
+  if(v!==nkSeen){nkSeen=v;nkAt=T;return}
+  if(T<nkAt+1500)return;
+  if(v!==nkShared){A.shareName(v);nkShared=v}
+  const a=Lg('sv_auth');if(!a||a.mode!=='save'||v===nkSaved)return;
+  nkBusy=true;try{if(await A.saveNick(v))nkSaved=v;else nkAt=T+10000}finally{nkBusy=false}},1000);
+
  // 시작 화면 → 마을: 도착 인사 + 구역 이름 배너
  const start=()=>{window.__svApplyChar();connect();setTimeout(()=>{try{if(typeof showZone==='function')showZone('눈꽃마을');if(window.toast&&LS('sv_tut'))toast('어서 와요, '+NICK+'님! ❄')}catch(e){}},700)};
  if(window.__introOn)addEventListener('sv-intro-done',start,{once:true});else start();
