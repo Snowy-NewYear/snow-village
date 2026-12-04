@@ -25,6 +25,7 @@ window.__introOn=true;
 const root=document.createElement('div');root.id='svi';
 root.innerHTML=`<canvas id="svi-scene"></canvas>
 <div id="svi-logo"><div class="lg-in"></div></div><div id="svi-tap">화면을 눌러 시작하기</div>
+<button id="svi-fb" type="button" aria-label="오류·건의 보내기" title="오류·건의 보내기"><span>✉</span></button>
 <div class="svi-card" id="svi-login"></div>
 <div class="svi-card" id="svi-char"></div>
 <div id="svi-load"><canvas id="svi-mo" width="200" height="100"></canvas><canvas id="svi-sp" width="190" height="44"></canvas>
@@ -200,6 +201,7 @@ function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root
  if(s==='char')charUI();if(s==='load'){loadT0=performance.now();tipT=performance.now();tip()}}
 function afterLogo(){go('login');loginUI()}
 root.addEventListener('click',()=>{if(state==='logo'&&root.classList.contains('tap'))afterLogo()});
+$('#svi-fb').addEventListener('click',e=>{e.stopPropagation();if(window.SVBoard)SVBoard.open('fb')});
 function finish(){if(state==='done')return;state='done';root.classList.add('out');window.__introOn=false;try{window.__svApplyChar&&window.__svApplyChar()}catch(e){}
  try{dispatchEvent(new Event('sv-intro-done'))}catch(e){}setTimeout(()=>{cancelAnimationFrame(raf);root.remove()},800)}
 window.__svIntro={go,finish};

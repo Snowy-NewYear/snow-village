@@ -4,14 +4,14 @@
 # - 아래 코드 패치는 소스(tpl_world.html, ui_extra.js)에도 이미 들어가 있으므로, 이미 적용돼 있으면 건너뛴다.
 import sys, os
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
-import intro_build
+import intro_build, board_build
 
 PATCH = [
  # 내 캐릭터 그림: 고른 동물로 (월드 / 각 구역)
  ("function sprR(x,y,dir,walk,t){const im=walk?RAB.w:RAB.i;", "function sprR(x,y,dir,walk,t){const _C=window.__ME_CH||RAB,im=walk?_C.w:_C.i;", 1),
  ("const c=CH[k],im=walk?c.w:c.i;", "const c=(k==='rabbit'&&window.__ME_CH)||CH[k],im=walk?c.w:c.i;", 0),
  # 시작 화면 동안 못 움직이게
- ("if(window.__talk||(window.__tour&&!window.__free)){dx=0;dy=0}", "if(window.__talk||window.__introOn||(window.__tour&&!window.__free)){dx=0;dy=0}", 1),
+ ("if(window.__talk||(window.__tour&&!window.__free)){dx=0;dy=0}", "if(window.__talk||window.__introOn||(window.__tour&&!window.__free)){dx=0;dy=0}", 2),
  # 다른 친구들 그리기
  ("if(!cur)E.push({sy:p.y,d:()=>sprR(p.x,p.y,p.dir,p.mv,t)});", "if(!cur)E.push({sy:p.y,d:()=>sprR(p.x,p.y,p.dir,p.mv,t)});if(window.__svDrawOthers)window.__svDrawOthers(E,t,vis);", 1),
  # 채팅 보내기
@@ -40,6 +40,8 @@ def main(path):
         k = t.index("window.profileUI=function(){"); k = t.index('</script>', k) + len('</script>')
         t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/online.js', encoding='utf-8').read() + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
+    # 게시판(애완동물 자랑·건의함): 시작 화면보다 먼저 떠야 해서 body 맨 앞에
+    if 'window.SVBoard=' not in t: t = board_build.inject(t)
     # 주소 뒤에 ?reset 을 붙이면 이 게임 기록(sv_*·nick·zbon)만 지우고 처음부터 (다른 사이트 기록은 그대로)
     if 'id="sv-reset"' not in t:
         RS = ('<script id="sv-reset">(function(){try{var q=new URLSearchParams(location.search);if(!q.has("reset"))return;'

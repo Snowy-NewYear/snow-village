@@ -152,3 +152,8 @@
 /* ---- 로딩 화면: 폰 아래 주소창 때문에 위로 붙어 보여서 살짝 아래로 ---- */
 @media (orientation:portrait){#svi-load{padding-top:9vh;box-sizing:border-box}}
 @media (max-height:620px) and (orientation:portrait){#svi-char .svi-later{display:inline-block}}
+
+/* 오른쪽 위 건의 버튼 (시작·로그인 화면) */
+#svi-fb{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:6;width:38px;height:38px;padding:0;border:2px solid #6a5aa8;border-radius:11px;background:rgba(255,248,230,.92);color:#5a4a98;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 2px 0 #6a5aa8;display:flex;align-items:center;justify-content:center}
+#svi-fb:active{transform:translateY(2px);box-shadow:none}
+#svi.ld #svi-fb,#svi.out #svi-fb{display:none}

@@ -12,6 +12,7 @@
   - `outfit_data.js`(의상 데이터), `snow_help.js`, `snow_inventory.js`
   - `intro.js`/`intro.css` — 시작 화면(로그인 → 로고 → 캐릭터 만들기 → 로딩). 아틀라스보다 먼저 떠야 해서 `intro_build.py`가 atlas_pack **뒤에** body 맨 앞에 끼움. 그림은 기존 에셋을 묶은 intro sheet 1장(동물 12종 idle/walk 포함)
   - `online.js` — 멀티플레이(Supabase Realtime broadcast / 없으면 BroadcastChannel), 내 동물(`window.__ME_CH`), 호패 동물·직업, 클라우드 저장
+  - `board.js`/`board_build.py` — 게시판(애완동물 자랑 갤러리·건의함). 눈꽃당 앞 게시판(왼쪽 끝·오른쪽 끝)과 시작 화면 ✉ 버튼. 마을 게시판 4개는 지나가면 `boardAsk`로 "열어 볼까?"를 먼저 물음. 미리 넣은 사진 `world/board/pet*.jpg`는 빌드 때 JPEG 한 장으로 묶음. 서버 없으면 이 기기에만 저장(`sv_board_*`), 테이블은 `docs/온라인_설정.md`
   - `post.py` — 빌드 마지막 단계: 코드 패치(멱등, 이미 들어간 건 건너뜀) + online.js + 시작 화면 삽입. build.sh가 mk_world.py 다음에 자동 실행
 - `world/base/world_base.html.gz` — 예전에 ph/가 저장소에 없을 때 쓰던 우회용 빌드 결과. **지금 build.sh는 안 씀**(ph/ 포함됨, 없으면 `extract_ph.py`로 복구)
 - `online/config.js` — Supabase url/anonKey(비우면 로컬 테스트 모드). 설정법 `docs/온라인_설정.md`

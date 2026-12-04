@@ -240,6 +240,7 @@ _wd=lambda im:im.resize((int(im.width*1.3),im.height),_PI.NEAREST)
 GE['blkw']=[r for r in GE['blkw'] if list(r)!=[830,726,870,738]]
 
 _addprop('qboard',_wd(_qp.board()),771,400,block=False);_addprop('rboard',_wd(_qp.rank_board()),607,400,block=False)
+_addprop('pboard',_qp.pet_board(),552,400,block=False);_addprop('fboard',_qp.fb_board(),826,400,block=False)  # 애완동물 자랑·건의함
 # ---- 떡국 밭 빈 곳 채우기 + 왼쪽 울타리 위쪽 연장
 import re as _re,json as _js,base64 as _b64,io as _io
 from PIL import Image as _PI
