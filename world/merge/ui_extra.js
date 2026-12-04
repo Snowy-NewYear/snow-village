@@ -317,6 +317,8 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
   dog(c){B(c,ZI('kite','v_dog'),CHI.v_dog)},
   snake(c){B(c,ZC('pond','snake'),CHI.sp_snake)},
   nyang(c){B(c,ZI('pond','v_nyang'),CHI.v_nyang)},
+  rabbitw(c){B(c,ZI('wish','v_rabbit'),CHI.sp_rabbit)},
+  snakew(c){B(c,ZI('wish','v_snake'),CHI.sp_snake)},
   rabbitb(c){const im=ZC('tteok','rabB');if(ok(im))window.__bust(c,im,0);else window.__bust(c,CHI.sp_rabbit,0,'sepia(1) saturate(2.4) hue-rotate(-20deg) brightness(.82)')},
   tiger(c){B(c,ZI('jeon','v_tiger'),CHI.sp_tiger)},
   tigerc(c){B(c,ZI('market','v_tiger'),CHI.v_tiger)},
@@ -342,7 +344,7 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
  $n('.nb').addEventListener('click',adv);
  addEventListener('keydown',e=>{if(!st)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();adv()}else if(e.code==='Escape'&&!window.__tour){finish()}});
  window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
-  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',dragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
+  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',dragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',rabbitw:'linear-gradient(#ffe6f0,#fff8fb)',snakew:'linear-gradient(#d8f2d2,#f4fcf1)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
   root.classList.add('on');setNode(n0);return true};
  window.npcTalkClose=finish;
 })();
@@ -687,6 +689,7 @@ window.tigerUI=function(){
   const k=Object.assign({a:0,m:0,p:0,d:0},G('sv_kq')||{});if(k.a&&!k.d)a.push({t:'엄마를 기쁘게',n:(k.m?1:0)+(k.p?1:0),need:2});
   const lv=G('sv_lv')||0;if(lv>=1&&lv<=6)a.push({t:'쥐에게 선물하기',n:lv%2?0:1,need:1,s:lv%2?'선물 전하기':'토끼에게 가기'});
   if(G('sv_nyg')===1){const hv=inv&&inv.nyg_tteok;a.push({t:'냥그네에게 떡국',n:hv?1:0,need:1,s:hv?'냥그네에게 가기':'떡국 만들기'})}
+  if(window.__npcQx)a.push(...window.__npcQx());
   if(G('sv_snk')===1){const sn=['snk_thread','snk_wood','snk_needle'].filter(k=>inv&&inv[k]).length;a.push({t:'뱀의 어망',n:sn,need:3,s:sn>=3?'뱀에게 가기':'재료 '+sn+'/3'})}
  }catch(e){}return a};
  let last='';
@@ -802,7 +805,7 @@ window.tigerUI=function(){
   npcTalk({name:'갈색 토끼',port:'rabbitb',start:()=>root()})};
  const mouseGift=(id,n)=>{lose(id);const pay={c:50};return n};
  const SHP={'돼지':['돼지 사장님','pig','어서 와요~ 설빔 맞춤 가게예요! 곱게 차려입고 가세요~'],'소':['소 사장님','cow','어서 와~ 눈길엔 역시 튼튼한 신발이지!'],'호랑이':['호랑이 사장님','tigerc','어흥~ 어서 와! 따끈한 전 먹고 가!'],'말':['말 사장님','horse','어서 오렴. 눈송이로 이름표와 훈장, 메달을 바꿔 주마.'],'간식':['얼룩소 아주머니','kcow','따끈한 군고구마 있어요~ 한 입 먹고 가요!'],'연가게':['강아지 사장님','dog','튼튼한 연 사세요~ 높이 날아요!'],'용':['용 사장님','dragon','큰 돈 벌고 싶지 않아? 동전 앞뒤 맞히기 한 판 어때~']};
- window.shopTalk=function(a){const o=SHP[a];if(!o)return window.shopUI(a);npcTalk({name:o[0],port:o[1],start:()=>({say:[o[2]],ch:[a==='용'?{t:'🎲 한 판 하기',go:()=>{setTimeout(()=>window.dragonGame(),120);return null}}:{t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI(a),120);return null}},...(window.__pigNeedle?window.__pigNeedle(a):[]),bye('나가기')]})})};
+ window.shopTalk=function(a){const o=SHP[a];if(!o)return window.shopUI(a);npcTalk({name:o[0],port:o[1],start:()=>({say:[o[2]],ch:[a==='용'?{t:'🎲 한 판 하기',go:()=>{setTimeout(()=>window.dragonGame(),120);return null}}:{t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI(a),120);return null}},...(window.__pigNeedle?window.__pigNeedle(a):[]),...(window.__rivalCh?window.__rivalCh(a):[]),bye('나가기')]})})};
  window.mouseUI=function(){
   const lv=LV(),g=GIFT[lv];
   const shop={t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI('쥐'),120);return null}};
@@ -869,6 +872,65 @@ window.tigerUI=function(){
   if(!L('sv_snk')||(L('sv_snk')===1&&has('snk_thread')&&has('snk_wood')&&has('snk_needle')))a.push({x:80,y:816-46});
   if(nyOpen()&&(!L('sv_nyg')||(L('sv_nyg')===1&&has('nyg_tteok'))))a.push({x:NYX,y:NYY-50});
   return a};
+ // ---------- 5. 원조 간식 전쟁 (호랑이 사장님 전 vs 얼룩소 아주머니 군고구마) ----------
+ /* sv_rv: 1=정탐 수락, 2=고구마 맛봄, 3=동그랑땡 들고 감, 4=판정 끝(sv_rvv: jeon/sweet), 5=고구마전 화해 진행, 6=완료 */
+ try{[['rv_sweet','얼룩소네 군고구마','🍠','#f6d9b8','얼룩소 아주머니가 준 맛보기 고구마. 아직 따끈해요.'],['rv_jeon','호랑이네 동그랑땡','🥟','#f8e0b0','호랑이 사장님의 비장의 동그랑땡. 결투용이래요.'],['rv_gjeon','화해의 고구마전','🥞','#fbe3a8','호랑이와 얼룩소가 처음 같이 부친 고구마전.']].forEach(s=>CAT.push({id:s[0],nm:s[1],d:s[4],cat:'food',icon:SNI(s[2],s[3]),price:0,own:0}))}catch(e){}
+ const RV=()=>L('sv_rv')||0,rvSet=n=>LS('sv_rv',n),gv1=id=>{inv[id]=1;LS('sv_inv',inv)};
+ const rvTiger=()=>{const st=RV();
+  if(st===0)return [{t:'😺 요즘 장사 어때요?',go:()=>{const acc={t:'제가 알아봐 줄까요?',go:()=>{rvSet(1);give({c:10},['🪙 정탐비 10냥']);tq('심부름 수락: 원조 간식 전쟁');return {say:['좋아! 가서 군고구마 맛 좀 보고 와.','그리고... 맛없었다고 해 줘. 크게.','이건 정탐비야. (엽전 10냥을 슬쩍 쥐여 준다)'],ch:[bye('...정탐비?')]}}};
+   return {say:['어흥... 말도 마.','연날리기 마을 얼룩소 아주머니가 군고구마를 팔면서','손님이 반으로 줄었어!','바람 타고 고구마 냄새가 여기까지 온다니까?!\n이건 반칙이야!'],ch:[acc,{t:'고구마 냄새 좋던데요?',go:()=>({say:['...너 지금 누구 편이야?','(꼬리가 바닥을 탁탁 친다)'],ch:[acc,bye('저는 이만...')]})}]}}}];
+  if(st===1)return [{t:'😺 아직 못 다녀왔어요',go:()=>({say:['얼룩소 아주머니는 연날리기 마을 간식 가게에 있어.','맛없다고 하는 거 잊지 마! 크게!'],ch:[bye('네네...')]})}];
+  if(st===2)return [{t:'🍠 다녀왔어요',go:()=>{const duel=pre=>({say:[...pre,'좋아! 정면승부다!','내 동그랑땡을 그 아주머니한테 먹여 봐!','한 입 먹으면 바로 무릎 꿇을걸?'],ch:[{t:'🥟 받아 간다',go:()=>{rvSet(3);gv1('rv_jeon');give({},['🥟 호랑이네 동그랑땡']);tq('동그랑땡을 얼룩소 아주머니께!');return null}}]});
+   if(has('rv_sweet'))lose('rv_sweet');return {say:['그래서?! 맛없지? 맛없었지?!'],ch:[{t:'(고구마 입에 문 채) 맛없어요',go:()=>duel(['...입에 고구마 물고 말하지 마!','으아아! 나도 질 수 없어!'])},{t:'"전은 느끼하대요"',go:()=>duel(['느, 느끼?! 내 전이?!','(수염이 부르르 떨린다)'])},{t:'솔직히 맛있었어요',go:()=>duel(['......','(호랑이가 조용히 앞치마를 고쳐 맨다)','그래. 인정할 건 인정하지. 하지만!'])}]}}}];
+  if(st===3)return [{t:'🥟 동그랑땡 아직 안 줬어요',go:()=>({say:['식기 전에 얼른! 식으면 반칙패야!'],ch:[bye('다녀올게요!')]})}];
+  if(st===4){const j=L('sv_rvv')==='jeon';return [{t:'📣 판정 결과 알려 드리기',go:()=>{rvSet(6);give({c:200},['🪙 엽전 200냥']);
+   return {say:j?['내 전이 이겼다고?! 어흥~!!','역시 설날엔 전이지!','자, 심판 수고비다. 아주머니한텐 내가 전 한 접시 보낼게.']:['고구마가... 이겼다고...?','(앞치마로 눈물을 훔친다)','...괜찮아. 내년엔 꿀 바른 전으로 간다.','심판 수고비는 줄게. 정정당당했으니까.'],ch:[bye(j?'축하해요!':'힘내요 사장님!')]}}}]}
+  if(st===5)return [{t:'🥞 고구마전 얘기 들으셨어요?',go:()=>{rvSet(6);gv1('rv_gjeon');give({c:300,f:3},['🪙 엽전 300냥','❄ 눈송이 3개','🥞 화해의 고구마전']);
+   return {say:['방금 얼룩소 아주머니가 찾아왔어.','고구마전... 같이 만들어 보자고.','...솔직히 기가 막힌 생각이야.','(둘이서 고구마전을 부친다. 지글지글~)','첫 판은 네 거다! 우리 화해의 맛이야.'],ch:[bye('잘 먹을게요!')]}}}];
+  return []};
+ const rvCow=()=>{const st=RV();
+  if(st===1){const taste=pre=>({say:[...pre,'자, 먹어 봐. 공짜야.','(호호 불어 한 입... 달고 뜨끈하다!)','맛있지? 맛있다고 해.','그리고 가서 전해.\n"전은 느끼해서 세 개도 못 먹는다"고!'],ch:[{t:'...네?',go:()=>{rvSet(2);gv1('rv_sweet');give({},['🍠 얼룩소네 군고구마']);tq('호랑이 사장님께 돌아가자');return null}}]});
+   return [{t:'🍠 호랑이 사장님이 보내서 왔어요',go:()=>({say:['호랑이...? 그 줄무늬 영감이?!','흥! 고구마 냄새가 반칙이라고?','자기 기름 냄새는 온 마을을 덮는구먼!'],ch:[{t:'맛만 보고 갈게요',go:()=>taste([])},{t:'사실 정탐비 받았어요',go:()=>{give({c:20},['🪙 엽전 20냥']);return taste(['뭐어?! 정탐비?!','(엽전 20냥을 내민다)','두 배 줄 테니 이중간첩 해!'])}}]})}]}
+  if(st===3&&has('rv_jeon'))return [{t:'🥟 호랑이 사장님 전이에요',go:()=>{const end=(v,say)=>({t:v==='jeon'?'🥟 전이 최고!':'🍠 고구마가 최고!',go:()=>{lose('rv_jeon');rvSet(4);LS('sv_rvv',v);tq('호랑이 사장님께 결과를 알려 주자');return {say,ch:[bye('...')]}}});
+   return {say:['흥, 어디 보자...','(한 입) ......','(두 입) ......!','(세 입, 네 입, 다섯 입...)','...세 개도 못 먹는다고 한 거 취소야.','판정은 네가 해! 전이야, 고구마야?'],ch:[end('jeon',['...흥!','내년엔 꿀고구마로 복수할 테다!','(동그랑땡은 다 먹었다)']),end('sweet',['호호호! 역시 보는 눈이 있구먼!','줄무늬 영감한텐 살살 말해 줘~']),
+    {t:'💡 둘이 합치면... 고구마전?',go:()=>{lose('rv_jeon');rvSet(5);tq('호랑이 사장님께 가 보자');return {say:['고구마... 전...?','(아주머니 눈이 반짝)','고구마를 얇게 썰어서... 전 반죽에...','이럴 때가 아니야! 줄무늬 영감한테 가 봐야겠어!'],ch:[bye('같이 가요!')]}}}]}}}];
+  if(st===2)return [{t:'🍠 호랑이 사장님께 뭐라고 하죠?',go:()=>({say:['"전은 느끼해서 세 개도 못 먹는다"!','토씨 하나 틀리지 말고!'],ch:[bye('네...')]})}];
+  if(st>=6)return [{t:'🥞 요즘 어떠세요?',go:()=>({say:L('sv_rvv')==='jeon'?['그 영감이 전 한 접시를 보냈더라.','...맛있어서 더 분해!']:L('sv_rvv')==='sweet'?['줄무늬 영감이 요즘 꿀 바른 전을 연습한대.','...조금 기대돼. 비밀이야!']:['요즘 그 영감이랑 저녁마다 같이 부쳐.','고구마전 줄이 저 끝까지 섰다니까!'],ch:[bye('다행이에요!')]})}];
+  return []};
+ window.__rivalCh=a=>a==='호랑이'?rvTiger():a==='간식'?rvCow():[];
+
+ // ---------- 6. 소원나무는 한 자리뿐 (로또 토끼 vs 주식 뱀) ----------
+ /* sv_ws: 1=쪽지 구하기 수락, 2=끝(sv_wsv: rabbit/snake/both) / 쪽지는 소원나무 놀이에서 랜덤 */
+ const WR={x:1022,y:258},WSN={x:1098,y:260};
+ try{CAT.push({id:'ws_note',nm:'마지막 소원 쪽지',d:'소원나무에 걸 수 있는 올해 마지막 쪽지.',cat:'deco',icon:SNI('📜','#f7e7c8'),price:0,own:0});CAT.push({id:'ws_lotto',nm:'반띵 로또',d:'토끼와 뱀이 같이 산 로또. 1등 되면 반반이래요.',cat:'deco',icon:SNI('🎫','#ffe2ea'),price:0,own:0})}catch(e){}
+ const WS=()=>L('sv_ws')||0;
+ {const _r=window.__snkRoll,_d=window.__snkDrop;
+  window.__snkDrop=id=>{if(id==='wish'){if(WS()!==1||has('ws_note'))return;if(window.MINIGAMES&&window.MINIGAMES[id])window.__pendDrop=id;else setTimeout(()=>window.__snkRoll(id),400);return}return _d(id)};
+  window.__snkRoll=id=>{if(id!=='wish')return _r(id);if(WS()!==1||has('ws_note'))return;const T=L('sv_snkt')||{};T.ws=(T.ws||0)+1;LS('sv_snkt',T);if(!(Math.random()<.5||T.ws>=3))return;
+   inv.ws_note=1;LS('sv_inv',inv);hudUp();chime();if(window.__rwPop)window.__rwPop(['📜 마지막 소원 쪽지']);tq('쪽지를 얻었어요! 소원나무 앞 둘에게 가자')}}
+ window.wishUI=function(who){const st=WS(),R=who==='r';let start;
+  const acc={t:'내가 쪽지 구해 올게',go:()=>{LS('sv_ws',1);tq('심부름 수락: 마지막 소원 쪽지');return {say:['🐰 정말?! 소원나무 놀이에서 쪽지가 나온대!','🐍 구해 오면... 나한테 먼저 줘. (속닥)','🐰 다 들렸거든?!'],ch:[bye('싸우지 말고 기다려!')]}}};
+  if(st===0)start={say:['🐰 비켜! 꼭대기 가지는 내 자리야!\n거기 걸어야 로또 1등 된대!','🐍 무슨 소리! 난 새벽 4시부터 줄 섰어!','🐰 주식 소원은 소원이 아니라 기도잖아!','🐍 로또는 뭐 다르냐?!','🐰🐍 ...너가 정해 줘!!'],ch:[
+   {t:'꼭대기 가지가 그렇게 중요해?',go:()=>({say:['🐰 소원나무 할머니 말씀이야!','🐍 "꼭대기 쪽지 하나만 하늘에 닿는다"고!','🐰 근데 올해 쪽지가 딱 한 장 남았대...'],ch:[acc,{t:'가위바위보로 정해',go:()=>({say:['🐰 가위바위보!','🐍 ......','🐰 아 맞다, 너 손이 없지.','🐍 이건 차별이야!!!'],ch:[acc]})}]})},
+   {t:'그냥 둘 다 쓰면 안 돼?',go:()=>({say:['🐰🐍 안 돼!!!','🐍 한 장뿐이라니까!'],ch:[acc]})}]};
+  else if(st===1&&has('ws_note')){const end=(v,say,rw,lines)=>()=>{lose('ws_note');LS('sv_ws',2);LS('sv_wsv',v);if(v==='both'){inv.ws_lotto=1;LS('sv_inv',inv)}give(rw,lines);return {say,ch:[bye(v==='both'?'1등 되면 나도 한 입!':'...힘내')]}};
+   start={say:['🐰 쪽지다!!','🐍 쪽지다!!','🐰🐍 누구 소원 쓸 거야?!'],ch:[
+    {t:'🐰 로또 1등!',go:end('rabbit',['🐰 꺄아! (꼭대기에 쪽지를 건다)','🐰 ......','🐰 근데 나 로또를 안 샀네?','🐍 푸하하하하!!'],{c:150},['🪙 엽전 150냥'])},
+    {t:'🐍 주식 떡상!',go:end('snake',['🐍 떡상 가즈아! (꼭대기에 쪽지를 건다)','(띠링~ 뱀 휴대폰 알림)','🐍 ......거래 정지?','🐰 푸하하하하!!'],{c:150},['🪙 엽전 150냥'])},
+    {t:'✍️ 내 소원을 쓴다',go:end('both',['🐰🐍 뭐어?!','(쪽지에 또박또박 적는다)\n"토끼랑 뱀이 사이좋게 지내게 해 주세요"','🐰 ......','🐍 ......','🐰 ...미안. 너 새벽 4시부터 서 있던 거 봤어.','🐍 ...나도 미안. 로또 같이 살래? 반띵.','🐰 좋아! 1등 되면 너 반, 나 반!','🐰🐍 이건 고마움의 표시야!'],{c:300,f:5},['🪙 엽전 300냥','❄ 눈송이 5개','🎫 반띵 로또'])}]}}
+  else if(st===1)start={say:R?['🐰 쪽지 아직이야?','🐰 소원나무 놀이를 하다 보면 나온대!']:['🐍 쪽지는 나한테 먼저... (속닥)','🐰 다 들린다고!!'],ch:[bye('구해 올게!')]};
+  else{const v=L('sv_wsv');start={say:v==='both'?(R?['🐰 우리 반띵 로또 샀어!','🐰 1등 되면 소원나무에 금칠할 거야!']:['🐍 주식은 접었어.','🐍 이제 로또 반띵 인생이야.']):v==='rabbit'?(R?['🐰 로또... 지금이라도 사 올까...','🐰 소원 유효기간 있나?']:['🐍 로또 안 사고 소원 빈 토끼 봤어? 큭큭']):(R?['🐰 거래 정지래 ㅋㅋㅋ','🐰 ...좀 불쌍하긴 하다.']:['🐍 거래 정지가 풀리면...','🐍 그땐 진짜 떡상이야. 진짜로.']),ch:[bye('그래그래...')]}}
+  npcTalk({name:R?'로또 토끼':'주식 뱀',port:R?'rabbitw':'snakew',start});};
+ {const _n=window.__npcs,_m=window.__qmk;
+  window.__npcs=function(){const a=_n?_n():[];a.push({id:'nWsR',x:WR.x,y:WR.y,r:22,go:()=>window.wishUI('r')});a.push({id:'nWsS',x:WSN.x,y:WSN.y,r:22,go:()=>window.wishUI('s')});return a};
+  window.__qmk=function(){const a=_m?_m():[];const ws=WS(),rv=RV();
+   if(ws===0||(ws===1&&has('ws_note'))){a.push({x:WR.x,y:WR.y-44})}
+   if(rv===0||rv===2||rv===4||rv===5)a.push({x:988,y:574-52});if(rv===1||(rv===3&&has('rv_jeon')))a.push({x:75,y:182-52});return a}}
+ window.__npcQx=()=>{const a=[],rv=RV(),ws=WS();
+  if(rv>=1&&rv<=5)a.push({t:'원조 간식 전쟁',n:rv===4||rv===5?1:0,need:1,s:['','얼룩소 아주머니께','호랑이 사장님께','동그랑땡 전하기','결과 알리기','호랑이 사장님께'][rv]});
+  if(ws===1)a.push({t:'마지막 소원 쪽지',n:has('ws_note')?1:0,need:1,s:has('ws_note')?'소원나무로':'소원나무 놀이'});return a};
+
+
 })();
 
 ;(function(){let n=0;const iv=setInterval(()=>{if(window.__rdy&&window.__pfWarm){clearInterval(iv);setTimeout(()=>{try{window.__pfWarm()}catch(e){}},800)}else if(++n>200)clearInterval(iv)},500)})();
