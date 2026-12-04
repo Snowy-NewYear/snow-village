@@ -233,7 +233,9 @@ async function saveNick(n){const v=NICK_OK(n);if(!v)return false;const A=await a
  catch(e){console.warn('[눈꽃마을] 닉네임 저장 실패',e);return false}}
 // 윷놀이가 같은 이름으로 열리게 윷놀이 저장 키에도 쓴다 (손님 이름. 로그인한 사람은 윷놀이가 계정 닉네임을 쓴다)
 const shareName=n=>{const v=NICK_OK(n);if(v)try{localStorage.setItem('yut.name',v)}catch(e){}};
-window.svAccount={NICK_OK,loadNick,saveNick,shareName};
+// 로그아웃: Supabase 로그인을 끊고 입구(로그인 화면)로. 맵 기록(sv_*)과 닉네임은 지우지 않는다
+async function signOut(){const c=await sbReady;try{if(c)await c.auth.signOut()}catch(e){}try{localStorage.removeItem('sv_auth')}catch(e){}location.reload()}
+window.svAccount={NICK_OK,loadNick,saveNick,shareName,signOut};
 let nickMsg='';// 캐릭터 화면에 띄울 닉네임 안내 (계정 닉네임이 너무 길 때)
 // 들어가기 직전: 어느 화면으로 갈지. 로그인한 사람은 계정 닉네임을 가져오고, 없거나 너무 길면 캐릭터 화면에서 정하게 한다
 async function nextStep(){const a=LSg('sv_auth');

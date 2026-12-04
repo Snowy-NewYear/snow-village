@@ -3,6 +3,7 @@
 //       없으면 BroadcastChannel(같은 브라우저의 탭끼리만 = 로컬 테스트 모드).
 (function(){
  const CFG=window.SV_ONLINE||{};
+ const CHAT=CFG.chat===true; // 채팅은 꺼 둔다 (online/config.js 에 chat:true 를 넣으면 다시 켜짐)
  const D=window.SV_CHAR_DATA||{ANIMALS:[['rabbit','토끼','🐰']],JOBS:[['평민','🙂']]};
  const AN={};D.ANIMALS.forEach(a=>AN[a[0]]=a);
  const Lg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -27,7 +28,7 @@
   o.last=performance.now();
   if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';o.w=m.w&&typeof m.w==='object'?m.w:{}}
   if(typeof m.x==='number'){o.tx=m.x;o.ty=m.y;o.d=m.d|0;o.m=!!m.m;if(Math.hypot(o.tx-o.x,o.ty-o.y)>200){o.x=o.tx;o.y=o.ty}}
-  if(m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}}
+  if(CHAT&&m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}}
  async function connect(){
   const sb=window.__svOnlineReady?await window.__svOnlineReady:null;
   if(sb){try{const ch=sb.channel(CFG.room||'sv-village',{config:{broadcast:{self:false}}});
@@ -42,7 +43,7 @@
   if(Math.round(p.x)!==lx||Math.round(p.y)!==ly||p.dir!==ld||p.mv!==lm){if(T-lastMv>=160){lastMv=T;lx=Math.round(p.x);ly=Math.round(p.y);ld=p.dir;lm=p.mv;send({k:'mv',id:myId,x:lx,y:ly,d:ld,m:lm})}}
   hello(false);for(const id in OT)if(T-OT[id].last>12000)delete OT[id]},80);
  addEventListener('pagehide',()=>send({k:'bye',id:myId}));
- let lastSend=0;window.__svChat=t=>{const T=performance.now();if(T-lastSend<700)return;lastSend=T;send({k:'chat',id:myId,t,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv})};
+ let lastSend=0;window.__svChat=t=>{if(!CHAT)return;const T=performance.now();if(T-lastSend<700)return;lastSend=T;send({k:'chat',id:myId,t,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv})};
 
  // ---------- 다른 친구들 그리기 ----------
  const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
