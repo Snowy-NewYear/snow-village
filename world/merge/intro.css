@@ -154,6 +154,6 @@
 @media (max-height:620px) and (orientation:portrait){#svi-char .svi-later{display:inline-block}}
 
 /* 오른쪽 위 건의 버튼 (시작·로그인 화면) */
-#svi-fb{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:6;width:38px;height:38px;padding:0;border:2px solid #6a5aa8;border-radius:11px;background:rgba(255,248,230,.92);color:#5a4a98;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 2px 0 #6a5aa8;display:flex;align-items:center;justify-content:center}
+#svi-fb{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:6;height:40px;padding:0 13px 0 10px;gap:6px;border:3px solid #fff;border-radius:20px;background:#e8503a;color:#fff;font:900 15px/1 SnowText,'Noto Sans KR',sans-serif;letter-spacing:-.02em;cursor:pointer;box-shadow:0 3px 0 #9c2c1e,0 4px 12px rgba(40,10,40,.45);display:flex;align-items:center;justify-content:center;white-space:nowrap;animation:svifb 2.4s ease-in-out infinite}#svi-fb span{font-size:19px}@keyframes svifb{0%,86%,100%{transform:none}90%{transform:rotate(-6deg)}94%{transform:rotate(5deg)}}
 #svi-fb:active{transform:translateY(2px);box-shadow:none}
 #svi.ld #svi-fb,#svi.out #svi-fb{display:none}
