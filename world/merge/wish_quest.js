@@ -27,7 +27,8 @@ const nav=n=>{window.__navT=n?{x:n.x,y:n.y,n:n.n}:null};
 const NOW=()=>performance.now();
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
 /* 열리는 때: 튜토리얼 끝 + 이야기 심부름 하나라도 끝냄 */
-const unlocked=()=>{if(!LS('sv_tut'))return false;if(/[?&]wqtest/.test(location.search))return true;const k=LS('sv_kq')||{};return !!(k.d||LS('sv_snk')===2||(LS('sv_lv')||0)>=7||LS('sv_mk')||LS('sv_nyg')===2)};
+const MG_ALL=['jeon','kite','wish','pond','yut','lamp','tteok'];
+const unlocked=()=>{if(!LS('sv_tut'))return false;if(/[?&]wqtest/.test(location.search))return true;const a=LS('sv_mgp')||[];return MG_ALL.every(k=>a.includes(k))};
 
 /* ---------- 그림 ---------- */
 const mkSpr=m=>{const c=document.createElement('canvas');c.width=m.r[0].length;c.height=m.r.length;const x=c.getContext('2d');
@@ -42,7 +43,7 @@ function kkOn(c,x,y,f,flip,s){const m=KF[f];c.save();c.translate(Math.round(x),M
 const flap=(t,ms)=>((t/ms)|0)%2?'up':'dn';
 /* 까치 대화 초상화(48칸 상반신, 12지 동물 그림체에 맞춤) */
 const KKP='/............................o/...................o........o/....................o......o/....................o......o/....................oooooooo/.................oooKKKKKKKKooo/...............ooKKKKKKKKKKKKKKoo/.............ooKKKKKKKKKKKKKKKKKKoo/............oKKhhhhKKKKKKKKKKKKKKKKo/...........ohhhhhhhhhhKKKKKKKKKKKKKKo/..........ohhsssshhhhhhKKKKKKKKKKKKKKo/.........oKhhsssshhhhhhKKKKKKKKKKKKKKKo/........oKKKhhhhhhhhhhKKKKKKKKKKKKKKKKKo/........oKKKKKKhhhhKKKKKKKKKKKKKKKKKKKKo/.......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/.....oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/.....oKKKKKKKKKKKKKKKooooooKKKKKKKKKKKKKKKo/.....oKKKKKKKKEEKKKooBBBBBBooKKKKEEKKKKKKKo/.....oKKKKKKKEWEEKoBBbbbbbBBBoKKEWEEKKKKKKo/.....oKKKKKKKEEEEKoBBBBBBBBBBoKKEEEEKKKKKKo/.....oKKKKKKKEEEEKooBBBBBBBBooKKEEEEKKKKKKo/....oKKKKKKKKKEEKKKooooBBooooKKKKEEKKKKKKKKo/....oKKKKKKKKKKKKKKKKooooooKKKKKKKKKKKKKKKKo/....oKKKKppppKKKKKKKKKKKKKKKKKKKKKKppppKKKKo/....oKKKKppppKKKKKKKKKKKKKKKKKKKKKKppppKKKKo/....oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/....oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/....oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/....oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/...ooKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKoo/..oKKKKKKKKoKKKKKKKKKKKKKKKKKKKKKKKKoKKKKKKKKo/.oKKKKKKKKKoKKKKKKKKKKKKKKKKKKKKKKKKoKKKKKKKKKo/oKKKWWWWKKKoKKKKKKKKWWWWWWWWKKKKKKKKoKKKWWWWKKKo/oKKWWWWWWKKoKKKKKKWWWWWWWWWWWWKKKKKKoKKWWWWWWKKo/KKKWWWWWWKKKoKKKWWWWWWWWWWWWWWWWKKKoKKKWWWWWWKKK/KKKKWWWWKKKKoKKWWWWWWWWWWWWWWWWWWKKoKKKKWWWWKKKK/KKKKKKKKKKKKoKWWWWWWWWWWWWWWWWWWWWKoKKKKKKKKKKKK/KKssKKKKKKKKoWWWWWWWWWWWWWWWWWWWWWWoKKKKKKKKssKK/KssssKKKKKKKKWWWWWWWWWWWWWWWWWWWWWWKKKKKKKKssssK/KssssKKKKKKKWWWWWWWWWWWWWWWWWWWWWWWWKKKKKKKssssK/ossssKKKKKKKWWWWWWWWWWWWWWWWWWWWWWWWKKKKKKKsssso/ossssKKKKKKKWWWWWwwwwwwwwwwwwwwWWWWWKKKKKKKsssso/.ossKKKKKKKKWWWWWwwwwwwwwwwwwwwWWWWWKKKKKKKKsso/..oKKKKKKKKKWWWWwwwwwwwwwwwwwwwwWWWWKKKKKKKKKo',KKPC={'o':'#232338','K':'#46508a','h':'#5865a3','s':'#86a6ec','W':'#fff','w':'#e4e7f5','E':'#14141f','p':'#ffadc0','B':'#7b829e','b':'#a9afc8'};
-let KKI=null;const kkPort=q=>{if(!KKI){KKI=document.createElement('canvas');KKI.width=KKI.height=48;const k=KKI.getContext('2d');KKP.split('/').forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=KKPC[r[x]];if(c){k.fillStyle=c;k.fillRect(x,y,1,1)}}})}q.imageSmoothingEnabled=false;q.drawImage(KKI,0,0)};
+let KKI=null;const kkPort=q=>{if(!KKI){KKI=document.createElement('canvas');KKI.width=KKI.height=48;const k=KKI.getContext('2d');KKP.split('/').forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=KKPC[r[x]];if(c){k.fillStyle=c;k.fillRect(x,y,1,1)}}})}q.imageSmoothingEnabled=false;q.drawImage(KKI,5,0,38,38,0,0,48,48)};
 /* 대화창 초상화(48칸 기준으로 그림) */
 window.__wqPort=(c,k)=>{const q=c.getContext('2d');q.imageSmoothingEnabled=false;
  if(k==='gm')q.drawImage(GMS,0,7,34,30,-3.36,.96,54.72,48);
@@ -86,13 +87,14 @@ function updK(now,s){if(!K.mode)return;const u=(now-K.t0)/1000;
  else if(K.mode==='hover'){K.x+=(p.x+16-K.x)*.1;K.y+=(p.y+2-K.y)*.1;K.alt=30+Math.sin(u*2.2)*3;K.f=flap(now,240);K.flip=true;if(u>=1.1){K.mode='land';K.t0=now}}
  else if(K.mode==='land'){const w=ease(u/.7);K.alt=30*(1-w);K.f=w<1?flap(now,200):null;if(u>=.7){K.alt=0;K.mode='talk';K.t0=now;kkTalk()}}
  else if(K.mode==='talk'){K.alt=0;K.flip=true}
- else if(K.mode==='guide'){const G={x:GX,y:GY};const d=Math.hypot(p.x-GX,p.y-GY);
-  if(!K.ga||now-K.gat>260){K.gat=now;try{K.ga=window.__pf?window.__pf.dir(p,G,now):Math.atan2(GY-p.y,GX-p.x)}catch(e){K.ga=Math.atan2(GY-p.y,GX-p.x)}}
+ else if(K.mode==='guide'){const G=K.gt||{x:GX,y:GY};const d=Math.hypot(p.x-G.x,p.y-G.y);
+  if(!K.ga||now-K.gat>260){K.gat=now;try{K.ga=window.__pf?window.__pf.dir(p,G,now):Math.atan2(G.y-p.y,G.x-p.x)}catch(e){K.ga=Math.atan2(G.y-p.y,G.x-p.x)}}
   const a=K.ga,tx=p.x+Math.cos(a)*46,ty=p.y+Math.sin(a)*34;K.x+=(tx-K.x)*.05;K.y+=(ty-K.y)*.05;K.alt+=((24+Math.sin(u*2.3)*3)-K.alt)*.08;K.flip=Math.cos(a)<0?false:true;K.f=null;
   if(d<K.min)K.min=d;else if(d>K.min+110&&now>K.strayT){K.strayT=now+6000;K.min=d;say('까악! 거기 아니야~\n이쪽!',2400)}
-  if(!K.c1&&u>6){K.c1=1;say('할머니 걸음이 느려서\n내가 대신 왔어.',2600)}
-  if(!K.c2&&u>17){K.c2=1;say('소원나무에\n쪽지가 엄청 많대!',2600)}
-  if(d<70&&!window.__talk){K.mode='toGm';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;nav(null);window.__talk=true}}
+  if(!K.c1&&u>6){K.c1=1;say(K.gt?'말 사장님은 바람 쐬는 걸\n좋아하신대.':'할머니 걸음이 느려서\n내가 대신 왔어.',2600)}
+  if(!K.c2&&u>17){K.c2=1;say(K.gt?'거의 다 왔어!\n깍깍!':'소원나무에\n쪽지가 엄청 많대!',2600)}
+  if(K.gt&&d<64){K.gt=null;say('저기 계셔! 깍깍!',2000);K.mode='away';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null}
+  else if(d<70&&!window.__talk){K.mode='toGm';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;nav(null);window.__talk=true}}
  else if(K.mode==='toGm'){const w=ease(u/1);K.x=K.sx+(GX+2-K.sx)*w;K.y=K.sy+(GY+1-K.sy)*w;K.alt=K.sa+(35-K.sa)*w+Math.sin(Math.PI*w)*8;K.flip=true;K.f=null;if(u>=1){K.mode='head';fadeThen(()=>{window.__talk=false;gmTalk()})}}
  else if(K.mode==='kiteIn'){if(!kiteS){K.mode=null;return}const tx=kiteS.x+26,ty=kiteS.y+40;const w=ease(u/1.6);K.x=K.sx+(tx-K.sx)*w;K.y=K.sy+(ty-K.sy)*w;K.alt=40;K.flip=true;K.f=null;if(u>=1.6){K.mode='kiteHold';K.t0=now;kiteTalk()}}
  else if(K.mode==='kiteHold'){if(kiteS){K.x+=(kiteS.x+26-K.x)*.1;K.y+=(kiteS.y+40-K.y)*.1}K.alt=40+Math.sin(u*2.4)*3;K.f=flap(now,230)}
@@ -113,11 +115,13 @@ function fadeThen(fn){let d=document.getElementById('wqFade');if(!d){d=document.
 function canStart(){return !busy&&(!K.mode||K.mode==='head')&&!window.__introOn&&!window.__talk&&!window.__tour&&!window.__boardOn&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!(typeof mapOpen!=='undefined'&&mapOpen)&&document.visibilityState==='visible'&&window.__rdy}
 setInterval(()=>{try{const s=W().st;
   if(s===0&&unlocked()&&canStart()&&NOW()-lastMv>1200)arrive();
-  else if(s>=8&&W2().st===0&&unlocked2()&&canStart()&&NOW()-lastMv>1200)arrive();
+  else if(s===1&&W().iv&&!W().k&&W2().st>=7&&canStart()&&NOW()-lastMv>1500)arrive();
   else if(s===3&&!kiteS&&!busy&&!window.__talk&&Math.hypot(p.x-KSX,(p.y-KSY)*1.3)<16)kiteScene();
  }catch(e){console.error(e)}},400);
 function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW();K.mode='arrive';K.t0=n;K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa;K.bub=null}
-function kkTalk(){window.__talk=false;if(W().st>=8){setW2({st:1});const ok2=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 또 왔어!','할머니가 불러!\n새 쪽지 왔대!','다 같이 모여서\n펼쳐 보재. 따라와!'],end:startGuide}});if(!ok2)setTimeout(kkTalk,800);return}
+function kkTalk(){window.__talk=false;
+ if(K.why==='hill'){const ok3=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 정리 다 했구나!','말 사장님은 지금\n소원나무 옆 언덕에 계셔.','내가 길 알려 줄게.\n따라와! 깍깍!'],end:()=>{K.why=null;guideTo(PDX,PDY+18)}}});if(!ok3)setTimeout(kkTalk,800);return}
+ if(W().iv){setW({k:1});const ok2=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 또 왔어!','할머니가 불러!\n새 쪽지 왔대!','다 같이 모여서\n펼쳐 보재. 따라와!'],end:startGuide}});if(!ok2)setTimeout(kkTalk,800);return}
  setW({st:1});
  const go=()=>({say:[],end:null});
  const tail=['소원나무 옆 연못에서\n기다리고 계셔. 따라와!'];
@@ -125,7 +129,9 @@ function kkTalk(){window.__talk=false;if(W().st>=8){setW2({st:1});const ok2=npcT
   ch:[{t:'무슨 일인데?',go:()=>({say:['그건 할머니가\n직접 말씀하신대.'].concat(tail),end:startGuide})},
       {t:'할머니? 어떤 할머니?',go:()=>({say:['소원나무 옆에 사시는\n거북이 할머니!','비밀을 꼭 지켜 주시는 분이라\n사람 많은 데는 안 나오셔.','연못가에서 기다리고 계셔.\n따라와!'],end:startGuide})}]}});
  if(!ok){setTimeout(kkTalk,800)}}
-function startGuide(){busy=false;const n=NOW();if(Math.hypot(p.x-GX,p.y-GY)<70){K.mode='toGm';K.t0=n;K.sx=K.x;K.sy=K.y;K.sa=K.alt;window.__talk=true;return}
+/* 까치가 앞장서서 다른 곳(말 사장님 언덕)으로 안내 */
+function guideTo(x,y){busy=false;const n=NOW();K.gt={x,y};K.mode='guide';K.t0=n;K.min=1e9;K.strayT=0;K.c1=K.c2=0;K.ga=null;nav(PDN);tq('🐦 까치를 따라 소원나무 옆 언덕으로!')}
+function startGuide(){busy=false;K.gt=null;const n=NOW();if(Math.hypot(p.x-GX,p.y-GY)<70){K.mode='toGm';K.t0=n;K.sx=K.x;K.sy=K.y;K.sa=K.alt;window.__talk=true;return}
  K.mode='guide';K.t0=n;K.min=1e9;K.strayT=0;K.c1=K.c2=0;K.ga=null;nav(GMN);tq('🐦 까치를 따라 소원나무 연못으로!')}
 
 /* ---------- 카메라 패닝(소원나무 보여 주기) ---------- */
@@ -178,12 +184,15 @@ function gmZoom(on){gzOn=on;const z0=window.__camZ||1,z1=on?1.7:1,f0=window.__ca
  const st=()=>{const u=Math.min(1,(NOW()-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;window.__camZ=z0+(z1-z0)*e;window.__camF.w=f0+(f1-f0)*e;
   if(u<1)gzRaf=requestAnimationFrame(st);else if(!on){window.__camZ=1;window.__camF=null}};gzRaf=requestAnimationFrame(st);
  if(on){const w=()=>{if(!gzOn)return;const busyUI=document.querySelector('#npct.on')||UI().pw.classList.contains('on');w.n=busyUI?0:(w.n||0)+1;if(w.n>=6)return gmZoom(false);setTimeout(w,250)};setTimeout(w,1200)}}
-function gmTalk(){const s=W().st;if(s<1)return;if(s>=8&&W2().st>=1)return gm2Talk();
+function gmTalk(){const s=W().st,h=W2().st;if(s<1)return;if(s===1&&W().iv&&(h<7||!W().k))return gm2Talk();
  if(s===1){window.__kkOn=true;
-  gmZoom(true);
-  const secret=()=>({say:['사실 소원은 내가\n들어줬어. 300년 동안.','근데 요즘 다리가 느려서...\n배달이 밀렸구먼.','이 늙은이 좀\n도와주겠나?'],ch:[{t:'제가 도와드릴게요!',go:()=>({say:['호호, 고맙구먼.','그럼 쪽지를\n하나씩 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE,'note',()=>{
+  if(!W().iv)gmZoom(true);
+  const secret=()=>({say:['사실 소원은 내가\n들어줬어. 300년 동안.','근데 요즘 다리가 느려서...\n배달이 밀렸구먼.','이 늙은이 좀\n도와주겠나?'],ch:[{t:'제가 도와드릴게요!',go:()=>({say:['호호, 고맙구먼.','그럼 쪽지를\n하나씩 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE2,'note',()=>npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['이 녀석은 쉬는 법을\n잊어버렸구먼.','장터 말 사장 말이다.','하루만 쉬게 해 주렴. 호호.'],end:()=>{
+     gmZoom(false);setW({st:1,iv:1});setW2({st:2});addItem('wg_note2');give({},['📜 말 사장님의 쪽지']);window.__kkOn=false;nav(HSN);tq('🐴 심부름: 장터 말 사장님 찾아가기');kkAway()}}})),250)})}]});
+  const dogNoteX=()=>setTimeout(()=>paper(NOTE,'note',()=>{
     npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['...이 녀석 쪽지는\n자기 얘기가 하나도 없구먼.','연 가게 강아지 녀석이란다.','엽전 줄 테니 강아지네\n연 가게에 가 보렴.','연을 하나 사서\n높이 날려 보고,','날리고 나면 다시\n이리 돌아오렴. 호호.'],end:()=>{
-     gmZoom(false);setW({st:2});addItem('wg_note');give({c:90},['🪙 엽전 90냥','📜 소원 쪽지']);window.__kkOn=false;nav(DOGN);tq('📜 심부름: 연 가게에서 가오리연 사기')}}})}),250)})}]});
+     setW({st:2});addItem('wg_note');give({c:90},['🪙 엽전 90냥','📜 소원 쪽지']);window.__kkOn=false;nav(DOGN);tq('📜 심부름: 연 가게에서 가오리연 사기')}}})}),250);
+  if(W().iv)return npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼. 호호.','새 쪽지가 왔단다.\n아직 안 펼쳐 봤어.','자, 다 같이 펼쳐 보자꾸나.'],end:dogNoteX}});
   npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼.\n까치야, 수고했다. 호호.','젊은이, 이 늙은이 좀\n도와주겠나?','소원나무에 소원이\n너무 많이 걸려서 말이야.','...나무가 다 못 들어줘.'],
    onPage:i=>{if(i===2)pan(-200);else if(i===3)pan(0)},
    ch:[{t:'나무가 소원을 들어주는 거 아니었어요?',go:()=>({say:['쉿! 목소리 낮추렴.','...누가 들으면 큰일 나.'],onPage:i=>{if(i===0){gmHide=NOW()+2600;portNow('gmh');setTimeout(()=>{if(document.querySelector('#npct.on'))portNow('gm')},2600)}},ch:[{t:'(조용히 고개를 끄덕인다)',go:secret}]})},
@@ -246,10 +255,10 @@ function playAnim(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=
 /* ===== 두 번째 쪽지: 장터 말 사장님 (sv_wg2.st) =====
    1 할매 만나기  2 말 사장님 찾아가기  3 가게 봐 주기(손님 3)  4 연못가로 데리러  5 할매에게(까치가 타임캡슐)  6 보따리 전하기 → 편지 → 언덕 장면  7 끝 */
 const HSX=1140,HSY=574,HSN={x:1140,y:606,n:'말 사장님 가게'};
-const PDX=845,PDY=150,PDN={x:PDX,y:PDY+18,n:'눈꽃당 뒤 언덕'};// 눈꽃당 지붕 뒤 전망 자리
+const PDX=845,PDY=150,PDN={x:PDX,y:PDY+18,n:'소원나무 옆 언덕'};// 눈꽃당 지붕 뒤 전망 자리
 const NOTE2=['올해의 소원','딱 하루만, 아무도 저를 안 찾았으면.','전화도, 손님도, 장부도 없이.','...아니에요. 그냥 해 본 소리예요.','','— 장터 말 올림'];
-const LETTER2=[['어른이 된 나에게.','안녕? 나는 열 살의 너야.','지금도 달리기 좋아해?','나 오늘 운동회에서 3등 했어.','그래도 엄청 재밌었어.'],
- ['어른이 되면 엄청 바빠진대.','그래도 가끔은 그냥 달려 줘.','1등 안 해도 돼.','',{pause:1},'있잖아, 어른이 된 나는 멋있어?','...안 멋있어도 괜찮아.','나는 너, 되게 좋아할 거야.',{pause:1},'오늘도 수고했어.','— 열 살의 내가']];
+const LETTER2=[['어른이 된 나에게.','안녕? 나는 열 살의 너야.','오늘 운동회에서 달리기 3등 했어.','1등은 못 했지만','바람 가르는 게 엄청 신났어.'],
+ ['선생님이 그러는데','어른이 되면 엄청 바빠진대.','그래도 가끔은','학교 뒤 언덕까지 달려 줘.',{pause:1},'1등 안 해도 되고,','하루쯤 쉬어도 돼.',{pause:1},'','어른이 된 너도','나는 되게 좋아할 거야.','— 열 살의 내가']];
 /* 시작 화면 묶음 그림(동물 걷기·서기)에서 바로 꺼내 씀: 새 이미지 없음 */
 const IMAP=k=>window.__INTRO_MAP&&window.__INTRO_MAP[k];
 function ispr(c,k,sx,sy,dx,dy,s){const m=IMAP(k),im=window.__svIntroImg;if(!m||!im||!im.complete)return;c.drawImage(im,m[0]+sx,m[1]+sy,32,32,Math.round(dx),Math.round(dy),32*s,32*s)}
@@ -273,7 +282,7 @@ try{const CAT=window.__CAT;if(CAT&&!CAT.some(c=>c.id==='wg_note2')){
 function gm2Talk(){const h=W2().st;const T=(say,end)=>npcTalk({name:'소원 할매',port:'wq_gm',start:{say,end}});
  if(h===1)return npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼. 호호.','새 쪽지가 왔단다.\n아직 안 펼쳐 봤어.','자, 다 같이 펼쳐 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE2,'note',()=>
   T(['이 녀석은 쉬는 법을\n잊어버렸구먼.','장터 말 사장 말이다.','하루만 쉬게 해 주렴. 호호.'],()=>{setW2({st:2});addItem('wg_note2');give({},['📜 말 사장님의 쪽지']);window.__kkOn=false;nav(HSN);tq('🐴 심부름: 장터 말 사장님 찾아가기');kkAway()})),250)}});
- if(h>=2&&h<=4)return T(h===4?['말 사장 녀석,\n눈꽃당 뒤 언덕에 있을 게다.']:['장터 말 사장한테\n가 보렴. 호호.'],()=>nav(h===4?PDN:HSN));
+ if(h>=2&&h<=4)return T(h===4?['말 사장 녀석,\n소원나무 옆 언덕에 있을 게다.']:['장터 말 사장한테\n가 보렴. 호호.'],()=>nav(h===4?PDN:HSN));
  if(h===5){window.__kkOn=true;return npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 다녀왔어!\n이번엔 땅 파느라 혼났어!'],ch:[{t:'이게 뭐야?',go:()=>({say:['고향 학교 운동장에\n묻혀 있던 거란다.','열어 보면 안 된다? 호호.','아, 이것도 같이 주렴.','내가 만든 메달이란다.\n「오늘도 버틴 상」.'],
   onPage:i=>{if(i===0){document.querySelector('#npct .nn').textContent='소원 할매';portNow('gm')}},end:()=>{setW2({st:6});addItem('wg_capsule');addItem('wg_medal');give({},['🥫 양철 타임캡슐','🏅 「오늘도 버틴 상」']);window.__kkOn=false;nav(HSN);tq('🎁 심부름: 말 사장님께 보따리 전하기')}})}]}})}
  if(h===6)return T(['말 사장한테\n전해 주렴. 호호.'],()=>nav(HSN));
@@ -337,13 +346,15 @@ function sgDraw(){const c=SG.cv.getContext('2d');{const w=SG.cv.getBoundingClien
   T.msg.split('\n').forEach((l,i,a)=>c.fillText(l,180,316-(a.length-1)*12+i*24))}
  if(SG.done){c.fillStyle='rgba(30,22,52,.55)';c.fillRect(0,0,360,440);c.fillStyle='#fffaf0';c.font='700 26px "SnowText","Noto Sans KR",sans-serif';c.textAlign='center';c.fillText('정리 끝!',180,228)}}
 function sgClose(ok){SG.d.classList.remove('on');window.__talk=false;
- if(ok){setW2({st:4});give({},['🗂 서류 정리 끝!']);nav(PDN);tq('🐴 정리 끝! 눈꽃당 뒤 언덕으로 데리러')}else tq('🗂 말 사장님 가게에서 다시 할 수 있어요')}
+ if(ok){setW2({st:4});give({},['🗂 서류 정리 끝!']);nav(null);K.why='hill';K.mode=null;setTimeout(()=>{if(W2().st===4)arrive()},1400)}else tq('🗂 말 사장님 가게에서 다시 할 수 있어요')}
 /* 언덕 도착: 하늘에서 아래로 카메라가 내려오며 말 사장님이 보임 */
 Object.defineProperty(window,'__wqHideCow',{configurable:true,get:()=>W2().st===4});// 대사 끝날 때까지 옆 젖소 치움
-function pondArrive(){if(busy)return;busy=true;window.__talk=true;p.mv=false;
- fadeThen(()=>{const S=-Math.max(60,p.y-40),E=Math.min(0,PDY+12-p.y),D=3000;window.__camOY=S;
+/* 연출 동안 화면 위 버튼·지도·심부름 칸 등을 모두 숨김 */
+function cine(on){if(!document.getElementById('wqCineCss')){const st=document.createElement('style');st.id='wqCineCss';st.textContent='body>*{transition:opacity .6s}body.wqcine>*:not(#c):not(#npct):not(#wqFade):not(#tgfade):not(script):not(style){opacity:0!important;pointer-events:none!important}';document.head.appendChild(st)}document.body.classList.toggle('wqcine',on)}
+function pondArrive(){if(busy)return;busy=true;window.__talk=true;p.mv=false;cine(true);
+ fadeThen(()=>{/* 하늘 꼭대기에서 시작해 천천히 내려와 말 사장님에게 멈춤 */const S=-(window.__SKYX||80)-(window.__camBase||0),E=Math.min(0,PDY+12-p.y),D=5200;window.__camOY=S;
   const ease=(a,b,ms,done)=>{const t0=NOW(),f=()=>{const u=Math.min(1,(NOW()-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;window.__camOY=a+(b-a)*e;if(u<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)};
-  setTimeout(()=>ease(S,E,D,()=>{busy=false;setTimeout(()=>{pondTalk();const w=()=>{if(document.querySelector('#npct.on'))return setTimeout(w,200);ease(window.__camOY||0,0,700,()=>{window.__camOY=0})};setTimeout(w,400)},250)}),500)})}
+  setTimeout(()=>ease(S,E,D,()=>{busy=false;cine(false);setTimeout(()=>{pondTalk();const w=()=>{if(document.querySelector('#npct.on'))return setTimeout(w,200);ease(window.__camOY||0,0,700,()=>{window.__camOY=0})};setTimeout(w,400)},250)}),500)})}
 function pondTalk(){talkH({name:'말 사장님',port:'horse',start:{say:['...왔니. 서랍 엉망이었지?','어릴 땐 저 언덕을\n하루에 백 번도 뛰었어.','달리기 하나는\n자신 있었거든.','...언제부터 안 뛰었더라.'],
  ch:[{t:'같이 돌아가요',go:()=>({say:['그래. 가게 봐 줘서 고맙다.','...한 시간이 금방이네.'],end:()=>{setW2({st:5});horseAway(false);nav(GMN);tq('🐢 할매에게 가 보자')}})}]}})}
 
@@ -418,7 +429,7 @@ function playAnim2(cb){const U=UI();if(animRun)return;animRun=true;window.__talk
   U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;U.cv.height=454;U.cv.style.cssText='';cb&&cb()}}}
 
 /* ---------- 심부름 칸 · 느낌표 · 말 걸기 ---------- */
-window.__wqQ=()=>{const s=W().st;if(s>=8){const h=W2().st,T2='말 사장님의 소원 쪽지';if(h<1||h>=7)return[];return [{t:h===1?'소원 할매 만나기':T2,n:0,need:1,s:['','연못가로','말 사장님 찾아가기','서류 정리하기','눈꽃당 뒤 언덕으로','할매에게 돌아가기','보따리 전하기'][h]}]}if(s<1)return[];const T='강아지의 소원 쪽지';
+window.__wqQ=()=>{const s=W().st;if(s>=8)return[];if(s===1&&W().iv&&!(W2().st>=7&&W().k)){const h=W2().st,T2='말 사장님의 소원 쪽지';if(h<1||h>=7)return[];return [{t:h===1?'소원 할매 만나기':T2,n:0,need:1,s:['','연못가로','말 사장님 찾아가기','서류 정리하기','소원나무 옆 언덕으로','할매에게 돌아가기','보따리 전하기'][h]}]}if(s<1)return[];const T='강아지의 소원 쪽지';
  return [s===1?{t:'소원 할매 만나기',n:0,need:1,s:'연못가로'}:s===2?{t:T,n:0,need:1,s:'가오리연 사기'}:s===3?{t:T,n:0,need:1,s:'광장에서 연 날리기'}:s===4?{t:T,n:0,need:1,s:'할매에게 가 보기'}:s===5?{t:T,n:0,need:1,s:has('soup')?'강아지에게 떡국':'떡국 사기(호랑이네)'}:s===6?{t:T,n:0,need:1,s:'할매에게 돌아가기'}:{t:T,n:0,need:1,s:'보따리 전하기'}]};
 function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)return false;
  window.__npcs=function(){const a=n0();if(W().st>=1&&K.mode!=='guide'&&K.mode!=='toGm')a.push({id:'nWQ',x:GX,y:GY,r:28,go:gmTalk});if(W2().st===4)a.push({id:'nWQH',x:PDX,y:PDY,r:26,go:pondArrive});return a};
@@ -427,15 +438,15 @@ function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)retu
   if(s===2||(s===5&&has('soup'))||(s===7&&has('wg_bundle')))a.push({x:185,y:182-52});if(s===3)a.push({x:KSX,y:KSY-26});return a};return true}
 (function wait(n){if(hook())return;if(n<200)setTimeout(()=>wait(n+1),300)})(0);
 /* 다시 접속했을 때: 까치는 할매 머리 위 */
-(function(){const s=W().st;if(s===1||s===2||s===3||(s===8&&(W2().st<2||W2().st>=6))){K.mode='head'}if(W2().st>=3&&W2().st<=4)setTimeout(()=>horseAway(true),1500)})();
+(function(){const s=W().st,h=W2().st,iv=W().iv;if((s===1&&(!iv||W().k||h>=6))||s===2||s===3){K.mode='head'}if(W2().st>=3&&W2().st<=4)setTimeout(()=>horseAway(true),1500)})();
 /* 시험용(개발자): window.__wqDev.set(n) */
 /* 시험판 목차용 바로가기: __wqDev.go2(i) — 쪽지 2장의 i번째 단계부터 */
-const GO2=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,'말 사장님 찾아가기'],[3,'서류 정리'],[4,'눈꽃당 뒤 언덕'],[5,'할매에게 돌아가기'],[6,'보따리 전하기 · 편지'],[7,'🎬 언덕 장면']];
-const GO1=[[0,'까치가 날아와요'],[1,'할매 만나기 · 쪽지'],[2,'연 가게에서 가오리연 사기'],[3,'광장에서 연 날리기'],[4,'할매에게 가 보기'],[5,'강아지에게 떡국 주기'],[6,'할매에게 돌아가기'],[7,'보따리 전하기 · 편지'],[8,'🎬 떡국 장면']];
+const GO2=[[0,'까치가 날아와요(첫 만남)'],[1,'할매 만나기 · 쪽지'],[2,'말 사장님 찾아가기'],[3,'서류 정리'],[4,'눈꽃당 뒤 언덕'],[5,'할매에게 돌아가기'],[6,'보따리 전하기 · 편지'],[7,'🎬 언덕 장면']];
+const GO1=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,'연 가게에서 가오리연 사기'],[3,'광장에서 연 날리기'],[4,'할매에게 가 보기'],[5,'강아지에게 떡국 주기'],[6,'할매에게 돌아가기'],[7,'보따리 전하기 · 편지'],[8,'🎬 떡국 장면']];
 const tp=(x,y)=>{p.x=x;p.y=y},it=(id,n)=>{if(n)inv[id]=1;else delete inv[id]};
 function goReset(){try{window.npcTalkClose&&npcTalkClose()}catch(_){}['wqPaper','wqSort'].forEach(id=>{const e=document.getElementById(id);e&&e.classList.remove('on')});if(SG)sgTutEnd();
- if(window.__wqMusic)warmOff();busy=false;kiteS=null;window.__talk=false;window.__kkOn=false;K.mode=null;K.cb=null;nav(null);pan(0);window.__camOY=0;gzOn=false;cancelAnimationFrame(gzRaf);window.__camZ=1;window.__camF=null}
-function go1(i){if(animRun)return;goReset();const st=Math.min(i,7);setW({st});setW2({st:0});horseAway(false);
+ if(window.__wqMusic)warmOff();busy=false;kiteS=null;window.__talk=false;window.__kkOn=false;K.mode=null;K.cb=null;nav(null);pan(0);window.__camOY=0;cine(false);K.gt=null;K.why=null;gzOn=false;cancelAnimationFrame(gzRaf);window.__camZ=1;window.__camF=null}
+function go1(i){if(animRun)return;goReset();const st=Math.max(1,Math.min(i,7));setW({st,iv:1,k:i===0?0:1});setW2({st:7});horseAway(false);
  it('wg_note',st>=2);it('gaori',st===3);it('soup',st===5);it('wg_bundle',st===7);['wg_note2','wg_capsule','wg_medal'].forEach(k=>it(k,0));LS('sv_inv',inv);if(st===2&&coins<90)setCoins(90);hudUp&&hudUp();
  if(st>=1&&st<=3)K.mode='head';
  setTimeout(()=>{if(i===0)arrive();
@@ -444,12 +455,12 @@ function go1(i){if(animRun)return;goReset();const st=Math.min(i,7);setW({st});se
   else if(i===3){tp(KSX,KSY);kiteScene()}
   else if(i===8){tp(185,250);playAnim(()=>{})}},150)}
 function go2(i){if(animRun)return;goReset();
- setW({st:8,dt:'2000-1-1'});const st=Math.min(i,6);setW2({st});it('wg_note2',st>=2);it('wg_capsule',st>=6);it('wg_medal',st>=6);LS('sv_inv',inv);
+ setW(i===0?{st:0,iv:0,k:0}:{st:1,iv:i===1?0:1,k:0});const st=i<=1?0:Math.min(i,6);setW2({st});it('wg_note2',st>=2);it('wg_capsule',st>=6);it('wg_medal',st>=6);LS('sv_inv',inv);
  horseAway(st===3||st===4);if(st===1||st===5||st===6)K.mode='head';
  setTimeout(()=>{if(i===0){K.mode=null;arrive()}
-  else if(i===1||i===5){tp(GX-20,GY+44);gm2Talk()}
+  else if(i===1||i===5){tp(GX-20,GY+44);gmTalk()}
   else if(i===2||i===3||i===6){tp(HSX,HSY+56);i===3?mindShop():window.shopTalk('말')}
   else if(i===4){tp(PDX,PDY+44);pondArrive()}
   else if(i===7){tp(HSX,HSY+56);playAnim2(()=>{})}},150)}
-window.__wqDev={go1,GO1,go2,GO2,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,K};
+window.__wqDev={go1,GO1,go2,GO2,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,sgWin:()=>{SG&&SG.d.classList.add('on');sgClose(true)},K};
 })();
