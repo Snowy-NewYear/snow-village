@@ -1,9 +1,9 @@
-/* ===== 훈장님 화보집: 맵 곳곳에 숨은 화보 페이지(4장)를 주우면 행낭의 화보집에 한 장씩 채워짐 =====
-   저장: sv_gpb = [찾은 페이지 번호]. 사진 4장은 빌드 때 JPEG 한 장(2×2)으로 묶어 @GP_SHEET@ 자리에 들어감 */
+/* ===== 훈장님 화보집: 맵에 숨은 화보 2권을 주우면 행낭의 화보집이 채워짐(한 권에 사진 2장) =====
+   저장: sv_gpb = [찾은 권 번호 0·1] — 0권: 1·2쪽, 1권: 3·4쪽. 사진 4장은 빌드 때 JPEG 한 장(2×2)으로 묶어 @GP_SHEET@ 자리에 들어감 */
 window.__GPB_VER=1;
 (function(){
 const SHEET='@GP_SHEET@';
-const SPOT=[[96,300],[1100,150],[70,520],[880,880]];   // 연날리기 언덕 왼쪽 · 소원나무 위 · 전 마을 왼쪽 끝 · 정문 오른쪽
+const SPOT=[[96,300],[880,880]];   // 연날리기 언덕 왼쪽 · 정문 오른쪽
 const PG=[
  {en:'PEEK-A-BOO',h:'코끝 클로즈업, 숨 참으세요',t:'이불 너머로 살짝.\n이 각도는 훈장님이 직접 골랐다는 후문.'},
  {en:'THE LOOK',h:'정면 승부',t:'흑백이 또렷한 이목구비.\n수염 한 올까지 계산된 비주얼.'},
@@ -18,7 +18,7 @@ const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas')
   x.fillStyle='#fff';x.fillRect(10,4,44,56);x.drawImage(im,im.width/2,0,im.width/2,im.height/2,12,14,40,40);
   x.fillStyle='#c8243c';x.fillRect(12,6,40,10);x.fillStyle='#fff';x.font='bold 8px sans-serif';x.textAlign='center';x.fillText('월간 훈장',32,14);
   x.strokeStyle='#3b2422';x.lineWidth=2;x.strokeRect(10,4,44,56);ICON=c.toDataURL();const r=(window.__CAT||[]).find(q=>q.id==='gp_book');if(r)r.icon=ICON}catch(e){}};im.src=SHEET;
-function addCat(){const CAT=window.__CAT;if(!CAT)return false;if(!CAT.some(c=>c.id==='gp_book'))CAT.push({id:'gp_book',nm:'훈장님 화보집',d:'월간 훈장 겨울 특집호. 마을 곳곳에 흩어진 페이지를 모아 보세요. 누르면 펼쳐 봐요.',cat:'deco',icon:ICON,price:0,own:0});return true}
+function addCat(){const CAT=window.__CAT;if(!CAT)return false;if(!CAT.some(c=>c.id==='gp_book'))CAT.push({id:'gp_book',nm:'훈장님 화보집',d:'월간 훈장 겨울 특집호. 마을에 숨은 두 권을 모아 보세요. 누르면 펼쳐 봐요.',cat:'deco',icon:ICON,price:0,own:0});return true}
 (function w(){if(!addCat())setTimeout(w,500)})();
 // 행낭에서 화보집 칸을 누르면 펼침(행낭 열 때 onSelect를 끼워 넣음)
 (function w(){if(typeof SnowInventory==='undefined'||!SnowInventory.open)return setTimeout(w,500);if(SnowInventory.open.__gp)return;const o0=SnowInventory.open;
@@ -26,7 +26,7 @@ function addCat(){const CAT=window.__CAT;if(!CAT)return false;if(!CAT.some(c=>c.
 
 /* ---------- 맵에 숨은 페이지 ---------- */
 function pick(i){const a=got();if(a.includes(i))return;a.push(i);LS('sv_gpb',a);if(!inv.gp_book){inv.gp_book=1;LS('sv_inv',inv)}try{chime()}catch(_){}try{hudUp()}catch(_){}
- toast(a.length>=SPOT.length?'📸 훈장님 화보집 완성! 4/4':'📸 훈장님 화보 페이지 발견! '+a.length+'/'+SPOT.length);setTimeout(()=>openBook(i+1),450)}
+ toast(a.length>=SPOT.length?'📸 훈장님 화보집 완성! '+SPOT.length+'/'+SPOT.length:'📸 훈장님 화보집 '+(i+1)+'권 발견! '+a.length+'/'+SPOT.length);setTimeout(()=>openBook(i*2+1),450)}
 (function w(){const d0=window.__wqDraw;if(!window.__WQ_VER&&!d0)return setTimeout(w,400);
  window.__wqDraw=function(E,t,vis){if(d0)d0(E,t,vis);if(!window.__rdy||window.__introOn)return;const a=got(),T=performance.now();
   SPOT.forEach(([x,y],i)=>{if(a.includes(i))return;
@@ -76,9 +76,9 @@ let ui=null,cur=0,N=0;
 function build(){const a=got();const ph=i=>`<div class="ph" style="background-position:${POS[i]}"></div>`;
  const pages=[`<div class="fc cv">${ph(1)}<div class="mh"><i>VOL.01 · 설날 특집호</i><b>월간 훈장</b></div>
   <div class="ln"><p class="s">기니피그계 비주얼 담당</p><p class="big">훈장님 첫 단독 화보</p><p>콧수염 관리 비법 최초 공개</p><p class="s">"저 원래 이렇게 생겼어요"</p></div><div class="pr">엽전 3냥</div><div class="bar"></div></div>`];
- PG.forEach((q,i)=>pages.push(a.includes(i)?`<div class="fc in">${ph(i)}<div class="no">${i+1}</div><div class="tx"><div class="en">${q.en}</div><h3>${q.h}</h3><p>${q.t}</p></div></div>`
-  :`<div class="fc in lk"><div class="ph">?</div><div class="tx"><div class="en">COMING SOON</div><h3>아직 못 찾은 페이지</h3><p>마을 어딘가에 떨어져 있어요.\n반짝이는 잡지를 찾아보세요!</p></div></div>`));
- pages.push(`<div class="fc bk2"><div class="tx"><div class="en">NEXT ISSUE</div><h3>다음 호 예고</h3><p>훈장님의 하루 — 건초 먹방 특집\n찾은 페이지 ${a.length} / ${PG.length}</p></div></div>`);
+ PG.forEach((q,i)=>pages.push(a.includes(i>>1)?`<div class="fc in">${ph(i)}<div class="no">${i+1}</div><div class="tx"><div class="en">${q.en}</div><h3>${q.h}</h3><p>${q.t}</p></div></div>`
+  :`<div class="fc in lk"><div class="ph">?</div><div class="tx"><div class="en">COMING SOON</div><h3>아직 못 찾은 페이지</h3><p>마을 어딘가에 떨어져 있어요.\n반짝이는 화보집 한 권을 더 찾아보세요!</p></div></div>`));
+ pages.push(`<div class="fc bk2"><div class="tx"><div class="en">NEXT ISSUE</div><h3>다음 호 예고</h3><p>훈장님의 하루 — 건초 먹방 특집\n찾은 화보집 ${a.filter(k=>k<SPOT.length).length} / ${SPOT.length}권</p></div></div>`);
  N=pages.length;ui.bk.innerHTML=pages.map((h,i)=>`<div class="lf" style="z-index:${N-i}">${h}<div class="bc"></div></div>`).join('')}
 function show(){ui.bk.querySelectorAll('.lf').forEach((l,i)=>{const tn=i<cur;l.classList.toggle('tn',tn);l.style.zIndex=tn?i:N-i});
  ui.pn.textContent=(cur+1)+' / '+N;ui.pv.disabled=cur<=0;ui.nx.disabled=cur>=N-1}
@@ -92,5 +92,5 @@ function openBook(page){if(!ui){const st=document.createElement('style');st.text
   let sx=null;ui.bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});ui.bk.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){sw=Date.now();go(dx<0?1:-1)}})}
  build();cur=Math.max(0,Math.min(N-1,page||0));show();ui.d.classList.add('on');window.__talk=true}
 function closeBook(){ui.d.classList.remove('on');window.__talk=false}
-window.__gpDev={open:openBook,all:()=>{LS('sv_gpb',[0,1,2,3]);inv.gp_book=1;LS('sv_inv',inv)},reset:()=>{LS('sv_gpb',[]);delete inv.gp_book;LS('sv_inv',inv)},go:i=>{p.x=SPOT[i][0];p.y=SPOT[i][1]+30},SPOT};
+window.__gpDev={open:openBook,all:()=>{LS('sv_gpb',[0,1]);inv.gp_book=1;LS('sv_inv',inv)},reset:()=>{LS('sv_gpb',[]);delete inv.gp_book;LS('sv_inv',inv)},go:i=>{p.x=SPOT[i][0];p.y=SPOT[i][1]+30},SPOT};
 })();
