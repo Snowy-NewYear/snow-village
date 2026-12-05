@@ -23,7 +23,19 @@ const addItem=id=>{inv[id]=(inv[id]||0)+1;LS('sv_inv',inv)};
 const lose=id=>{if(!inv[id])return;inv[id]--;if(inv[id]<=0)delete inv[id];LS('sv_inv',inv)};
 const give=(o,lines)=>{if(o.c)setCoins(coins+o.c);if(o.f){flakes+=o.f;LS('sv_fl',flakes)}hudUp();try{chime()}catch(e){}if(window.__rwPop&&lines&&lines.length)window.__rwPop(lines)};
 const tq=t=>{try{toast(t)}catch(e){}};
-const nav=n=>{window.__navT=n?{x:n.x,y:n.y,n:n.n}:null};
+/* 길 안내: 화면 화살표 대신 지도에 '나 여기 있어!' 말풍선(지도를 열면 보임) */
+const WHO={'말 사장님 가게':'🐴 말 사장님','소원나무 옆 언덕':'🐴 말 사장님','연 가게':'🐶 강아지 사장님','호랑이네 가게':'🐯 호랑이 사장님','소원나무 연못':'🐢 소원 할매','광장':'🪁 연 날리는 곳'};
+const nav=n=>{window.__navT=null;window.__wqMapT=n?{x:n.x,y:n.y,w:WHO[n.n]||n.n}:null;pinUp()};
+function pinUp(){}
+/* 지도(폰 9칸 / 큰 화면 그림 지도)를 열면 목적지에 '나 여기 있어!' 말풍선 */
+function mapPin(){const T=window.__wqMapT;if(!T)return;let host=null,pos='';
+ const mob=document.querySelectorAll('.sh-mob .mt');
+ if(mob.length){const c=Math.min(2,Math.floor(T.x/460)),r=T.y<362?0:T.y<(c==2?634:706)?1:2;host=mob[r*3+c];pos='left:50%;top:8%'}
+ else{host=document.querySelector('.sh-mpw');const py=Math.max(96,Math.min(1000,T.y));pos='left:'+(T.x/WW*1260/1263*100)+'%;top:'+((py-96)/904*970/975*100-1.5)+'%'}
+ if(!host||host.querySelector('.wqmb'))return;if(getComputedStyle(host).position==='static')host.style.position='relative';
+ const b=document.createElement('div');b.className='wqmb';b.style.cssText=pos;b.innerHTML=T.w+'<small>나 여기 있어!</small>';host.appendChild(b);
+ if(!document.getElementById('wqMbCss')){const st=document.createElement('style');st.id='wqMbCss';st.textContent='.wqmb{position:absolute;transform:translate(-50%,0);z-index:5;background:#fffaf0;border:3px solid #3b2422;padding:4px 8px;font:700 12px/1.25 SnowText,"Noto Sans KR",sans-serif;color:#3b2422;white-space:nowrap;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.3);animation:wqmb 1.2s ease-in-out infinite;pointer-events:none}.sh-mpw .wqmb{transform:translate(-50%,-100%)}.wqmb small{display:block;font-size:11px;color:#c0503c}.wqmb:after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-7px;border:7px solid transparent;border-top-color:#3b2422}@keyframes wqmb{50%{margin-top:-3px}}';document.head.appendChild(st)}}
+setTimeout(function w(){if(typeof toggleMap!=='function')return setTimeout(w,500);const o0=toggleMap;window.toggleMap=function(){const r=o0.apply(this,arguments);setTimeout(mapPin,30);return r};const mm=document.getElementById('mmM');if(mm)mm.onclick=()=>window.toggleMap()},1500);
 const NOW=()=>performance.now();
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
 /* 열리는 때: 튜토리얼 끝 + 이야기 심부름 하나라도 끝냄 */
@@ -143,11 +155,12 @@ function pan(to){panT=to;if(to)hideWish(true);if(panRaf)return;const st=()=>{con
 /* ---------- 쪽지·편지 종이 ---------- */
 let fontOk=false;function fonts(){if(fontOk)return;fontOk=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap';document.head.appendChild(l)}
 const CSS=`#wqPaper{position:fixed;inset:0;z-index:9995;display:none;align-items:center;justify-content:center;background:rgba(30,22,52,.6);padding:7vw}
-#wqPaper.on{display:flex}#wqPaper .wqpp{position:relative;width:min(100%,420px);max-height:80vh;overflow:auto;background:#fffaf0;background-image:repeating-linear-gradient(transparent 0 1.85em,#eadfcb 1.85em calc(1.85em + 1px));border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.35);padding:1.1em 1.2em 1.8em;font:19px/1.85em Gaegu,cursive;color:#3c2e3a;text-align:left;box-sizing:border-box;display:block;word-break:keep-all;cursor:pointer;-webkit-user-select:none;user-select:none}
-#wqPaper .wqpp.wqletter{font-size:18px;line-height:1.7em;background-image:repeating-linear-gradient(transparent 0 1.7em,#eadfcb 1.7em calc(1.7em + 1px))}#wqPaper .wqpp.wqletter .wqln{min-height:1.7em}
-#wqPaper .wqpp.wqnote{transform:rotate(-1.5deg);max-width:86%;background-color:#fff6d8}#wqPaper .wqln{white-space:pre-wrap;min-height:1.85em}#wqPaper .wqln.wqb{font-weight:800}#wqPaper .wqln.wqr{text-align:right}
-#wqPaper .wqln.wqtilt:nth-child(odd){transform:rotate(-.6deg)}#wqPaper .wqln.wqtilt:nth-child(even){transform:rotate(.5deg)}
-#wqPaper .wqhint{display:block;position:sticky;bottom:-1.8em;text-align:right;margin-top:.3em;font:13px sans-serif;color:#a0784e}
+#wqPaper.on{display:flex}#wqPaper .wqpw{position:relative;width:min(100%,420px)}#wqPaper .wqx{position:absolute;top:-14px;right:-10px;z-index:2;width:38px;height:38px;border:3px solid #3b2422;background:#fff2d6;color:#733d2f;font:900 18px/1 SnowText,'Noto Sans KR',sans-serif;box-shadow:inset -3px -3px 0 #e6c89a,3px 3px 0 rgba(0,0,0,.3);cursor:pointer;padding:0}
+#wqPaper .wqpp{position:relative;width:100%;max-height:80vh;overflow:auto;background:#fffaf0;background-image:repeating-linear-gradient(transparent 0 1.85em,#eadfcb 1.85em calc(1.85em + 3px));border-radius:0;border:3px solid #3b2422;box-shadow:inset 0 0 0 3px #fff,inset -6px -6px 0 0 #efe2c8,6px 6px 0 rgba(0,0,0,.3);padding:1.1em 1.2em 1.8em;font:500 17px/1.85em SnowText,'Noto Sans KR',sans-serif;color:#3c2e3a;text-align:left;box-sizing:border-box;display:block;word-break:keep-all;cursor:pointer;-webkit-user-select:none;user-select:none}
+#wqPaper .wqpp.wqletter{font-size:16px;line-height:1.7em;background-image:repeating-linear-gradient(transparent 0 1.7em,#eadfcb 1.7em calc(1.7em + 3px))}#wqPaper .wqpp.wqletter .wqln{min-height:1.7em}
+#wqPaper .wqpp.wqnote{background-color:#fff6d8}#wqPaper .wqln{white-space:pre-wrap;min-height:1.85em}#wqPaper .wqln.wqb{font-weight:700;font-size:1.12em;color:#5a2418}#wqPaper .wqln.wqr{text-align:right}
+
+#wqPaper .wqhint{display:block;position:sticky;bottom:-1.8em;text-align:right;margin-top:.3em;font:700 13px SnowText,sans-serif;color:#a0784e}
 #wqAnim{position:fixed;inset:0;z-index:9994;background:#0c0814;display:none;align-items:center;justify-content:center;flex-direction:column}#wqAnim.on{display:flex}
 #wqAnim canvas{width:min(100vw,calc(100vh*390/454));height:auto;aspect-ratio:390/454;image-rendering:pixelated;max-height:100vh}
 #wqAnim .sk{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));font:700 13px sans-serif;color:#fff8;background:none;border:1px solid #fff4;border-radius:14px;padding:6px 12px}
@@ -155,16 +168,16 @@ const CSS=`#wqPaper{position:fixed;inset:0;z-index:9995;display:none;align-items
 #wqAnim .cd.on{display:block}#wqAnim .cd p{margin:0 0 6px;font-size:13px;opacity:.75}#wqAnim .cd h2{margin:4px 0 14px;font:22px/1.35 Jua,sans-serif;color:#733d2f}
 #wqAnim .cd button{font:700 15px "Noto Sans KR",sans-serif;background:#b2452e;color:#fff;border:0;border-radius:10px;padding:10px 22px}`;
 let ui=null;function UI(){if(ui)return ui;fonts();const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
- const pw=document.createElement('div');pw.id='wqPaper';pw.innerHTML='<div class="wqpp"></div>';document.body.appendChild(pw);
+ const pw=document.createElement('div');pw.id='wqPaper';pw.innerHTML='<div class="wqpw"><div class="wqpp"></div><button class="wqx" type="button" aria-label="닫기">✕</button></div>';document.body.appendChild(pw);
  const an=document.createElement('div');an.id='wqAnim';an.innerHTML='<canvas width="390" height="454"></canvas><button class="sk" type="button">건너뛰기 ▸▸</button><div class="cd"></div>';document.body.appendChild(an);
- return ui={pw,pp:pw.querySelector('.wqpp'),an,cv:an.querySelector('canvas'),sk:an.querySelector('.sk'),cd:an.querySelector('.cd')}}
-function paper(lines,cls,done,slow){const U=UI(),pages=Array.isArray(lines[0])?lines:[lines];let pg=0,i,busyP,skip,hint;const pp=U.pp;pp.className='wqpp wq'+(cls||'');U.pw.classList.add('on');window.__talk=true;
+ return ui={pw,px:pw.querySelector('.wqx'),pp:pw.querySelector('.wqpp'),an,cv:an.querySelector('canvas'),sk:an.querySelector('.sk'),cd:an.querySelector('.cd')}}
+function paper(lines,cls,done,slow){const U=UI(),pages=Array.isArray(lines[0])?lines:[lines];let pg=0,i,busyP,skip,hint,shut=false;const pp=U.pp;const fin=()=>{shut=true;skip=true;U.pw.classList.remove('on');pp.onclick=null;U.px.onclick=null;window.__talk=false;done&&done()};U.px.onclick=e=>{e.stopPropagation();fin()};pp.className='wqpp wq'+(cls||'');U.pw.classList.add('on');window.__talk=true;
  const page=()=>{pp.innerHTML='';i=0;busyP=true;skip=false;hint=document.createElement('span');hint.className='wqhint';pp.appendChild(hint);put()};
- const put=()=>{const L0=pages[pg];if(i>=L0.length){busyP=false;hint.textContent=pg<pages.length-1?'다음 장 ▶':'눌러서 닫기 ▼';return}
+ const put=()=>{if(shut)return;const L0=pages[pg];if(i>=L0.length){busyP=false;hint.textContent=pg<pages.length-1?'다음 장 ▶':'';return}
   const L=L0[i++];if(L&&L.pause){setTimeout(put,skip?0:800);return}const d=document.createElement('div');d.className='wqln'+(cls==='note'?' wqtilt':'')+(L==='올해의 소원'?' wqb':'')+(/올림$/.test(L)?' wqr':'');pp.insertBefore(d,hint);const sc=()=>{pp.scrollTop=pp.scrollHeight};sc();
   if(skip){d.textContent=L;setTimeout(put,0);return}
   let k=0;const h=setInterval(()=>{if(skip){clearInterval(h);d.textContent=L;put();return}k++;d.textContent=L.slice(0,k);sc();if(k>=L.length){clearInterval(h);setTimeout(put,slow?420:160)}},slow?70:40)};
- pp.onclick=()=>{if(busyP){skip=true;return}if(pg<pages.length-1){pg++;page();return}U.pw.classList.remove('on');pp.onclick=null;window.__talk=false;done&&done()};page()}
+ pp.onclick=()=>{if(busyP){skip=true;return}if(pg<pages.length-1){pg++;page();return}fin()};page()}
 const NOTE=['올해의 소원','엄마 아빠가 아프지 않았으면 좋겠어요.','제가 멀리 있어도','걱정하지 않았으면 좋겠어요.','저는 여기서 잘 지내고 있으니까요!','','— 연 가게 강아지 올림'];
 const LETTER=[['우리 강아지 보아라.','떡은 물에 좀 불려 놓고 끓여.','그래야 안 딱딱하다.','참기름은 많이 넣지 말고.','파는 마지막에 넣는 거 알지?'],
  ['너 좋아하는 떡 많이 썰어 넣었으니','끼니 거르지 말고 잘 챙겨라.','',{pause:1},'추운데 창문 열어 놓고 자지 말고','이불은 꼭 덮고.',{pause:1},'','새해 복 많이 받아, 우리 강아지.','엄마가 사랑한다.']];
@@ -179,18 +192,18 @@ try{const CAT=window.__CAT;if(CAT&&!CAT.some(c=>c.id==='wg_note')){
 /* ---------- 할매 ---------- */
 /* 첫 만남 대화 동안 화면을 할매 쪽으로 확대(배경보다 할매가 먼저 보이게) */
 let gzRaf=0,gzOn=false;
-function gmZoom(on){gzOn=on;const z0=window.__camZ||1,z1=on?1.7:1,f0=window.__camF?window.__camF.w:0,f1=on?.6:0,t0=NOW(),D=on?700:600;
- if(!window.__camF)window.__camF={x:GX,y:GY-6,w:0};cancelAnimationFrame(gzRaf);
- const st=()=>{const u=Math.min(1,(NOW()-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;window.__camZ=z0+(z1-z0)*e;window.__camF.w=f0+(f1-f0)*e;
-  if(u<1)gzRaf=requestAnimationFrame(st);else if(!on){window.__camZ=1;window.__camF=null}};gzRaf=requestAnimationFrame(st);
- if(on){const w=()=>{if(!gzOn)return;const busyUI=document.querySelector('#npct.on')||UI().pw.classList.contains('on');w.n=busyUI?0:(w.n||0)+1;if(w.n>=6)return gmZoom(false);setTimeout(w,250)};setTimeout(w,1200)}}
+function gmZoom(on){if(on===gzOn)return;gzOn=on;cancelAnimationFrame(gzRaf);
+ /* 화면이 어두워진 사이에 바로 바꿈(확대 움직임 없이 처음부터 확대 장면) */
+ const set=()=>{if(on){window.__camZ=1.75;window.__camF={x:GX,y:GY-6,w:.6}}else{window.__camZ=1;window.__camF=null}};
+ if(on){set();const w=()=>{if(!gzOn)return;const busyUI=document.querySelector('#npct.on')||UI().pw.classList.contains('on');w.n=busyUI?0:(w.n||0)+1;if(w.n>=6)return gmZoom(false);setTimeout(w,250)};setTimeout(w,1200)}
+ else fadeThen(set)}
 function gmTalk(){const s=W().st,h=W2().st;if(s<1)return;if(s===1&&W().iv&&(h<7||!W().k))return gm2Talk();
  if(s===1){window.__kkOn=true;
   if(!W().iv)gmZoom(true);
-  const secret=()=>({say:['사실 소원은 내가\n들어줬어. 300년 동안.','근데 요즘 다리가 느려서...\n배달이 밀렸구먼.','이 늙은이 좀\n도와주겠나?'],ch:[{t:'제가 도와드릴게요!',go:()=>({say:['호호, 고맙구먼.','그럼 쪽지를\n하나씩 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE2,'note',()=>npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['이 녀석은 쉬는 법을\n잊어버렸구먼.','장터 말 사장 말이다.','하루만 쉬게 해 주렴. 호호.'],end:()=>{
-     gmZoom(false);setW({st:1,iv:1});setW2({st:2});addItem('wg_note2');give({},['📜 말 사장님의 쪽지']);window.__kkOn=false;nav(HSN);tq('🐴 심부름: 장터 말 사장님 찾아가기');kkAway()}}})),250)})}]});
+  const secret=()=>({say:['사실 소원은 내가\n들어줬어. 300년 동안.','근데 요즘 다리가 느려서...\n배달이 밀렸구먼.','이 늙은이 좀\n도와주겠나?'],ch:[{t:'제가 도와드릴게요!',go:()=>({say:['호호, 고맙구먼.','그럼 쪽지를\n하나씩 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE2,'note',()=>npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['이 녀석은 쉬는 법을\n잊어버렸구먼.','장터 말 사장 말이다.','하루만 쉬게 해 주렴. 호호.','길이 헷갈리면\n지도를 열어 보렴.','어디 있는지\n보일 게다. 호호.'],end:()=>{
+     gmZoom(false);setW({st:1,iv:1});setW2({st:2});addItem('wg_note2');give({},['📜 말 사장님의 쪽지']);window.__kkOn=false;nav(HSN);tq('🐴 심부름: 장터 말 사장님 찾아가기 (지도 🗺)');kkAway()}}})),250)})}]});
   const dogNoteX=()=>setTimeout(()=>paper(NOTE,'note',()=>{
-    npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['...이 녀석 쪽지는\n자기 얘기가 하나도 없구먼.','연 가게 강아지 녀석이란다.','엽전 줄 테니 강아지네\n연 가게에 가 보렴.','연을 하나 사서\n높이 날려 보고,','날리고 나면 다시\n이리 돌아오렴. 호호.'],end:()=>{
+    npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['...이 녀석 쪽지는\n자기 얘기가 하나도 없구먼.','연 가게 강아지 녀석이란다.','엽전 줄 테니 강아지네\n연 가게에 가 보렴.','연을 하나 사서\n높이 날려 보고,','날리고 나면 다시\n이리 돌아오렴. 호호.','길이 헷갈리면\n지도를 열어 보렴.'],end:()=>{
      setW({st:2});addItem('wg_note');give({c:90},['🪙 엽전 90냥','📜 소원 쪽지']);window.__kkOn=false;nav(DOGN);tq('📜 심부름: 연 가게에서 가오리연 사기')}}})}),250);
   if(W().iv)return npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼. 호호.','새 쪽지가 왔단다.\n아직 안 펼쳐 봤어.','자, 다 같이 펼쳐 보자꾸나.'],end:dogNoteX}});
   npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼.\n까치야, 수고했다. 호호.','젊은이, 이 늙은이 좀\n도와주겠나?','소원나무에 소원이\n너무 많이 걸려서 말이야.','...나무가 다 못 들어줘.'],

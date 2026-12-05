@@ -6,11 +6,11 @@ const SHEET='@GP_SHEET@';
 const SPOT=[[96,300],[880,880]];   // 연날리기 언덕 왼쪽 · 정문 오른쪽
 const PG=[
  {en:'PEEK-A-BOO',h:'코끝 클로즈업, 숨 참으세요',t:'이불 너머로 살짝.\n이 각도는 훈장님이 직접 골랐다는 후문.'},
- {en:'THE LOOK',h:'정면 승부',t:'흑백이 또렷한 이목구비.\n수염 한 올까지 계산된 비주얼.'},
- {en:'KNIT BOY',h:'니트 입은 남자',t:'겨울엔 역시 꽈배기 니트.\n"따뜻하면 그만이에요." — 훈장님'},
+ {en:'THE LOOK',h:'정면 승부',t:'흑백이 또렷한 이목구비.\n볼살 한 줌까지 계산된 비주얼.'},
+ {en:'KNIT LADY',h:'니트 입은 그녀',t:'겨울엔 역시 꽈배기 니트.\n"따뜻하면 그만이에요." — 훈장님'},
  {en:'LAZY AFTERNOON',h:'나른한 오후의 눈빛',t:'반쯤 감긴 눈, 담요 위의 여유.\n이번 호의 마지막 컷.'}];
 const got=()=>LS('sv_gpb')||[];
-const POS=['0% 0%','100% 0%','0% 100%','100% 100%'];
+const POS=['0% 0%','100% 0%','0% 100%','100% 100%'];// 0권→2·3쪽, 1권→4·5쪽(1쪽은 기니의 효능)
 
 /* ---------- 행낭 아이템 ---------- */
 let ICON='';
@@ -26,7 +26,7 @@ function addCat(){const CAT=window.__CAT;if(!CAT)return false;if(!CAT.some(c=>c.
 
 /* ---------- 맵에 숨은 페이지 ---------- */
 function pick(i){const a=got();if(a.includes(i))return;a.push(i);LS('sv_gpb',a);if(!inv.gp_book){inv.gp_book=1;LS('sv_inv',inv)}try{chime()}catch(_){}try{hudUp()}catch(_){}
- toast(a.length>=SPOT.length?'📸 훈장님 화보집 완성! '+SPOT.length+'/'+SPOT.length:'📸 훈장님 화보집 '+(i+1)+'권 발견! '+a.length+'/'+SPOT.length);setTimeout(()=>openBook(i*2+1),450)}
+ toast(a.length>=SPOT.length?'📸 훈장님 화보집 완성! '+SPOT.length+'/'+SPOT.length:'📸 훈장님 화보집 '+(i+1)+'권 발견! '+a.length+'/'+SPOT.length);setTimeout(()=>openBook(i*2+2),450)}
 (function w(){const d0=window.__wqDraw;if(!window.__WQ_VER&&!d0)return setTimeout(w,400);
  window.__wqDraw=function(E,t,vis){if(d0)d0(E,t,vis);if(!window.__rdy||window.__introOn)return;const a=got(),T=performance.now();
   SPOT.forEach(([x,y],i)=>{if(a.includes(i))return;
@@ -50,14 +50,37 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .bc{transform:rotateY(180deg);background:linear-gradient(90deg,#efe6dc,#fffaf5)}
 #gpBook .ph{position:absolute;background-image:var(--gp);background-size:200% 200%}
 #gpBook .cv .ph{inset:0}
-#gpBook .cv .mh{position:absolute;left:0;right:0;top:0;padding:14px 16px 8px;background:linear-gradient(#c8243cee,#c8243c00)}
-#gpBook .cv .mh b{display:block;font:900 clamp(34px,11vw,48px)/1 Georgia,"Nanum Myeongjo",serif;color:#fff;letter-spacing:-1px;text-shadow:0 2px 0 #7a1022}
-#gpBook .cv .mh i{font:700 10px sans-serif;color:#ffe6ea;letter-spacing:2px;font-style:normal}
-#gpBook .cv .ln{position:absolute;left:14px;right:14px;bottom:44px;color:#fff;text-shadow:0 1px 4px #000c}
-#gpBook .cv .ln p{margin:6px 0;font:800 15px/1.3 "Noto Sans KR",sans-serif}#gpBook .cv .ln p.s{font-size:12px;font-weight:500;opacity:.9}
-#gpBook .cv .ln p.big{font-size:22px;color:#ffe48a}
-#gpBook .cv .bar{position:absolute;right:12px;bottom:10px;width:60px;height:26px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 6px);border:3px solid #fff}
-#gpBook .cv .pr{position:absolute;left:14px;bottom:12px;font:700 11px sans-serif;color:#fff}
+#gpBook .cv{container-type:inline-size;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+#gpBook .cv .ph{filter:saturate(1.2) contrast(1.06) sepia(.14)}
+#gpBook .cv .gr{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background:radial-gradient(circle at 30% 20%,#0000 0 60%,#5a2a1a55),repeating-radial-gradient(circle at 17% 31%,#0002 0 1px,#0000 1px 3px),repeating-radial-gradient(circle at 71% 63%,#fff3 0 1px,#0000 1px 4px)}
+#gpBook .cv .fold{position:absolute;left:0;right:0;top:47%;height:2px;background:linear-gradient(#fff6,#0002);pointer-events:none}
+#gpBook .cv>b,#gpBook .cv>div{position:absolute;font-weight:900;line-height:1;letter-spacing:-.05em}
+#gpBook .cv .sd{left:0;top:0;bottom:0;width:22cqw;background:#f7931e;box-shadow:inset -.6cqw 0 0 #d86f08}
+#gpBook .cv .ys{position:absolute;left:0;right:0;top:0;height:19cqw;background:#ffe600}
+#gpBook .cv .vn{position:absolute;left:0;right:0;top:22cqw;writing-mode:vertical-rl;text-orientation:upright;margin:auto;font-size:11.5cqw;line-height:1.02;color:#ffee00;-webkit-text-stroke:.5cqw #2a1a0a;paint-order:stroke fill;text-shadow:.5cqw .5cqw 0 #8a3a00}
+#gpBook .cv .vs{position:absolute;left:0;right:0;top:79cqw;display:flex;flex-direction:row-reverse;justify-content:center;gap:.6cqw}
+#gpBook .cv .vs span{writing-mode:vertical-rl;text-orientation:upright;font:900 4.4cqw/1.05 "Noto Sans KR",sans-serif;color:#1a1010;letter-spacing:-.04em}
+#gpBook .cv .ins{position:absolute;left:1.5cqw;bottom:2cqw;width:19cqw;height:19cqw;border-radius:50%;border:1.2cqw solid #18b04a;background-image:var(--gp);background-size:200% 200%;box-sizing:border-box}
+#gpBook .cv .mt{left:2cqw;right:1cqw;top:3cqw;font-size:20cqw;text-align:center;color:#ff2626;-webkit-text-stroke:1.4cqw #fff;paint-order:stroke fill;text-shadow:.6cqw .9cqw 0 #0005;transform:scaleY(1.18);transform-origin:top}
+#gpBook .cv .no{right:4cqw;top:30cqw;font:italic 900 5.6cqw sans-serif;color:#ff2626;-webkit-text-stroke:.8cqw #fff;paint-order:stroke fill}
+#gpBook .cv .dm{right:3cqw;top:58cqw;display:flex;gap:1.2cqw}
+#gpBook .cv .dm i{width:6.4cqw;height:6.4cqw;display:flex;align-items:center;justify-content:center;transform:rotate(45deg);background:#ff2d8a;border:.5cqw solid #fff;font-style:normal}
+#gpBook .cv .dm i:nth-child(even){background:#1430d8}
+#gpBook .cv .dm u{transform:rotate(-45deg);text-decoration:none;color:#fff;font-size:4.2cqw}
+#gpBook .cv .s1,#gpBook .cv .s2,#gpBook .cv .s3,#gpBook .cv .s4{right:2.5cqw;text-align:right;paint-order:stroke fill;white-space:nowrap}
+#gpBook .cv .s1{top:69cqw;font-size:4.4cqw;line-height:1.12;color:#111;-webkit-text-stroke:.7cqw #fff}
+#gpBook .cv .s2{top:80cqw;font-size:6.1cqw;line-height:1.08;color:#ffe600;-webkit-text-stroke:1cqw #111}
+#gpBook .cv .s3{top:94.5cqw;font-size:4.9cqw;line-height:1.1;color:#1d2cff;-webkit-text-stroke:.8cqw #fff}
+#gpBook .cv .s4{top:105.5cqw;font:italic 700 2.8cqw sans-serif;color:#222;-webkit-text-stroke:.4cqw #fff}
+#gpBook .cv .pk{left:24cqw;right:1.5cqw;top:109cqw;background:#ff3d8f;color:#fff;font-size:3.9cqw;padding:1.2cqw 2cqw;border-radius:2cqw;text-align:center}
+#gpBook .cv .tg{left:23cqw;top:116.5cqw;background:#ffe600;color:#111;font-size:4cqw;padding:.8cqw 1.4cqw;border:.5cqw solid #111;transform:rotate(-8deg);z-index:2}
+#gpBook .cv .hl{left:24cqw;right:1cqw;bottom:1.5cqw;text-align:center;font-size:13cqw;color:#1fd06a;-webkit-text-stroke:1.6cqw #0d5a2a;paint-order:stroke fill;text-shadow:0 0 0 #fff,.7cqw .7cqw 0 #fff;transform:scaleY(1.15);transform-origin:bottom}
+#gpBook .ef{background:linear-gradient(#cfe0ff,#b9d0ff)!important;border:6px solid #8a93a8;box-sizing:border-box;padding:9% 9% 0;font-family:Gaegu,"Noto Sans KR",sans-serif;color:#2a2a3a;container-type:inline-size}
+#gpBook .ef h3{margin:0;text-align:center;font:700 13cqw/1 Gaegu,"Noto Sans KR",sans-serif;letter-spacing:.04em}#gpBook .ef h3 span{color:#d8304a}#gpBook .ef h3 em{color:#1f9a4a;font-style:normal}
+#gpBook .ef small{display:block;text-align:right;color:#7a4ab0;font-size:4cqw;margin:0 4% 5% 0}
+#gpBook .ef p{margin:0 0 4.5%;font-size:5.6cqw;line-height:1.25}#gpBook .ef p.big{font-size:6.4cqw;margin-top:7%}
+#gpBook .ef .cl{position:absolute;left:7%;bottom:6%;background:#5aa8ff;color:#fff;font:italic 700 6cqw Georgia,serif;padding:3cqw 6cqw;border-radius:50%;box-shadow:0 0 0 2cqw #5aa8ff55;text-shadow:0 1px 0 #2a6ad0}
+#gpBook .ef .fd{position:absolute;right:9%;bottom:6%;font-size:13cqw}
 #gpBook .in .ph{left:7%;right:7%;top:6%;aspect-ratio:1;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #gpBook .in .tx{position:absolute;left:8%;right:8%;top:73%;color:#3a2432}
 #gpBook .in .en{font:italic 700 11px Georgia,serif;letter-spacing:3px;color:#c8243c}
@@ -74,8 +97,22 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .hint{color:#cdbfe0;font-size:11px;margin-top:-6px}`;
 let ui=null,cur=0,N=0;
 function build(){const a=got();const ph=i=>`<div class="ph" style="background-position:${POS[i]}"></div>`;
- const pages=[`<div class="fc cv">${ph(1)}<div class="mh"><i>VOL.01 · 설날 특집호</i><b>월간 훈장</b></div>
-  <div class="ln"><p class="s">기니피그계 비주얼 담당</p><p class="big">훈장님 첫 단독 화보</p><p>콧수염 관리 비법 최초 공개</p><p class="s">"저 원래 이렇게 생겼어요"</p></div><div class="pr">엽전 3냥</div><div class="bar"></div></div>`];
+ const pages=[`<div class="fc cv">${ph(1)}<i class="gr"></i><i class="fold"></i>
+  <div class="sd"><i class="ys"></i><span class="vn">기니훈장</span><div class="vs"><span>요즘기니는</span><span>다이래요.</span></div><div class="ins" style="background-position:${POS[3]}"></div></div>
+  <b class="mt">월간훈-장</b><b class="no">제1호</b>
+  <div class="dm"><i><u>연</u></i><i><u>예</u></i><i><u>화</u></i><i><u>제</u></i></div>
+  <div class="s1">단/독/입/수/ 이불 속 사생활<br>훈장님 맞으세요?</div>
+  <div class="s2">불건전한 볼살 '뽀송-'<br>니트 노출 열풍, 이유는?</div>
+  <div class="s3">이불 속에서도 꼬물대는 그녀<br>볼-살 중독도 병이다</div>
+  <div class="s4">설날 특대호 · 눈꽃마을 까치 발행</div>
+  <div class="pk">특별부록, 기니의 효능 수록</div><b class="tg">특급!</b><b class="hl">망측 데뷔</b></div>`,
+ /* 내지: 기니의 효능(아닐수도…) */
+ `<div class="fc ef"><h3><span>기니의</span> <em>효능</em></h3><small>(아닐수도...)</small>
+  <p>어린이 정서 발달, 어른 월요병<br>예방에 좋습니다</p>
+  <p>눈에 부담도 없으며<br>몸과 마음을 말랑하게 해줍니다</p>
+  <p>불면 예방, 스트레스, 피부미용에도<br>도움이 되어 특히 바쁜 분들에게<br>적극 추천합니다</p>
+  <p class="big">상대의 마음을 녹일 수 있으며<br>간식 시간을 조종할 수 있습니다</p>
+  <div class="cl">Guinea Hun</div><div class="fd">🥒🥕</div></div>`];
  PG.forEach((q,i)=>pages.push(a.includes(i>>1)?`<div class="fc in">${ph(i)}<div class="no">${i+1}</div><div class="tx"><div class="en">${q.en}</div><h3>${q.h}</h3><p>${q.t}</p></div></div>`
   :`<div class="fc in lk"><div class="ph">?</div><div class="tx"><div class="en">COMING SOON</div><h3>아직 못 찾은 페이지</h3><p>마을 어딘가에 떨어져 있어요.\n반짝이는 화보집 한 권을 더 찾아보세요!</p></div></div>`));
  pages.push(`<div class="fc bk2"><div class="tx"><div class="en">NEXT ISSUE</div><h3>다음 호 예고</h3><p>훈장님의 하루 — 건초 먹방 특집\n찾은 화보집 ${a.filter(k=>k<SPOT.length).length} / ${SPOT.length}권</p></div></div>`);
