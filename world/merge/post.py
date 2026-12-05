@@ -53,17 +53,20 @@ def wq_src():
     return s
 
 def gp_src():
-    """훈장님 화보집: gp_book.js + 사진 4장(world/gp/gp1~4.jpg)을 2×2 JPEG 한 장으로 묶어 넣음"""
-    import io, base64
+    """훈장님 화보집: gp_book.js + 완성된 화보 6쪽(world/gp/pg0~5.jpg)을 JPEG 한 장(2열)으로 묶어 넣음.
+    각 쪽의 원래 비율을 지키고, 자리(x,y,w,h)는 @GP_RECTS@ 에 넣음"""
+    import io, base64, json
     from PIL import Image
-    S = 600; out = Image.new('RGB', (S * 2, S * 2 + 900), 'white')   # 위: 정사각 2×2, 아래: 표지 1200×900(4:3 원본 비율)
-    for i in range(4):
-        im = Image.open(f'{H}/../gp/gp{i+1}.jpg').convert('RGB').resize((S, S), Image.LANCZOS)
-        out.paste(im, ((i % 2) * S, (i // 2) * S))
-    out.paste(Image.open(f'{H}/../gp/gp0.jpg').convert('RGB').resize((1200, 900), Image.LANCZOS), (0, S * 2))
-    b = io.BytesIO(); out.save(b, 'JPEG', quality=80, optimize=True)
+    W = 640; ims = [Image.open(f'{H}/../gp/pg{i}.jpg').convert('RGB') for i in range(6)]
+    ims = [im.resize((W, round(im.height * W / im.width)), Image.LANCZOS) for im in ims]
+    rects = []; y = 0
+    for r in range(3):
+        a, b = ims[r * 2], ims[r * 2 + 1]; rects += [[0, y, W, a.height], [W, y, W, b.height]]; y += max(a.height, b.height)
+    out = Image.new('RGB', (W * 2, y), 'white')
+    for im, (x, yy, w, h) in zip(ims, rects): out.paste(im, (x, yy))
+    b = io.BytesIO(); out.save(b, 'JPEG', quality=78, optimize=True)
     s = open(f'{H}/gp_book.js', encoding='utf-8').read()
-    return s.replace('@GP_SHEET@', 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode())
+    return s.replace('@GP_RECTS@', json.dumps({'w': W * 2, 'h': y, 'r': rects})).replace('@GP_SHEET@', 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode())
 
 def main(path):
     t = open(path, encoding='utf-8').read()
