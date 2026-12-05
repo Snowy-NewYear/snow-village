@@ -551,7 +551,7 @@ function tick(t){let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.K
  /* 대화 연출용 확대(__camZ배): 이번 프레임만 Z를 키우고 다음 프레임 시작에 되돌림 */if(window.__Z0){Z=window.__Z0;window.__Z0=0}if(window.__camZ&&window.__camZ!==1){window.__Z0=Z;Z=Math.round(Z*window.__camZ*4)/4}
  const _F=window.__camF,_px=_F?p.x+(_F.x-p.x)*_F.w:p.x,_py=_F?p.y+(_F.y-p.y)*_F.w:p.y;const vx=vw/Z,vy=vh/Z;let cx=Math.round(Math.min(Math.max(Math.round(_px)-vx/2,0),Math.max(0,WW-vx))),cy=Math.round(Math.min(Math.max(Math.round(_py)-vy/2-6,-SKYX),Math.max(-SKYX,WH-vy)));
  if(window.__camOX)cx=Math.round(Math.min(Math.max(cx+window.__camOX,0),Math.max(0,WW-vx)));window.__camBase=cy;window.__SKYX=SKYX;if(window.__camOY)cy=Math.round(Math.max(cy+window.__camOY,-SKYX));if(vx>WW)cx=Math.round((WW-vx)/2);if(vy>WH)cy=Math.round((WH-vy)/2);
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#3a2f5b';g.fillRect(0,0,cv.width,cv.height);g.setTransform(Z,0,0,Z,-cx*Z,-cy*Z);g.imageSmoothingEnabled=false;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#3a2f5b';g.fillRect(0,0,cv.width,cv.height);g.setTransform(Z,0,0,Z,-cx*Z,-cy*Z);g.imageSmoothingEnabled=false;window.__cam={cx,cy,Z};
  g.drawImage(SKI,0,-SKYX);g.drawImage(GIM,0,0);
  const E=[];const vis=(x0,y0,x1,y1)=>x1>cx-120&&x0<cx+vx+120&&y1>cy-140&&y0<cy+vy+140;
  Zs.forEach(q=>{if(!vis(q.ox,q.oy,q.ox+TW,q.oy+TH+(q.name==='plaza'?320:0)))return;const z=q.z;z.setView(vw,vh,Z);z.setP(p.x-q.ox,p.y-q.oy,p.dir,p.mv);z.setMe(q===cur);

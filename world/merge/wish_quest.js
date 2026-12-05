@@ -19,7 +19,7 @@ const setW2=o=>LS('sv_wg2',Object.assign(W2(),o));
 const W3=()=>Object.assign({st:0},LS('sv_wg3')||{});
 const setW3=o=>LS('sv_wg3',Object.assign(W3(),o));
 const GPB=()=>window.__gpb||{got:()=>[],onMap:()=>0,MAPN:5,add:()=>{}};
-const DRN={x:1286,y:600,n:'용 사장님 가게'},HUN={x:782,y:1030,n:'훈장님 댁'};
+const DRN={x:1194,y:900,n:'떡국집 용'},HUN={x:782,y:1030,n:'훈장님 댁'};
 const q3On=()=>W().st===1&&W().iv&&W3().st>=1&&W3().st<5;
 const TODAY=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 if(W().st>=8&&!W().dt)setW({dt:TODAY()});
@@ -30,7 +30,7 @@ const lose=id=>{if(!inv[id])return;inv[id]--;if(inv[id]<=0)delete inv[id];LS('sv
 const give=(o,lines)=>{if(o.c)setCoins(coins+o.c);if(o.f){flakes+=o.f;LS('sv_fl',flakes)}hudUp();try{chime()}catch(e){}if(window.__rwPop&&lines&&lines.length)window.__rwPop(lines)};
 const tq=t=>{try{toast(t)}catch(e){}};
 /* 길 안내: 화면 화살표 대신 지도에 '나 여기 있어!' 말풍선(지도를 열면 보임) */
-const WHO={'말 사장님 가게':'🐴 말 사장님','소원나무 옆 언덕':'🐴 말 사장님','연 가게':'🐶 강아지 사장님','호랑이네 가게':'🐯 호랑이 사장님','소원나무 연못':'🐢 소원 할매','광장':'🪁 연 날리는 곳','용 사장님 가게':'🐲 용 사장님','훈장님 댁':'🐹 기니 훈장님'};
+const WHO={'말 사장님 가게':'🐴 말 사장님','소원나무 옆 언덕':'🐴 말 사장님','연 가게':'🐶 강아지 사장님','호랑이네 가게':'🐯 호랑이 사장님','소원나무 연못':'🐢 소원 할매','광장':'🪁 연 날리는 곳','떡국집 용':'🐲 떡국집 용','훈장님 댁':'🐹 기니 훈장님'};
 const nav=n=>{window.__navT=null;window.__wqMapT=n?{x:n.x,y:n.y,w:WHO[n.n]||n.n}:null;pinUp()};
 function pinUp(){}
 /* 지도(폰 9칸 / 큰 화면 그림 지도)를 열면 목적지에 '나 여기 있어!' 말풍선 */
@@ -147,15 +147,21 @@ function petTick(now,s){const dG=Math.hypot(p.x-GX,p.y-GY);
   if(d<K.pmin)K.pmin=d;else if(d>K.pmin+90&&now>K.wrongT){K.wrongT=now+9000;K.pmin=d;say(['까악! 아니야~\n그쪽 아니야!','깍! 거기 말고\n반대쪽이야!','까악? 길 잃었어?\n지도 열어 봐!'][Math.floor(Math.random()*3)],2600);K.funT=Math.max(K.funT,now+8000)}
   if(d<70&&!K.here){K.here=1;say('여기야! 깍깍!',2000)}}
  else if(!T&&W3().st===1&&mv&&window.__gpb){const g=__gpb.got();(__gpb.SPOT||[]).forEach((sp,i)=>{if(!sp||g.includes(i))return;const d=Math.hypot(p.x-sp[0],p.y-sp[1]);K.near=K.near||{};if(d<110&&!K.near[i]){K.near[i]=1;say('깍! 근처에\n반짝이는 게 있어!',2400)}})}
- /* 화보 찾는 중: 까치가 20초쯤마다 남은 조각 방향·동네를 말풍선으로 알려 줌(핀이 없어서 찾기 어려움). 말투 3가지 돌아가며 */
+ /* 화보 찾는 중: 까치가 20초쯤마다 "모르겠으면 나 눌러!" 말풍선. 까치를 누르면 가장 가까운 조각 위치를 알려 줌 */
  const hunt=!T&&W3().st===1&&window.__gpb;
- if(hunt&&!(K.bub&&now<K.bubT)&&now>(K.hintT||(K.hintT=now+5000))){const g=__gpb.got(),left=__gpb.SPOT.map((v,i)=>v&&!g.includes(i)?i:-1).filter(i=>i>0);
-  if(left.length){K.hintT=now+20000;K.funT=Math.max(K.funT,now+12000);const i=left.map(i=>[Math.hypot(p.x-__gpb.SPOT[i][0],p.y-__gpb.SPOT[i][1]),i]).sort((a,b)=>a[0]-b[0])[0][1],S=__gpb.SPOT[i],dx=S[0]-p.x,dy=S[1]-p.y;
-   const dir=Math.hypot(dx,dy)<160?'바로 이 근처':Math.abs(dx)>Math.abs(dy)*1.6?(dx>0?'오른쪽':'왼쪽'):Math.abs(dy)>Math.abs(dx)*1.6?(dy>0?'아래쪽':'위쪽'):(dy>0?'아래':'위')+(dx>0?' 오른쪽':' 왼쪽'),z=PGZ[i];
-   const L=dir==='바로 이 근처'?['깍! 바로 이 근처야!\n잘 둘러봐!','반짝반짝! 가까워!\n깍깍!','여기 어디 있어!\n발밑 잘 봐! 깍!']:['깍! '+z+' 쪽에서\n반짝이는 걸 봤어!',dir+'으로 가 봐!\n'+z+' 근처야! 깍!','지도에서 '+z+'\n눌러 봐! 깍깍!'];
-   say(L[(K.hintN=(K.hintN||0)+1)%3],3200)}}
+ if(hunt&&!(K.bub&&now<K.bubT)&&now>(K.hintT||(K.hintT=now+5000))&&pgLeft().length){K.hintT=now+20000;K.funT=Math.max(K.funT,now+12000);
+  say(['깍! 화보 어디 있는지\n모르겠으면 나 눌러!','못 찾겠어?\n나 콕 눌러 봐! 깍!','깍깍! 힌트 필요하면\n나를 눌러 줘!'][(K.hintN=(K.hintN||0)+1)%3],3200)}
  if(mv&&now>K.funT&&!(K.bub&&now<K.bubT)){K.funT=now+28000+Math.random()*20000;say(FUN[Math.floor(Math.random()*FUN.length)],2800)}}
-const PGZ=['','전 마을','연날리기 언덕','저잣거리','연못','정문'];
+function pgLeft(){const g=__gpb.got();return __gpb.SPOT.map((v,i)=>v&&!g.includes(i)?i:-1).filter(i=>i>0)}
+function pgHint(){const left=pgLeft();if(!left.length)return '깍! 다 주웠어!\n할매한테 가자!';const i=left.map(i=>[Math.hypot(p.x-__gpb.SPOT[i][0],p.y-__gpb.SPOT[i][1]),i]).sort((a,b)=>a[0]-b[0])[0][1],S=__gpb.SPOT[i],dx=S[0]-p.x,dy=S[1]-p.y,z=PGZ[i];
+ if(Math.hypot(dx,dy)<120)return '깍! 바로 여기야!\n발밑 잘 봐!';
+ const dir=Math.abs(dx)>Math.abs(dy)*1.6?(dx>0?'오른쪽':'왼쪽'):Math.abs(dy)>Math.abs(dx)*1.6?(dy>0?'아래쪽':'위쪽'):(dy>0?'아래':'위')+(dx>0?' 오른쪽':' 왼쪽');
+ return '깍! '+z+'에\n떨어져 있어! ('+dir+')'}
+/* 까치 누르기: 화보 찾는 중이면 힌트 */
+document.getElementById('c')&&document.getElementById('c').addEventListener('pointerdown',e=>{try{const c=window.__cam;if(!c||!K.mode||K.mode!=='pet'||W3().st!==1||!window.__gpb||window.__talk)return;const cv=e.currentTarget,r=cv.getBoundingClientRect();
+ const wx=(e.clientX-r.left)*(cv.width/r.width)/c.Z+c.cx,wy=(e.clientY-r.top)*(cv.height/r.height)/c.Z+c.cy;
+ if(Math.hypot(wx-K.x,wy-(K.y-K.alt-6))<26){K.hintT=NOW()+20000;say(pgHint(),3600)}}catch(err){}});
+const PGZ=['','눈꽃마을 광장','연 가게 앞','풍등 마을 게시판 앞','호랑이네 가게 앞','소원나무 연못가'];
 function updKite(now){const k=kiteS;if(!k)return;const u=(now-k.t0)/1000;
  const hx=p.x+18,hy=p.y-30;let lift;
  if(k.down==null)lift=ease(Math.min(1,u/3));else lift=1-ease(Math.min(1,(now-k.down)/1600));
@@ -183,7 +189,7 @@ function kkTalk(){window.__talk=false;
  if(K.why==='remind'){K.why=null;LS('sv_wgr',(LS('sv_wgr')||0)+1);LS('sv_wgrd',TODAY());const a=LS('sv_mgp')||[],left=MG_ALL.filter(k=>!a.includes(k)).map(k=>MG_NM[k]);
   const fly=()=>{busy=false;window.__kkOn=false;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null};
   const ok6=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 여기에 있는 게임들\n다 해 봤어?','아직 안 해 본 게임이\n'+left.length+'개 남았어!',left.slice(0,4).join(' · ')+(left.length>4?' ...':''),'다 해 보면 좋은 일이\n생길지도? 깍!'],end:fly}});if(!ok6)setTimeout(()=>{K.why='remind';kkTalk()},800);return}
- if(K.why==='dragon'){const ok4=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 화보 다 모았어?','한 장 모자라지?\n안 보이지? 안 보여!','깍깍 그거 떡국 만드는\n용이 가지고 있던데!'],end:()=>{K.why=null;setW3({st:2});busy=false;window.__kkOn=false;K.mode='pet';K.t0=NOW();K.pmin=1e9;K.funT=NOW()+15000;K.wrongT=0;K.mvT=NOW();nav(DRN);tq('🐲 심부름: 용 사장님께 마지막 장 받기')}}});if(!ok4)setTimeout(kkTalk,800);return}
+ if(K.why==='dragon'){const ok4=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 화보 다 모았어?','한 장 모자라지?\n안 보이지? 안 보여!','깍깍 그거 떡국 만드는\n용이 가지고 있던데!'],end:()=>{K.why=null;setW3({st:2});busy=false;window.__kkOn=false;K.mode='pet';K.t0=NOW();K.pmin=1e9;K.funT=NOW()+15000;K.wrongT=0;K.mvT=NOW();nav(DRN);tq('🐲 심부름: 떡국집 용에게 마지막 장 받기')}}});if(!ok4)setTimeout(kkTalk,800);return}
  if(K.why==='horse'){K.why=null;setW2({st:1});const ok5=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 또 왔어!','할머니가 불러!\n새 쪽지 왔대!','다 같이 모여서\n펼쳐 보재. 따라와!'],end:startGuide}});if(!ok5)setTimeout(kkTalk,800);return}
  if(K.why==='hill'){const ok3=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 정리 다 했구나!','말 사장님은 지금\n소원나무 옆 언덕에 계셔.','내가 길 알려 줄게.\n따라와! 깍깍!'],end:()=>{K.why=null;guideTo(PDX,PDY+18)}}});if(!ok3)setTimeout(kkTalk,800);return}
  if(W().iv){setW({k:1});const ok2=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 또 왔어!','할머니가 불러!\n새 쪽지 왔대!','다 같이 모여서\n펼쳐 보재. 따라와!'],end:startGuide}});if(!ok2)setTimeout(kkTalk,800);return}
@@ -279,7 +285,7 @@ function kiteTalk(){window.__talk=false;npcTalk({name:'까치',port:'wq_kk',star
   K.cb=()=>{if(!kiteS)return;kiteS.down=NOW();kiteS.cb=()=>{busy=false;window.__talk=false;window.__kkOn=false;setW({st:4});nav(GMN);tq('🐢 할매에게 가 보자')}}}}})}
 
 /* ---------- 강아지 사장님(연 가게) 대화에 선택지 끼우기 ---------- */
-window.__wqCh=a=>{if(a==='말')return horseCh();if(a==='용')return dragonCh();if(a==='호랑이')return tigerCh();if(a!=='연가게')return[];const s=W().st;
+window.__wqCh=a=>{if(a==='말')return horseCh();if(a==='호랑이')return tigerCh();if(a!=='연가게')return[];const s=W().st;
  if(s===2&&!has('gaori'))return [{t:'🪁 가오리연 주세요 (엽전 90)',go:()=>{if(coins<90)return {say:['엽전이 조금 모자라네~\n가오리연은 90냥이야. 멍!']};setCoins(coins-90);addItem('gaori');setW({st:3});
   return {say:['연 날리기 좋은 날이지!','오늘 바람 딱 좋아.\n광장에서 높이 날려 봐! 멍!'],end:()=>{give({},['🪁 가오리연 1개']);busy=true;window.__talk=true;
    /* 사자마자 광장으로 옮겨 연 날리는 장면을 바로 보여 줌(까치가 돌며 까악) */setTimeout(()=>fadeThen(()=>{p.x=KSX;p.y=KSY;busy=false;kiteScene()}),1200)}}}}];
@@ -325,7 +331,7 @@ const PDX=845,PDY=150,PDN={x:PDX,y:PDY+18,n:'소원나무 옆 언덕'};// 눈꽃
 const NOTE3=['올해의 소원','사실 이건 비밀인데요,','제 보물 1호가 없어져서','찾고 있어요.','제 화보집을 다시 돌려주세요.','','— 기니 훈장 올림'];
 function gm3Talk(){const t=W3().st,T=(say,end)=>npcTalk({name:'소원 할매',port:'wq_gm',start:{say,end}});
  if(t===1){const n=GPB().onMap(),m=GPB().MAPN;return T(n>=m?['다 모았구먼?','...어째 한 장이\n모자란 것 같구나.']:['찢어진 화보는\n마을 길가에 있을 게다.','반짝이는 종이를\n잘 찾아보렴. 호호.'])}
- if(t===2)return T(['용 사장이 갖고 있다고?','떡국 끓이는 데로\n가 보렴. 호호.'],()=>nav(DRN));
+ if(t===2)return T(['떡국집 용이 갖고 있다고?','떡국 끓이는 데로\n가 보렴. 호호.'],()=>nav(DRN));
  if(t===3)return T(['어이구, 다 찾았구먼. 호호.','어디, 할미도\n같이 좀 보자꾸나.'],()=>setTimeout(()=>GPB().open(0,{cm:GCM,done:gm3After}),250));
  if(t===4)return T(['화보집이랑 보따리는\n훈장님께 갖다드리렴.'],()=>nav(HUN));
  return T(['훈장님이 아주\n기뻐하시더구먼. 호호.',W3().dt===TODAY()?'다음 쪽지는\n내일 펼쳐 보자꾸나.':'다음 쪽지는\n또 보자꾸나.'])}
@@ -343,6 +349,7 @@ function endCard(a,h,b,cb){const U=UI();window.__talk=true;U.an.classList.add('o
 /* 호랑이네: 떡국 심부름 중이면 가게 화면을 안 거치고 바로 살 수 있게(가게 목록에서 찾기 어려움) */
 function tigerCh(){if(W().st!==5||has('soup'))return[];return [{t:'🍲 떡국 한 그릇 주세요',go:()=>{if(coins<60)return {say:['어흥, 엽전이 모자라네!\n떡국은 60냥이야.']};setCoins(coins-60);addItem('soup');
   return {say:['어흥! 갓 끓인 떡국이야.\n식기 전에 갖다줘!'],end:()=>{give({},['🍲 떡국 (-60냥)']);nav(DOGN);tq('🍲 심부름: 강아지에게 떡국 주기')}}}}]}
+function dragonTalk(){npcTalk({name:'떡국집 용',port:'dragon',start:{say:['어이쿠, 손님!\n떡국 냄새 맡고 왔나?'],ch:[...dragonCh(),{t:'아니에요~',go:()=>null}]}})}
 function dragonCh(){if(W3().st!==2)return[];return [{t:'📸 혹시 사진 한 장 못 봤어요?',go:()=>({say:['사진? 아, 이거?','떡국 끓이는데 바람에\n날아왔더라고.','냄비 받침으로\n딱이던데... 가져가!'],end:()=>{GPB().add(0);setW3({st:3});give({},['📸 화보집 표지 (6/6)']);nav(GMN);tq('🐢 심부름: 할매에게 가져가기')}})}]}
 function hunTalk(){const t=W3().st;if(t!==4||!has('wg_bundle3'))return false;
  npcTalk({name:'기니 훈장님',port:'gp',start:{say:['어머나, 그건...!','내 화보집!\n어디서 찾았는가?'],ch:[{t:'마을 곳곳에 흩어져 있었어요',go:()=>({say:['...설마 다 본 건\n아니겠지?','흠흠! 본 거\n다 알고 있다네.','...그래도 고맙네.\n내 보물 1호라네.','이 보따리는... 할매가?\n새 앨범이구먼. 호호.','이건 사례라네. 받게나.'],end:()=>{setW3({st:5});delete inv.wg_bundle3;LS('sv_inv',inv);give({c:200},['🪙 엽전 200냥','📸 훈장님 화보집 완성']);nav(null);tq('📜 쪽지 1장 완료!')}})}]}});return true}
@@ -522,10 +529,10 @@ function playAnim2(cb){const U=UI();if(animRun)return;animRun=true;window.__talk
   U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;U.cv.height=454;U.cv.style.cssText='';cb&&cb()}}}
 
 /* ---------- 심부름 칸 · 느낌표 · 말 걸기 ---------- */
-window.__wqQ=()=>{const s=W().st;if(s>=8)return[];if(restDay())return [{t:'🐢 소원 할매',n:0,need:1,s:'다음 쪽지는 내일!'}];if(q3On()){const t=W3().st,T3='훈장님의 리즈 시절';const n=GPB().got().length,N=GPB().NP||6;return [t===1?{t:T3,n,need:N,s:'화보 찾기 ('+n+'/'+N+')'}:t===2?{t:T3,n,need:N,s:'용 사장님께 ('+n+'/'+N+')'}:{t:T3,n:0,need:1,s:['','','','할매에게 가져가기','훈장님께 돌려드리기'][t]}]}if(s===1&&W().iv&&!(W2().st>=7&&W().k)){const h=W2().st,T2='말 사장님의 소원 쪽지';if(h<1||h>=7)return[];return [{t:h===1?'소원 할매 만나기':T2,n:0,need:1,s:['','연못가로','말 사장님 찾아가기','서류 정리하기','소원나무 옆 언덕으로','할매에게 돌아가기','보따리 전하기'][h]}]}if(s<1)return[];const T='강아지의 소원 쪽지';
+window.__wqQ=()=>{const s=W().st;if(s>=8)return[];if(restDay())return [{t:'🐢 소원 할매',n:0,need:1,s:'다음 쪽지는 내일!'}];if(q3On()){const t=W3().st,T3='훈장님의 리즈 시절';const n=GPB().got().length,N=GPB().NP||6;return [t===1?{t:T3,n,need:N,s:'화보 찾기 ('+n+'/'+N+')'}:t===2?{t:T3,n,need:N,s:'떡국집 용에게 ('+n+'/'+N+')'}:{t:T3,n:0,need:1,s:['','','','할매에게 가져가기','훈장님께 돌려드리기'][t]}]}if(s===1&&W().iv&&!(W2().st>=7&&W().k)){const h=W2().st,T2='말 사장님의 소원 쪽지';if(h<1||h>=7)return[];return [{t:h===1?'소원 할매 만나기':T2,n:0,need:1,s:['','연못가로','말 사장님 찾아가기','서류 정리하기','소원나무 옆 언덕으로','할매에게 돌아가기','보따리 전하기'][h]}]}if(s<1)return[];const T='강아지의 소원 쪽지';
  return [s===1?{t:'소원 할매 만나기',n:0,need:1,s:'연못가로'}:s===2?{t:T,n:0,need:1,s:'가오리연 사기'}:s===3?{t:T,n:0,need:1,s:'광장에서 연 날리기'}:s===4?{t:T,n:0,need:1,s:'할매에게 가 보기'}:s===5?{t:T,n:0,need:1,s:has('soup')?'강아지에게 떡국':'떡국 사기(호랑이네)'}:s===6?{t:T,n:0,need:1,s:'할매에게 돌아가기'}:{t:T,n:0,need:1,s:'보따리 전하기'}]};
 function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)return false;
- window.__npcs=function(){const a=n0();if(W().st>=1&&K.mode!=='guide'&&K.mode!=='toGm')a.push({id:'nWQ',x:GX,y:GY,r:28,go:gmTalk});if(W2().st===4)a.push({id:'nWQH',x:PDX,y:PDY,r:26,go:pondArrive});return a};
+ window.__npcs=function(){const a=n0();if(W().st>=1&&K.mode!=='guide'&&K.mode!=='toGm')a.push({id:'nWQ',x:GX,y:GY,r:28,go:gmTalk});if(q3On()&&W3().st===2)a.push({id:'nWQD',x:1194,y:874,r:30,go:dragonTalk});if(W2().st===4)a.push({id:'nWQH',x:PDX,y:PDY,r:26,go:pondArrive});return a};
  const st0=window.shopTalk;window.shopTalk=function(a){if(a==='말'){const h=W2().st;if(h===3)return mindShop();if(h===4)return npcTalk({name:'팻말',port:'',start:{say:['「잠깐 바람 쐬러 감.\n— 말」']}})}return st0.apply(this,arguments)};window.__npcs.__wq=1;
  window.__qmk=function(){const a=q0(),s=W().st;if(q3On()){const t=W3().st;if(t===2)a.push({x:1286,y:574-52});if(t===3)a.push({x:GX,y:GY-48});if(t===4)a.push({x:782,y:1012-40});return a}if(s>=8){const h=W2().st;if(h===1&&K.mode!=='guide'||h===5)a.push({x:GX,y:GY-48});if(h===2||h===3||(h===6&&has('wg_capsule')))a.push({x:HSX,y:HSY-52});if(h===4)a.push({x:PDX,y:PDY-40});return a}if(s===1&&K.mode!=='guide'||s===4||s===6)a.push({x:GX,y:GY-48});
   if(s===2||(s===5&&has('soup'))||(s===7&&has('wg_bundle')))a.push({x:185,y:182-52});if(s===3)a.push({x:KSX,y:KSY-26});return a};return true}
@@ -534,7 +541,7 @@ function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)retu
 (function(){const s=W().st,h=W2().st,iv=W().iv;if((s===1&&(!iv||W().k||h>=6||(W3().st>=1&&W3().st<5)))||s===2||s===3){K.mode='head'}if(W2().st>=3&&W2().st<=4)setTimeout(()=>horseAway(true),1500)})();
 /* 시험용(개발자): window.__wqDev.set(n) */
 /* 시험판 목차용 바로가기: __wqDev.go2(i) — 쪽지 2장의 i번째 단계부터 */
-const GO3=[[0,'까치가 날아와요(첫 만남)'],[1,'할매랑 쪽지 펼치기'],[2,'찢어진 화보 줍기'],[3,'까치: 마지막 장은 용이!'],[4,'용 사장님께 받기'],[5,'할매랑 화보집 보기 · 까치 배달']];
+const GO3=[[0,'까치가 날아와요(첫 만남)'],[1,'할매랑 쪽지 펼치기'],[2,'찢어진 화보 줍기'],[3,'까치: 마지막 장은 용이!'],[4,'떡국집 용에게 받기'],[5,'할매랑 화보집 보기 · 까치 배달']];
 const GO2=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,'말 사장님 찾아가기'],[3,'서류 정리'],[4,'눈꽃당 뒤 언덕'],[5,'할매에게 돌아가기'],[6,'보따리 전하기 · 편지'],[7,'🎬 언덕 장면']];
 const GO1=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,'연 가게에서 가오리연 사기'],[3,'광장에서 연 날리기'],[4,'할매에게 가 보기'],[5,'강아지에게 떡국 주기'],[6,'할매에게 돌아가기'],[7,'보따리 전하기 · 편지'],[8,'🎬 떡국 장면']];
 const tp=(x,y)=>{p.x=x;p.y=y},it=(id,n)=>{if(n)inv[id]=1;else delete inv[id]};
@@ -560,7 +567,7 @@ function go3(i){if(animRun)return;goReset();setW2({st:0});horseAway(false);['wg_
  if(i<=1){setW({st:i,iv:0,k:0});setW3({st:0})}else{setW({st:1,iv:1,k:0});setW3({st:[0,0,1,1,2,3,4][i]||4});K.mode='head'}
  if(G){if(i<=2)G.reset();else if(i<=4)G.map();else G.all()}if(i===6)it('wg_bundle3',1);it('wg_note3',i>=2);LS('sv_inv',inv);hudUp&&hudUp();
  setTimeout(()=>{if(i===0){K.mode=null;arrive()}else if(i===1||i===5){tp(GX-20,GY+44);gmTalk()}else if(i===2){const S=window.__gpb.SPOT[2];tp(S[0]-40,S[1])}
-  else if(i===3){setW3({st:1});K.mode=null;K.why='dragon';arrive()}else if(i===4){tp(1286,606);window.shopTalk('용')}else if(i===6){tp(782,1040);window.tgUI()}},150)}
+  else if(i===3){setW3({st:1});K.mode=null;K.why='dragon';arrive()}else if(i===4){tp(1194,906);dragonTalk()}else if(i===6){tp(782,1040);window.tgUI()}},150)}
 /* 새로고침해도 지도 핀이 다시 뜨게: 지금 단계의 목적지를 저장값으로 다시 계산 */
 function navNow(){const s=W().st,h=W2().st,t=W3().st;
  if(q3On())return [null,null,DRN,GMN,HUN][t]||null;
