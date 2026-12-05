@@ -894,7 +894,7 @@ window.tigerUI=function(){
    const x=document.createElement('button');x.textContent='✕ 나가기';x.style.cssText='font:700 14px sans-serif;padding:6px 12px;border-radius:8px;border:0;background:#ffd36e;color:#4a3040';x.onclick=close;bar.appendChild(x);
    const box=document.createElement('div');box.style.cssText='flex:1;min-height:0;position:relative';ov.appendChild(bar);ov.appendChild(box);document.body.appendChild(ov);window.__talk=true;cur=null;
    if(typeof src==='function'){cur=src(box,API)||null}
-   else{const f=document.createElement('iframe');f.src=src;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';f.allow='autoplay';box.appendChild(f);
+   else{const f=document.createElement('iframe');f.src=src;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';f.allow='autoplay; fullscreen';box.appendChild(f);
     onMsg=e=>{const d=e.data;if(!d||d.sv!==1)return;if(d.type==='reward'){if(d.coins)API.addCoins(d.coins|0);if(d.pouch)API.addPouch(d.pouch|0);if(d.lines)API.reward(d.lines)}else if(d.type==='exit')close()};window.addEventListener('message',onMsg)}}
  };
  function close(){if(window.__pendDrop){const d=window.__pendDrop;window.__pendDrop=null;setTimeout(()=>window.__snkRoll&&window.__snkRoll(d),300)}if(onMsg){window.removeEventListener('message',onMsg);onMsg=null}if(typeof cur==='function'){try{cur()}catch(e){}}cur=null;if(ov){ov.remove();ov=null}window.__talk=false}

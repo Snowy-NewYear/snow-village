@@ -1,0 +1,10 @@
+{
+  "name": "눈꽃마을",
+  "short_name": "눈꽃마을",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#3a2f5b",
+  "theme_color": "#3a2f5b",
+  "icons": [{ "src": "app-icon.png", "sizes": "512x512", "type": "image/png" }]
+}

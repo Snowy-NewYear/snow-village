@@ -4,3 +4,5 @@ bak_*/
 world_noscroll.html
 .DS_Store
 .preview/
+.claude/
+_tmp/
