@@ -22,7 +22,7 @@ function drawBub(t,cx,cy){g.save();const F=8,pd=3,mw=80,LH=10;g.font='700 '+F+'p
   const tx=Math.round(Math.max(x+4,Math.min(x+w-8,b.x-1)));g.fillStyle=D;g.fillRect(tx,y+h,4,1);g.fillRect(tx+1,y+h+1,2,1);g.fillRect(tx+1,y+h+2,1,1);g.fillStyle=Wt;g.fillRect(tx+1,y+h-1,2,1);
   g.fillStyle='#4a3040';ln.forEach((l,i)=>g.fillText(l,x+1+pd,y+pd+LH/2-1+i*LH));g.globalAlpha=1});g.restore()}
 const VEN=[['tiger',122,170,'야르렁~',0],['dragon',160,172,'내 연이 제일 높이 날걸?',5000],['rabbit',198,170,'실 놓치지 않게 꽉 잡아~',10000],['dog',185,86,'연 사세요~ 튼튼한 연이에요!',2500,103],['cow',75,86,'따끈한 군고구마 있어요~',6000,103]];
-const ROAM=[['sheep',150,300,400,18,0,1600],['chicken',196,40,120,16,2000,1500],['mouse',92,398,420,14,0,900,'더 높이 올라가라~!'],['pig',104,424,446,14,6200,900]];
+const ROAM=[['sheep',74,334,352,8,0,3000],['chicken',196,40,120,16,2000,1500],['mouse',92,398,420,14,0,900,'더 높이 올라가라~!'],['pig',104,424,446,14,6200,900]];
 function roamPos(r,t){const len=r[3]-r[2],mv=len/r[4]*1000,ps=r[6],D=2*(mv+ps),u=(t+r[5])%D;
  if(u<mv)return{x:r[2]+len*u/mv,d:2,m:true};if(u<mv+ps)return{x:r[3],d:0,m:false};if(u<2*mv+ps)return{x:r[3]-len*(u-mv-ps)/mv,d:1,m:true};return{x:r[2],d:0,m:false}}
 function fire(t,cx,by,sc){const f=[[0,.8,0],[-5,.55,1.7],[5,.6,3.1]];f.forEach(q=>{const h=Math.round((7+3*Math.sin(t/110+q[2]*2))*sc*q[1]),w=Math.max(2,Math.round(4*sc*q[1]));const x=Math.round(cx+q[0]*sc);g.fillStyle='#ec5030';g.fillRect(x-w,by-h,w*2,h);g.fillStyle='#ff9a3c';g.fillRect(x-w+1,by-h+2,w*2-2,h-2);g.fillStyle='#ffe278';g.fillRect(x-w+2,by-Math.round(h*.5),Math.max(1,w*2-4),Math.round(h*.5))})}

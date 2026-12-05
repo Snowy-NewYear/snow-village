@@ -862,7 +862,7 @@ window.tigerUI=function(){
 
  // ---------- NPC 트리거 / 느낌표 ----------
  const SH=()=>{const q=window.__shp;return q&&performance.now()-q.t<600?q:null};
- window.__npcs=function(){const a=[];const q=SH();if(q)a.push({id:'nSheep',x:q.x,y:q.y,r:30,go:()=>window.kqUI()});
+ window.__npcs=function(){const a=[];const q=SH();if(q)a.push({id:'nSheep',x:q.x,y:q.y,r:22,go:()=>window.kqUI()});
   a.push({id:'nRabB',x:1346,y:820,r:34,go:()=>window.loveRabbitUI()});a.push({id:'nSnake',x:80,y:816,r:38,go:()=>window.snakeUI()});if(nyOpen())a.push({id:'nNyang',x:NYX,y:NYY,r:36,go:()=>window.nyangUI()});return a};
  window.__qmk=function(){const a=[];const k=KQ(),lv=LV(),q=SH();
   if(q&&(!k.a||(k.m&&k.p&&!k.d)))a.push({x:q.x,y:q.y-46});
