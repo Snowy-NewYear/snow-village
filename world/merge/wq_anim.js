@@ -122,20 +122,33 @@ function pot(x,y,w,full){// 가마솥(픽셀): 진한 테두리, 무쇠 하이�
 
 /* ① 부뚜막: 강아지는 부뚜막 뒤에 서고, 작은 가마솥은 부뚜막 구멍에 걸침 */
 const BT=300;let PC=null;
+const STN=(()=>{const o=[];let y=BT+20,row=0;while(y<454){let x=-((row*17)%30);while(x<390){const R=Math.sin(x*12.9+y*78.2)*43758.5,f=R-Math.floor(R),w=30+Math.round(f*20),h=14+Math.round(((f*7)%1)*5);o.push([x,y,w,h,f]);x+=w+3}y+=17;row++}return o})();
 function buttumak(t){const S=P,now=t;
- S(0,BT-2,390,3,OL);S(0,BT+1,390,12,'#d8b07a');S(0,BT+1,390,3,'#ecc996');for(let x=6;x<390;x+=23)S(x,BT+6+(x%3),9,2,'#c89c66');S(0,BT+13,390,3,OL);
- S(0,BT+16,390,454-BT-16,'#b98a5c');
- for(let y=BT+28;y<454;y+=16){S(0,y,390,2,'#9a6e46');const off=((y-BT)/16)%2?0:24;for(let x=off;x<390;x+=48){S(x,y-14,2,14,'#9a6e46');S(x+4,y-14,36,2,'#cc9e6e');if((x+y)%3==0)S(x+14,y-8,4,2,'#a87a50')}}
- S(0,BT+16,390,4,'#8a5e3c');
- // 아궁이 입구(아치) + 불
- S(127,BT+66,136,94,OL);S(131,BT+62,128,4,OL);S(131,BT+70,128,90,'#2a1418');S(135,BT+66,120,4,OL);S(131,BT+70,128,4,'#4a2a22');
- for(let x=135;x<255;x+=8){const h=14+Math.round(6*Math.sin(now/110+x*.9)+3*Math.sin(now/53+x));S(x,454-h,8,h,'#e8542a');S(x,454-Math.max(4,h-8),8,Math.max(4,h-8),'#ffa040');if(h>18)S(x,450,8,4,'#ffe07a')}
- for(let i=0;i<3;i++){const q=((now/700+i/3)%1);S(160+i*28+Math.round(Math.sin(q*7+i)*4),Math.round(440-q*40),4,4,q<.6?'#ffd36a':'#ff7a3a')}
+ // 윗면: 매끈하게 바른 흙
+ S(0,BT-2,390,3,OL);S(0,BT+1,390,13,'#cfa070');S(0,BT+1,390,2,'#e8c290');S(0,BT+3,390,1,'#dcb07e');
+ for(let x=4;x<390;x+=19){const k=(x*7)%5;S(x,BT+6+k%3,6+k,1,'#bf9060');if(k>2)S(x+9,BT+9,2,1,'#e0b884')}
+ S(0,BT+13,390,2,'#8a5e3c');S(0,BT+15,390,2,OL);
+ // 앞면: 흙에 박은 돌
+ S(0,BT+17,390,454-BT-17,'#9c6e48');
+ for(const [x,y,w,h,f] of STN){const c=f<.33?'#c2946a':f<.66?'#b48660':'#cfa278';S(x+1,y,w-2,h,'#6e4a34');S(x,y+1,w,h-2,'#6e4a34');S(x+1,y+1,w-2,h-2,c);S(x+2,y+1,w-4,1,'#e0b88a');S(x+1,y+h-2,w-2,1,'#9a6e4a');if(f>.5)S(x+Math.round(w*f*.6)+3,y+4,2,2,'#a87c54')}
+ // 아궁이 입구(아치) + 그을음
+ for(let i=0;i<14;i++){const R=Math.sin(i*41.3)*999,f=R-Math.floor(R);S(150+Math.round(f*90),BT+50+(i%4)*4,6,4,'rgba(40,22,18,.35)')}
+ S(123,BT+62,144,4,OL);S(119,BT+66,152,90,OL);S(127,BT+58,136,4,OL);S(123,BT+66,144,90,'#2a1418');S(131,BT+62,128,4,'#3a221c');S(123,BT+66,144,6,'#40261e');
+ for(const x of [119,263])for(let y=BT+70;y<454;y+=18){S(x-2,y,12,14,'#6e4a34');S(x-1,y+1,10,12,'#b48660');S(x,y+1,8,1,'#e0b88a')}
+ // 불
+ for(let x=127;x<263;x+=8){const h=14+Math.round(6*Math.sin(now/110+x*.9)+3*Math.sin(now/53+x));S(x,454-h,8,h,'#e8542a');S(x,454-Math.max(4,h-8),8,Math.max(4,h-8),'#ffa040');if(h>18)S(x,450,8,4,'#ffe07a')}
+ for(let i=0;i<4;i++){const q=((now/700+i/4)%1);S(150+i*26+Math.round(Math.sin(q*7+i)*4),Math.round(444-q*48),4,4,q<.6?'#ffd36a':'#ff7a3a')}
+ // 아궁이 불빛이 부뚜막 앞면에 번짐
+ const fl=.34+.06*Math.sin(now/120)+.03*Math.sin(now/47);const gr=gx.createRadialGradient(195,440,20,195,440,200);gr.addColorStop(0,'rgba(255,150,60,'+fl+')');gr.addColorStop(1,'rgba(255,150,60,0)');gx.fillStyle=gr;gx.fillRect(0,BT+15,390,454-BT-15);
  // 솥 그림자
- gx.fillStyle='rgba(40,20,20,.28)';gx.fillRect(87,BT+13,216,5)}
+ gx.fillStyle='rgba(40,20,20,.3)';gx.fillRect(87,BT+11,216,4)}
 function potTop(){if(!PC){PC=document.createElement('canvas');PC.width=390;PC.height=454}const k=gx;gx=PC.getContext('2d');gx.clearRect(0,0,390,454);pot(95,296,200,false);gx=k;gx.drawImage(PC,0,282,390,42,0,282,390,42)}
 function kitchen(t,closed,stir,dy,lf){nightBG(t,false,true);const st=stir!=null;dogBust(t,closed,null,dy,st?(Math.sin(stir)>0?1:0):lf);buttumak(t);potTop();
- if(st){const lift=Math.sin(stir)>0?1:0,OY=DOY+dy*DS;for(let k=0;k<3;k++){P(DOX+(10+k)*DS,OY+(34-lift+k)*DS,DS,DS,OL);P(DOX+(10+k)*DS+1,OY+(34-lift+k)*DS+1,DS-2,DS-3,'#b07a48')}}}
+ if(st){const lift=Math.sin(stir)>0?1:0,OY=DOY+dy*DS,x0=DOX+10*DS,y0=OY+(35-lift)*DS-4,x1=178+Math.round(Math.sin(stir)*8),y1=291,n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/3));
+  gx.fillStyle='rgba(60,40,30,.35)';gx.fillRect(x1-10,y1+1,20,3);// 국자 테(국물 속)
+  P(x1-9,y1-2,18,4,'#4a3020');P(x1-8,y1-1,16,2,'#c8a06a');P(x1-6,y1-1,6,1,'#f0d49a');
+  for(let i=0;i<=n;i++){const x=Math.round((x0+(x1-x0)*i/n)/3)*3,y=Math.round((y0+(y1-y0)*i/n)/3)*3;P(x-3,y-3,9,9,OL)}
+  for(let i=0;i<=n;i++){const x=Math.round((x0+(x1-x0)*i/n)/3)*3,y=Math.round((y0+(y1-y0)*i/n)/3)*3;P(x,y-3,3,6,'#b07a48');P(x-3,y-3,3,3,'#d8a46a')}}}
 /* 벽에 붙인 소원 쪽지(픽셀) */
 const NOTEPX=['.....rr.......','....rrrr......','oooooooooooo..','opppppppppppo.','oplllllllllpo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oplllllllpppo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oppppppphhppo.','opppppphhhhpo.','oppppppphhppo.','opppppppppsso','oooooooooosso.','..........oo..'],NOTEP={o:'#5a3a30',p:'#fff6e2',l:'#c8b496',r:'#d9533c',h:'#e8707a',s:'#e8d6b0'};
 /* 픽셀 스프라이트(문자 지도) */
@@ -193,7 +206,7 @@ function drawClose(t,u){if(!ZC){ZC=document.createElement('canvas');ZC.width=390
  let lift=0,hold=-1;
  TT.forEach((_,i)=>{const q=(u-TA-i*TD)/TD;if(q>=0&&q<.38){lift=1;hold=i}});
  const oil=u>=OI&&u<OI+1.45;if(oil)lift=1;
- if(u>PI&&u<PI+1&&((u*8)|0)%2)lift=1;
+ for(let j=0;j<3;j++){const q=(u-PI-j*TD)/TD;if(q>=0&&q<.38)lift=1}
  gx=zc;zc.clearRect(0,0,390,454);kitchen(t,(t%3000)<130,null,0,lift);
  const bob=i=>(((t/650+i*.7)|0)%2);
  // 떡: 쥠 → 살며시 내려놓음 → 퐁(작은 물결) → 천천히 자리 잡음
@@ -205,13 +218,17 @@ function drawClose(t,u){if(!ZC){ZC=document.createElement('canvas');ZC.width=390
   if(q<1.1){const r=Math.round((q-.72)*22);gx.fillStyle='#fffaf0';for(const d of [-1,1]){P(x+d*(8+r),y+1,2,1,'#fffaf0');P(x+d*(5+r),y-1,1,1,'#ffffff')}}
   pm(TS,TTP,Math.round(x-7),Math.round(y-4+bob(i)),2,zc)});
  // 참기름 한 방울
- if(oil){if(u<OI+.4)pm(BOT,BTP,HX-6,HY-24,2,zc);else pm(BOTR,BTP,HX-4,HY-16,2,zc);
-  if(u>OI+.55){const q=Math.min(1,(u-OI-.55)/.4);if(q<1){const y=HY-4+(292-HY+4)*q*q;P(HX+12,y,2,2,'#e8b030');P(HX+12,y,1,1,'#fff0a0')}}}
- if(u>OI+.95){const a=Math.min(1,(u-OI-.95)/.4);zc.globalAlpha=a*.9;for(const [dx,dy] of [[-2,0],[2,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,0],[0,-1],[0,1],[-1,0],[1,0]])P(HX+12+dx*2,292+dy,2,1,(Math.abs(dx)<=1&&dy==0)?'#ffe48a':'#f2c050');zc.globalAlpha=1}
- // 파: 앞발로 톡톡 털어 넣음(가까이서 떨어짐)
- if(u>PI)PK.forEach(([cx,cy,d,sx],i)=>{const q=(u-PI-.05-d)/.6;if(q<0)return;
-  if(q>=1){pm(PA_L,PAP,Math.round(cx-3),Math.round(cy-1+bob(i+3)),1,zc);return}
-  const x=HX+sx*10+(cx-HX-sx*10)*q,y=HY+2+(cy-HY-2)*q*q,ph=((t/110+i)|0)%3;pm(ph==0?PA_F:ph==1?PA_S:PA_L,PAP,Math.round(x-2),Math.round(y-2),1,zc)});
+ const OX=HX+18;// 기울인 병 주둥이 x
+ if(oil){if(u<OI+.4)pm(BOT,BTP,HX-14,HY-35,4,zc);else pm(BOTR,BTP,HX-26,HY-15,4,zc);
+  if(VD)zc.drawImage(VD,6,33,4,4,DOX+6*DS,DOY+(33-lift)*DS,4*DS,4*DS);// 앞발이 병을 감싸 쥠(앞발을 병 위에 다시 그림)
+  if(u>OI+.55){const q=Math.min(1,(u-OI-.55)/.4);if(q<1){const y=HY-3+(292-HY+3)*q*q;P(OX-1,y,3,3,'#e8b030');P(OX-1,y,1,1,'#fff0a0')}}}
+ if(u>OI+.95){const a=Math.min(1,(u-OI-.95)/.4);zc.globalAlpha=a*.9;for(const [dx,dy] of [[-2,0],[2,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,0],[0,-1],[0,1],[-1,0],[1,0]])P(OX+dx*2,292+dy,2,1,(Math.abs(dx)<=1&&dy==0)?'#ffe48a':'#f2c050');zc.globalAlpha=1}
+ // 파: 떡처럼 앞발로 한 줌씩 쥐었다가 살며시 내려놓음(세 번)
+ if(u>PI)PK.forEach(([cx,cy],i)=>{const j=(i/4)|0,q=(u-PI-j*TD)/TD;if(q<0)return;
+  const hx=HX-5+(i%4)*3,hy=HY-1+(i%2)*2,lx=HX-6+(i%4)*4,ly=289+(i%3);
+  if(q<.38){pm(i%2?PA_S:PA_L,PAP,hx-2,hy-1,1,zc);return}
+  if(q<.72){const k=(q-.38)/.34,e=k*k;pm(i%2?PA_S:PA_L,PAP,Math.round(hx-2+(lx-hx)*e),Math.round(hy-1+(ly-hy)*e),1,zc);return}
+  const k=Math.min(1,(q-.72)/1.6),e=k*(2-k);pm(PA_L,PAP,Math.round(lx+(cx-lx)*e-3),Math.round(ly+(cy-ly)*e-1+bob(i+3)),1,zc)});
  nightLight(t);gx=g;g.drawImage(ZC,ZX0,ZY0,130,151,0,0,130*ZK,151*ZK);
  steam(195,330,260,Math.min(1,u/2),t)}
 function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,11.4,14.2,20.7];
