@@ -340,51 +340,68 @@ function finale2(){warmOn();
 
 /* 해 질 녘 눈 언덕: 걷다가 → 달리다가 → 숨차서 멈추고 → 돌아서서 하늘을 봄 → 그대로 천천히 어두워짐(글씨 없음)
    말 그림은 원본 걷기·서기 프레임을 정수 4배로만 씀 */
-function playAnim2(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;const c=U.cv.getContext('2d');c.imageSmoothingEnabled=false;
- const t0=NOW();let last=t0,scr=0,stop=false;const S=4,GY0=372;
+function playAnim2(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;
+ // 화면 비율에 맞춰 캔버스를 세로로 늘림(위는 하늘, 아래는 눈밭) — 검은 여백 없이
+ const vr=innerHeight/innerWidth,HH=Math.max(454,Math.round(390*vr/3)*3),OY=Math.round((HH-454)*.5/3)*3;
+ U.cv.height=HH;if(HH>454)U.cv.style.cssText='width:100vw;height:auto;aspect-ratio:390/'+HH+';max-height:none';
+ const c=U.cv.getContext('2d');c.imageSmoothingEnabled=false;
+ const t0=NOW();let last=t0,scr=0,stop=false;const S=4,GY0=372,BOT=HH-OY;
  const P=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
- const SKY=['#2e2550','#463063','#673d70','#8f4c72','#bb5f6e','#df8068','#f2a46c','#f8c47e'];
+ const SKY=[[0,'#1c1638'],[.18,'#2e2550'],[.34,'#463063'],[.48,'#673d70'],[.6,'#8f4c72'],[.72,'#bb5f6e'],[.83,'#df8068'],[.93,'#f2a46c'],[1,'#f8c47e']];
+ const hx2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const SK=SKY.map(q=>[q[0],hx2(q[1])]);
+ const skyCol=t=>{let i=1;while(i<SK.length-1&&SK[i][0]<t)i++;const a=SK[i-1],b=SK[i],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return a[1].map((v,k)=>v+(b[1][k]-v)*u)};
+ const SKYROWS=[];{const top=-OY,bot=272;for(let y=top;y<bot;y+=3)SKYROWS.push([y,skyCol((y-top)/(bot-top))])}
+ const wind=[],dust=[];
  const hill=(x,a,b,f)=>Math.round((a+Math.sin(x*f)*b+Math.sin(x*f*2.3+1)*b*.4)/3)*3;
- const puffs=[];const flakes=[...Array(40)].map((_,i)=>[(i*97)%390,(i*53)%454,1+(i%3)]);
+ const puffs=[];const flakes=[...Array(40+(OY/8|0))].map((_,i)=>[(i*97)%390,(i*53)%HH-OY,1+(i%3)]);
  function scene(v,dt){
-  // 하늘 띠 + 경계 디더
-  for(let i=0;i<SKY.length;i++){P(0,i*34,390,34,SKY[i]);if(i)for(let x=(i%2)*3;x<390;x+=6)P(x,i*34,3,3,SKY[i-1])}
+  // 하늘: 3px 줄마다 색을 조금씩 섞어 부드럽게(+ 옅은 체크 디더)
+  for(let j=0;j<SKYROWS.length;j++){const [y,col]=SKYROWS[j];P(0,y,390,3,'rgb('+col.map(Math.round)+')');
+   if(j+1<SKYROWS.length){const n2=SKYROWS[j+1][1];c.fillStyle='rgb('+col.map((v,k)=>Math.round((v+n2[k])/2))+')';for(let x=(j%2)*3;x<390;x+=6)c.fillRect(x,y,3,3)}}
   // 지는 해
   for(let r=0;r<12;r++){const w=Math.round(Math.sqrt(144-r*r)*3)*2;P(306-w/2,258-r*3,w,3,r<4?'#fff0b0':'#ffd884')}
   // 먼 산(천천히)
-  for(let x=0;x<390;x+=3){const h=hill(x+scr*.15,214,26,.013);P(x,h,3,454-h,'#6b4f7c')}
+  for(let x=0;x<390;x+=3){const h=hill(x+scr*.15,214,26,.013);P(x,h,3,BOT-h,'#6b4f7c')}
   for(let x=0;x<390;x+=3){const h=hill(x+scr*.15,214,26,.013);if((x/3)%3==0)P(x,h,3,3,'#8a6a92')}
   // 가까운 언덕(눈)
-  for(let x=0;x<390;x+=3){const h=hill(x+scr*.45,290,12,.02);P(x,h,3,454-h,'#cfc6e2');P(x,h,3,3,'#efe8fa')}
+  for(let x=0;x<390;x+=3){const h=hill(x+scr*.45,290,12,.02);P(x,h,3,BOT-h,'#cfc6e2');P(x,h,3,3,'#efe8fa')}
   // 소나무(언덕 위)
   for(let k=0;k<6;k++){const bx=((k*131-scr*.45)%520+520)%520-60,by=hill(bx+scr*.45,290,12,.02);for(let r=0;r<7;r++){const w=(r+1)*6;P(bx-w/2,by-36+r*5,w,5,r%2?'#3e5a54':'#4c6c62')}P(bx-3,by-3,6,6,'#5a3e34');P(bx-6,by-36,12,3,'#f4f0fa')}
   // 앞 눈밭
-  P(0,GY0-6,390,454-GY0+6,'#f4f0fa');for(let x=0;x<390;x+=3)P(x,GY0-6,3,3,'#ffffff');
-  for(let k=0;k<20;k++){const x=((k*67-scr)%400+400)%400-5,y=GY0+8+(k*29)%70;P(x,y,6,3,'#dcd4ee')}
+  P(0,GY0-6,390,BOT-GY0+6,'#f4f0fa');for(let x=0;x<390;x+=3)P(x,GY0-6,3,3,'#ffffff');
+  for(let k=0;k<20+(OY/6|0);k++){const x=((k*67-scr)%400+400)%400-5,y=GY0+8+(k*29)%(BOT-GY0-10);P(x,y,6,3,'#dcd4ee')}
  }
  const fr=()=>{if(stop)return;const n=NOW(),v=(n-t0)/1000,dt=Math.min(.05,(n-last)/1000);last=n;
   try{let mode,spd=0;
    if(v<1.6)mode='idle';else if(v<3.4){mode='walk';spd=40}else if(v<7.2){mode='run';spd=150+Math.min(1,(v-3.4)/.8)*110}else if(v<8.2){mode='walk';spd=Math.max(0,120*(8.2-v))}else if(v<9)mode='idle';else mode='back';
    const hx=v<3.4?70+Math.max(0,v-1.6)*40:v<7.2?142+Math.min(1,(v-3.4)/1.2)*40:182;
-   scr+=spd*dt*(v>=3.4?1:0);scene(v,dt);
+   scr+=spd*dt*(v>=3.4?1:0);c.setTransform(1,0,0,1,0,OY);scene(v,dt);
    const hy=GY0-30*S+4;
    c.fillStyle='rgba(60,40,80,.25)';c.fillRect(Math.round(hx+16),GY0-4,72,6);
    if(mode==='idle')ispr(c,'i_horse',96,0,hx,hy,S);
    else if(mode==='back')ispr(c,'i_horse',32,0,hx,hy,S);
    else{const ms=mode==='run'?85:150,f=((n/ms)|0)%4;ispr(c,'w_horse',f*32,64,hx,hy+(mode==='run'&&f%2?-4:0),S);
-    if(mode==='run'&&Math.random()<.5)puffs.push([hx+24+Math.random()*20,GY0-4,0,'#ffffff',-1.5])}
+    if(mode==='run'&&Math.random()<.5)puffs.push([hx+24+Math.random()*20,GY0-4,0,'#ffffff',-1.5]);
+    // 발굽에 차인 눈가루: 노을빛을 받아 반짝이며 뒤로 흩어짐
+    if(mode==='run')for(let q=0;q<2;q++)dust.push([hx+30+Math.random()*30,GY0-6,-(60+Math.random()*90),-(40+Math.random()*70),0,Math.random()<.4?'#ffd9b8':'#fff6ee'])}
+   // 바람결: 말 등 뒤로 길게 흘러가는 옅은 줄
+   if((mode==='run'&&Math.random()<.35)||(mode==='walk'&&v>7.2&&Math.random()<.08))wind.push([hx+20+Math.random()*30,hy+20+Math.random()*90,18+Math.random()*42,0,(Math.random()-.5)*6]);
+   if(v>3&&Math.random()<.05)wind.push([390+Math.random()*30,60+Math.random()*250,24+Math.random()*50,0,(Math.random()-.5)*4]);
+   for(let i=wind.length-1;i>=0;i--){const w=wind[i];w[3]+=dt;w[0]-=dt*(spd*.9+90);w[1]+=w[4]*dt+Math.sin((w[3]+i)*3)*.3;const a=Math.sin(Math.min(1,w[3]/1.4)*Math.PI)*.45;c.globalAlpha=a;
+    P(Math.round(w[0]/3)*3,Math.round(w[1]/3)*3,Math.round(w[2]/3)*3,3,'#fff4ec');c.globalAlpha=a*.6;P(Math.round((w[0]+w[2])/3)*3,Math.round(w[1]/3)*3-3,9,3,'#fff4ec');c.globalAlpha=1;if(w[3]>1.4||w[0]<-80)wind.splice(i,1)}
+   for(let i=dust.length-1;i>=0;i--){const d=dust[i];d[4]+=dt;d[0]+=d[2]*dt;d[1]+=d[3]*dt;d[3]+=160*dt;c.globalAlpha=Math.max(0,1-d[4]/.8);P(Math.round(d[0]/3)*3,Math.round(d[1]/3)*3,3,3,d[5]);c.globalAlpha=1;if(d[4]>.8)dust.splice(i,1)}
    // 숨(멈춘 뒤 하얀 입김)
    if(v>8&&v<11.5&&((n/((v<9)?260:700))|0)%2&&Math.random()<.2)puffs.push([v<9?hx+104:hx+64,hy+44,0,'#f8f4ff',0]);
    for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q[2]+=dt;q[1]-=dt*(q[4]?8:16);q[0]+=q[4]*dt*30;const z=q[2]<.3?6:q[2]<.6?9:6;c.globalAlpha=Math.max(0,1-q[2]/.9);P(Math.round(q[0]/3)*3,Math.round(q[1]/3)*3,z,z,q[3]);c.globalAlpha=1;if(q[2]>.9)puffs.splice(i,1)}
-   for(const f of flakes){f[1]+=f[2]*.6;f[0]-=(spd*.02+.2);if(f[1]>454)f[1]=-4;if(f[0]<-4)f[0]=392;P(Math.round(f[0]/3)*3,Math.round(f[1]/3)*3,3,3,'#ffffffcc')}
-   const k=Math.max(0,Math.min(1,(v-10.2)/1.8));if(k>0){c.fillStyle='rgba(12,8,20,'+k+')';c.fillRect(0,0,390,454)}
-   if(v<.4){c.fillStyle='rgba(12,8,20,'+(1-v/.4)+')';c.fillRect(0,0,390,454)}
+   for(const f of flakes){f[1]+=f[2]*.6;f[0]-=(spd*.02+.2);if(f[1]>BOT)f[1]=-OY-4;if(f[0]<-4)f[0]=392;P(Math.round(f[0]/3)*3,Math.round(f[1]/3)*3,3,3,'#ffffffcc')}
+   const k=Math.max(0,Math.min(1,(v-10.2)/1.8));c.setTransform(1,0,0,1,0,0);if(k>0){c.fillStyle='rgba(12,8,20,'+k+')';c.fillRect(0,0,390,HH)}
+   if(v<.4){c.fillStyle='rgba(12,8,20,'+(1-v/.4)+')';c.fillRect(0,0,390,HH)}
    if(v>12.2){end();return}
   }catch(e){console.error(e);end();return}requestAnimationFrame(fr)};
  U.an.classList.add('on');U.cd.classList.remove('on');U.sk.style.display='';U.sk.onclick=()=>end();requestAnimationFrame(fr);
- function end(){if(stop)return;stop=true;U.sk.style.display='none';c.fillStyle='#0c0814';c.fillRect(0,0,390,454);
+ function end(){if(stop)return;stop=true;U.sk.style.display='none';c.setTransform(1,0,0,1,0,0);c.fillStyle='#0c0814';c.fillRect(0,0,390,HH);
   U.cd.innerHTML='<p>📜 쪽지 2장 완료</p><h2>오늘 하루는,<br>그냥 달려도 돼</h2><p>다음 쪽지는 할매에게!</p><button type="button">확인</button>';U.cd.classList.add('on');
-  U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;cb&&cb()}}}
+  U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;U.cv.height=454;U.cv.style.cssText='';cb&&cb()}}}
 
 /* ---------- 심부름 칸 · 느낌표 · 말 걸기 ---------- */
 window.__wqQ=()=>{const s=W().st;if(s>=8){const h=W2().st,T2='말 사장님의 소원 쪽지';if(h<1||h>=7)return[];return [{t:h===1?'소원 할매 만나기':T2,n:0,need:1,s:['','연못가로','말 사장님 찾아가기','서류 정리하기','눈꽃당 뒤 언덕으로','할매에게 돌아가기','보따리 전하기'][h]}]}if(s<1)return[];const T='강아지의 소원 쪽지';
