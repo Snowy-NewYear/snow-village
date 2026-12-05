@@ -52,6 +52,18 @@ def wq_src():
     s = s.replace('@WQ_BGM@', 'data:audio/mpeg;base64,' + base64.b64encode(open(f'{H}/wq_warm.mp3', 'rb').read()).decode())
     return s
 
+def gp_src():
+    """훈장님 화보집: gp_book.js + 사진 4장(world/gp/gp1~4.jpg)을 2×2 JPEG 한 장으로 묶어 넣음"""
+    import io, base64
+    from PIL import Image
+    S = 600; out = Image.new('RGB', (S * 2, S * 2), 'white')
+    for i in range(4):
+        im = Image.open(f'{H}/../gp/gp{i+1}.jpg').convert('RGB').resize((S, S), Image.LANCZOS)
+        out.paste(im, ((i % 2) * S, (i // 2) * S))
+    b = io.BytesIO(); out.save(b, 'JPEG', quality=80, optimize=True)
+    s = open(f'{H}/gp_book.js', encoding='utf-8').read()
+    return s.replace('@GP_SHEET@', 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode())
+
 def main(path):
     t = open(path, encoding='utf-8').read()
     for old, new, n in PATCH:
@@ -67,6 +79,10 @@ def main(path):
     if 'window.__WQ_VER' not in t:
         k = t.index('window.__svDrawOthers=function'); k = t.index('</script>', k) + len('</script>')
         t = t[:k] + '<script type="text/x-boot">' + wq_src() + '</script>' + t[k:]
+    # 훈장님 화보집: 소원 할매 심부름 뒤에
+    if 'window.__GPB_VER' not in t:
+        k = t.index('window.__WQ_VER'); k = t.index('</script>', k) + len('</script>')
+        t = t[:k] + '<script type="text/x-boot">' + gp_src() + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
     # 게시판(애완동물 자랑·건의함): 시작 화면보다 먼저 떠야 해서 body 맨 앞에
     if 'window.SVBoard=' not in t: t = board_build.inject(t)
