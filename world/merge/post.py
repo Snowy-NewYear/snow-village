@@ -56,10 +56,11 @@ def gp_src():
     """훈장님 화보집: gp_book.js + 사진 4장(world/gp/gp1~4.jpg)을 2×2 JPEG 한 장으로 묶어 넣음"""
     import io, base64
     from PIL import Image
-    S = 600; out = Image.new('RGB', (S * 2, S * 2), 'white')
+    S = 600; out = Image.new('RGB', (S * 2, S * 2 + 900), 'white')   # 위: 정사각 2×2, 아래: 표지 1200×900(4:3 원본 비율)
     for i in range(4):
         im = Image.open(f'{H}/../gp/gp{i+1}.jpg').convert('RGB').resize((S, S), Image.LANCZOS)
         out.paste(im, ((i % 2) * S, (i // 2) * S))
+    out.paste(Image.open(f'{H}/../gp/gp0.jpg').convert('RGB').resize((1200, 900), Image.LANCZOS), (0, S * 2))
     b = io.BytesIO(); out.save(b, 'JPEG', quality=80, optimize=True)
     s = open(f'{H}/gp_book.js', encoding='utf-8').read()
     return s.replace('@GP_SHEET@', 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode())
