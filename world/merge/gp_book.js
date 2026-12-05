@@ -69,7 +69,8 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .hint{color:#cdbfe0;font-size:11px;margin-top:-6px}`;
 let ui=null,cur=0,N=0;
 function build(){const a=got();const torn='<div class="fc tr"><b>?</b></div>';
- const pages=R.r.map((r,i)=>a.includes(i)?`<div class="fc pg"><img alt="" src="${PGS[i]||''}"></div>`:torn);
+ /* 6번(다음 호 예고)은 덤: 다 모으면 뒤표지 앞에 끼움 */const ord=[0,1,2,3,4];if(a.length>=NP)for(let i=NP;i<R.r.length;i++)ord.push(i);ord.push(5);
+ const pages=ord.map(i=>a.includes(i)||i>=NP?`<div class="fc pg"><img alt="" src="${PGS[i]||''}"></div>`:torn);
  N=pages.length;ui.bk.innerHTML=pages.map((h,i)=>`<div class="lf" style="z-index:${N-i}">${h}<div class="bc"></div></div>`).join('')}
 function fit(){const av=Math.min(innerWidth*.9,innerHeight*.7*6/7,480);ui.bk.style.width=Math.round(av)+'px'}
 function show(){ui.bk.querySelectorAll('.lf').forEach((l,i)=>{const tn=i<cur;l.classList.toggle('tn',tn);l.style.zIndex=tn?i:N-i});

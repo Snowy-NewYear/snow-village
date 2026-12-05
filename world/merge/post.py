@@ -53,15 +53,15 @@ def wq_src():
     return s
 
 def gp_src():
-    """훈장님 화보집: gp_book.js + 완성된 화보 6쪽(world/gp/pg0~5.jpg)을 JPEG 한 장(2열)으로 묶어 넣음.
+    """훈장님 화보집: gp_book.js + 완성된 화보 6쪽+다음 호 예고(world/gp/pg0~6.jpg, 6은 다 모으면 덤으로 보임)을 JPEG 한 장(2열)으로 묶어 넣음.
     각 쪽의 원래 비율을 지키고, 자리(x,y,w,h)는 @GP_RECTS@ 에 넣음"""
     import io, base64, json
     from PIL import Image
-    W = 640; ims = [Image.open(f'{H}/../gp/pg{i}.jpg').convert('RGB') for i in range(6)]
+    W = 640; ims = [Image.open(f'{H}/../gp/pg{i}.jpg').convert('RGB') for i in range(7)]
     ims = [im.resize((W, round(im.height * W / im.width)), Image.LANCZOS) for im in ims]
     rects = []; y = 0
-    for r in range(3):
-        a, b = ims[r * 2], ims[r * 2 + 1]; rects += [[0, y, W, a.height], [W, y, W, b.height]]; y += max(a.height, b.height)
+    for r in range(0, len(ims), 2):
+        row = ims[r:r + 2]; rects += [[W * j, y, W, im.height] for j, im in enumerate(row)]; y += max(im.height for im in row)
     out = Image.new('RGB', (W * 2, y), 'white')
     for im, (x, yy, w, h) in zip(ims, rects): out.paste(im, (x, yy))
     b = io.BytesIO(); out.save(b, 'JPEG', quality=78, optimize=True)
