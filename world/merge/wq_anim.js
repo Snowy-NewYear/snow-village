@@ -1,6 +1,7 @@
+let gx=g;
 /* 마지막 장면(대사 없이): ①저녁, 강아지 바스트샷 — 떡국 젓기 ②손 클로즈업 — 떡·참기름 한 방울·파 ③잘 차려진 떡국 한 그릇 ④한 숟갈 → "……" → "...엄마 맛이다." */
 let VD=null;
-const P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const P=(x,y,w,h,c)=>{gx.fillStyle=c;gx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 /* 한옥 부엌 배경(저녁): 기둥·보, 창호지 살창, 옹기·백자 선반, 고추·마늘 타래, 청사초롱. 정적인 부분은 한 번만 그려 둠 */
 let HB=null;
 /* 한옥 부엌(저녁), 게임 픽셀 그림처럼 진한 테두리 + 따뜻한 나무색. u=3 */
@@ -46,28 +47,49 @@ function hanokStatic(noMeju){const c=document.createElement('canvas');c.width=39
  // 문짝 두 짝 + 놋쇠 장석
  for(const a of [72,96]){O(a,62,24,36,WM);O(a+3,65,18,30,WL);R(a+4,66,16,1,WH);O(a+(a<90?19:1),76,4,6,'#e2b24a');R(a+(a<90?20:2),77,2,1,'#fff0b0')}
  for(const b of [64,93]){O(72,b,4,4,'#e2b24a');O(116,b,4,4,'#e2b24a')}
+ /* --- 디테일 --- */
+ // 대들보 밑 그늘(벽 위쪽이 살짝 어두움) + 인방 밑 그림자
+ for(let a=0;a<130;a++){if(a%2==0)R(a,12,1,1,'#cdb48c');R(a,13,1,1,a%2?'#dcc69c':'#e4cfa8')}
+ R(0,63,61,1,'#d2bb92');R(68,63,2,1,'#d2bb92');R(0,100,130,1,'#5a3424');
+ // 회벽 얼룩·잔금
+ for(const [a,b] of [[22,40],[44,86],[8,90],[49,30]]){R(a,b,2,1,'#d8c196');R(a+1,b+1,1,1,'#d8c196')}
+ R(26,66,1,3,'#cfb88e');R(27,69,1,2,'#cfb88e');
+ // 기둥 옹이·결
+ for(const a of [0,61,123]){for(let b=8;b<150;b+=31){R(a+2,b,3,2,WD);R(a+3,b,1,1,'#5a3424')}for(let b=14;b<150;b+=17)R(a+4,b,1,6,WL)}
+ // 창틀 문고리 + 창호지 덧댄 자국
+ O(53,33,3,4,'#e2b24a');R(54,34,1,1,'#fff0b0');R(20,25,4,4,'#d8def6');R(41,39,4,3,'#d8def6');
+ // 머름 판자 나뭇결
+ for(let a=1;a<129;a+=16){R(a+5,111,6,1,WM);R(a+6,116,4,1,WM);R(a+5,134,6,1,WM);R(a+7,139,3,1,WM)}
+ // 왼쪽 아래: 기대 세운 수수 빗자루
+ R(4,104,1,30,'#9a7040');R(5,104,1,30,'#c8a060');O(1,132,8,4,'#c8322a');for(let i=0;i<5;i++){R(1+i*2,136,1,15,i%2?'#d8b26a':'#b48a44');R(2+i*2,138,1,13,'#e8c880')}
+ // 오른쪽 아래: 물독(옹기) + 바가지
+ O(121,130,10,22,'#6e3a28');R(122,131,8,1,'#9a5a3e');R(122,132,1,18,'#9a5a3e');O(120,128,12,3,'#5a2e1e');O(122,124,8,4,'#e2c27a');R(123,125,6,1,'#f4dc9c');R(129,123,2,2,'#c8a060');
+ // 찬장 위: 채반·떡살
+ O(73,10,14,4,'#d2aa64');for(let a=74;a<86;a+=2)R(a,11,1,2,'#a8803e');O(96,9,10,5,WL);R(98,11,1,1,WD);R(101,11,1,1,WD);R(104,11,1,1,WD);
+ // 가운데 기둥: 입춘첩(새해 글씨 종이)
+ O(62,22,5,14,'#fff6e2');R(63,24,3,1,'#3a2a2a');R(64,26,1,2,'#3a2a2a');R(63,29,3,1,'#3a2a2a');R(64,31,1,3,'#3a2a2a');
  return c}
 let HB2=null;
-function nightBG(t,noMeju){if(!HB)HB=hanokStatic();if(noMeju&&!HB2)HB2=hanokStatic(true);g.drawImage(noMeju?HB2:HB,0,0);
+function nightBG(t,noMeju){if(!HB)HB=hanokStatic();if(noMeju&&!HB2)HB2=hanokStatic(true);gx.drawImage(noMeju?HB2:HB,0,0);
  if(noMeju)pm(NOTEPX,NOTEP,36,174,3);
  // 창호지에 비치는 눈 그림자
- for(let i=0;i<7;i++){const R=Math.sin(i*77.3)*9999,fx=R-Math.floor(R);g.fillStyle='rgba(110,120,170,.32)';g.fillRect(Math.round((40+fx*116)/3)*3,Math.round((54+((t/1000*10+i*15)%100))/3)*3,3,3)}
+ for(let i=0;i<7;i++){const R=Math.sin(i*77.3)*9999,fx=R-Math.floor(R);gx.fillStyle='rgba(110,120,170,.32)';gx.fillRect(Math.round((40+fx*116)/3)*3,Math.round((54+((t/1000*10+i*15)%100))/3)*3,3,3)}
  // 청사초롱(픽셀, 테두리 포함)
  const lx=342,ly=118,B=(a,b,w,h,c)=>P(lx+a*3,ly+b*3,w*3,h*3,c);
  P(lx-1,36,3,ly-46,OL);B(-5,-4,11,4,OL);B(-4,-3,9,2,'#2f5bb8');B(-6,0,13,10,OL);B(-5,1,11,8,'#d8342c');B(-3,1,7,8,'#ffd36e');B(-1,1,3,8,'#fff2b8');B(-5,10,11,3,OL);B(-4,10,9,2,'#2f5bb8');B(-1,13,3,4,'#d8342c');B(-2,17,5,1,'#d8342c');
- const fl=.30+.05*Math.sin(t/300)+.02*Math.sin(t/77);const gl=g.createRadialGradient(lx,ly+14,6,lx,ly+14,210);gl.addColorStop(0,'rgba(255,190,100,'+fl+')');gl.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=gl;g.fillRect(0,0,390,454);
+ const fl=.30+.05*Math.sin(t/300)+.02*Math.sin(t/77);const gl=gx.createRadialGradient(lx,ly+14,6,lx,ly+14,210);gl.addColorStop(0,'rgba(255,190,100,'+fl+')');gl.addColorStop(1,'rgba(255,190,100,0)');gx.fillStyle=gl;gx.fillRect(0,0,390,454);
  // 아궁이 불빛이 아래서 따뜻하게
- const fg=g.createLinearGradient(0,454,0,240);fg.addColorStop(0,'rgba(255,140,60,'+(.22+.03*Math.sin(t/140))+')');fg.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=fg;g.fillRect(0,240,390,214);
+ const fg=gx.createLinearGradient(0,454,0,240);fg.addColorStop(0,'rgba(255,140,60,'+(.22+.03*Math.sin(t/140))+')');fg.addColorStop(1,'rgba(255,140,60,0)');gx.fillStyle=fg;gx.fillRect(0,240,390,214);
  // 저녁 톤(살짝만)
- g.fillStyle='rgba(60,36,96,.16)';g.fillRect(0,0,390,454)}
+ gx.fillStyle='rgba(60,36,96,.16)';gx.fillRect(0,0,390,454)}
 
-function steam(cx,cy,w,k,t){for(let i=0;i<10;i++){const ph=((t/2000+i/10)%1),a=Math.sin(Math.PI*ph)*k;g.globalAlpha=.7*a;g.fillStyle='#fff';const z=Math.round((2+ph*3))*3,sx=Math.round((cx-w/2+(i%5)*(w/4)+Math.sin(ph*5+i)*8)/3)*3,sy=Math.round((cy-ph*120)/3)*3;g.fillRect(sx-z/2,sy-z/2,z,z);g.fillRect(sx-z/2-3,sy-z/2+3,z+6,z-6)}g.globalAlpha=1}
+function steam(cx,cy,w,k,t){for(let i=0;i<10;i++){const ph=((t/2000+i/10)%1),a=Math.sin(Math.PI*ph)*k;gx.globalAlpha=.7*a;gx.fillStyle='#fff';const z=Math.round((2+ph*3))*3,sx=Math.round((cx-w/2+(i%5)*(w/4)+Math.sin(ph*5+i)*8)/3)*3,sy=Math.round((cy-ph*120)/3)*3;gx.fillRect(sx-z/2,sy-z/2,z,z);gx.fillRect(sx-z/2-3,sy-z/2+3,z+6,z-6)}gx.globalAlpha=1}
 /* 게임 원본 강아지(갓 포함)를 정수 배율로 그대로 키움. 앞발만 같은 픽셀 크기로 움직임 */
 const DS=7,DOX=83,DOY=26;
 function dogImg(S,ox,oy,r0,lift){if(!VD||VD.complete===false)return;const PX=6,PY=33,PW=4;// 앞발 영역(원본 그대로, 왼쪽 앞발)
- g.save();g.beginPath();g.rect(0,0,390,454);g.rect(ox+PX*S,oy+(PY-r0)*S,PW*S,(40-PY)*S);g.clip('evenodd');g.drawImage(VD,0,r0,32,40-r0,ox,oy,32*S,(40-r0)*S);g.restore();
- g.drawImage(VD,PX,PY,PW,40-PY,ox+PX*S,oy+(PY-r0-lift)*S,PW*S,(40-PY)*S)}
-function dogBust(t,closed,stir,dy){dy=dy||0;const OY=DOY+dy*DS;const lift=stir!=null&&Math.sin(stir)>0?1:0;
+ gx.save();gx.beginPath();gx.rect(0,0,390,454);gx.rect(ox+PX*S,oy+(PY-r0)*S,PW*S,(40-PY)*S);gx.clip('evenodd');gx.drawImage(VD,0,r0,32,40-r0,ox,oy,32*S,(40-r0)*S);gx.restore();
+ gx.drawImage(VD,PX,PY,PW,40-PY,ox+PX*S,oy+(PY-r0-lift)*S,PW*S,(40-PY)*S)}
+function dogBust(t,closed,stir,dy,lf){dy=dy||0;const OY=DOY+dy*DS;const lift=lf!=null?lf:stir!=null&&Math.sin(stir)>0?1:0;
  if(stir!=null){const B=(c,r,col)=>P(DOX+c*DS,OY+r*DS,DS,DS,col);// 국자 자루(앞발에 쥠)
   for(let k=0;k<6;k++){B(9+k,37-lift+k,OL);B(9+k,36-lift+k,'#b07a48')}}
  dogImg(DS,DOX,OY,0,lift);
@@ -98,7 +120,7 @@ function pot(x,y,w,full){// 가마솥(픽셀): 진한 테두리, 무쇠 하이�
 /* 벽에 붙인 소원 쪽지(픽셀) */
 const NOTEPX=['.....rr.......','....rrrr......','oooooooooooo..','opppppppppppo.','oplllllllllpo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oplllllllpppo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oppppppphhppo.','opppppphhhhpo.','oppppppphhppo.','opppppppppsso','oooooooooosso.','..........oo..'],NOTEP={o:'#5a3a30',p:'#fff6e2',l:'#c8b496',r:'#d9533c',h:'#e8707a',s:'#e8d6b0'};
 /* 픽셀 스프라이트(문자 지도) */
-function pm(map,pal,x,y,U,c2){const c=c2||g;for(let r=0;r<map.length;r++)for(let q=0;q<map[r].length;q++){const col=pal[map[r][q]];if(col){c.fillStyle=col;c.fillRect(Math.round(x+q*U),Math.round(y+r*U),U,U)}}}
+function pm(map,pal,x,y,U,c2){const c=c2||gx;for(let r=0;r<map.length;r++)for(let q=0;q<map[r].length;q++){const col=pal[map[r][q]];if(col){c.fillStyle=col;c.fillRect(Math.round(x+q*U),Math.round(y+r*U),U,U)}}}
 const TTEOK=['..ooooo..','.ohhfffo.','ohffffffo','offffffso','.ossssso.','..ooooo..'],TTP={o:'#a8957c',f:'#fffcf4',h:'#ffffff',s:'#ebe0cc'};
 const PA_F=['.ooo.','oglgo','olhlo','oglgo','.ooo.'],PA_S=['.ooo.','ogggo','.ooo.'],PA_L=['.ooooo.','oglhlgo','.ooooo.'],PAP={o:'#2f7a34',g:'#6cbc48',l:'#d6f0a0',h:'#9cd070'};
 const JIDAN=['oooooo','oyyyyo','oooooo'],JDP={o:'#c8901e',y:'#ffd75a'},GIM=['kk.','kkk'],GIP={k:'#1e1c22'},MEAT=['ooo','obo','ooo'],MTP={o:'#5a2e1e',b:'#9a5a38'};
@@ -126,7 +148,7 @@ function bowlSprite(){const W=62,H=36,c=document.createElement('canvas');c.width
  return c}
 function bowlPx(cx,top,u){if(!BW)BW=bowlSprite();const w=62*u;
  for(let k=0;k<3;k++)P(cx-w/2+u*(12+k*4),top+(33+k)*u,w-u*(24+k*8),u,'rgba(30,14,20,'+(.24-k*.06)+')');
- g.drawImage(BW,0,0,62,36,Math.round(cx-w/2),top,w,36*u)}
+ gx.drawImage(BW,0,0,62,36,Math.round(cx-w/2),top,w,36*u)}
 function bowlScene(t,k){// 소반 위 떡국 한 그릇
  nightBG(t);const u=4,Q=(a,b,w,h,c)=>P(a*u,b*u,w*u,h*u,c);
  Q(0,49,98,66,'#8a4430');Q(0,49,98,1,OL);Q(0,50,98,1,'#b4623e');Q(0,51,98,1,'#a05238');for(let r=58;r<114;r+=9){Q(0,r,98,1,'#743626');Q((r*7)%80,r+3,10,1,'#9a5034')}
@@ -137,43 +159,44 @@ function bowlScene(t,k){// 소반 위 떡국 한 그릇
  Q(80,58,13,1,OL);Q(80,59,13,1,'#cfd2dc');Q(80,60,13,1,OL);Q(75,57,6,4,OL);Q(76,58,4,2,'#e4e6ee');Q(76,58,2,1,'#ffffff');
  Q(78,64,18,1,'#7a5430');Q(78,65,18,1,'#c8a06a');Q(79,67,17,1,'#7a5430');Q(79,68,17,1,'#c8a06a');
  steam(195,236,150,k,t)}
-/* ② 솥 안 클로즈업 */
-let CB=null;const CU=4;
-function closeStatic(){const c=document.createElement('canvas');c.width=390;c.height=454+CAMD;const x=c.getContext('2d');
- const ell=(i,r,hw,hh)=>((i-48.5)/hw)**2+((r-114)/hh)**2<=1,out=(i,r)=>ell(i,r,74,40),inn=(i,r)=>ell(i,r,68,35);
- for(let r=66;r<(454+CAMD)/CU;r++)for(let i=0;i<98;i++){if(!out(i,r))continue;let col;
-  if(!out(i,r-1)||!out(i-1,r)||!out(i+1,r))col=OL;
-  else if(inn(i,r)){if(!inn(i,r-1)||!inn(i,r-2))col='#2a2430';else{const e=((i-48.5)/68)**2+((r-114)/35)**2;col=e>.86?'#e6d2b0':((i*7+r*13)%23===0)?'#fffaf0':'#f6ead2'}}
-  else{const k=r-(114-40*Math.sqrt(Math.max(0,1-((i-48.5)/74)**2)));col=k<2?'#7e7288':k<3?'#64586c':'#3e3644';if(!inn(i,r+1)&&inn(i,r+2))col='#2a2430'}
-  x.fillStyle=col;x.fillRect(i*CU,r*CU,CU,CU)}
- return c}
+/* ② 확대 컷: ①과 똑같은 구도(강아지 뒤·가마솥 앞)를 그대로 3배 정수 확대. 떡은 앞발로 쥐었다가 솥에 살며시 넣음 */
 const rot90=m=>{const H=m.length,W=Math.max(...m.map(r=>r.length));const o=[];for(let c=0;c<W;c++){let r='';for(let k=H-1;k>=0;k--)r+=(m[k][c]||'.');o.push(r)}return o};
 const BOT=['..dd..','..cc..','.dccd.','.doo..','doooo d','dlooood','dlwwwod','dlwwwod','dloooo d','dloooo d','.dddddd'].map(r=>r.replace(/ /g,'')),BTP={d:OL,c:'#8a5a3a',o:'#d89a38',l:'#f4c868',w:'#fff4dc'};
 const BOTR=rot90(BOT);
-const ZS=14,ZX=-29,ZY=-252,ZR=0,CAMD=120;// CAMD: 확대 컷에서 카메라를 내리는 양(화면 위가 강아지 코쯤)
-// 확대: 원본 전체 14배(배경도 2배)
-const ZT=document.createElement('canvas');ZT.width=390;ZT.height=454;const zt=ZT.getContext('2d');
-const PAWTIP=[ZX+8*ZS,ZY+(37-ZR)*ZS];
-const TK=[[30,92],[46,98],[62,90],[38,104],[56,106],[74,99]],PK=[...Array(14)].map((_,i)=>{const R=Math.sin(i*91.7)*9999,f=R-Math.floor(R),R2=Math.sin(i*33.1)*9999,f2=R2-Math.floor(R2);return [24+f*52,88+f2*18,i*.08]});
-function drawClose(t,u){if(!CB)CB=closeStatic();const U=CU,now=t/1000,O=2.5;
- zt.clearRect(0,0,390,454);zt.drawImage(CV,0,0);
- const cam=Math.round(CAMD*(u<.6?(u/.6)*(u/.6)*(3-2*u/.6):1));g.save();g.translate(0,-cam);g.drawImage(ZT,97,24,195,227,0,0,390,454);
- const toss=(x1,y1,q)=>{const [x0,y0]=PAWTIP;return [x0+(x1-x0)*q,y0-12+(y1-y0+12)*q-70*Math.sin(Math.PI*q)]};
- // 앞발이 움직일 때만 1px 들썩
- let lift=0;TK.forEach((_,i)=>{const st=.7+i*.5;if(u>=st-.12&&u<st+.02)lift=1});
- if(u>3.3+O&&u<4.6+O&&((u*7)|0)%2)lift=1;
- const oil=u>=1.8+O&&u<3.25+O;
- dogImg(ZS,ZX,ZY,ZR,lift?2:oil?1:0);
- const blink=(t%3000)<130;if(blink){for(const c of [10,11,20,21]){P(ZX+c*ZS,ZY+(24-ZR)*ZS,ZS,ZS*2,'#f8d396');P(ZX+c*ZS,ZY+(26-ZR)*ZS,ZS,ZS,'#35222a')}}
- if(oil){if(u<2.15+O)pm(BOT,BTP,PAWTIP[0]+8,PAWTIP[1]-84,6);else pm(BOTR,BTP,PAWTIP[0]+4,PAWTIP[1]-60,6);
-  if(u>2.3+O){const q=Math.min(1,(u-2.3-O)/.55);if(q<1){P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),6,6,'#e8b030');P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),3,3,'#fff0a0')}}}
- g.drawImage(CB,0,0);
- TK.forEach(([cx,cy],i)=>{const st=.7+i*.5,q=(u-st)/.85,lx=cx*U,ly=cy*U+Math.round(Math.sin(now*2+i))*U/2;
-  if(q>=1)pm(TTEOK,TTP,lx-18,ly-12,4);else if(q>=0){const [x,y]=toss(lx,ly,q);pm(TTEOK,TTP,x-18,y-12,4)}});
- if(u>2.85+O){const a=Math.min(1,(u-2.85-O)/.4);g.globalAlpha=a*.85;for(const [dx,dy] of [[-3,0],[3,0],[-2,-1],[2,-1],[-2,1],[2,1],[0,-1],[0,1],[-1,0],[1,0]])P(PAWTIP[0]+69+dx*6,392+dy*4,6,4,(Math.abs(dx)<=1)&&dy==0?'#ffe48a':'#f2c050');g.globalAlpha=1}
- if(u>3.3+O)PK.forEach(([cx,cy,d],i)=>{const q=(u-3.35-O-d)/.7;const lx=cx*U,ly=cy*U;if(q<0)return;
-   if(q>=1){pm(PA_L,PAP,lx-14,ly-6,4);return}const [x,y]=toss(lx,ly,q);const ph=((now*8+i)|0)%3;pm(ph==0?PA_F:ph==1?PA_S:PA_L,PAP,x-10,y-10,4)});
- steam(195,340,220,Math.min(1,u/2),t);g.restore()}
+const TS=['.ooooo.','ohhfffo','offfsso','.ooooo.'];// 떡 한 조각(솥 안에 뜬 모양)
+const ZX0=112,ZY0=190,ZK=3;// 잘라 올 곳(130×151) → 3배
+let ZC=null,zc=null;
+const HX=139,HY=255;// 앞발 끝(①의 좌표)
+const TT=[[152,303],[176,306],[201,302],[128,308],[224,305]],TD=.62,TA=.5;
+const PK=[...Array(12)].map((_,i)=>{const R=Math.sin(i*91.7)*9999,f=R-Math.floor(R),R2=Math.sin(i*33.1)*9999,f2=R2-Math.floor(R2);return [118+f*112,300+f2*10,i*.07,f-.5]});
+function drawClose(t,u){if(!ZC){ZC=document.createElement('canvas');ZC.width=390;ZC.height=454;zc=ZC.getContext('2d');zc.imageSmoothingEnabled=false}
+ const OI=TA+TT.length*TD+.25,PI=OI+1.7;
+ let lift=0,hold=-1;
+ TT.forEach((_,i)=>{const q=(u-TA-i*TD)/TD;if(q>=0&&q<.38){lift=1;hold=i}});
+ const oil=u>=OI&&u<OI+1.45;if(oil)lift=1;
+ if(u>PI&&u<PI+1&&((u*8)|0)%2)lift=1;
+ gx=zc;zc.clearRect(0,0,390,454);nightBG(t);
+ dogBust(t,(t%3000)<130,null,0,lift);
+ pot(48,306,294,false);
+ const bob=i=>(((t/650+i*.7)|0)%2);
+ // 떡: 쥠 → 살며시 내려놓음 → 퐁(작은 물결) → 천천히 자리 잡음
+ TT.forEach(([fx,fy],i)=>{const q=(u-TA-i*TD)/TD;if(q<0)return;
+  if(q<.38){pm(TS,TTP,HX-7,HY-4-lift*0,2,zc);return}
+  const lx=HX+(i%3-1)*5,ly=303;
+  if(q<.72){const k=(q-.38)/.34,e=k*k;pm(TS,TTP,Math.round(HX-7+(lx-HX)*e),Math.round(HY-4+(ly-HY)*e),2,zc);return}
+  const k=Math.min(1,(q-.72)/2.4),e=k*(2-k),x=lx+(fx-lx)*e,y=ly+(fy-ly)*e;
+  if(q<1.1){const r=Math.round((q-.72)*22);gx.fillStyle='#fffaf0';for(const d of [-1,1]){P(x+d*(8+r),y+1,2,1,'#fffaf0');P(x+d*(5+r),y-1,1,1,'#ffffff')}}
+  pm(TS,TTP,Math.round(x-7),Math.round(y-4+bob(i)),2,zc)});
+ // 참기름 한 방울
+ if(oil){if(u<OI+.4)pm(BOT,BTP,HX-6,HY-24,2,zc);else pm(BOTR,BTP,HX-4,HY-16,2,zc);
+  if(u>OI+.55){const q=Math.min(1,(u-OI-.55)/.4);if(q<1){const y=HY-4+(305-HY+4)*q*q;P(HX+12,y,2,2,'#e8b030');P(HX+12,y,1,1,'#fff0a0')}}}
+ if(u>OI+.95){const a=Math.min(1,(u-OI-.95)/.4);zc.globalAlpha=a*.9;for(const [dx,dy] of [[-2,0],[2,0],[-1,-1],[1,-1],[-1,1],[1,1],[0,0],[0,-1],[0,1],[-1,0],[1,0]])P(HX+12+dx*2,305+dy,2,1,(Math.abs(dx)<=1&&dy==0)?'#ffe48a':'#f2c050');zc.globalAlpha=1}
+ // 파: 앞발로 톡톡 털어 넣음(가까이서 떨어짐)
+ if(u>PI)PK.forEach(([cx,cy,d,sx],i)=>{const q=(u-PI-.05-d)/.6;if(q<0)return;
+  if(q>=1){pm(PA_L,PAP,Math.round(cx-3),Math.round(cy-1+bob(i+3)),1,zc);return}
+  const x=HX+sx*10+(cx-HX-sx*10)*q,y=HY+2+(cy-HY-2)*q*q,ph=((t/110+i)|0)%3;pm(ph==0?PA_F:ph==1?PA_S:PA_L,PAP,Math.round(x-2),Math.round(y-2),1,zc)});
+ gx=g;g.drawImage(ZC,ZX0,ZY0,130,151,0,0,130*ZK,151*ZK);
+ steam(195,282,260,Math.min(1,u/2),t)}
 function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,11.4,14.2,20.7];
  if(v<T[1]){// ① 바스트샷: 떡국 젓기
   nightBG(t);dogBust(t,(t%3200)<140,t/520,((t/700)|0)%2);pot(48,306,294,false);steam(195,296,220,Math.min(.55,v),t)}
@@ -184,8 +207,8 @@ function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,11.4,14.2,20.7];
   const u=v-T[3];nightBG(t,true);const sip=(u>.15&&u<.45)||(u>.7&&u<1)?1:0;dogBust(t,u>1.25,null,sip);
   {const Q=(a,b,w,h,c)=>P(a*5,b*5,w*5,h*5,c);Q(0,66,78,25,'#8a4430');Q(0,66,78,1,OL);Q(0,67,78,1,'#b4623e');for(let r=72;r<91;r+=6)Q(0,r,78,1,'#743626')}bowlPx(195,318,4);
   steam(195,316,200,u<1.6?.6:.3,t);
-  const k=Math.max(0,Math.min(1,(u-1.8)/1));if(k>0){g.fillStyle='rgba(12,8,20,'+k+')';g.fillRect(0,0,390,454)}
-  const q=Math.max(0,Math.min(1,(u-3)/1.2));if(q>0){g.globalAlpha=q;g.fillStyle='#fbf3e4';g.font='bold 22px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('...엄마 맛이다.',195,234);g.textAlign='left';g.globalAlpha=1}}
+  const k=Math.max(0,Math.min(1,(u-1.8)/1));if(k>0){gx.fillStyle='rgba(12,8,20,'+k+')';gx.fillRect(0,0,390,454)}
+  const q=Math.max(0,Math.min(1,(u-3)/1.2));if(q>0){gx.globalAlpha=q;gx.fillStyle='#fbf3e4';gx.font='bold 22px "Noto Sans KR",sans-serif';gx.textAlign='center';gx.fillText('...엄마 맛이다.',195,234);gx.textAlign='left';gx.globalAlpha=1}}
  // 장면 사이 짧게 어두워졌다 밝아짐
- let d=9;for(const b of T.slice(1,4))d=Math.min(d,Math.abs(v-b));if(d<.25){g.fillStyle='rgba(20,14,36,'+(1-d/.25)+')';g.fillRect(0,0,390,454)}
+ let d=9;for(const b of T.slice(1,4))d=Math.min(d,Math.abs(v-b));if(d<.25){gx.fillStyle='rgba(20,14,36,'+(1-d/.25)+')';gx.fillRect(0,0,390,454)}
  if(v>T[4]&&!anim.fin){anim.fin=1;anim.done()}}
