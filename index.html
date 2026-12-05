@@ -3206,13 +3206,15 @@ const WHO={'말 사장님 가게':'🐴 말 사장님','소원나무 옆 언덕'
 const nav=n=>{window.__navT=null;window.__wqMapT=n?{x:n.x,y:n.y,w:WHO[n.n]||n.n}:null;pinUp()};
 function pinUp(){}
 /* 지도(폰 9칸 / 큰 화면 그림 지도)를 열면 목적지에 '나 여기 있어!' 말풍선 */
-function mapPin(){const T=window.__wqMapT;if(!T)return;let host=null,pos='';
- const mob=document.querySelectorAll('.sh-mob .mt');
- if(mob.length){const c=Math.min(2,Math.floor(T.x/460)),r=T.y<362?0:T.y<(c==2?634:706)?1:2;host=mob[r*3+c];pos='left:50%;top:8%'}
- else{host=document.querySelector('.sh-mpw');const py=Math.max(96,Math.min(1000,T.y));pos='left:'+(T.x/WW*1260/1263*100)+'%;top:'+((py-96)/904*970/975*100-1.5)+'%'}
- if(!host||host.querySelector('.wqmb'))return;if(getComputedStyle(host).position==='static')host.style.position='relative';
- const b=document.createElement('div');b.className='wqmb';b.style.cssText=pos;b.innerHTML=T.w+'<small>나 여기 있어!</small>';host.appendChild(b);
- if(!document.getElementById('wqMbCss')){const st=document.createElement('style');st.id='wqMbCss';st.textContent='.wqmb{position:absolute;transform:translate(-50%,0);z-index:5;background:#fffaf0;border:3px solid #3b2422;padding:4px 8px;font:700 12px/1.25 SnowText,"Noto Sans KR",sans-serif;color:#3b2422;white-space:nowrap;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.3);animation:wqmb 1.2s ease-in-out infinite;pointer-events:none}.sh-mpw .wqmb{transform:translate(-50%,-100%)}.wqmb small{display:block;font-size:11px;color:#c0503c}.wqmb:after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-7px;border:7px solid transparent;border-top-color:#3b2422}@keyframes wqmb{50%{margin-top:-3px}}';document.head.appendChild(st)}}
+function mapPin(){const T=window.__wqMapT;if(!T)return;
+ document.querySelectorAll('.wqmb').forEach(e=>e.remove());document.querySelectorAll('.wqtg').forEach(e=>e.classList.remove('wqtg'));
+ const mob=document.querySelectorAll('.sh-mob .mt');let host,b=document.createElement('div');b.className='wqmb';b.innerHTML='<i>'+T.w+'</i><span>여기 있어!</span>';
+ if(mob.length){const c=Math.min(2,Math.floor(T.x/460)),r=T.y<362?0:T.y<(c==2?634:706)?1:2,tl=mob[r*3+c];if(!tl)return;tl.classList.add('wqtg');
+  /* 칸 안이 아니라 칸 위 가장자리에 붙여서 잘리지 않게 */host=tl.parentElement;if(getComputedStyle(host).position==='static')host.style.position='relative';host.style.overflow='visible';
+  b.style.left=(tl.offsetLeft+tl.offsetWidth/2)+'px';b.style.top=(tl.offsetTop+6)+'px'}
+ else{host=document.querySelector('.sh-mpw');if(!host)return;if(getComputedStyle(host).position==='static')host.style.position='relative';const py=Math.max(96,Math.min(1000,T.y));b.style.left=(T.x/WW*1260/1263*100)+'%';b.style.top=((py-96)/904*970/975*100-1.5)+'%'}
+ host.appendChild(b);
+ if(!document.getElementById('wqMbCss')){const st=document.createElement('style');st.id='wqMbCss';st.textContent='.wqmb{position:absolute;transform:translate(-50%,-100%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:1px;background:#fff;border:2px solid #3b2422;border-radius:3px;padding:3px 7px 2px;font:700 11px/1.15 SnowText,"Noto Sans KR",sans-serif;color:#3b2422;white-space:nowrap;box-shadow:2px 2px 0 #3b2422;pointer-events:none;animation:wqmb 1s steps(2) infinite}.wqmb i{font-style:normal}.wqmb span{font-size:10px;color:#d8304a}.wqmb:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#3b2422;border-bottom:0}@keyframes wqmb{50%{margin-top:-3px}}.wqtg{outline:3px solid #ffcf3a;outline-offset:1px;animation:wqtg 1s steps(2) infinite}@keyframes wqtg{50%{outline-color:#ff7a3a}}';document.head.appendChild(st)}}
 setTimeout(function w(){if(typeof toggleMap!=='function')return setTimeout(w,500);const o0=toggleMap;window.toggleMap=function(){const r=o0.apply(this,arguments);setTimeout(mapPin,30);return r};const mm=document.getElementById('mmM');if(mm)mm.onclick=()=>window.toggleMap()},1500);
 const NOW=()=>performance.now();
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
@@ -3267,7 +3269,7 @@ window.__wqDraw=function(E,t,vis){const s=W().st,now=NOW();
   if(K.mode==='head'||(s===6&&!K.mode)||(s>=8&&W2().st===5&&!K.mode)){kkOn(g0,GX+2,GY-34+bob-(hid?-8:0),'sit',true,1)}}});
  // 연 날릴 자리 표시
  if(s===3&&!kiteS&&vis(KSX-20,KSY-20,KSX+20,KSY+20))E.push({sy:KSY-6,d:()=>{const g0=g,a=.35+.25*Math.sin(now/300);g0.globalAlpha=a;g0.strokeStyle='#ffd76a';g0.lineWidth=1.5;g0.beginPath();g0.ellipse(KSX,KSY,13,4.5,0,0,7);g0.stroke();g0.globalAlpha=1}});
- updK(now,s);updKite(now);
+ petTick(now,s);updK(now,s);updKite(now);
  if(K.mode&&K.mode!=='head'){const air=K.alt>2;E.push({sy:air?1e6-12:K.y,d:()=>{const g0=g;g0.fillStyle='rgba(40,30,60,'+(air?.16:.24)+')';g0.beginPath();g0.ellipse(K.x,K.y,air?5:6,1.6,0,0,7);g0.fill();
   kkOn(g0,K.x,K.y-K.alt,K.alt>1.5?(K.f||flap(now,170)):'sit',K.flip,1);if(K.bub&&now<K.bubT)bubbleAt(K.x,K.y-K.alt-12,K.bub)}})}
  if(kiteS)E.push({sy:1e6-13,d:()=>{const g0=g,k=kiteS;g0.strokeStyle='rgba(90,58,42,.75)';g0.lineWidth=.6;g0.beginPath();g0.moveTo(p.x+5,p.y-14);g0.quadraticCurveTo((p.x+k.x)/2-10,(p.y+k.y)/2+18,k.x,k.y+8);g0.stroke();kiteDraw(k.x,k.y,1)}});
@@ -3277,6 +3279,7 @@ function updK(now,s){if(!K.mode)return;const u=(now-K.t0)/1000;
  else if(K.mode==='hover'){K.x+=(p.x+16-K.x)*.1;K.y+=(p.y+2-K.y)*.1;K.alt=30+Math.sin(u*2.2)*3;K.f=flap(now,240);K.flip=true;if(u>=1.1){K.mode='land';K.t0=now}}
  else if(K.mode==='land'){const w=ease(u/.7);K.alt=30*(1-w);K.f=w<1?flap(now,200):null;if(u>=.7){K.alt=0;K.mode='talk';K.t0=now;kkTalk()}}
  else if(K.mode==='talk'){K.alt=0;K.flip=true}
+ else if(K.mode==='pet'){}
  else if(K.mode==='guide'){const G=K.gt||{x:GX,y:GY};const d=Math.hypot(p.x-G.x,p.y-G.y);
   if(!K.ga||now-K.gat>260){K.gat=now;try{K.ga=window.__pf?window.__pf.dir(p,G,now):Math.atan2(G.y-p.y,G.x-p.x)}catch(e){K.ga=Math.atan2(G.y-p.y,G.x-p.x)}}
   const a=K.ga,tx=p.x+Math.cos(a)*46,ty=p.y+Math.sin(a)*34;K.x+=(tx-K.x)*.05;K.y+=(ty-K.y)*.05;K.alt+=((24+Math.sin(u*2.3)*3)-K.alt)*.08;K.flip=Math.cos(a)<0?false:true;K.f=null;
@@ -3285,11 +3288,30 @@ function updK(now,s){if(!K.mode)return;const u=(now-K.t0)/1000;
   if(!K.c2&&u>17){K.c2=1;say(K.gt?'거의 다 왔어!\n깍깍!':'소원나무에\n쪽지가 엄청 많대!',2600)}
   if(K.gt&&d<64){K.gt=null;say('저기 계셔! 깍깍!',2000);K.mode='away';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null}
   else if(d<70&&!window.__talk){K.mode='toGm';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;nav(null);window.__talk=true}}
- else if(K.mode==='toGm'){const w=ease(u/1);K.x=K.sx+(GX+2-K.sx)*w;K.y=K.sy+(GY+1-K.sy)*w;K.alt=K.sa+(35-K.sa)*w+Math.sin(Math.PI*w)*8;K.flip=true;K.f=null;if(u>=1){K.mode='head';fadeThen(()=>{window.__talk=false;gmTalk()})}}
+ else if(K.mode==='toGm'){const w=ease(u/1);K.x=K.sx+(GX+2-K.sx)*w;K.y=K.sy+(GY+1-K.sy)*w;K.alt=K.sa+(35-K.sa)*w+Math.sin(Math.PI*w)*8;K.flip=true;K.f=null;if(u>=1&&K.perch){K.perch=false;K.mode='head';return}if(u>=1){K.mode='head';fadeThen(()=>{window.__talk=false;gmTalk()})}}
  else if(K.mode==='kiteIn'){if(!kiteS){K.mode=null;return}const tx=kiteS.x+26,ty=kiteS.y+40;const w=ease(u/1.6);K.x=K.sx+(tx-K.sx)*w;K.y=K.sy+(ty-K.sy)*w;K.alt=40;K.flip=true;K.f=null;if(u>=1.6){K.mode='kiteHold';K.t0=now;kiteTalk()}}
  else if(K.mode==='kiteHold'){if(kiteS){K.x+=(kiteS.x+26-K.x)*.1;K.y+=(kiteS.y+40-K.y)*.1}K.alt=40+Math.sin(u*2.4)*3;K.f=flap(now,230)}
  else if(K.mode==='away'){const w=ease(u/1.8);K.x=K.sx+w*230;K.y=K.sy-w*40;K.alt=K.sa+w*120;K.flip=true;K.f=flap(now,140);if(u>=1.8){K.mode=null;if(K.cb){const f=K.cb;K.cb=null;f()}}}
 }
+/* ---------- 펫 까치: 심부름 중엔 옆에서 같이 다님 · 엉뚱한 데 가면 "까악 아니야" · 가끔 웃긴 말 ---------- */
+const FUN=['깍! 나 사실\n반짝이는 거 좋아해.','오늘 떡국 몇 그릇\n먹었어? 난 세 그릇!','설날엔 까치가\n제일 바빠. 깍!','날개 아파...\n좀 업어 줄래?','할머니는 300살인데\n아직 정정하셔!','방금 눈송이\n하나 먹었어. 깍.','네 머리 위가\n제일 편해 보여.','용 사장님 동전 게임,\n난 늘 앞면!','깍깍! 나 지금\n멋있게 날았지?','심심하면\n내 이름 불러 줘. 깍!'];
+function petWant(){if(window.__introOn||busy||animRun)return false;const s=W().st,h=W2().st;
+ return q3On()||(s===1&&W().iv&&h>=2&&h<=6)||(s>=2&&s<=7&&h>=7)}
+function petTick(now,s){const dG=Math.hypot(p.x-GX,p.y-GY);
+ if((!K.mode||K.mode==='head')&&petWant()&&dG>95){const fromHead=K.mode==='head';K.mode='pet';K.t0=now;K.pmin=1e9;K.funT=now+14000+Math.random()*10000;K.wrongT=0;K.mvT=now;
+  if(fromHead){K.x=GX+2;K.y=GY+1;K.alt=35}else{K.x=p.x-140;K.y=p.y-20;K.alt=80}return}
+ if(K.mode!=='pet')return;
+ if(!petWant()){K.mode='away';K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null;return}
+ if(dG<75){K.mode='toGm';K.perch=true;K.t0=now;K.sx=K.x;K.sy=K.y;K.sa=K.alt;return}
+ const u=(now-K.t0)/1000,mv=!!p.mv;if(mv)K.mvT=now;const idle=now-K.mvT>2500;
+ const side=(p.dir===1?-1:p.dir===2?1:(K.x<p.x?-1:1)),tx=p.x+side*22,ty=p.y+4;
+ K.x+=(tx-K.x)*.07;K.y+=(ty-K.y)*.07;const ta=idle?0:11+Math.sin(u*2.6)*2;K.alt+=(ta-K.alt)*.08;K.f=K.alt>1.5?null:null;K.flip=tx>K.x+1?true:tx<K.x-1?false:p.x>K.x;
+ if(window.__talk)return;const T=window.__wqMapT;
+ if(T&&mv){const d=Math.hypot(p.x-T.x,p.y-T.y);if(T!==K.pT){K.pT=T;K.pmin=d;K.here=0}
+  if(d<K.pmin)K.pmin=d;else if(d>K.pmin+90&&now>K.wrongT){K.wrongT=now+9000;K.pmin=d;say(['까악! 아니야~\n그쪽 아니야!','깍! 거기 말고\n반대쪽이야!','까악? 길 잃었어?\n지도 열어 봐!'][Math.floor(Math.random()*3)],2600);K.funT=Math.max(K.funT,now+8000)}
+  if(d<70&&!K.here){K.here=1;say('여기야! 깍깍!',2000)}}
+ else if(!T&&W3().st===1&&mv&&window.__gpb){const g=__gpb.got();(__gpb.SPOT||[]).forEach((sp,i)=>{if(!sp||g.includes(i))return;const d=Math.hypot(p.x-sp[0],p.y-sp[1]);K.near=K.near||{};if(d<110&&!K.near[i]){K.near[i]=1;say('깍! 근처에\n반짝이는 게 있어!',2400)}})}
+ if(mv&&now>K.funT&&!(K.bub&&now<K.bubT)){K.funT=now+28000+Math.random()*20000;say(FUN[Math.floor(Math.random()*FUN.length)],2800)}}
 function updKite(now){const k=kiteS;if(!k)return;const u=(now-k.t0)/1000;
  const hx=p.x+18,hy=p.y-30;let lift;
  if(k.down==null)lift=ease(Math.min(1,u/3));else lift=1-ease(Math.min(1,(now-k.down)/1600));
@@ -3302,7 +3324,7 @@ function fadeThen(fn){let d=document.getElementById('wqFade');if(!d){d=document.
  requestAnimationFrame(()=>{d.style.opacity='1';setTimeout(()=>{try{fn()}catch(e){console.error(e)}d.style.opacity='0'},380)})}
 
 /* ---------- 까치 등장 ---------- */
-function canStart(){return !busy&&(!K.mode||K.mode==='head')&&!window.__introOn&&!window.__talk&&!window.__tour&&!window.__boardOn&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!(typeof mapOpen!=='undefined'&&mapOpen)&&document.visibilityState==='visible'&&window.__rdy}
+function canStart(){return !busy&&(!K.mode||K.mode==='head'||K.mode==='pet')&&!window.__introOn&&!window.__talk&&!window.__tour&&!window.__boardOn&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!(typeof mapOpen!=='undefined'&&mapOpen)&&document.visibilityState==='visible'&&window.__rdy}
 setInterval(()=>{try{const s=W().st;
   if(s===0&&unlocked()&&canStart()&&NOW()-lastMv>1200)arrive();
   else if(s===1&&W().iv&&W3().st===1&&GPB().onMap()>=GPB().MAPN&&canStart()&&NOW()-lastMv>1500){K.why='dragon';arrive()}
@@ -3310,7 +3332,7 @@ setInterval(()=>{try{const s=W().st;
   else if(s===1&&W().iv&&!W().k&&W2().st>=7&&canStart()&&NOW()-lastMv>1500)arrive();
   else if(s===3&&!kiteS&&!busy&&!window.__talk&&Math.hypot(p.x-KSX,(p.y-KSY)*1.3)<16)kiteScene();
  }catch(e){console.error(e)}},400);
-function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW();K.mode='arrive';K.t0=n;K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa;K.bub=null}
+function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW(),pet=K.mode==='pet';K.mode='arrive';K.t0=n;if(pet){K.sx=K.x;K.sy=K.y;K.sa=K.alt}else{K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa}K.bub=null}
 function kkTalk(){window.__talk=false;
  if(K.why==='dragon'){const ok4=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 화보 다 모았어?','한 장 모자라지?\n안 보이지? 안 보여!','깍깍 그거 떡국 만드는\n용이 가지고 있던데!'],end:()=>{K.why=null;setW3({st:2});busy=false;window.__kkOn=false;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null;nav(DRN);tq('🐲 심부름: 용 사장님께 마지막 장 받기')}}});if(!ok4)setTimeout(kkTalk,800);return}
  if(K.why==='horse'){K.why=null;setW2({st:1});const ok5=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 또 왔어!','할머니가 불러!\n새 쪽지 왔대!','다 같이 모여서\n펼쳐 보재. 따라와!'],end:startGuide}});if(!ok5)setTimeout(kkTalk,800);return}
