@@ -157,7 +157,7 @@ function coinFx(t){ // 용 도박장: 동전 던지기(앞/뒤)
  if(u>.9||u<.06){const k=u>.5?(u-.9)/.1:0;g.fillStyle='#fff6c8';for(let i=0;i<4;i++){const a=i*1.57+k*3;g.fillRect(Math.round(335+Math.cos(a)*(4+k*7)),Math.round(212+Math.sin(a)*(3+k*4)),1,1)}}}
 function ents(t){BUB.length=0;const E=[];
  VEN.forEach(v=>E.push({sy:v[2],d:()=>{const c=(t+15000-v[4])%15000,k=c%3200,hop=(c<9500&&k<640)?Math.round(3*Math.abs(Math.sin(Math.PI*k/320))):0,b=Math.sin(t/430+v[1])>.4?-1:0;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(v[1]-8,v[2]-1,16,2);g.drawImage(L['v_'+v[0]],v[1]-16,v[2]-38+b-hop)}}));
- VEN.forEach(v=>{const c=(t+15000-v[4])%15000;if(c<9500)say(v[1],v[2]-37,v[3],0,125)});
+ VEN.forEach(v=>{if(v[0]==='horse'&&window.__wqHush&&window.__wqHush())return;const c=(t+15000-v[4])%15000;if(c<9500)say(v[1],v[2]-37,v[3],0,125)});
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]=='dog')say(Math.round(q.x),r[1]-34,'조선의 쫀득한 다과 팔아요~',0,70);E.push({sy:r[1],d:()=>{spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x);if(r[0]=='dog'){const bx=Math.round(q.x)+(q.d==1?-15:15);for(let i=0;i<2;i++){const ph=((t/1900)+i*.5)%1,nx=bx+Math.round(Math.sin(ph*6.283+i*2)*2),ny=Math.round(r[1]-30-ph*13),al=Math.min(1,ph*5)*Math.min(1,(1-ph)*3);g.globalAlpha=al;g.fillStyle=i?'#d86b8c':'#e9a13a';g.fillRect(nx,ny+4,3,2);g.fillRect(nx+2,ny,1,5);g.fillRect(nx+3,ny,2,1);g.fillRect(nx+4,ny+1,1,2);g.globalAlpha=1}}}})});
  E.push({sy:231,d:()=>{coinFx(t)}});
  E.push({sy:230,d:()=>{g.fillStyle='#733d2f';g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';g.textAlign='center';g.textBaseline='middle';[['명패',185,6],['훈장',199,6],['교환',259,6]].forEach(q=>{g.fillText(q[0][0],q[1],182+q[2]+8);g.fillText(q[0][1],q[1],182+q[2]+16)})}});
