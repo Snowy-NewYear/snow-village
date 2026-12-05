@@ -3836,9 +3836,19 @@ function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)retu
 /* 시험용(개발자): window.__wqDev.set(n) */
 /* 시험판 목차용 바로가기: __wqDev.go2(i) — 쪽지 2장의 i번째 단계부터 */
 const GO2=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,'말 사장님 찾아가기'],[3,'서류 정리'],[4,'눈꽃당 뒤 언덕'],[5,'할매에게 돌아가기'],[6,'보따리 전하기 · 편지'],[7,'🎬 언덕 장면']];
-function go2(i){if(animRun)return;try{window.npcTalkClose&&npcTalkClose()}catch(_){}['wqPaper','wqSort'].forEach(id=>{const e=document.getElementById(id);e&&e.classList.remove('on')});if(SG)sgTutEnd();
- if(window.__wqMusic)warmOff();busy=false;window.__talk=false;window.__kkOn=false;K.mode=null;nav(null);
- const tp=(x,y)=>{p.x=x;p.y=y},it=(id,n)=>{if(n)inv[id]=1;else delete inv[id]};
+const GO1=[[0,'까치가 날아와요'],[1,'할매 만나기 · 쪽지'],[2,'연 가게에서 가오리연 사기'],[3,'광장에서 연 날리기'],[4,'할매에게 가 보기'],[5,'강아지에게 떡국 주기'],[6,'할매에게 돌아가기'],[7,'보따리 전하기 · 편지'],[8,'🎬 떡국 장면']];
+const tp=(x,y)=>{p.x=x;p.y=y},it=(id,n)=>{if(n)inv[id]=1;else delete inv[id]};
+function goReset(){try{window.npcTalkClose&&npcTalkClose()}catch(_){}['wqPaper','wqSort'].forEach(id=>{const e=document.getElementById(id);e&&e.classList.remove('on')});if(SG)sgTutEnd();
+ if(window.__wqMusic)warmOff();busy=false;kiteS=null;window.__talk=false;window.__kkOn=false;K.mode=null;K.cb=null;nav(null);pan(0);window.__camOY=0}
+function go1(i){if(animRun)return;goReset();const st=Math.min(i,7);setW({st});setW2({st:0});horseAway(false);
+ it('wg_note',st>=2);it('gaori',st===3);it('soup',st===5);it('wg_bundle',st===7);['wg_note2','wg_capsule','wg_medal'].forEach(k=>it(k,0));LS('sv_inv',inv);if(st===2&&coins<90)setCoins(90);hudUp&&hudUp();
+ if(st>=1&&st<=3)K.mode='head';
+ setTimeout(()=>{if(i===0)arrive();
+  else if(i===1||i===4||i===6){tp(GX-20,GY+44);gmTalk()}
+  else if(i===2||i===5||i===7){tp(185,250);window.shopTalk('연가게')}
+  else if(i===3){tp(KSX,KSY);kiteScene()}
+  else if(i===8){tp(185,250);playAnim(()=>{})}},150)}
+function go2(i){if(animRun)return;goReset();
  setW({st:8,dt:'2000-1-1'});const st=Math.min(i,6);setW2({st});it('wg_note2',st>=2);it('wg_capsule',st>=6);it('wg_medal',st>=6);LS('sv_inv',inv);
  horseAway(st===3||st===4);if(st===1||st===5||st===6)K.mode='head';
  setTimeout(()=>{if(i===0){K.mode=null;arrive()}
@@ -3846,7 +3856,7 @@ function go2(i){if(animRun)return;try{window.npcTalkClose&&npcTalkClose()}catch(
   else if(i===2||i===3||i===6){tp(HSX,HSY+56);i===3?mindShop():window.shopTalk('말')}
   else if(i===4){tp(PDX,PDY+44);pondArrive()}
   else if(i===7){tp(HSX,HSY+56);playAnim2(()=>{})}},150)}
-window.__wqDev={go2,GO2,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,K};
+window.__wqDev={go1,GO1,go2,GO2,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,K};
 })();
 </script><script>(function(){var run=function(){var ss=[].slice.call(document.querySelectorAll('script[type="text/x-boot"]'));ss.forEach(function(o){var s=document.createElement("script");s.textContent=o.textContent;document.head.appendChild(s)})};Promise.all(window.__AT.map(function(u){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(i)};i.src=u})})).then(function(a){window.__AC=a;run()})})();</script><script>window.MINIGAMES=window.MINIGAMES||{};</script><script src="minigames/games.js"></script>
 </body></html>
