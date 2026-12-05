@@ -544,7 +544,8 @@ function tick(t){let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.K
  if(t-BN.t<230&&(BN.kx||BN.ky)){const f=1-(t-BN.t)/230,kx=p.x+BN.kx*1.2*f*_fs,ky=p.y+BN.ky*1.2*f*_fs;if(!wHit(kx,p.y))p.x=kx;if(!wHit(p.x,ky))p.y=ky}}
  {const u=(t-BN.t)/560;window.BLIFT=(u>=0&&u<1)?Math.round(7*Math.abs(Math.sin(Math.PI*2*u))*(1-u*.6)):0}
  stepFx(t);if(window.__rdy)flakeTick(t);if(window.__rdy&&!BN.on&&typeof wHit==='function'&&wHit(p.x,p.y)){if(!window.__us||t-window.__us>400){window.__us=t;outer:for(let r=2;r<=70;r+=2)for(let k=0;k<20;k++){const a=k/20*6.283,nx=p.x+Math.cos(a)*r,ny=p.y+Math.sin(a)*r;if(!wHit(nx,ny)){p.x=nx;p.y=ny;break outer}}}}if(mapOpen)updMapMe();zoneTick(t);portalTick();
- const vx=vw/Z,vy=vh/Z;let cx=Math.round(Math.min(Math.max(Math.round(p.x)-vx/2,0),Math.max(0,WW-vx))),cy=Math.round(Math.min(Math.max(Math.round(p.y)-vy/2-6,-SKYX),Math.max(-SKYX,WH-vy)));
+ /* 대화 연출용 확대(__camZ배): 이번 프레임만 Z를 키우고 다음 프레임 시작에 되돌림 */if(window.__Z0){Z=window.__Z0;window.__Z0=0}if(window.__camZ&&window.__camZ!==1){window.__Z0=Z;Z=Z*window.__camZ}
+ const _F=window.__camF,_px=_F?p.x+(_F.x-p.x)*_F.w:p.x,_py=_F?p.y+(_F.y-p.y)*_F.w:p.y;const vx=vw/Z,vy=vh/Z;let cx=Math.round(Math.min(Math.max(Math.round(_px)-vx/2,0),Math.max(0,WW-vx))),cy=Math.round(Math.min(Math.max(Math.round(_py)-vy/2-6,-SKYX),Math.max(-SKYX,WH-vy)));
  if(window.__camOX)cx=Math.round(Math.min(Math.max(cx+window.__camOX,0),Math.max(0,WW-vx)));if(window.__camOY)cy=Math.round(Math.max(cy+window.__camOY,-SKYX));if(vx>WW)cx=Math.round((WW-vx)/2);if(vy>WH)cy=Math.round((WH-vy)/2);
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#3a2f5b';g.fillRect(0,0,cv.width,cv.height);g.setTransform(Z,0,0,Z,-cx*Z,-cy*Z);g.imageSmoothingEnabled=false;
  g.drawImage(SKI,0,-SKYX);g.drawImage(GIM,0,0);
@@ -674,6 +675,6 @@ E.sort((a,b)=>a.sy-b.sy).forEach(e=>e.d());
  if(!window.__kkOn)Zs.forEach(q=>{if(!vis(q.ox,q.oy,q.ox+TW,q.oy+TH+(q.name==='plaza'?320:0)))return;g.save();g.translate(q.ox,q.oy);q.z.drawBub(t,cx-q.ox,cy-q.oy);g.restore()});
 const FL=window.FL||(window.FL=Array.from({length:64},(_,i)=>({x:Math.random(),y:Math.random(),v:6+Math.random()*7,s:1+Math.floor(Math.random()*3),ph:Math.random()*6.28,sw:.4+Math.random()*.5,am:3+Math.random()*5,big:i%3===0})));
  {const T=performance.now()/1000,W=cv.width,H=cv.height;g.setTransform(1,0,0,1,0,0);FL.forEach(f=>{const u=Math.max(2,Math.round(Z*(.9+f.s*.55))),sp=f.v*Z,x=Math.round(((f.x*W+Math.sin(T*f.sw+f.ph)*f.am*Z)%W+W)%W),y=Math.round((f.y*(H+40*Z)+T*sp)%(H+40*Z)-20*Z);g.globalAlpha=f.big?.92:.75;g.fillStyle='#ffffff';if(f.big){g.fillRect(x+u,y,u,u*3);g.fillRect(x,y+u,u*3,u);g.fillStyle='#e6dcf6';g.fillRect(x+u,y+u,u,u)}else g.fillRect(x,y,u,u)});g.globalAlpha=1}
- drawMini();requestAnimationFrame(tick)}
+ drawMini();if(window.__Z0){Z=window.__Z0;window.__Z0=0}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 </script><script>@UIX@</script><script>@ONLINE@</script></body></html>

@@ -40,11 +40,14 @@ const KC={k:'#2a2433',w:'#fbf8ff',b:'#4f7fd0',d:'#8a6a5a',y:'#f0b14a'};
 function kkOn(c,x,y,f,flip,s){const m=KF[f];c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);
  for(let r=0;r<m.length;r++)for(let q=0;q<m[r].length;q++){const ch=m[r][q];if(KC[ch]){c.fillStyle=KC[ch];c.fillRect((q-9)*s,(r-11)*s,s,s)}}c.restore()}
 const flap=(t,ms)=>((t/ms)|0)%2?'up':'dn';
+/* 까치 대화 초상화(48칸 상반신, 12지 동물 그림체에 맞춤) */
+const KKP='..........................o/.......................oooKo/......................oKKKoKo/.......................oKKKo/....................oooKKKKo/................ooooKKKKKKKKoooo/..............ooKKKKKKKKKKKKKKKKoo/............ooKKKKKKKKKKKKKKKKKKKKo/..........oohhhhhhhhKKKKKKKKKKKKKKKo/.........ohhhhhhhhhhhhKKKKKKKKKKKKKKo/.........ohhsssshhhhhhKKKKKKKKKKKKKKKo/.........ohhhhhhhhhhhhKKKKKKKKKKKKKKKKo/........oKKKhhhhhhhhKKKKKKKKKKKKKKKKKKKo/.......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/.......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/......oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/......oKKKKKKKrrrKKKKKKKKKKKKKKrrrKKKKKKKo/......oKKKKKKrWWErKKKKKKKKKKKKrWWErKKKKKKo/......oKKKKKKrWEErKKKKKKKKKKKKrWEErKKKKKKo/......oKKKKKKrEEErKKKKKKKKKKKKrEEErKKKKKKo/......oKKKKKKrEEErKKKKKKKKKKKKrEEErKKKKKKo/......oKKKKKKrEEErKKKKKKKKKKKKrEEErKKKKKKo/......oKKKKKKKEEEKKKKKKbBKKKKKKEEEKKKKKKKo/......oKKKKKKKKKKKKKKKbbBBKKKKKKKKKKKKKKKo/......oKKKppKKKKKKKKKbBBBBBKKKKKKKKKppKKKo/......oKppppppKKKKKKKKBBBBKKKKKKKKppppppKo/.......oppppppKKKKKKKKKBBKKKKKKKKKppppppo/.......oKKppKKKKKKKKKKKKKKKKKKKKKKKKppKKo/........oKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/.........oKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/..........oKKKKKKKKKKKKKKKKKKKKKKKKKKo/...........oKKKKKKKKKKKKKKKKKKKKKKKKo/............oKKKKKKKKKKKKKKKKKKKKKKo/.............oKKKKKKKKKKKKKKKKKKKKo/..............ooKKKKKKKKKKKKKKKKoo/.............oooKKKKKKKKKKKKKKKKooo/............oKKKKKKKKKKKKKKKKKKKKKKo/..........ooKKKKKKKKKKKKKKKKKKKKKKKKoo/.........oKKKKKKKKKKKKKKKKKKKKKKKKKKKKo/......oooKKKKKKKKKKKWWWWWWWWKKKKKKKKKKKooo/.....oWWWWWWKKKKKKWWWWWWWWWWWWKKKKKKWWWWWWo/....oWWWWWWWWKKKKWWWWWWWWWWWWWWKKKKWWWWWWWWo/....oWWWWWWWWKKKWWWWWWWWWWWWWWWWKKKWWWWWWWWo/....oWWWWWWWWKKKWWWWWWWWWWWWWWWWKKKWWWWWWWWo/....oWWWWWWWWKKWWWWWWWWWWWWWWWWWWKKWWWWWWWWo/...osggWWWWWKKKWWWWWWWWWWWWWWWWWWKKKWWWWWggso/..ossggKKKKKKKWWWWWWWWWWWWWWWWWWWWKKKKKKKggsso/.osssggsKKKKKKWWWWWWWWwwwwWWWWWWWWKKKKKKsggssso',KKPC={'o':'#3a3050','K':'#3e4569','h':'#4d5785','s':'#7b9be0','W':'#fff','w':'#e4e7f5','E':'#1d1d2c','p':'#ffadc0','B':'#262838','b':'#9aa2c8','r':'#5f6a9c','g':'#a8c4ff'};
+const kkPort=q=>{KKP.split('/').forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=KKPC[r[x]];if(c){q.fillStyle=c;q.fillRect(x,y,1,1)}}})};
 /* 대화창 초상화(48칸 기준으로 그림) */
 window.__wqPort=(c,k)=>{const q=c.getContext('2d');q.imageSmoothingEnabled=false;
  if(k==='gm')q.drawImage(GMS,0,7,34,30,-3.36,.96,54.72,48);
  else if(k==='gmh')q.drawImage(GMHS,0,16,34,26,1.44,8.64,45.12,33.84);
- else if(k==='kk')kkOn(q,24,40,'sit',false,2)};
+ else if(k==='kk')kkPort(q)};
 const TEAR=q=>{q.save();q.setTransform(1,0,0,1,0,0);q.fillStyle='#8fd0ff';[[34,77,3,3],[33,80,5,3],[32,83,7,4],[33,87,5,2]].forEach(r=>q.fillRect(...r));q.fillStyle='#fff';q.fillRect(34,83,2,2);q.restore()};
 window.__wqTear=c=>{if(window.__wqTearOn)TEAR(c.getContext('2d'))};
 const portNow=k=>{const c=document.querySelector('#npct canvas');if(!c)return;const q=c.getContext('2d');
@@ -168,11 +171,19 @@ try{const CAT=window.__CAT;if(CAT&&!CAT.some(c=>c.id==='wg_note')){
  CAT.push({id:'wg_recipe',nm:'엄마 떡국 비법',d:'물에 불리고, 참기름은 조금, 파는 마지막에.',cat:'deco',icon:icon('🍲','#fbe7c6'),price:0,own:0})}}catch(e){}
 
 /* ---------- 할매 ---------- */
+/* 첫 만남 대화 동안 화면을 할매 쪽으로 확대(배경보다 할매가 먼저 보이게) */
+let gzRaf=0,gzOn=false;
+function gmZoom(on){gzOn=on;const z0=window.__camZ||1,z1=on?1.7:1,f0=window.__camF?window.__camF.w:0,f1=on?.6:0,t0=NOW(),D=on?700:600;
+ if(!window.__camF)window.__camF={x:GX,y:GY-6,w:0};cancelAnimationFrame(gzRaf);
+ const st=()=>{const u=Math.min(1,(NOW()-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;window.__camZ=z0+(z1-z0)*e;window.__camF.w=f0+(f1-f0)*e;
+  if(u<1)gzRaf=requestAnimationFrame(st);else if(!on){window.__camZ=1;window.__camF=null}};gzRaf=requestAnimationFrame(st);
+ if(on){const w=()=>{if(!gzOn)return;const busyUI=document.querySelector('#npct.on')||UI().pw.classList.contains('on');w.n=busyUI?0:(w.n||0)+1;if(w.n>=6)return gmZoom(false);setTimeout(w,250)};setTimeout(w,1200)}}
 function gmTalk(){const s=W().st;if(s<1)return;if(s>=8&&W2().st>=1)return gm2Talk();
  if(s===1){window.__kkOn=true;
+  gmZoom(true);
   const secret=()=>({say:['사실 소원은 내가\n들어줬어. 300년 동안.','근데 요즘 다리가 느려서...\n배달이 밀렸구먼.','이 늙은이 좀\n도와주겠나?'],ch:[{t:'제가 도와드릴게요!',go:()=>({say:['호호, 고맙구먼.','그럼 쪽지를\n하나씩 보자꾸나.'],end:()=>setTimeout(()=>paper(NOTE,'note',()=>{
     npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['...이 녀석 쪽지는\n자기 얘기가 하나도 없구먼.','연 가게 강아지 녀석이란다.','엽전 줄 테니, 연을 하나 사서\n높이 날려 보렴. 호호.'],end:()=>{
-     setW({st:2});addItem('wg_note');give({c:90},['🪙 엽전 90냥','📜 소원 쪽지']);window.__kkOn=false;nav(DOGN);tq('📜 심부름: 연 가게에서 가오리연 사기')}}})}),250)})}]});
+     gmZoom(false);setW({st:2});addItem('wg_note');give({c:90},['🪙 엽전 90냥','📜 소원 쪽지']);window.__kkOn=false;nav(DOGN);tq('📜 심부름: 연 가게에서 가오리연 사기')}}})}),250)})}]});
   npcTalk({name:'소원 할매',port:'wq_gm',start:{say:['어이구, 왔구먼.\n까치야, 수고했다. 호호.','젊은이, 이 늙은이 좀\n도와주겠나?','소원나무에 소원이\n너무 많이 걸려서 말이야.','...나무가 다 못 들어줘.'],
    onPage:i=>{if(i===2)pan(-200);else if(i===3)pan(0)},
    ch:[{t:'나무가 소원을 들어주는 거 아니었어요?',go:()=>({say:['쉿! 목소리 낮추렴.','...누가 들으면 큰일 나.'],onPage:i=>{if(i===0){gmHide=NOW()+2600;portNow('gmh');setTimeout(()=>{if(document.querySelector('#npct.on'))portNow('gm')},2600)}},ch:[{t:'(조용히 고개를 끄덕인다)',go:secret}]})},
@@ -423,7 +434,7 @@ const GO2=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,
 const GO1=[[0,'까치가 날아와요'],[1,'할매 만나기 · 쪽지'],[2,'연 가게에서 가오리연 사기'],[3,'광장에서 연 날리기'],[4,'할매에게 가 보기'],[5,'강아지에게 떡국 주기'],[6,'할매에게 돌아가기'],[7,'보따리 전하기 · 편지'],[8,'🎬 떡국 장면']];
 const tp=(x,y)=>{p.x=x;p.y=y},it=(id,n)=>{if(n)inv[id]=1;else delete inv[id]};
 function goReset(){try{window.npcTalkClose&&npcTalkClose()}catch(_){}['wqPaper','wqSort'].forEach(id=>{const e=document.getElementById(id);e&&e.classList.remove('on')});if(SG)sgTutEnd();
- if(window.__wqMusic)warmOff();busy=false;kiteS=null;window.__talk=false;window.__kkOn=false;K.mode=null;K.cb=null;nav(null);pan(0);window.__camOY=0}
+ if(window.__wqMusic)warmOff();busy=false;kiteS=null;window.__talk=false;window.__kkOn=false;K.mode=null;K.cb=null;nav(null);pan(0);window.__camOY=0;gzOn=false;cancelAnimationFrame(gzRaf);window.__camZ=1;window.__camF=null}
 function go1(i){if(animRun)return;goReset();const st=Math.min(i,7);setW({st});setW2({st:0});horseAway(false);
  it('wg_note',st>=2);it('gaori',st===3);it('soup',st===5);it('wg_bundle',st===7);['wg_note2','wg_capsule','wg_medal'].forEach(k=>it(k,0));LS('sv_inv',inv);if(st===2&&coins<90)setCoins(90);hudUp&&hudUp();
  if(st>=1&&st<=3)K.mode='head';
