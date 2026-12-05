@@ -25,7 +25,7 @@ window.__introOn=true;
 const root=document.createElement('div');root.id='svi';
 root.innerHTML=`<canvas id="svi-scene"></canvas>
 <div id="svi-logo"><div class="lg-in"></div></div><div id="svi-tap">화면을 눌러 시작하기</div>
-<button id="svi-fb" type="button" aria-label="오류·건의 보내기" title="오류·건의 보내기"><span>✉</span></button>
+<button id="svi-fb" type="button" aria-label="오류·건의 보내기" title="오류·건의 보내기"><span>📮</span>건의함</button>
 <div class="svi-card" id="svi-login"></div>
 <div class="svi-card" id="svi-char"></div>
 <div id="svi-load"><canvas id="svi-mo" width="200" height="100"></canvas><canvas id="svi-sp" width="190" height="44"></canvas>

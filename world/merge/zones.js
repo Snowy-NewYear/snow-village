@@ -22,7 +22,7 @@ function drawBub(t,cx,cy){g.save();const F=8,pd=3,mw=80,LH=10;g.font='700 '+F+'p
   const tx=Math.round(Math.max(x+4,Math.min(x+w-8,b.x-1)));g.fillStyle=D;g.fillRect(tx,y+h,4,1);g.fillRect(tx+1,y+h+1,2,1);g.fillRect(tx+1,y+h+2,1,1);g.fillStyle=Wt;g.fillRect(tx+1,y+h-1,2,1);
   g.fillStyle='#4a3040';ln.forEach((l,i)=>g.fillText(l,x+1+pd,y+pd+LH/2-1+i*LH));g.globalAlpha=1});g.restore()}
 const VEN=[['tiger',122,170,'야르렁~',0],['dragon',160,172,'내 연이 제일 높이 날걸?',5000],['rabbit',198,170,'실 놓치지 않게 꽉 잡아~',10000],['dog',185,86,'연 사세요~ 튼튼한 연이에요!',2500,103],['cow',75,86,'따끈한 군고구마 있어요~',6000,103]];
-const ROAM=[['sheep',150,300,400,18,0,1600],['chicken',196,40,120,16,2000,1500],['mouse',92,398,420,14,0,900,'더 높이 올라가라~!'],['pig',104,424,446,14,6200,900]];
+const ROAM=[['sheep',74,334,352,8,0,3000],['chicken',196,40,120,16,2000,1500],['mouse',92,398,420,14,0,900,'더 높이 올라가라~!'],['pig',104,424,446,14,6200,900]];
 function roamPos(r,t){const len=r[3]-r[2],mv=len/r[4]*1000,ps=r[6],D=2*(mv+ps),u=(t+r[5])%D;
  if(u<mv)return{x:r[2]+len*u/mv,d:2,m:true};if(u<mv+ps)return{x:r[3],d:0,m:false};if(u<2*mv+ps)return{x:r[3]-len*(u-mv-ps)/mv,d:1,m:true};return{x:r[2],d:0,m:false}}
 function fire(t,cx,by,sc){const f=[[0,.8,0],[-5,.55,1.7],[5,.6,3.1]];f.forEach(q=>{const h=Math.round((7+3*Math.sin(t/110+q[2]*2))*sc*q[1]),w=Math.max(2,Math.round(4*sc*q[1]));const x=Math.round(cx+q[0]*sc);g.fillStyle='#ec5030';g.fillRect(x-w,by-h,w*2,h);g.fillStyle='#ff9a3c';g.fillRect(x-w+1,by-h+2,w*2-2,h-2);g.fillStyle='#ffe278';g.fillRect(x-w+2,by-Math.round(h*.5),Math.max(1,w*2-4),Math.round(h*.5))})}
@@ -157,7 +157,7 @@ function coinFx(t){ // 용 도박장: 동전 던지기(앞/뒤)
  if(u>.9||u<.06){const k=u>.5?(u-.9)/.1:0;g.fillStyle='#fff6c8';for(let i=0;i<4;i++){const a=i*1.57+k*3;g.fillRect(Math.round(335+Math.cos(a)*(4+k*7)),Math.round(212+Math.sin(a)*(3+k*4)),1,1)}}}
 function ents(t){BUB.length=0;const E=[];
  VEN.forEach(v=>E.push({sy:v[2],d:()=>{const c=(t+15000-v[4])%15000,k=c%3200,hop=(c<9500&&k<640)?Math.round(3*Math.abs(Math.sin(Math.PI*k/320))):0,b=Math.sin(t/430+v[1])>.4?-1:0;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(v[1]-8,v[2]-1,16,2);g.drawImage(L['v_'+v[0]],v[1]-16,v[2]-38+b-hop)}}));
- VEN.forEach(v=>{const c=(t+15000-v[4])%15000;if(c<9500)say(v[1],v[2]-37,v[3],0,125)});
+ VEN.forEach(v=>{if(v[0]==='horse'&&window.__wqHush&&window.__wqHush())return;const c=(t+15000-v[4])%15000;if(c<9500)say(v[1],v[2]-37,v[3],0,125)});
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]=='dog')say(Math.round(q.x),r[1]-34,'조선의 쫀득한 다과 팔아요~',0,70);E.push({sy:r[1],d:()=>{spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x);if(r[0]=='dog'){const bx=Math.round(q.x)+(q.d==1?-15:15);for(let i=0;i<2;i++){const ph=((t/1900)+i*.5)%1,nx=bx+Math.round(Math.sin(ph*6.283+i*2)*2),ny=Math.round(r[1]-30-ph*13),al=Math.min(1,ph*5)*Math.min(1,(1-ph)*3);g.globalAlpha=al;g.fillStyle=i?'#d86b8c':'#e9a13a';g.fillRect(nx,ny+4,3,2);g.fillRect(nx+2,ny,1,5);g.fillRect(nx+3,ny,2,1);g.fillRect(nx+4,ny+1,1,2);g.globalAlpha=1}}}})});
  E.push({sy:231,d:()=>{coinFx(t)}});
  E.push({sy:230,d:()=>{g.fillStyle='#733d2f';g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';g.textAlign='center';g.textBaseline='middle';[['명패',185,6],['훈장',199,6],['교환',259,6]].forEach(q=>{g.fillText(q[0][0],q[1],182+q[2]+8);g.fillText(q[0][1],q[1],182+q[2]+16)})}});
@@ -308,7 +308,7 @@ function drawBub(t,cx,cy){g.save();const F=8,pd=3,mw=80,LH=10;g.font='700 '+F+'p
   g.fillStyle='#4a3040';ln.forEach((l,i)=>g.fillText(l,x+1+pd,y+pd+LH/2-1+i*LH));g.globalAlpha=1});g.restore()}
 function ents(t){BUB.length=0;const E=[];
  {const c=t%7000;if(c>=4250&&c<5600)say(158,134,'아싸 월척이다!');const c2=(t+2300)%7000;if(c2>=3100&&c2<4800)say(92,76,'어엇...?',1);else if(c2>=5800&&c2<7000)say(92,77,'하아... 놓쳤다')}
- SL.forEach(s=>{const ph=t/s[5]*6.283+s[6],dx=Math.round(s[4]*Math.sin(ph)),dir=Math.cos(ph)>0?2:1,by=s[3]+Math.round(Math.sin(t/700+s[6]));if(s[1]=='sheep'&&(t%11000)<3900)say(s[2],96,'씽씽 달려라 씽씽 씽씽씽');
+ SL.forEach(s=>{if(s[1]=='horse'&&window.__wqNoSledH)return;const ph=t/s[5]*6.283+s[6],dx=Math.round(s[4]*Math.sin(ph)),dir=Math.cos(ph)>0?2:1,by=s[3]+Math.round(Math.sin(t/700+s[6]));if(s[1]=='sheep'&&(t%11000)<3900)say(s[2],96,'씽씽 달려라 씽씽 씽씽씽');
   E.push({sy:by,d:()=>{g.fillStyle='rgba(90,120,170,.25)';g.fillRect(s[2]+dx-15,by+9,30,2);g.drawImage(L[s[0]],s[2]+dx-17,by-6);spr(s[1],s[2]+dx,by+2,dir,false,t);const sw=Math.round(3*Math.sin(t/260+s[6]));g.fillStyle='#733d2f';for(let k=0;k<=14;k++){const u=k/14;g.fillRect(Math.round(s[2]+dx-7-(8-sw)*u),Math.round(by-6+12*u),1,1);g.fillRect(Math.round(s[2]+dx+7+(8+sw)*u*1),Math.round(by-6+12*u),1,1)}g.fillStyle='#d2bbd7';g.fillRect(s[2]+dx-15+sw,by+6,2,2);g.fillRect(s[2]+dx+15+sw,by+6,2,2)}})});
  E.push({sy:196+10,d:()=>{g.drawImage(L.sled_e,380-17,175-6)}});
  {const nx=272,ny=272,gr=window.__nyGr?(performance.now()-window.__nyGr):1e9,gu=gr<1400?gr/1400:-1,jp=gu>=0?Math.round(10*Math.abs(Math.sin(gu*Math.PI*2))*(1-gu*.5)):0,hat=gu>=0?Math.round(16*Math.sin(Math.min(1,gu*1.15)*Math.PI)):0;

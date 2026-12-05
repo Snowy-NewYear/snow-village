@@ -28,6 +28,46 @@ PATCH = [
  ("['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});", "['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});", 2),
 ]
 
+def wq_src():
+    """wish_quest.js + 할매 픽셀 지도 + 부엌 장면 코드 + 따뜻한 음악(data:audio, 이미지 개수엔 안 셈)"""
+    import json, base64
+    from PIL import Image
+    def pmap(f):
+        im = Image.open(f'{H}/{f}').convert('RGBA'); w, h = im.size; pal = []; rows = []
+        ab = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+        for y in range(h):
+            r = ''
+            for x in range(w):
+                c = im.getpixel((x, y))
+                if c[3] < 128: r += '.'; continue
+                hx = '#%02x%02x%02x' % c[:3]
+                if hx not in pal: pal.append(hx)
+                r += ab[pal.index(hx)]
+            rows.append(r)
+        assert len(pal) <= len(ab), f
+        return json.dumps({'p': pal, 'r': rows}, separators=(',', ':'))
+    s = open(f'{H}/wish_quest.js', encoding='utf-8').read()
+    s = s.replace('"@WQ_GM@"', pmap('wq_gm.png')).replace('"@WQ_GMH@"', pmap('wq_gmh.png'))
+    s = s.replace('/*@ANIM@*/', open(f'{H}/wq_anim.js', encoding='utf-8').read())
+    s = s.replace('@WQ_BGM@', 'data:audio/mpeg;base64,' + base64.b64encode(open(f'{H}/wq_warm.mp3', 'rb').read()).decode())
+    return s
+
+def gp_src():
+    """훈장님 화보집: gp_book.js + 완성된 화보 6쪽+다음 호 예고(world/gp/pg0~6.jpg, 6은 다 모으면 맨 끝에 덤으로 보임)을 JPEG 한 장(2열)으로 묶어 넣음.
+    각 쪽의 원래 비율을 지키고, 자리(x,y,w,h)는 @GP_RECTS@ 에 넣음"""
+    import io, base64, json
+    from PIL import Image
+    W = 640; ims = [Image.open(f'{H}/../gp/pg{i}.jpg').convert('RGB') for i in range(7)]
+    ims = [im.resize((W, round(im.height * W / im.width)), Image.LANCZOS) for im in ims]
+    rects = []; y = 0
+    for r in range(0, len(ims), 2):
+        row = ims[r:r + 2]; rects += [[W * j, y, W, im.height] for j, im in enumerate(row)]; y += max(im.height for im in row)
+    out = Image.new('RGB', (W * 2, y), 'white')
+    for im, (x, yy, w, h) in zip(ims, rects): out.paste(im, (x, yy))
+    b = io.BytesIO(); out.save(b, 'JPEG', quality=78, optimize=True)
+    s = open(f'{H}/gp_book.js', encoding='utf-8').read()
+    return s.replace('@GP_RECTS@', json.dumps({'w': W * 2, 'h': y, 'r': rects})).replace('@GP_SHEET@', 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode())
+
 def main(path):
     t = open(path, encoding='utf-8').read()
     for old, new, n in PATCH:
@@ -39,6 +79,14 @@ def main(path):
     if 'window.__svDrawOthers=function' not in t:   # 원본(base)에는 online.js 가 없음 → 호패 스크립트 뒤에 붙임
         k = t.index("window.profileUI=function(){"); k = t.index('</script>', k) + len('</script>')
         t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/online.js', encoding='utf-8').read() + '</script>' + t[k:]
+    # 소원 할매 심부름(까치·할매·강아지 쪽지): online.js 뒤에 붙임
+    if 'window.__WQ_VER' not in t:
+        k = t.index('window.__svDrawOthers=function'); k = t.index('</script>', k) + len('</script>')
+        t = t[:k] + '<script type="text/x-boot">' + wq_src() + '</script>' + t[k:]
+    # 훈장님 화보집: 소원 할매 심부름 뒤에
+    if 'window.__GPB_VER' not in t:
+        k = t.index('window.__WQ_VER'); k = t.index('</script>', k) + len('</script>')
+        t = t[:k] + '<script type="text/x-boot">' + gp_src() + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
     # 게시판(애완동물 자랑·건의함): 시작 화면보다 먼저 떠야 해서 body 맨 앞에
     if 'window.SVBoard=' not in t: t = board_build.inject(t)

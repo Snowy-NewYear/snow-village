@@ -19,7 +19,7 @@ python3 post.py "$T/hc/merge/world.html"
 python3 - "$T/hc/merge/world.html" "$T/out.html" <<'P'
 import sys
 s=open(sys.argv[1],encoding='utf-8').read();i=s.rindex('</body>')
-open(sys.argv[2],'w',encoding='utf-8').write(s[:i]+'<script src="minigames/games.js"></script>\n'+s[i:])
+open(sys.argv[2],'w',encoding='utf-8').write(s[:i]+'<script>window.MINIGAMES=window.MINIGAMES||{};</script><script src="minigames/games.js"></script>\n'+s[i:])
 P
 # 결과가 멀쩡할 때만 index.html 교체
 grep -q 'PHIM=' "$T/out.html" && grep -q 'window.__AT=' "$T/out.html" || { echo "❌ 빌드 결과가 이상해서 index.html은 그대로 뒀어요"; exit 1; }
