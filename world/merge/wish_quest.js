@@ -147,11 +147,14 @@ function petTick(now,s){const dG=Math.hypot(p.x-GX,p.y-GY);
   if(d<K.pmin)K.pmin=d;else if(d>K.pmin+90&&now>K.wrongT){K.wrongT=now+9000;K.pmin=d;say(['까악! 아니야~\n그쪽 아니야!','깍! 거기 말고\n반대쪽이야!','까악? 길 잃었어?\n지도 열어 봐!'][Math.floor(Math.random()*3)],2600);K.funT=Math.max(K.funT,now+8000)}
   if(d<70&&!K.here){K.here=1;say('여기야! 깍깍!',2000)}}
  else if(!T&&W3().st===1&&mv&&window.__gpb){const g=__gpb.got();(__gpb.SPOT||[]).forEach((sp,i)=>{if(!sp||g.includes(i))return;const d=Math.hypot(p.x-sp[0],p.y-sp[1]);K.near=K.near||{};if(d<110&&!K.near[i]){K.near[i]=1;say('깍! 근처에\n반짝이는 게 있어!',2400)}})}
- if(mv&&now>K.funT&&!(K.bub&&now<K.bubT)){K.funT=now+28000+Math.random()*20000;
-  /* 화보 찾는 중이면 두 번에 한 번은 남은 조각이 있는 동네를 알려 줌(안내 핀이 없어서) */
-  const left=!T&&W3().st===1&&window.__gpb?__gpb.SPOT.map((v,i)=>v&&!__gpb.got().includes(i)?i:-1).filter(i=>i>0):[];
-  if(left.length&&(K.hintN=(K.hintN||0)+1)%2){const i=left.map(i=>[Math.hypot(p.x-__gpb.SPOT[i][0],p.y-__gpb.SPOT[i][1]),i]).sort((a,b)=>a[0]-b[0])[0][1];say('깍! '+PGZ[i]+' 쪽에서\n반짝이는 걸 봤어!',3000)}
-  else say(FUN[Math.floor(Math.random()*FUN.length)],2800)}}
+ /* 화보 찾는 중: 까치가 20초쯤마다 남은 조각 방향·동네를 말풍선으로 알려 줌(핀이 없어서 찾기 어려움). 말투 3가지 돌아가며 */
+ const hunt=!T&&W3().st===1&&window.__gpb;
+ if(hunt&&!(K.bub&&now<K.bubT)&&now>(K.hintT||(K.hintT=now+5000))){const g=__gpb.got(),left=__gpb.SPOT.map((v,i)=>v&&!g.includes(i)?i:-1).filter(i=>i>0);
+  if(left.length){K.hintT=now+20000;K.funT=Math.max(K.funT,now+12000);const i=left.map(i=>[Math.hypot(p.x-__gpb.SPOT[i][0],p.y-__gpb.SPOT[i][1]),i]).sort((a,b)=>a[0]-b[0])[0][1],S=__gpb.SPOT[i],dx=S[0]-p.x,dy=S[1]-p.y;
+   const dir=Math.hypot(dx,dy)<160?'바로 이 근처':Math.abs(dx)>Math.abs(dy)*1.6?(dx>0?'오른쪽':'왼쪽'):Math.abs(dy)>Math.abs(dx)*1.6?(dy>0?'아래쪽':'위쪽'):(dy>0?'아래':'위')+(dx>0?' 오른쪽':' 왼쪽'),z=PGZ[i];
+   const L=dir==='바로 이 근처'?['깍! 바로 이 근처야!\n잘 둘러봐!','반짝반짝! 가까워!\n깍깍!','여기 어디 있어!\n발밑 잘 봐! 깍!']:['깍! '+z+' 쪽에서\n반짝이는 걸 봤어!',dir+'으로 가 봐!\n'+z+' 근처야! 깍!','지도에서 '+z+'\n눌러 봐! 깍깍!'];
+   say(L[(K.hintN=(K.hintN||0)+1)%3],3200)}}
+ if(mv&&now>K.funT&&!(K.bub&&now<K.bubT)){K.funT=now+28000+Math.random()*20000;say(FUN[Math.floor(Math.random()*FUN.length)],2800)}}
 const PGZ=['','전 마을','연날리기 언덕','저잣거리','연못','정문'];
 function updKite(now){const k=kiteS;if(!k)return;const u=(now-k.t0)/1000;
  const hx=p.x+18,hy=p.y-30;let lift;
