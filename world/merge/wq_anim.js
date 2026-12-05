@@ -139,9 +139,9 @@ function bowlScene(t,k){// 소반 위 떡국 한 그릇
  steam(195,236,150,k,t)}
 /* ② 솥 안 클로즈업 */
 let CB=null;const CU=4;
-function closeStatic(){const c=document.createElement('canvas');c.width=390;c.height=454;const x=c.getContext('2d');
+function closeStatic(){const c=document.createElement('canvas');c.width=390;c.height=454+CAMD;const x=c.getContext('2d');
  const ell=(i,r,hw,hh)=>((i-48.5)/hw)**2+((r-114)/hh)**2<=1,out=(i,r)=>ell(i,r,74,40),inn=(i,r)=>ell(i,r,68,35);
- for(let r=66;r<114;r++)for(let i=0;i<98;i++){if(!out(i,r))continue;let col;
+ for(let r=66;r<(454+CAMD)/CU;r++)for(let i=0;i<98;i++){if(!out(i,r))continue;let col;
   if(!out(i,r-1)||!out(i-1,r)||!out(i+1,r))col=OL;
   else if(inn(i,r)){if(!inn(i,r-1)||!inn(i,r-2))col='#2a2430';else{const e=((i-48.5)/68)**2+((r-114)/35)**2;col=e>.86?'#e6d2b0':((i*7+r*13)%23===0)?'#fffaf0':'#f6ead2'}}
   else{const k=r-(114-40*Math.sqrt(Math.max(0,1-((i-48.5)/74)**2)));col=k<2?'#7e7288':k<3?'#64586c':'#3e3644';if(!inn(i,r+1)&&inn(i,r+2))col='#2a2430'}
@@ -150,29 +150,31 @@ function closeStatic(){const c=document.createElement('canvas');c.width=390;c.he
 const rot90=m=>{const H=m.length,W=Math.max(...m.map(r=>r.length));const o=[];for(let c=0;c<W;c++){let r='';for(let k=H-1;k>=0;k--)r+=(m[k][c]||'.');o.push(r)}return o};
 const BOT=['..dd..','..cc..','.dccd.','.doo..','doooo d','dlooood','dlwwwod','dlwwwod','dloooo d','dloooo d','.dddddd'].map(r=>r.replace(/ /g,'')),BTP={d:OL,c:'#8a5a3a',o:'#d89a38',l:'#f4c868',w:'#fff4dc'};
 const BOTR=rot90(BOT);
-const ZS=14,ZX=-29,ZY=-252,ZR=0;// 확대: 원본 전체 14배(배경도 2배)
+const ZS=14,ZX=-29,ZY=-252,ZR=0,CAMD=120;// CAMD: 확대 컷에서 카메라를 내리는 양(화면 위가 강아지 코쯤)
+// 확대: 원본 전체 14배(배경도 2배)
 const ZT=document.createElement('canvas');ZT.width=390;ZT.height=454;const zt=ZT.getContext('2d');
 const PAWTIP=[ZX+8*ZS,ZY+(37-ZR)*ZS];
 const TK=[[30,92],[46,98],[62,90],[38,104],[56,106],[74,99]],PK=[...Array(14)].map((_,i)=>{const R=Math.sin(i*91.7)*9999,f=R-Math.floor(R),R2=Math.sin(i*33.1)*9999,f2=R2-Math.floor(R2);return [24+f*52,88+f2*18,i*.08]});
-function drawClose(t,u){if(!CB)CB=closeStatic();const U=CU,now=t/1000;
- zt.clearRect(0,0,390,454);zt.drawImage(CV,0,0);g.drawImage(ZT,97,24,195,227,0,0,390,454);
+function drawClose(t,u){if(!CB)CB=closeStatic();const U=CU,now=t/1000,O=2.5;
+ zt.clearRect(0,0,390,454);zt.drawImage(CV,0,0);
+ const cam=Math.round(CAMD*(u<.6?(u/.6)*(u/.6)*(3-2*u/.6):1));g.save();g.translate(0,-cam);g.drawImage(ZT,97,24,195,227,0,0,390,454);
  const toss=(x1,y1,q)=>{const [x0,y0]=PAWTIP;return [x0+(x1-x0)*q,y0-12+(y1-y0+12)*q-70*Math.sin(Math.PI*q)]};
  // 앞발이 움직일 때만 1px 들썩
- let lift=0;TK.forEach((_,i)=>{const st=.1+i*.26;if(u>=st-.12&&u<st+.02)lift=1});
- if(u>3.3&&u<4.6&&((u*7)|0)%2)lift=1;
- const oil=u>=1.8&&u<3.25;
+ let lift=0;TK.forEach((_,i)=>{const st=.7+i*.5;if(u>=st-.12&&u<st+.02)lift=1});
+ if(u>3.3+O&&u<4.6+O&&((u*7)|0)%2)lift=1;
+ const oil=u>=1.8+O&&u<3.25+O;
  dogImg(ZS,ZX,ZY,ZR,lift?2:oil?1:0);
  const blink=(t%3000)<130;if(blink){for(const c of [10,11,20,21]){P(ZX+c*ZS,ZY+(24-ZR)*ZS,ZS,ZS*2,'#f8d396');P(ZX+c*ZS,ZY+(26-ZR)*ZS,ZS,ZS,'#35222a')}}
- if(oil){if(u<2.15)pm(BOT,BTP,PAWTIP[0]+8,PAWTIP[1]-84,6);else pm(BOTR,BTP,PAWTIP[0]+4,PAWTIP[1]-60,6);
-  if(u>2.3){const q=Math.min(1,(u-2.3)/.55);if(q<1){P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),6,6,'#e8b030');P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),3,3,'#fff0a0')}}}
+ if(oil){if(u<2.15+O)pm(BOT,BTP,PAWTIP[0]+8,PAWTIP[1]-84,6);else pm(BOTR,BTP,PAWTIP[0]+4,PAWTIP[1]-60,6);
+  if(u>2.3+O){const q=Math.min(1,(u-2.3-O)/.55);if(q<1){P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),6,6,'#e8b030');P(PAWTIP[0]+70,PAWTIP[1]-30+q*(388-PAWTIP[1]+30),3,3,'#fff0a0')}}}
  g.drawImage(CB,0,0);
- TK.forEach(([cx,cy],i)=>{const st=.1+i*.26,q=(u-st)/.5,lx=cx*U,ly=cy*U+Math.round(Math.sin(now*2+i))*U/2;
+ TK.forEach(([cx,cy],i)=>{const st=.7+i*.5,q=(u-st)/.85,lx=cx*U,ly=cy*U+Math.round(Math.sin(now*2+i))*U/2;
   if(q>=1)pm(TTEOK,TTP,lx-18,ly-12,4);else if(q>=0){const [x,y]=toss(lx,ly,q);pm(TTEOK,TTP,x-18,y-12,4)}});
- if(u>2.85){const a=Math.min(1,(u-2.85)/.4);g.globalAlpha=a*.85;for(const [dx,dy] of [[-3,0],[3,0],[-2,-1],[2,-1],[-2,1],[2,1],[0,-1],[0,1],[-1,0],[1,0]])P(PAWTIP[0]+69+dx*6,392+dy*4,6,4,(Math.abs(dx)<=1)&&dy==0?'#ffe48a':'#f2c050');g.globalAlpha=1}
- if(u>3.3)PK.forEach(([cx,cy,d],i)=>{const q=(u-3.35-d)/.55;const lx=cx*U,ly=cy*U;if(q<0)return;
+ if(u>2.85+O){const a=Math.min(1,(u-2.85-O)/.4);g.globalAlpha=a*.85;for(const [dx,dy] of [[-3,0],[3,0],[-2,-1],[2,-1],[-2,1],[2,1],[0,-1],[0,1],[-1,0],[1,0]])P(PAWTIP[0]+69+dx*6,392+dy*4,6,4,(Math.abs(dx)<=1)&&dy==0?'#ffe48a':'#f2c050');g.globalAlpha=1}
+ if(u>3.3+O)PK.forEach(([cx,cy,d],i)=>{const q=(u-3.35-O-d)/.7;const lx=cx*U,ly=cy*U;if(q<0)return;
    if(q>=1){pm(PA_L,PAP,lx-14,ly-6,4);return}const [x,y]=toss(lx,ly,q);const ph=((now*8+i)|0)%3;pm(ph==0?PA_F:ph==1?PA_S:PA_L,PAP,x-10,y-10,4)});
- steam(195,340,220,Math.min(1,u/2),t)}
-function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,8.2,11,17.5];
+ steam(195,340,220,Math.min(1,u/2),t);g.restore()}
+function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,11.4,14.2,20.7];
  if(v<T[1]){// ① 바스트샷: 떡국 젓기
   nightBG(t);dogBust(t,(t%3200)<140,t/520,((t/700)|0)%2);pot(48,306,294,false);steam(195,296,220,Math.min(.55,v),t)}
  else if(v<T[2]){// ② 클로즈업: 솥 안 + 앞발 — 떡 → 참기름 한 방울 → 파
