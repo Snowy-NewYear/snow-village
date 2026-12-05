@@ -49,7 +49,7 @@ const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
 /* 열리는 때: 튜토리얼 끝 + 이야기 심부름 하나라도 끝냄 */
 const MG_ALL=['jeon','kite','wish','pond','yut','lamp','tteok'];
 const MG_NM={jeon:'전',kite:'연날리기',wish:'소원나무',pond:'연못',yut:'윷놀이',lamp:'풍등',tteok:'떡국'};
-/* 해금 전 리마인드: 새 게임을 안 하고 3분쯤 돌아다니면 까치가 와서 딱 두 번만 물어봄(sv_wgr = 한 횟수) */
+/* 해금 전 리마인드: 새 게임을 안 하고 3분쯤 돌아다니면 까치가 와서 하루 한 번, 모두 두 번까지(sv_wgr=횟수, sv_wgrd=마지막 날) */
 let rmAcc=0,rmN=-1;const RM_MS=180000;
 const unlocked=()=>{if(!LS('sv_tut'))return false;if(/[?&]wqtest/.test(location.search))return true;const a=LS('sv_mgp')||[];return MG_ALL.every(k=>a.includes(k))};
 
@@ -159,7 +159,7 @@ function fadeThen(fn){let d=document.getElementById('wqFade');if(!d){d=document.
 /* ---------- 까치 등장 ---------- */
 function canStart(){return !busy&&(!K.mode||K.mode==='head'||K.mode==='pet')&&!window.__introOn&&!window.__talk&&!window.__tour&&!window.__boardOn&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!(typeof mapOpen!=='undefined'&&mapOpen)&&document.visibilityState==='visible'&&window.__rdy}
 setInterval(()=>{try{const s=W().st;
-  if(s===0&&!unlocked()&&LS('sv_tut')&&(LS('sv_wgr')||0)<2){const n=(LS('sv_mgp')||[]).length;if(n!==rmN){rmN=n;rmAcc=0}if(document.visibilityState==='visible'&&window.__rdy&&!window.__introOn&&!window.__tour)rmAcc+=400;
+  if(s===0&&!unlocked()&&LS('sv_tut')&&(LS('sv_wgr')||0)<2&&LS('sv_wgrd')!==TODAY()){const n=(LS('sv_mgp')||[]).length;if(n!==rmN){rmN=n;rmAcc=0}if(document.visibilityState==='visible'&&window.__rdy&&!window.__introOn&&!window.__tour)rmAcc+=400;
    if(rmAcc>=RM_MS&&canStart()&&NOW()-lastMv>1200){rmAcc=0;K.why='remind';arrive()}}
   if(s===0&&unlocked()&&canStart()&&NOW()-lastMv>1200)arrive();
   else if(s===1&&W().iv&&W3().st===1&&GPB().onMap()>=GPB().MAPN&&canStart()&&NOW()-lastMv>1500){K.why='dragon';arrive()}
@@ -169,7 +169,7 @@ setInterval(()=>{try{const s=W().st;
  }catch(e){console.error(e)}},400);
 function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW(),pet=K.mode==='pet';K.mode='arrive';K.t0=n;if(pet){K.sx=K.x;K.sy=K.y;K.sa=K.alt}else{K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa}K.bub=null}
 function kkTalk(){window.__talk=false;
- if(K.why==='remind'){K.why=null;LS('sv_wgr',(LS('sv_wgr')||0)+1);const a=LS('sv_mgp')||[],left=MG_ALL.filter(k=>!a.includes(k)).map(k=>MG_NM[k]);
+ if(K.why==='remind'){K.why=null;LS('sv_wgr',(LS('sv_wgr')||0)+1);LS('sv_wgrd',TODAY());const a=LS('sv_mgp')||[],left=MG_ALL.filter(k=>!a.includes(k)).map(k=>MG_NM[k]);
   const fly=()=>{busy=false;window.__kkOn=false;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null};
   const ok6=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 여기에 있는 게임들\n다 해 봤어?','아직 안 해 본 게임이\n'+left.length+'개 남았어!',left.slice(0,4).join(' · ')+(left.length>4?' ...':''),'다 해 보면 좋은 일이\n생길지도? 깍!'],end:fly}});if(!ok6)setTimeout(()=>{K.why='remind';kkTalk()},800);return}
  if(K.why==='dragon'){const ok4=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 화보 다 모았어?','한 장 모자라지?\n안 보이지? 안 보여!','깍깍 그거 떡국 만드는\n용이 가지고 있던데!'],end:()=>{K.why=null;setW3({st:2});busy=false;window.__kkOn=false;K.mode='pet';K.t0=NOW();K.pmin=1e9;K.funT=NOW()+15000;K.wrongT=0;K.mvT=NOW();nav(DRN);tq('🐲 심부름: 용 사장님께 마지막 장 받기')}}});if(!ok4)setTimeout(kkTalk,800);return}
