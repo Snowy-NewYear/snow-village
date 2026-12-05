@@ -218,15 +218,18 @@ function finale(){warmOn();
 
 /* 떡국 끓이는 장면(대사 없이 짧게). 그림은 전부 정수 배율 픽셀: 늘리거나 돌리지 않음 */
 let animRun=false;
-function playAnim(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;const CV=U.cv,g=CV.getContext('2d');g.imageSmoothingEnabled=false;
+function playAnim(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;const CV=U.cv;
+ const vr=innerHeight/innerWidth,VHH=Math.max(454,Math.round(390*vr/3)*3),VY0=Math.round((VHH-454)*.5/3)*3,VEB=VHH-454-VY0;
+ CV.height=VHH;if(VHH>454)CV.style.cssText='width:100vw;height:auto;aspect-ratio:390/'+VHH+';max-height:none';
+ const g=CV.getContext('2d');g.imageSmoothingEnabled=false;
  const ZLk=window.__ZL&&window.__ZL.kite;
 /*@ANIM@*/
  VD=ZLk&&ZLk.L&&ZLk.L.v_dog;let anim={t0:NOW(),fin:0,done:()=>end()};let stop=false;
- const fr=()=>{if(stop)return;try{g.clearRect(0,0,390,454);drawAnim(NOW())}catch(e){console.error(e);end();return}requestAnimationFrame(fr)};
+ const fr=()=>{if(stop)return;try{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,390,VHH);g.setTransform(1,0,0,1,0,VY0);drawAnim(NOW())}catch(e){console.error(e);end();return}requestAnimationFrame(fr)};
  U.an.classList.add('on');U.cd.classList.remove('on');U.sk.style.display='';U.sk.onclick=()=>end();requestAnimationFrame(fr);
  function end(){if(stop)return;stop=true;U.sk.style.display='none';
   U.cd.innerHTML='<p>📜 쪽지 1장 완료</p><h2>물에 불리고, 참기름은 조금,<br>파는 마지막에</h2><p>다음 쪽지는 할매에게!</p><button type="button">확인</button>';U.cd.classList.add('on');
-  U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;cb&&cb()}}}
+  U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');CV.height=454;CV.style.cssText='';animRun=false;window.__talk=false;cb&&cb()}}}
 
 /* ===== 두 번째 쪽지: 장터 말 사장님 (sv_wg2.st) =====
    1 할매 만나기  2 말 사장님 찾아가기  3 가게 봐 주기(손님 3)  4 연못가로 데리러  5 할매에게(까치가 타임캡슐)  6 보따리 전하기 → 편지 → 언덕 장면  7 끝 */
