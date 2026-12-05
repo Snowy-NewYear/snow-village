@@ -3520,8 +3520,8 @@ function buttumak(t){const S=P,now=t;
  // 솥 그림자
  gx.fillStyle='rgba(40,20,20,.28)';gx.fillRect(87,BT+13,216,5)}
 function potTop(){if(!PC){PC=document.createElement('canvas');PC.width=390;PC.height=454}const k=gx;gx=PC.getContext('2d');gx.clearRect(0,0,390,454);pot(95,296,200,false);gx=k;gx.drawImage(PC,0,282,390,42,0,282,390,42)}
-function kitchen(t,closed,stir,dy,lf){nightBG(t,false,true);const st=stir!=null;dogBust(t,closed,null,2+dy,st?(Math.sin(stir)>0?1:0):lf);buttumak(t);potTop();
- if(st){const lift=Math.sin(stir)>0?1:0,OY=DOY+(2+dy)*DS;for(let k=0;k<3;k++){P(DOX+(10+k)*DS,OY+(34-lift+k)*DS,DS,DS,OL);P(DOX+(10+k)*DS+1,OY+(34-lift+k)*DS+1,DS-2,DS-3,'#b07a48')}}}
+function kitchen(t,closed,stir,dy,lf){nightBG(t,false,true);const st=stir!=null;dogBust(t,closed,null,dy,st?(Math.sin(stir)>0?1:0):lf);buttumak(t);potTop();
+ if(st){const lift=Math.sin(stir)>0?1:0,OY=DOY+dy*DS;for(let k=0;k<3;k++){P(DOX+(10+k)*DS,OY+(34-lift+k)*DS,DS,DS,OL);P(DOX+(10+k)*DS+1,OY+(34-lift+k)*DS+1,DS-2,DS-3,'#b07a48')}}}
 /* 벽에 붙인 소원 쪽지(픽셀) */
 const NOTEPX=['.....rr.......','....rrrr......','oooooooooooo..','opppppppppppo.','oplllllllllpo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oplllllllpppo.','opppppppppppo.','opllllllllppo.','opppppppppppo.','oppppppphhppo.','opppppphhhhpo.','oppppppphhppo.','opppppppppsso','oooooooooosso.','..........oo..'],NOTEP={o:'#5a3a30',p:'#fff6e2',l:'#c8b496',r:'#d9533c',h:'#e8707a',s:'#e8d6b0'};
 /* 픽셀 스프라이트(문자 지도) */
@@ -3571,7 +3571,7 @@ const BOTR=rot90(BOT);
 const TS=['.ooooo.','ohhfffo','offfsso','.ooooo.'];// 떡 한 조각(솥 안에 뜬 모양)
 const ZX0=112,ZY0=178,ZK=3;// 잘라 올 곳(130×151) → 3배
 let ZC=null,zc=null;
-const HX=139,HY=268;// 앞발 끝(①의 좌표)
+const HX=139,HY=255;// 앞발 끝(①의 좌표)
 const TT=[[152,290],[176,293],[201,289],[128,295],[224,292]],TD=.62,TA=.5;
 const PK=[...Array(12)].map((_,i)=>{const R=Math.sin(i*91.7)*9999,f=R-Math.floor(R),R2=Math.sin(i*33.1)*9999,f2=R2-Math.floor(R2);return [122+f*108,287+f2*8,i*.07,f-.5]});
 function drawClose(t,u){if(!ZC){ZC=document.createElement('canvas');ZC.width=390;ZC.height=454;zc=ZC.getContext('2d');zc.imageSmoothingEnabled=false}
