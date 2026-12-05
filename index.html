@@ -3811,7 +3811,19 @@ function hook(){const n0=window.__npcs,q0=window.__qmk;if(!n0||!q0||n0.__wq)retu
 /* 다시 접속했을 때: 까치는 할매 머리 위 */
 (function(){const s=W().st;if(s===1||s===2||s===3||(s===8&&(W2().st<2||W2().st>=6))){K.mode='head'}if(W2().st>=3&&W2().st<=4)setTimeout(()=>horseAway(true),1500)})();
 /* 시험용(개발자): window.__wqDev.set(n) */
-window.__wqDev={st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,K};
+/* 시험판 목차용 바로가기: __wqDev.go2(i) — 쪽지 2장의 i번째 단계부터 */
+const GO2=[[0,'까치가 부르러 와요'],[1,'할매랑 쪽지 펼치기'],[2,'말 사장님 찾아가기'],[3,'서류 정리'],[4,'눈꽃당 뒤 언덕'],[5,'할매에게 돌아가기'],[6,'보따리 전하기 · 편지'],[7,'🎬 언덕 장면']];
+function go2(i){if(animRun)return;try{window.npcTalkClose&&npcTalkClose()}catch(_){}['wqPaper','wqSort'].forEach(id=>{const e=document.getElementById(id);e&&e.classList.remove('on')});if(SG)sgTutEnd();
+ if(window.__wqMusic)warmOff();busy=false;window.__talk=false;window.__kkOn=false;K.mode=null;nav(null);
+ const tp=(x,y)=>{p.x=x;p.y=y},it=(id,n)=>{if(n)inv[id]=1;else delete inv[id]};
+ setW({st:8,dt:'2000-1-1'});const st=Math.min(i,6);setW2({st});it('wg_note2',st>=2);it('wg_capsule',st>=6);it('wg_medal',st>=6);LS('sv_inv',inv);
+ horseAway(st===3||st===4);if(st===1||st===5||st===6)K.mode='head';
+ setTimeout(()=>{if(i===0){K.mode=null;arrive()}
+  else if(i===1||i===5){tp(GX-20,GY+44);gm2Talk()}
+  else if(i===2||i===3||i===6){tp(HSX,HSY+56);i===3?mindShop():window.shopTalk('말')}
+  else if(i===4){tp(PDX,PDY+44);pondTalk()}
+  else if(i===7){tp(HSX,HSY+56);playAnim2(()=>{})}},150)}
+window.__wqDev={go2,GO2,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,K};
 })();
 </script><script>(function(){var run=function(){var ss=[].slice.call(document.querySelectorAll('script[type="text/x-boot"]'));ss.forEach(function(o){var s=document.createElement("script");s.textContent=o.textContent;document.head.appendChild(s)})};Promise.all(window.__AT.map(function(u){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(i)};i.src=u})})).then(function(a){window.__AC=a;run()})})();</script><script>window.MINIGAMES=window.MINIGAMES||{};</script><script src="minigames/games.js"></script>
 </body></html>
