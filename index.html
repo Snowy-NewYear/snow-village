@@ -3220,6 +3220,9 @@ const NOW=()=>performance.now();
 const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
 /* 열리는 때: 튜토리얼 끝 + 이야기 심부름 하나라도 끝냄 */
 const MG_ALL=['jeon','kite','wish','pond','yut','lamp','tteok'];
+const MG_NM={jeon:'전',kite:'연날리기',wish:'소원나무',pond:'연못',yut:'윷놀이',lamp:'풍등',tteok:'떡국'};
+/* 해금 전 리마인드: 새 게임을 안 하고 3분쯤 돌아다니면 까치가 와서 딱 두 번만 물어봄(sv_wgr = 한 횟수) */
+let rmAcc=0,rmN=-1;const RM_MS=180000;
 const unlocked=()=>{if(!LS('sv_tut'))return false;if(/[?&]wqtest/.test(location.search))return true;const a=LS('sv_mgp')||[];return MG_ALL.every(k=>a.includes(k))};
 
 /* ---------- 그림 ---------- */
@@ -3328,6 +3331,8 @@ function fadeThen(fn){let d=document.getElementById('wqFade');if(!d){d=document.
 /* ---------- 까치 등장 ---------- */
 function canStart(){return !busy&&(!K.mode||K.mode==='head'||K.mode==='pet')&&!window.__introOn&&!window.__talk&&!window.__tour&&!window.__boardOn&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!(typeof mapOpen!=='undefined'&&mapOpen)&&document.visibilityState==='visible'&&window.__rdy}
 setInterval(()=>{try{const s=W().st;
+  if(s===0&&!unlocked()&&LS('sv_tut')&&(LS('sv_wgr')||0)<2){const n=(LS('sv_mgp')||[]).length;if(n!==rmN){rmN=n;rmAcc=0}if(document.visibilityState==='visible'&&window.__rdy&&!window.__introOn&&!window.__tour)rmAcc+=400;
+   if(rmAcc>=RM_MS&&canStart()&&NOW()-lastMv>1200){rmAcc=0;K.why='remind';arrive()}}
   if(s===0&&unlocked()&&canStart()&&NOW()-lastMv>1200)arrive();
   else if(s===1&&W().iv&&W3().st===1&&GPB().onMap()>=GPB().MAPN&&canStart()&&NOW()-lastMv>1500){K.why='dragon';arrive()}
   else if(s===1&&W().iv&&W3().st>=5&&W2().st===0&&canStart()&&NOW()-lastMv>1500){K.why='horse';arrive()}
@@ -3336,6 +3341,9 @@ setInterval(()=>{try{const s=W().st;
  }catch(e){console.error(e)}},400);
 function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW(),pet=K.mode==='pet';K.mode='arrive';K.t0=n;if(pet){K.sx=K.x;K.sy=K.y;K.sa=K.alt}else{K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa}K.bub=null}
 function kkTalk(){window.__talk=false;
+ if(K.why==='remind'){K.why=null;LS('sv_wgr',(LS('sv_wgr')||0)+1);const a=LS('sv_mgp')||[],left=MG_ALL.filter(k=>!a.includes(k)).map(k=>MG_NM[k]);
+  const fly=()=>{busy=false;window.__kkOn=false;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null};
+  const ok6=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 여기에 있는 게임들\n다 해 봤어?','아직 안 해 본 게임이\n'+left.length+'개 남았어!',left.slice(0,4).join(' · ')+(left.length>4?' ...':''),'다 해 보면 좋은 일이\n생길지도? 깍!'],end:fly}});if(!ok6)setTimeout(()=>{K.why='remind';kkTalk()},800);return}
  if(K.why==='dragon'){const ok4=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 화보 다 모았어?','한 장 모자라지?\n안 보이지? 안 보여!','깍깍 그거 떡국 만드는\n용이 가지고 있던데!'],end:()=>{K.why=null;setW3({st:2});busy=false;window.__kkOn=false;K.mode='pet';K.t0=NOW();K.pmin=1e9;K.funT=NOW()+15000;K.wrongT=0;K.mvT=NOW();nav(DRN);tq('🐲 심부름: 용 사장님께 마지막 장 받기')}}});if(!ok4)setTimeout(kkTalk,800);return}
  if(K.why==='horse'){K.why=null;setW2({st:1});const ok5=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악! 또 왔어!','할머니가 불러!\n새 쪽지 왔대!','다 같이 모여서\n펼쳐 보재. 따라와!'],end:startGuide}});if(!ok5)setTimeout(kkTalk,800);return}
  if(K.why==='hill'){const ok3=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 정리 다 했구나!','말 사장님은 지금\n소원나무 옆 언덕에 계셔.','내가 길 알려 줄게.\n따라와! 깍깍!'],end:()=>{K.why=null;guideTo(PDX,PDY+18)}}});if(!ok3)setTimeout(kkTalk,800);return}
@@ -4004,7 +4012,7 @@ function go3(i){if(animRun)return;goReset();setW2({st:0});horseAway(false);['wg_
  if(G){if(i<=2)G.reset();else if(i<=4)G.map();else G.all()}if(i===6)it('wg_bundle3',1);it('wg_note3',i>=2);LS('sv_inv',inv);hudUp&&hudUp();
  setTimeout(()=>{if(i===0){K.mode=null;arrive()}else if(i===1||i===5){tp(GX-20,GY+44);gmTalk()}else if(i===2){const S=window.__gpb.SPOT[2];tp(S[0]-40,S[1])}
   else if(i===3){setW3({st:1});K.mode=null;K.why='dragon';arrive()}else if(i===4){tp(1286,606);window.shopTalk('용')}else if(i===6){tp(782,1040);window.tgUI()}},150)}
-window.__wqDev={go1,GO1,go2,GO2,go3,GO3,st3:()=>W3().st,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,sgWin:()=>{SG&&SG.d.classList.add('on');sgClose(true)},K};
+window.__wqDev={remind:()=>{K.why='remind';arrive()},go1,GO1,go2,GO2,go3,GO3,st3:()=>W3().st,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,sgWin:()=>{SG&&SG.d.classList.add('on');sgClose(true)},K};
 })();
 </script><script type="text/x-boot">/* ===== 훈장님 화보집 「훈장님의 리즈 시절」 =====
    찢어진 6쪽: 0 표지(용 사장님이 갖고 있음) · 1 기니의 효능 · 2~4 사진 화보 · 5 뒤표지. 1~5쪽은 마을 길가에 떨어져 있어 해금 전에도 주울 수 있음.
