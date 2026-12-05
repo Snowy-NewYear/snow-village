@@ -42,7 +42,7 @@ function bub(x,y,t){g.save();g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo
     P(X+2,Y+3+fl,6,5,'#d9d2d6');P(X+3,Y+4+fl,4,3,'#1e1a22');P(X+4,Y+4+fl,2,2,'#fffaf3');P(X+4,Y+6+fl,2,1,'#f2a8b8');// 흑백 기니 사진
     P(X+2,Y+9+fl,7,1,'#c8243c');
     const tw=.5+.5*Math.sin(T/380+i*2.1);g.globalAlpha=tw;P(X+13,Y-2+fl,2,2,'#fff6c0');P(X-3,Y+5+fl,2,2,'#ffe0f0');g.globalAlpha=1}})})}})();
-window.__gpb={got,NP,onMap,MAPN:5,add:i=>{add(i);upCat()},open:p=>openBook(p),SPOT};
+window.__gpb={got,NP,onMap,MAPN:5,add:i=>{add(i);upCat()},open:(p,o)=>openBook(p,o),SPOT};
 
 /* 쪽 그림을 시트에서 잘라 한 장씩 이미지 주소로(원래 비율 그대로) */
 const PGS=[];im.addEventListener('load',()=>{R.r.forEach((r,i)=>{try{const c=document.createElement('canvas');c.width=r[2];c.height=r[3];c.getContext('2d').drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);PGS[i]=c.toDataURL('image/jpeg',.9)}catch(e){}});if(ui&&ui.d.classList.contains('on'))build(),show()});
@@ -66,6 +66,7 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .nv{display:flex;align-items:center;gap:14px;color:#f4eaff;font:700 13px sans-serif}
 #gpBook .nv button{font:700 15px "Noto Sans KR",sans-serif;background:#fffaf0;color:#733d2f;border:2px solid #733d2f;border-radius:10px;padding:7px 14px}
 #gpBook .nv button:disabled{opacity:.35}
+#gpBook .cm{display:none;position:relative;width:min(88vw,420px);box-sizing:border-box;margin:4px 0 10px;background:#fff8e6;border:3px solid #c88a4a;border-radius:14px;padding:16px 14px 10px;font:700 15px/1.5 SnowText,"Noto Sans KR",sans-serif;color:#4a2f20;white-space:pre-wrap;word-break:keep-all;text-align:center;min-height:3em}#gpBook.with .cm{display:block}#gpBook .cm b{position:absolute;left:12px;top:-13px;background:#ffe8b8;border:2px solid #c88a4a;border-radius:9px;padding:1px 10px;font-size:12px;color:#8a3a1a}#gpBook.with .hint{display:none}
 #gpBook .hint{color:#cdbfe0;font-size:11px;margin-top:-6px}`;
 let ui=null,cur=0,N=0;
 function build(){const a=got();const torn='<div class="fc tr"><b>?</b></div>';
@@ -74,16 +75,17 @@ function build(){const a=got();const torn='<div class="fc tr"><b>?</b></div>';
  N=pages.length;ui.bk.innerHTML=pages.map((h,i)=>`<div class="lf" style="z-index:${N-i}">${h}<div class="bc"></div></div>`).join('')}
 function fit(){const av=Math.min(innerWidth*.9,innerHeight*.7*6/7,480);ui.bk.style.width=Math.round(av)+'px'}
 function show(){ui.bk.querySelectorAll('.lf').forEach((l,i)=>{const tn=i<cur;l.classList.toggle('tn',tn);l.style.zIndex=tn?i:N-i});
- ui.pn.textContent=(cur+1)+' / '+N;ui.pv.disabled=cur<=0;ui.nx.disabled=cur>=N-1}
+ ui.pn.textContent=(cur+1)+' / '+N;if(OPT&&OPT.cm){const t=OPT.cm[cur]||'';ui.d.querySelector('.cm span').textContent=t}ui.pv.disabled=cur<=0;ui.nx.disabled=cur>=N-1}
 function go(d){const n=Math.max(0,Math.min(N-1,cur+d));if(n===cur)return;const l=ui.bk.children[d>0?cur:n];if(l)l.style.zIndex=N+2;cur=n;try{window.__pgSnd&&__pgSnd()}catch(_){}show()}
-function openBook(page){if(!ui){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+/* opt.cm: 쪽마다 할매가 옆에서 하는 말(같이 구경), opt.done: 닫을 때 한 번 */let OPT=null;
+function openBook(page,opt){OPT=opt||null;if(!ui){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   const d=document.createElement('div');d.id='gpBook';d.style.setProperty('--gp','url('+SHEET+')');
-  d.innerHTML='<div class="bk"></div><div class="nv"><button class="pv" type="button">‹ 이전</button><span class="pn"></span><button class="nx" type="button">다음 ›</button></div><div class="hint">책장을 눌러 넘겨요</div><div class="nv"><button class="x" type="button">닫기</button></div>';
+  d.innerHTML='<div class="bk"></div><div class="nv"><button class="pv" type="button">‹ 이전</button><span class="pn"></span><button class="nx" type="button">다음 ›</button></div><div class="cm"><b>소원 할매</b><span></span></div><div class="hint">책장을 눌러 넘겨요</div><div class="nv"><button class="x" type="button">닫기</button></div>';
   document.body.appendChild(d);ui={d,bk:d.querySelector('.bk'),pv:d.querySelector('.pv'),nx:d.querySelector('.nx'),pn:d.querySelector('.pn')};
   ui.pv.onclick=()=>go(-1);ui.nx.onclick=()=>go(1);d.querySelector('.x').onclick=closeBook;
   let sw=0;ui.bk.addEventListener('click',e=>{if(Date.now()-sw<600)return;const r=ui.bk.getBoundingClientRect();go(e.clientX-r.left<r.width*.35?-1:1)});
   let sx=null;ui.bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});ui.bk.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){sw=Date.now();go(dx<0?1:-1)}})}
- fit();build();cur=Math.max(0,Math.min(N-1,page||0));show();ui.d.classList.add('on');window.__talk=true}
-function closeBook(){ui.d.classList.remove('on');window.__talk=false}
+ ui.d.classList.toggle('with',!!(OPT&&OPT.cm));fit();build();cur=Math.max(0,Math.min(N-1,page||0));show();ui.d.classList.add('on');window.__talk=true}
+function closeBook(){ui.d.classList.remove('on');window.__talk=false;const o=OPT;OPT=null;if(o&&o.done)setTimeout(o.done,250)}
 window.__gpDev={open:openBook,all:()=>{LS('sv_gpb2',[0,1,2,3,4,5]);inv.gp_book=1;LS('sv_inv',inv);upCat()},map:()=>{LS('sv_gpb2',[1,2,3,4,5]);inv.gp_book=1;LS('sv_inv',inv);upCat()},reset:()=>{LS('sv_gpb2',[]);delete inv.gp_book;LS('sv_inv',inv);upCat()},go:i=>{p.x=SPOT[i][0];p.y=SPOT[i][1]+30},SPOT};
 })();
