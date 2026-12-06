@@ -3995,7 +3995,7 @@ function cine(on){if(!document.getElementById('wqCineCss')){const st=document.cr
 function pondArrive(){if(busy)return;busy=true;window.__talk=true;p.mv=false;cine(true);
  fadeThen(()=>{/* 하늘 꼭대기에서 시작해 천천히 내려와 말 사장님에게 멈춤 */const S=-(window.__SKYX||80)-(window.__camBase||0),E=Math.min(0,PDY+12-p.y),D=5200;window.__camOY=S;
   const ease=(a,b,ms,done)=>{const t0=NOW(),f=()=>{const u=Math.min(1,(NOW()-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;window.__camOY=a+(b-a)*e;if(u<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)};
-  setTimeout(()=>ease(S,E,D,()=>{busy=false;cine(false);setTimeout(()=>{pondTalk();const w=()=>{if(document.querySelector('#npct.on'))return setTimeout(w,200);ease(window.__camOY||0,0,700,()=>{window.__camOY=0})};setTimeout(w,400)},250)}),500)})}
+  setTimeout(()=>ease(S,E,D,()=>{busy=false;cine(false);/* 대화 동안 말 사장님 쪽으로 확대(할매 첫 만남처럼) */fadeThen(()=>{window.__camOY=0;window.__camZ=1.75;window.__camF={x:PDX,y:PDY-6,w:.6}});setTimeout(()=>{pondTalk();const w=()=>{w.n=document.querySelector('#npct.on')?0:(w.n||0)+1;if(w.n<5)return setTimeout(w,250);fadeThen(()=>{window.__camZ=1;window.__camF=null;window.__camOY=0})};setTimeout(w,600)},700)}),500)})}
 function pondTalk(){talkH({name:'말 사장님',port:'horse',start:{say:['...왔니. 서랍 엉망이었지?','어릴 땐 저 언덕을\n하루에 백 번도 뛰었어.','달리기 하나는\n자신 있었거든.','...언제부터 안 뛰었더라.'],
  ch:[{t:'같이 돌아가요',go:()=>({say:['그래. 가게 봐 줘서 고맙다.','...한 시간이 금방이네.'],end:()=>{setW2({st:5});horseAway(false);nav(GMN);tq('🐢 할매에게 가 보자')}})}]}})}
 
