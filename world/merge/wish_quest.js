@@ -224,11 +224,11 @@ const CSS=`#wqPaper{position:fixed;inset:0;z-index:9995;display:none;align-items
 #wqAnim canvas{width:min(100vw,calc(100vh*390/454));height:auto;aspect-ratio:390/454;image-rendering:pixelated;max-height:100vh}
 #wqAnim .sk{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));font:700 13px "SnowText","Noto Sans KR",sans-serif;color:#8a3a1a;background:rgba(255,248,230,.95);border:2px solid #c88a4a;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #8a5a30,0 2px 10px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}#wqAnim .sk:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a30}
 #wqAnim .cd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vw,330px);background:#fffaf0;border:3px solid #733d2f;border-radius:14px;padding:18px 16px 14px;text-align:center;color:#4a3040;display:none;font-family:"Noto Sans KR",sans-serif;box-shadow:0 10px 30px #0008}
-#wqAnim .cd.on{display:block}#wqAnim .cd p{margin:0 0 6px;font-size:13px;opacity:.75}#wqAnim .cd h2{margin:4px 0 14px;font:22px/1.35 Jua,sans-serif;color:#733d2f}
+#wqAnim .ln{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:28px/1.3 Jua,"SnowText",sans-serif;color:#fbf3e4;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.6);opacity:0;pointer-events:none}#wqAnim .cd.on{display:block}#wqAnim .cd p{margin:0 0 6px;font-size:13px;opacity:.75}#wqAnim .cd h2{margin:4px 0 14px;font:22px/1.35 Jua,sans-serif;color:#733d2f}
 #wqAnim .cd button{font:700 15px "Noto Sans KR",sans-serif;background:#b2452e;color:#fff;border:0;border-radius:10px;padding:10px 22px}`;
 let ui=null;function UI(){if(ui)return ui;fonts();const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  const pw=document.createElement('div');pw.id='wqPaper';pw.innerHTML='<div class="wqpw"><div class="wqpp"></div><button class="wqx" type="button" aria-label="닫기">✕</button></div>';document.body.appendChild(pw);
- const an=document.createElement('div');an.id='wqAnim';an.innerHTML='<canvas width="390" height="454"></canvas><button class="sk" type="button">건너뛰기 ▶▶</button><div class="cd"></div>';document.body.appendChild(an);
+ const an=document.createElement('div');an.id='wqAnim';an.innerHTML='<canvas width="390" height="454"></canvas><button class="sk" type="button">건너뛰기 ▶▶</button><div class="ln"></div><div class="cd"></div>';document.body.appendChild(an);
  return ui={pw,px:pw.querySelector('.wqx'),pp:pw.querySelector('.wqpp'),an,cv:an.querySelector('canvas'),sk:an.querySelector('.sk'),cd:an.querySelector('.cd')}}
 function paper(lines,cls,done,slow){const U=UI(),pages=Array.isArray(lines[0])?lines:[lines];let pg=0,i,busyP,skip,hint,shut=false;const pp=U.pp;const fin=()=>{shut=true;skip=true;U.pw.classList.remove('on');pp.onclick=null;U.px.onclick=null;window.__talk=false;done&&done()};U.px.onclick=e=>{e.stopPropagation();fin()};pp.className='wqpp wq'+(cls||'');U.pw.classList.add('on');window.__talk=true;
  const page=()=>{pp.innerHTML='';i=0;busyP=true;skip=false;hint=document.createElement('span');hint.className='wqhint';pp.appendChild(hint);put()};
@@ -311,7 +311,7 @@ function finale(){warmOn();
 
 /* 떡국 끓이는 장면(대사 없이 짧게). 그림은 전부 정수 배율 픽셀: 늘리거나 돌리지 않음 */
 let animRun=false;
-function playAnim(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;const CV=U.cv;
+function playAnim(cb){const U=UI();if(animRun)return;{const e=document.querySelector('#wqAnim .ln');if(e)e.style.opacity=0}animRun=true;window.__talk=true;const CV=U.cv;
  const vr=innerHeight/innerWidth,VHH=Math.max(454,Math.round(390*vr/3)*3),VY0=Math.round((VHH-454)*.5/3)*3,VEB=VHH-454-VY0;
  CV.height=VHH;if(VHH>454)CV.style.cssText='width:100vw;height:auto;aspect-ratio:390/'+VHH+';max-height:none';
  const g=CV.getContext('2d');g.imageSmoothingEnabled=false;
@@ -321,7 +321,7 @@ function playAnim(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=
  const fr=()=>{if(stop)return;try{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,390,VHH);g.setTransform(1,0,0,1,0,VY0);drawAnim(NOW())}catch(e){console.error(e);end();return}requestAnimationFrame(fr)};
  U.an.classList.add('on');U.cd.classList.remove('on');U.sk.style.display='';U.sk.onclick=()=>end();requestAnimationFrame(fr);
  function end(){if(stop)return;stop=true;U.sk.style.display='none';
-  U.cd.innerHTML='<p>📜 쪽지 3장 완료</p><h2>물에 불리고, 참기름은 조금,<br>파는 마지막에</h2><p>소원 쪽지 모두 완료!</p><button type="button">확인</button>';U.cd.classList.add('on');
+  {const e=document.querySelector('#wqAnim .ln');if(e)e.style.opacity=0}U.cd.innerHTML='<p>📜 쪽지 3장 완료</p><h2>엄마의 떡국 비결</h2><p>소원 쪽지 모두 완료!</p><button type="button">확인</button>';U.cd.classList.add('on');
   U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');CV.height=454;CV.style.cssText='';animRun=false;window.__talk=false;cb&&cb()}}}
 
 /* ===== 두 번째 쪽지: 장터 말 사장님 (sv_wg2.st) =====
@@ -465,7 +465,7 @@ function finale2(){warmOn();
 
 /* 해 질 녘 눈 언덕: 걷다가 → 달리다가 → 숨차서 멈추고 → 돌아서서 하늘을 봄 → 그대로 천천히 어두워짐(글씨 없음)
    말 그림은 원본 걷기·서기 프레임을 정수 4배로만 씀 */
-function playAnim2(cb){const U=UI();if(animRun)return;animRun=true;window.__talk=true;
+function playAnim2(cb){const U=UI();if(animRun)return;{const e=document.querySelector('#wqAnim .ln');if(e)e.style.opacity=0}animRun=true;window.__talk=true;
  // 화면 비율에 맞춰 캔버스를 세로로 늘림(위는 하늘, 아래는 눈밭) — 검은 여백 없이
  const vr=innerHeight/innerWidth,HH=Math.max(454,Math.round(390*vr/3)*3),OY=Math.round((HH-454)*.5/3)*3;
  U.cv.height=HH;if(HH>454)U.cv.style.cssText='width:100vw;height:auto;aspect-ratio:390/'+HH+';max-height:none';
