@@ -3466,7 +3466,7 @@ const CSS=`#wqPaper{position:fixed;inset:0;z-index:9995;display:none;align-items
 #wqAnim .cd button{font:700 15px "Noto Sans KR",sans-serif;background:#b2452e;color:#fff;border:0;border-radius:10px;padding:10px 22px}`;
 let ui=null;function UI(){if(ui)return ui;fonts();const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  const pw=document.createElement('div');pw.id='wqPaper';pw.innerHTML='<div class="wqpw"><div class="wqpp"></div><button class="wqx" type="button" aria-label="닫기">✕</button></div>';document.body.appendChild(pw);
- const an=document.createElement('div');an.id='wqAnim';an.innerHTML='<canvas width="390" height="454"></canvas><button class="sk" type="button">건너뛰기 ▸▸</button><div class="cd"></div>';document.body.appendChild(an);
+ const an=document.createElement('div');an.id='wqAnim';an.innerHTML='<canvas width="390" height="454"></canvas><button class="sk" type="button">건너뛰기 ▶▶</button><div class="cd"></div>';document.body.appendChild(an);
  return ui={pw,px:pw.querySelector('.wqx'),pp:pw.querySelector('.wqpp'),an,cv:an.querySelector('canvas'),sk:an.querySelector('.sk'),cd:an.querySelector('.cd')}}
 function paper(lines,cls,done,slow){const U=UI(),pages=Array.isArray(lines[0])?lines:[lines];let pg=0,i,busyP,skip,hint,shut=false;const pp=U.pp;const fin=()=>{shut=true;skip=true;U.pw.classList.remove('on');pp.onclick=null;U.px.onclick=null;window.__talk=false;done&&done()};U.px.onclick=e=>{e.stopPropagation();fin()};pp.className='wqpp wq'+(cls||'');U.pw.classList.add('on');window.__talk=true;
  const page=()=>{pp.innerHTML='';i=0;busyP=true;skip=false;hint=document.createElement('span');hint.className='wqhint';pp.appendChild(hint);put()};
