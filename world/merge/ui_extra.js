@@ -616,7 +616,8 @@ window.tigerUI=function(){
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const HOME={x:782,y:1012};/* 정문 오른쪽 아래 눈밭 */const TG=window.__tg;TG.face='f';TG.hy=0;
  let glowEl=null;
- const hl=id=>{bub.style.display='none';if(glowEl){glowEl.classList.remove('tgg');glowEl=null}window.__qhl=id==='quest';if(id==='quest'){const t=document.getElementById('qtrk');if(t)t.style.display='block';id='qtrk'}const e=id&&document.getElementById(id);if(!e||!e.getBoundingClientRect().width||getComputedStyle(e).display==='none'){ring.style.display='none';return}const r=e.getBoundingClientRect();ring.style.cssText='display:block;left:'+(r.left-5)+'px;top:'+(r.top-5)+'px;width:'+(r.width+6)+'px;height:'+(r.height+6)+'px';e.classList.add('tgg');glowEl=e;};
+ const qar=document.createElement('div');qar.id='tgqar';qar.textContent='◀';document.body.appendChild(qar);{const c=document.createElement('style');c.textContent='#tgqar{position:fixed;display:none;z-index:67;font:900 34px/1 sans-serif;color:#ff5a3c;-webkit-text-stroke:2px #fff;text-shadow:0 2px 6px rgba(60,20,0,.45);pointer-events:none;animation:tgqa .5s ease-in-out infinite alternate}@keyframes tgqa{from{transform:translate(0,-50%)}to{transform:translate(-12px,-50%)}}';document.head.appendChild(c)}
+ const hl=id=>{bub.style.display='none';qar.style.display='none';if(glowEl){glowEl.classList.remove('tgg');glowEl=null}window.__qhl=id==='quest';if(id==='quest'){const t=document.getElementById('qtrk');if(t)t.style.display='block';id='qtrk'}const e=id&&document.getElementById(id);if(!e||!e.getBoundingClientRect().width||getComputedStyle(e).display==='none'){ring.style.display='none';return}const r=e.getBoundingClientRect();ring.style.cssText='display:block;left:'+(r.left-5)+'px;top:'+(r.top-5)+'px;width:'+(r.width+6)+'px;height:'+(r.height+6)+'px';if(id==='qtrk'){qar.style.left=(r.right+10)+'px';qar.style.top=(r.top+r.height/2)+'px';qar.style.display='block'}e.classList.add('tgg');glowEl=e;};
  const black=async fn=>{fade.style.opacity=1;await sleep(520);fn&&fn();await sleep(300);fade.style.opacity=0;await sleep(480)};
  const arr=()=>window.__tfx=window.__tfx||[];
  const spark=(x,y)=>{const a=arr();a.push({x,y,vx:(Math.random()-.5)*6,vy:-9,l:900,m:900,t:1});if(a.length>160)a.splice(0,a.length-160)};
@@ -629,24 +630,24 @@ window.tigerUI=function(){
     const done=()=>{if(fin)return;fin=true;clearInterval(iv);clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__talk=true;window.__mvhint&&window.__mvhint(null);r.style.visibility='';window.__padDone=null};
     window.__padDone=done;window.__padT=setTimeout(done,10000)}else r.style.visibility=''}}window.__glowR=(gl&&gl[i])||null},end:()=>{hl(null);clearTimeout(window.__padT);if(window.__padDone)window.__padDone();window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;window.__glowR=null;res()}}});if(ok===false)res()});
  const resetMonkey=()=>{['sv_mk','sv_mka','sv_mkh','sv_oil','sv_tgacc','sv_tgrw'].forEach(k=>localStorage.removeItem(k));delete inv.sesame_oil;LS('sv_inv',inv);window.__mkf=false;window.__mkdemo=false};
- const RB=[578,352,635,404],QB=[742,352,799,404];
+ const RB=[578,352,635,404],QB=[742,352,799,404],PB=[524,352,580,404],FB=[798,352,854,404];
  /* rp=true: 훈장님께 '처음부터 다시' 부탁한 경우 → 원숭이 심부름 진행은 지우지 않음 */window.tgTour=async function(rp){
   if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');if(rp!==true)resetMonkey();window.__tgRp=rp===true;
   try{
    if(Math.hypot(p.x-TG.x,p.y-TG.y)>260){await black(()=>{p.x=HOME.x+150;p.y=HOME.y;p.dir=0;TG.x=HOME.x;TG.y=HOME.y})}
    p.dir=0;await sleep(500);await tgHop(p.x-40,p.y);p.dir=0;await sleep(250);
    await talk(['어서 오게나~ 설날을 맞은 눈꽃마을에 잘 왔네!','이곳은 눈송이를 모으고, 게임도 하고, 친구들과 어울려 노는 마을이라네.']);
-   await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 화면의 둥근 조이스틱을 쓰면 된다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','설정 : 소리나 음악을 조절한다네.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','quest','bSet',null,null]);
+   await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 화면의 둥근 조이스틱을 쓰면 된다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리나 음악을 조절한다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','bSet','quest',null,null]);
    const narrow=(typeof vw!=='undefined'&&typeof Z!=='undefined')?(vw/Z)<270:false;
    await black(()=>{p.x=narrow?604:660;p.y=432;p.dir=3;TG.x=p.x-40;TG.y=432});
-   await talk(['저기 게시판이 보이는가?\n이쪽은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.'],[null,null],[RB,RB]);
+   await talk(['저기 게시판이 보이는가?\n이쪽은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.','왼쪽 동물 자랑 게시판엔\n내 동물 사진을 자랑할 수 있지!'],[null,null,null],[RB,RB,PB]);
    if(narrow){window.__walk=true;p.dir=2;await new Promise(res=>{const x0=p.x,t0=performance.now(),D=1400;const st=n=>{const k=Math.min(1,(n-t0)/D);p.x=x0+(776-x0)*k;TG.x=p.x-40;if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});window.__walk=false;p.dir=3}
    if(window.__tgRp){/* 다시 듣는 사람: 원숭이 대신 게임 포탈 안내 */
-    await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','받은 심부름은 여기에서도 볼 수 있지\n(전체보기를 누르면 목록이 열린다네)','머리 위에 느낌표가 뜨면 도와줄 수 있지!','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!'],[null,'quest',null,null],[QB,null,null,null]);
+    await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','받은 심부름은 여기에서도 볼 수 있지\n(전체보기를 누르면 목록이 열린다네)','머리 위에 느낌표가 뜨면 도와줄 수 있지!','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!','오른쪽 건의함엔\n바라는 점을 남겨 주게나.'],[null,'quest',null,null,null],[QB,null,null,null,FB]);
     const PG=[222,596,272,620];await black(()=>{p.x=247;p.y=640;p.dir=3;TG.x=207;TG.y=640});
     await talk(['이번엔 게임하는 법이라네.','바닥에 반짝반짝 빛나는 포탈이 보이는가?\n포탈 위에 올라서면 게임을 시작할 수 있지.','마을 곳곳에 연날리기, 윷놀이, 떡국 만들기 같은 포탈이 있다네.','게임을 하면 점수가 순위에 오르고, 심부름 재료나 보상도 얻을 수 있지!','자, 이제 마을을 마음껏 즐기게나!'],[null,null,null,null,null],[null,PG,PG,null,null]);
    }else{
-   await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','받은 심부름은 여기에서도 볼 수 있지\n(전체보기를 누르면 목록이 열린다네)','머리 위에 노란 느낌표가 뜬 친구는 부탁이 있는 친구라네','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!'],[null,'quest',null,null],[QB,null,null,null]);
+   await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','받은 심부름은 여기에서도 볼 수 있지\n(전체보기를 누르면 목록이 열린다네)','머리 위에 노란 느낌표가 뜬 친구는 부탁이 있는 친구라네','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!','오른쪽 건의함엔\n바라는 점을 남겨 주게나.'],[null,'quest',null,null,null],[QB,null,null,null,FB]);
    await black(()=>{p.x=925;p.y=514;p.dir=0;TG.x=900;TG.y=486;window.__mkdemo=true});
    await talk(['마침 곤경에 처한 친구가 보이는군.','가서 이야기를 들어주게나!']);}
    await poofTo(HOME.x,HOME.y);
@@ -663,7 +664,7 @@ window.tigerUI=function(){
   sk.onclick=e=>{e.stopPropagation();if(!window.__tourRun)return;window.__skip=true;clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;if(window.npcTalkClose&&window.__talk)npcTalkClose();if(window.__tourRej)window.__tourRej('skip')}}
  window.tgMenu=async function(){
   if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');
-  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','설정 : 소리나 음악을 조절한다네.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bInv','bProf','quest','bSet',null])}catch(e){console.error(e)}
+  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리나 음악을 조절한다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bInv','bProf','bSet','quest',null])}catch(e){console.error(e)}
   finally{hl(null);window.__tourRun=false;window.__tour=false;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  const ALWAYS=false;/* 테스트용: 재접속해도 항상 튜토리얼 */
