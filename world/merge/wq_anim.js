@@ -297,7 +297,7 @@ function drawAnim(t){const v=(t-anim.t0)/1000;const T=[0,3.4,11.4,14.2,20.7];
   {jangpan(455);const Q=(a,b,w,h,c)=>P(a*5,b*5,w*5,h*5,c);Q(0,66,78,25,'#8a4430');Q(0,66,78,1,OL);Q(0,67,78,1,'#b4623e');for(let r=72;r<91;r+=6)Q(0,r,78,1,'#743626')}gx.fillStyle='rgba(30,14,20,.28)';gx.fillRect(100,335,190,5);gx.fillStyle='rgba(30,14,20,.14)';gx.fillRect(110,340,170,4);bowlPx(195,318,4);
   steam(195,316,200,u<1.6?.6:.3,t);
   const k=Math.max(0,Math.min(1,(u-1.8)/1));if(k>0){gx.fillStyle='rgba(12,8,20,'+k+')';gx.fillRect(0,-VY0,390,VHH)}
-  const q=Math.max(0,Math.min(1,(u-3)/1.2));if(q>0){gx.globalAlpha=q;gx.fillStyle='#fbf3e4';gx.font='bold 22px "Noto Sans KR",sans-serif';gx.textAlign='center';gx.fillText('...엄마 맛이다.',195,(VHH/2|0)-VY0);gx.textAlign='left';gx.globalAlpha=1}}
+  const q=Math.max(0,Math.min(1,(u-3)/1.2));{const e=document.querySelector('#wqAnim .ln');if(e){e.textContent='...엄마 맛이다.';e.style.opacity=q}}/* 글씨는 캔버스(픽셀 확대) 대신 화면 글자로: 덜 깨져 보이게 */}
  // 장면 사이 짧게 어두워졌다 밝아짐
  let d=9;for(const b of T.slice(1,4))d=Math.min(d,Math.abs(v-b));if(d<.25){gx.fillStyle='rgba(20,14,36,'+(1-d/.25)+')';gx.fillRect(0,-VY0,390,VHH)}
  if(v>T[4]&&!anim.fin){anim.fin=1;anim.done()}}
