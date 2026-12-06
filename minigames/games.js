@@ -10,6 +10,8 @@
    방법 2) 함수: 같은 페이지에 직접 그리기 (container=게임 영역 div, api=SnowVillage)
      MINIGAMES.kite = (box, api) => { box.innerHTML='...'; return () => { // 닫힐 때 정리 }; };
 */
+// 이 파일은 맵 본체(ui_extra.js)보다 먼저 실행된다. 등록표가 아직 없으면 여기서 만든다 (맵은 있던 표를 그대로 쓴다)
+window.MINIGAMES = window.MINIGAMES || {};
 MINIGAMES.jeon = 'minigames/example/index.html';   // ← 예제 (지워도 됨)
 
 /* ── 만들어진 연 공유(선택) ──
@@ -20,3 +22,4 @@ window.SV_KITE_API = {
   add:  async (k) => fetch('https://내서버/kites', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(k)}),
 };
 */
+MINIGAMES.yut = 'https://snowy-newyear.github.io/yut-game/';   // 윷놀이 (맵 안에서 열리면 화면이 가로로 바뀌고, 입구의 "마을로"로 돌아온다)
