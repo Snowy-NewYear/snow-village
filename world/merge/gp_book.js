@@ -1,15 +1,16 @@
 /* ===== 훈장님 화보집 「훈장님의 리즈 시절」 =====
-   찢어진 6쪽: 0 표지(떡국집 용이 갖고 있음) · 1 기니의 효능 · 2~4 사진 화보 · 5 뒤표지. 1~5쪽은 마을 길가에 떨어져 있어 해금 전에도 주울 수 있음.
+   찢어진 7쪽: 0 표지 · 1 기니의 효능 · 2~4 사진 화보 · 5 뒤표지(0~5쪽은 마을 길가, 해금 전에도 주울 수 있음) · 6 다음 호 예고(떡국집 용이 갖고 있음).
    6 '다음 호 예고'는 줍는 쪽이 아니라 6장을 다 모으면 맨 끝에 덤으로 보임.
    저장: sv_gpb2 = [찾은 쪽 번호]. 쪽 그림(world/gp/pg0~6.jpg)은 빌드 때 post.py gp_src()가 JPEG 한 장으로 묶어 아래 SHEET·R 자리표에 채움.
    ※ 주석에 자리표 글자를 그대로 쓰면 거기에도 그림이 통째로 들어가니(1.4MB 중복) 쓰지 말 것 */
 window.__GPB_VER=3;
 (function(){
 const SHEET='@GP_SHEET@';
-const SPOT=[null,[690,900],[232,240],[690,455],[1064,622],[1250,300]];   // 쪽 번호별 위치(찾기 쉬운 큰길·가게 앞). 0=표지는 떡국집 용
+const SPOT=[[690,830],[690,400],[270,260],[1070,524],[153,885],[225,708]];   // 쪽 번호별 위치(팀원이 짚어 준 자리: 정문 위·게시판 사이·연 가게 앞·저잣거리 가운데·연못 얼음·전 마을 담장 틈). 6쪽은 떡국집 용
 const R=@GP_RECTS@;   // 시트 크기와 쪽마다 자리(x,y,w,h) — 쪽 그림은 친구가 직접 디자인한 완성본(글자 포함)
 const got=()=>LS('sv_gpb2')||[];
-const NP=6,onMap=()=>got().filter(k=>k>=1).length;
+const NP=7,onMap=()=>got().filter(k=>k<=5).length;
+/* 예전 저장(6쪽 체계)에서 이미 용에게 받은 사람은 6쪽도 가진 걸로 */try{const w3=LS('sv_wg3')||{},a=got();if(w3.st>=3&&!a.includes(6)){a.push(6);LS('sv_gpb2',a)}}catch(_){}
 
 /* ---------- 행낭 아이템 ---------- */
 let ICON='';
@@ -44,7 +45,7 @@ function bub(x,y,t){g.save();g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo
     P(X+2,Y+3+fl,6,5,'#d9d2d6');P(X+3,Y+4+fl,4,3,'#1e1a22');P(X+4,Y+4+fl,2,2,'#fffaf3');P(X+4,Y+6+fl,2,1,'#f2a8b8');// 흑백 기니 사진
     P(X+2,Y+9+fl,7,1,'#c8243c');
     const tw=.5+.5*Math.sin(T/380+i*2.1);g.globalAlpha=tw;P(X+13,Y-2+fl,2,2,'#fff6c0');P(X-3,Y+5+fl,2,2,'#ffe0f0');g.globalAlpha=1}})})}})();
-window.__gpb={got,NP,onMap,MAPN:5,add:i=>{add(i);upCat()},open:(p,o)=>openBook(p,o),SPOT};
+window.__gpb={got,NP,onMap,MAPN:6,add:i=>{add(i);upCat()},open:(p,o)=>openBook(p,o),SPOT};
 
 /* 쪽 그림을 시트에서 잘라 한 장씩 이미지 주소로(원래 비율 그대로) */
 const PGS=[];im.addEventListener('load',()=>{R.r.forEach((r,i)=>{try{const c=document.createElement('canvas');c.width=r[2];c.height=r[3];c.getContext('2d').drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);PGS[i]=c.toDataURL('image/jpeg',.9)}catch(e){}});if(ui&&ui.d.classList.contains('on'))build(),show()});
@@ -72,8 +73,8 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .hint{color:#cdbfe0;font-size:11px;margin-top:-6px}`;
 let ui=null,cur=0,N=0;
 function build(){const a=got();const torn='<div class="fc tr"><b>?</b></div>';
- /* 6번(다음 호 예고)은 덤: 다 모으면 맨 마지막에 붙임 */const ord=[0,1,2,3,4,5];if(a.length>=NP)for(let i=NP;i<R.r.length;i++)ord.push(i);
- const pages=ord.map(i=>a.includes(i)||i>=NP?`<div class="fc pg"><img alt="" src="${PGS[i]||''}"></div>`:torn);
+ const ord=[0,1,2,3,4,5,6];
+ const pages=ord.map(i=>a.includes(i)?`<div class="fc pg"><img alt="" src="${PGS[i]||''}"></div>`:torn);
  N=pages.length;ui.bk.innerHTML=pages.map((h,i)=>`<div class="lf" style="z-index:${N-i}">${h}<div class="bc"></div></div>`).join('')}
 function fit(){const av=Math.min(innerWidth*.9,innerHeight*.7*6/7,480);ui.bk.style.width=Math.round(av)+'px'}
 function show(){ui.bk.querySelectorAll('.lf').forEach((l,i)=>{const tn=i<cur;l.classList.toggle('tn',tn);l.style.zIndex=tn?i:N-i});
@@ -89,5 +90,5 @@ function openBook(page,opt){OPT=opt||null;if(!ui){const st=document.createElemen
   let sx=null;ui.bk.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});ui.bk.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){sw=Date.now();go(dx<0?1:-1)}})}
  ui.d.classList.toggle('with',!!(OPT&&OPT.cm));fit();build();cur=Math.max(0,Math.min(N-1,page||0));show();ui.d.classList.add('on');window.__talk=true}
 function closeBook(){ui.d.classList.remove('on');window.__talk=false;const o=OPT;OPT=null;if(o&&o.done)setTimeout(o.done,250)}
-window.__gpDev={open:openBook,all:()=>{LS('sv_gpb2',[0,1,2,3,4,5]);inv.gp_book=1;LS('sv_inv',inv);upCat()},map:()=>{LS('sv_gpb2',[1,2,3,4,5]);inv.gp_book=1;LS('sv_inv',inv);upCat()},reset:()=>{LS('sv_gpb2',[]);delete inv.gp_book;LS('sv_inv',inv);upCat()},go:i=>{p.x=SPOT[i][0];p.y=SPOT[i][1]+30},SPOT};
+window.__gpDev={open:openBook,all:()=>{LS('sv_gpb2',[0,1,2,3,4,5,6]);inv.gp_book=1;LS('sv_inv',inv);upCat()},map:()=>{LS('sv_gpb2',[0,1,2,3,4,5]);inv.gp_book=1;LS('sv_inv',inv);upCat()},reset:()=>{LS('sv_gpb2',[]);delete inv.gp_book;LS('sv_inv',inv);upCat()},go:i=>{p.x=SPOT[i][0];p.y=SPOT[i][1]+30},SPOT};
 })();
