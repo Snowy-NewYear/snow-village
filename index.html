@@ -3460,7 +3460,7 @@ const CSS=`#wqPaper{position:fixed;inset:0;z-index:9995;display:none;align-items
 #wqPaper .wqhint{display:block;position:sticky;bottom:-1.8em;text-align:right;margin-top:.3em;font:700 13px SnowText,sans-serif;color:#a0784e}
 #wqAnim{position:fixed;inset:0;z-index:9994;background:#0c0814;display:none;align-items:center;justify-content:center;flex-direction:column}#wqAnim.on{display:flex}
 #wqAnim canvas{width:min(100vw,calc(100vh*390/454));height:auto;aspect-ratio:390/454;image-rendering:pixelated;max-height:100vh}
-#wqAnim .sk{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));font:700 13px sans-serif;color:#fff8;background:none;border:1px solid #fff4;border-radius:14px;padding:6px 12px}
+#wqAnim .sk{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));font:700 13px "SnowText","Noto Sans KR",sans-serif;color:#8a3a1a;background:rgba(255,248,230,.95);border:2px solid #c88a4a;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 #8a5a30,0 2px 10px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}#wqAnim .sk:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a30}
 #wqAnim .cd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vw,330px);background:#fffaf0;border:3px solid #733d2f;border-radius:14px;padding:18px 16px 14px;text-align:center;color:#4a3040;display:none;font-family:"Noto Sans KR",sans-serif;box-shadow:0 10px 30px #0008}
 #wqAnim .cd.on{display:block}#wqAnim .cd p{margin:0 0 6px;font-size:13px;opacity:.75}#wqAnim .cd h2{margin:4px 0 14px;font:22px/1.35 Jua,sans-serif;color:#733d2f}
 #wqAnim .cd button{font:700 15px "Noto Sans KR",sans-serif;background:#b2452e;color:#fff;border:0;border-radius:10px;padding:10px 22px}`;
@@ -4066,7 +4066,7 @@ function playAnim2(cb){const U=UI();if(animRun)return;animRun=true;window.__talk
   }catch(e){console.error(e);end();return}requestAnimationFrame(fr)};
  U.an.classList.add('on');U.cd.classList.remove('on');U.sk.style.display='';U.sk.onclick=()=>end();requestAnimationFrame(fr);
  function end(){if(stop)return;stop=true;U.sk.style.display='none';c.setTransform(1,0,0,1,0,0);c.fillStyle='#0c0814';c.fillRect(0,0,390,HH);
-  U.cd.innerHTML='<p>📜 쪽지 2장 완료</p><h2>오늘 하루는,<br>그냥 달려도 돼</h2><p>다음 쪽지는 내일, 할매에게!</p><button type="button">확인</button>';U.cd.classList.add('on');
+  U.cd.innerHTML='<p>📜 쪽지 2장 완료</p><h2>열심히 일한 자,<br>쉬어라!</h2><p>다음 쪽지는 내일, 할매에게!</p><button type="button">확인</button>';U.cd.classList.add('on');
   U.cd.querySelector('button').onclick=()=>{U.an.classList.remove('on');U.cd.classList.remove('on');animRun=false;window.__talk=false;U.cv.height=454;U.cv.style.cssText='';cb&&cb()}}}
 
 /* ---------- 심부름 칸 · 느낌표 · 말 걸기 ---------- */
