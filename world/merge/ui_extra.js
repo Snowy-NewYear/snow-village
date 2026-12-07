@@ -570,14 +570,17 @@ window.monkeyUIold=function(){
 
 
 // ---- NPC 대화형 심부름 (눈사람 / 원숭이)
+/* 눈사람: 하루에 눈송이 3개를 못 받으면 녹아 버린대서 매일 모아다 줌(sv_qsd=마지막으로 준 날, sv_qsn=며칠째) */
 window.questUI=function(){
- const tot=SFL.length,got=()=>Math.min(FOUND.length,tot),done=()=>got()>=tot,claimed=()=>!!LS('sv_qclaim');
- const claimN={say:['선물이야!','올 한 해 복 많이 받아~ (엽전 +800 / 눈송이 +3)'],ch:[{t:'고마워!',go:()=>null}]};
+ const D=window.__svDay(),NEED=3,today=()=>LS('sv_qsd')===D,n=()=>LS('sv_qsn')||0;
+ const give3=()=>{flakes-=NEED;LS('sv_fl',flakes);const y=LS('sv_qsy');LS('sv_qsn',y===window.__svDay(-1)?n()+1:1);LS('sv_qsd',D);LS('sv_qsy',D);setCoins(coins+100);hudUp();chime();
+  return {say:['아아... 시원하다~','오늘은 안 녹겠어! 고마워!','(엽전 +100)'+(n()>1?'\n벌써 '+n()+'일째야!':'')],ch:[{t:'내일 또 올게!',go:()=>null}]}};
  const root=()=>{
-  if(claimed())return {say:'고마워! 눈송이를 다 모아 줘서 올겨울은 따뜻하겠어~',ch:[{t:'또 보자!',go:()=>null}]};
-  if(done())return {say:['우와, 전부 찾았구나!!!','약속한 선물을 줄게!'],ch:[{t:'🎁 선물 받기',go:()=>{LS('sv_qclaim',1);setCoins(coins+800);flakes+=3;LS('sv_fl',flakes);hudUp();chime();return claimN}}]};
-  if(LS('sv_qacc'))return {say:()=>['눈송이는 잘 찾고 있니?','지금까지 '+got()+'개 찾았어! 총 '+tot+'개니까 조금만 더 힘내~'],ch:[{t:'열심히 찾아볼게!',go:()=>null},{t:'어디 있을지 힌트 줘',go:()=>({say:'나무 사이, 담벼락 옆, 연못가... 마을 구석구석을 잘 살펴봐! 가까이 가면 반짝일 거야.',ch:[{t:'알았어!',go:()=>null}]})}]};
-  return {say:['이봐!!! 잠깐만!!!','눈송이 '+tot+'개가 마을 곳곳에 숨어 버렸어!','다 찾아오면 선물을 줄게. 도와줄래?'],ch:[{t:'좋아, 도와줄게!',go:()=>{LS('sv_qacc',1);if(window.toast)toast('심부름 수락: 눈송이 보물찾기');return {say:'고마워!!! 마을 곳곳을 잘 찾아봐~ (찾은 눈송이는 인벤토리에서 볼 수 있어)',ch:[{t:'다녀올게!',go:()=>null}]}}},{t:'지금은 바빠서...',go:()=>({say:'그래? 마음이 바뀌면 다시 와 줘~',ch:[{t:'응, 나중에!',go:()=>null}]})}]}};
+  if(today())return {say:['오늘은 든든해!','내일도 눈송이 '+NEED+'개\n꼭 부탁해~'],ch:[{t:'응, 또 올게!',go:()=>null}]};
+  if(!LS('sv_qacc'))return {say:['이봐!!! 잠깐만!!!','나 하루에 눈송이 '+NEED+'개를\n못 받으면 녹아 버려...','없어지고 싶지 않아!\n매일 모아다 줄래?'],ch:[{t:'좋아, 매일 올게!',go:()=>{LS('sv_qacc',1);if(window.toast)toast('심부름 수락: 눈사람 지키기');return flakes>=NEED?{say:['고마워!!!','어? 벌써 눈송이가 있네!'],ch:[{t:'❄ 눈송이 '+NEED+'개 주기',go:give3},{t:'나중에 줄게',go:()=>null}]}:{say:['고마워!!!','눈송이는 마을 곳곳에\n매일 새로 떨어져.','반짝이는 데를 잘 찾아봐!'],ch:[{t:'다녀올게!',go:()=>null}]}}},{t:'지금은 바빠서...',go:()=>({say:'흑... 녹기 전에\n꼭 다시 와 줘~',ch:[{t:'응, 나중에!',go:()=>null}]})}]};
+  const melt=LS('sv_qsy')&&LS('sv_qsy')!==window.__svDay(-1);
+  if(flakes>=NEED)return {say:[melt?'어제는 조금 녹았어... 흑.':'왔구나!','눈송이 '+NEED+'개\n가져왔어?'],ch:[{t:'❄ 눈송이 '+NEED+'개 주기',go:give3},{t:'조금만 기다려',go:()=>null}]};
+  return {say:[melt?'어제는 조금 녹았어... 흑.':'몸이 조금씩 녹고 있어...','눈송이 '+NEED+'개만 모아 줘!\n(지금 '+flakes+'개)'],ch:[{t:'금방 모아 올게!',go:()=>null},{t:'어디 있어?',go:()=>({say:'나무 사이, 담벼락 옆, 연못가...\n가까이 가면 반짝여!',ch:[{t:'알았어!',go:()=>null}]})}]}};
  npcTalk({name:'눈사람',port:'snow',start:()=>root()})};
 window.monkeyUI=function(){
  window.__mkdemo=false;
@@ -690,7 +693,7 @@ window.tigerUI=function(){
  const open=()=>window.myQuestUI();tr.onclick=open;bq.onclick=open;
  /* NPC 일회성 심부름: 수락했고 아직 안 끝난 것만 */
  const npcQ=()=>{const a=[],G=k=>LS(k),oil=(inv&&inv.sesame_oil)||0;try{
-  if(G('sv_qacc')&&!G('sv_qclaim')){const tot=SFL.length,got=Math.min(FOUND.length,tot);a.push({t:'눈송이 보물찾기',n:got,need:tot})}
+  if(G('sv_qacc')&&G('sv_qsd')!==window.__svDay()){const k=Math.min(flakes,3);a.push({t:'⛄ 눈사람 지키기',n:k,need:3,s:k>=3?'눈송이 주기!':'오늘 눈송이 '+k+'/3'})}
   if(G('sv_mka')&&!G('sv_mk'))a.push({t:'원숭이 가면 벗기기',n:oil?1:0,need:1,s:oil?'전해 주기!':'참기름 필요'});
   if(G('sv_tgacc')&&!G('sv_oil')&&!oil&&!G('sv_mk'))a.push({t:'호랑이 도와주기',n:0,need:1,s:'포탈 가기'});
   const k=Object.assign({a:0,m:0,p:0,d:0},G('sv_kq')||{});if(k.a&&!k.d)a.push({t:'엄마를 기쁘게',n:(k.m?1:0)+(k.p?1:0),need:2});
