@@ -3054,22 +3054,22 @@ window.tigerUI=function(){
  /* 재료 3개: 실(연날리기 랜덤), 나무(풍등 날리기 랜덤), 바늘(돼지 사장님께 빌리기)
     sv_snk: 1=수락, 2=완료 / sv_snkt: 놀이 시도 횟수(3번째엔 꼭 나옴) */
  const SNI=(e,bg)=>{const c=document.createElement('canvas');c.width=c.height=48;const g2=c.getContext('2d');g2.fillStyle=bg;g2.beginPath();g2.arc(24,24,22,0,7);g2.fill();g2.font='28px sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText(e,24,26);return c.toDataURL()};
- const SNK={snk_thread:['튼튼한 연실','🧵','#f6e4c0','연날리기를 하다 얻은 질긴 실. 그물을 엮기 좋아요.'],snk_wood:['풍등 나무살','🪵','#e8d6b8','풍등을 날리고 남은 가는 나무살. 어망 틀로 쓰기 좋아요.'],snk_needle:['돼지 사장님 바늘','🪡','#f3dde6','돼지 사장님께 빌린 바늘. 다 쓰면 돌려드려야 해요.']};
+ const SNK={snk_thread:['튼튼한 풍등실','🧵','#f6e4c0','풍등을 만들다 남은 질긴 실. 그물을 엮기 좋아요.'],snk_wood:['윷가락 나무','🪵','#e8d6b8','윷놀이하다 얻은 단단한 나무. 어망 틀로 쓰기 좋아요.'],snk_needle:['돼지 사장님 바늘','🪡','#f3dde6','돼지 사장님께 빌린 바늘. 다 쓰면 돌려드려야 해요.']};
  try{Object.keys(SNK).forEach(id=>{const s=SNK[id];CAT.push({id,nm:s[0],d:s[3],cat:'deco',icon:SNI(s[1],s[2]),price:0,own:0})})}catch(e){}
  const SNST=()=>L('sv_snk')||0;
  const sHave=()=>({t:has('snk_thread'),w:has('snk_wood'),n:has('snk_needle')});
  /* 랜덤 드랍: 50%, 대신 세 번째 시도엔 꼭 */
  window.__snkRoll=id=>{if(id==='tteok'){if(L('sv_nyg')!==1||has('nyg_tteok'))return;const T=L('sv_snkt')||{};T.nyg=(T.nyg||0)+1;LS('sv_snkt',T);if(!(Math.random()<.5||T.nyg>=3))return;inv.nyg_tteok=1;LS('sv_inv',inv);hudUp();chime();if(window.__rwPop)window.__rwPop(['🍲 뜨끈한 떡국 1그릇']);tq('떡국을 받았어요! 냥그네에게 가져가자');return}
-  const it=id==='kite'?'snk_thread':id==='lamp'?'snk_wood':null;if(!it||SNST()!==1||has(it))return;
+  const it=id==='lamp'?'snk_thread':id==='yut'?'snk_wood':null;if(!it||SNST()!==1||has(it))return;
   const T=L('sv_snkt')||{};T[it]=(T[it]||0)+1;LS('sv_snkt',T);if(!(Math.random()<.5||T[it]>=3))return;
   inv[it]=1;LS('sv_inv',inv);hudUp();chime();if(window.__rwPop)window.__rwPop([SNK[it][1]+' '+SNK[it][0]+' 1개']);tq(SNK[it][0]+'을(를) 얻었어요!')};
  /* 포탈에서 놀이를 시작할 때: 게임이 붙어 있으면 끝나고(나가기) 굴리고, 아직 준비 중이면 바로 굴림 */
- window.__snkDrop=id=>{if(id!=='kite'&&id!=='lamp'&&id!=='tteok')return;if(window.MINIGAMES&&window.MINIGAMES[id])window.__pendDrop=id;else setTimeout(()=>window.__snkRoll(id),400)};
+ window.__snkDrop=id=>{if(id!=='yut'&&id!=='lamp'&&id!=='tteok')return;if(window.MINIGAMES&&window.MINIGAMES[id])window.__pendDrop=id;else setTimeout(()=>window.__snkRoll(id),400)};
  /* 돼지 상점: 바늘 빌리기 선택지 */
  window.__pigNeedle=a=>a!=='돼지'||SNST()!==1||has('snk_needle')?[]:[{t:'🪡 바늘 좀 빌려주세요',go:()=>({say:['바늘? 어디에 쓰려고요?','뱀이 어망을 만든다고요? 호호, 그럼 빌려줄게요!','다 쓰면 꼭 돌려줘야 해요~'],ch:[{t:'고마워요!',go:()=>{inv.snk_needle=1;LS('sv_inv',inv);give({},['🪡 돼지 사장님 바늘 1개']);return null}}]})}];
  window.snakeUI=function(){const st=SNST(),h=sHave(),all=h.t&&h.w&&h.n;
   const list=()=>'실 '+(h.t?'✔':'✖')+' · 나무 '+(h.w?'✔':'✖')+' · 바늘 '+(h.n?'✔':'✖');
-  const how={t:'재료는 어디서 구해?',go:()=>({say:['🧵 실은 연날리기를 하다 보면 얻을 수 있어.','🪵 나무는 풍등 날리기를 하다 보면 생겨.','🪡 바늘은 상점가 돼지 사장님께 빌려 달라고 해 봐!'],ch:[bye('알았어!')]})};
+  const how={t:'재료는 어디서 구해?',go:()=>({say:['🧵 실은 풍등 만들기를 하다 보면 얻을 수 있어.','🪵 나무는 윷놀이를 하다 보면 생겨.','🪡 바늘은 상점가 돼지 사장님께 빌려 달라고 해 봐!'],ch:[bye('알았어!')]})};
   let start;
   if(st===2)start={say:['어망 덕분에 오늘도 물고기가 한가득이야!','바늘은 돼지 사장님께 잘 돌려드렸어. 정말 고마워~'],ch:[bye('다행이다!')]};
   else if(st===1&&all)start={say:['우와! 실이랑 나무, 바늘까지 다 구해 왔구나!'],ch:[{t:'🎁 재료 건네주기',go:()=>{['snk_thread','snk_wood','snk_needle'].forEach(k=>delete inv[k]);LS('sv_inv',inv);LS('sv_snk',2);give({c:300,f:3},['🪙 엽전 300냥','❄ 눈송이 3개']);return {say:['슥슥... 엮고 꿰매고... 완성!','이제 물고기를 잔뜩 잡을 수 있겠어!','바늘은 내가 돼지 사장님께 돌려드릴게. 고마워!'],ch:[bye('잘 잡아!')]}}}]};
