@@ -2551,6 +2551,7 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
   tiger(c){B(c,ZI('jeon','v_tiger'),CHI.sp_tiger)},
   tigerc(c){B(c,ZI('market','v_tiger'),CHI.v_tiger)},
   dragon(c){B(c,ZI('market','v_dragon'),CHI.sp_dragon)},
+  tdragon(c){B(c,ZI('tteok','v_dragon')||ZI('market','v_dragon'),CHI.sp_dragon)},/* 떡국집 가마솥 옆 용 */
   monkey(c){const q=c.getContext('2d');q.imageSmoothingEnabled=false;const im=CHI.v_monkey;if(im&&im.complete&&!LS('sv_mk')){const off=document.createElement('canvas');off.width=64;off.height=48;const og=off.getContext('2d');og.imageSmoothingEnabled=false;const g0=g;g=og;window.__mkp=true;try{monkeyDraw(32,42,0)}finally{g=g0;window.__mkp=false}q.drawImage(off,6,2,52,44,0,3,48,41);return}if(im&&im.complete){q.drawImage(im,0,10,32,24,0,7,48,36);if(LS('sv_mk')){q.fillStyle='#4a2430';[[13,29],[14,30],[15,30],[16,30],[17,30],[18,29]].forEach(p=>q.fillRect(p[0]*1.5,(p[1]-10)*1.5+7,2,2))}}}
  };
  let st=null,tm=0;
@@ -2572,7 +2573,7 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
  $n('.nb').addEventListener('click',adv);
  addEventListener('keydown',e=>{if(!st)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();adv()}else if(e.code==='Escape'&&!window.__tour){finish()}});
  window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
-  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',dragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',wq_gm:'linear-gradient(#e2f4dc,#f6fbf2)',wq_gmh:'linear-gradient(#e2f4dc,#f6fbf2)',wq_kk:'linear-gradient(#dbe8ff,#f5f8ff)',wq_ch:'linear-gradient(#fff0d8,#fffaf0)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
+  $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#ffe4e8,#fff8f8)',sheepb:'linear-gradient(#ffe4e8,#fff8f8)',dragon:'linear-gradient(#dff0ff,#f5fbff)',tdragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',wq_gm:'linear-gradient(#e2f4dc,#f6fbf2)',wq_gmh:'linear-gradient(#e2f4dc,#f6fbf2)',wq_kk:'linear-gradient(#dbe8ff,#f5f8ff)',wq_ch:'linear-gradient(#fff0d8,#fffaf0)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
   root.classList.add('on');setNode(n0);return true};
  window.npcTalkClose=finish;
 })();
@@ -2909,7 +2910,13 @@ window.tigerUI=function(){
  const tr=document.createElement('div');tr.id='qtrk';document.body.appendChild(tr);
  const bq=document.createElement('button');bq.className='tb';bq.id='bQuest';bq.type='button';bq.innerHTML='<b style="font-size:22px;line-height:1">📜</b><span>심부름</span>';
  const st0=document.getElementById('bSet');if(st0&&st0.parentNode)st0.parentNode.insertBefore(bq,st0);
- const open=()=>{if(window.questBoard)window.questBoard()};tr.onclick=open;bq.onclick=open;
+ /* 전체보기: 게시판 대신 '내가 받은 심부름' 목록. 맨 아래에 게시판 가기 버튼 */
+ window.myQuestUI=function(){const P=window.__ppOpen;if(!P)return window.questBoard&&window.questBoard();
+  const L=window.__qlist().concat(npcQ());
+  const row=q=>{const dn=q.cl,rd=!dn&&q.n>=q.need,st=q.s||(dn?'완료':rd?'받기!':q.n+'/'+q.need);return `<div style="display:flex;justify-content:space-between;gap:.8em;padding:.7em .2em;border-top:1px dashed #e6d3b0;${dn?'color:#9a8a78;text-decoration:line-through':''}"><b style="font-weight:700;color:${rd?'#c0503c':'#4a2f20'}">${q.t}</b><span style="white-space:nowrap;color:${rd?'#c0503c':'#8a5a3a'};font-weight:700">${st}</span></div>`};
+  const h=`<div class="ppw"><div class="pp" style="width:100%;max-width:30em;text-align:left;font:700 15px/1.4 'SnowText','Noto Sans KR',sans-serif">${L.length?L.map(row).join(''):'<p style="margin:.6em 0;color:#8a6a4e">아직 받은 심부름이 없어요.<br>게시판이나 느낌표 친구에게 받아 보세요!</p>'}<div style="text-align:center;margin-top:1em"><button type="button" id="mqBoard" style="font:700 14px 'SnowText','Noto Sans KR',sans-serif;background:#fff8e6;color:#8a3a1a;border:2px solid #c88a4a;border-radius:999px;padding:.5em 1.2em;box-shadow:0 3px 0 #8a5a30;cursor:pointer">📋 심부름 게시판 보기</button></div></div></div>`;
+  const g=P('내 심부름',h);if(!g)return;const bt=document.getElementById('mqBoard');if(bt)bt.onclick=()=>{try{SnowHelp.close()}catch(_){}setTimeout(()=>window.questBoard&&window.questBoard(),200)}};
+ const open=()=>window.myQuestUI();tr.onclick=open;bq.onclick=open;
  /* NPC 일회성 심부름: 수락했고 아직 안 끝난 것만 */
  const npcQ=()=>{const a=[],G=k=>LS(k),oil=(inv&&inv.sesame_oil)||0;try{
   if(G('sv_qacc')&&!G('sv_qclaim')){const tot=SFL.length,got=Math.min(FOUND.length,tot);a.push({t:'눈송이 보물찾기',n:got,need:tot})}
@@ -3896,7 +3903,7 @@ function endCard(a,h,b,cb){const U=UI();window.__talk=true;U.an.classList.add('o
 /* 호랑이네: 떡국 심부름 중이면 가게 화면을 안 거치고 바로 살 수 있게(가게 목록에서 찾기 어려움) */
 function tigerCh(){if(W().st!==5||has('soup'))return[];return [{t:'🍲 떡국 한 그릇 주세요',go:()=>{if(coins<60)return {say:['어흥, 엽전이 모자라네!\n떡국은 60냥이야.']};setCoins(coins-60);addItem('soup');
   return {say:['어흥! 갓 끓인 떡국이야.\n식기 전에 갖다줘!'],end:()=>{give({},['🍲 떡국 (-60냥)']);nav(DOGN);tq('🍲 심부름: 강아지에게 떡국 주기')}}}}]}
-function dragonTalk(){npcTalk({name:'떡국집 용',port:'dragon',start:{say:['어이쿠, 손님!\n떡국 냄새 맡고 왔나?'],ch:[...dragonCh(),{t:'아니에요~',go:()=>null}]}})}
+function dragonTalk(){npcTalk({name:'떡국집 용',port:'tdragon',start:{say:['어이쿠, 손님!\n떡국 냄새 맡고 왔나?'],ch:[...dragonCh(),{t:'아니에요~',go:()=>null}]}})}
 function dragonCh(){if(W3().st!==2)return[];return [{t:'📸 혹시 사진 한 장 못 봤어요?',go:()=>({say:['사진? 아, 이거?','떡국 끓이는데 바람에\n날아왔더라고.','냄비 받침으로\n딱이던데... 가져가!'],end:()=>{GPB().add(6);setW3({st:3});give({},['📸 화보집 마지막 장 (7/7)']);nav(GMN);tq('🐢 심부름: 할매에게 가져가기')}})}]}
 function hunTalk(){const t=W3().st;if(t!==4||!has('wg_bundle3'))return false;
  npcTalk({name:'기니 훈장님',port:'gp',start:{say:['어머나, 그건...!','내 화보집!\n어디서 찾았는가?'],ch:[{t:'마을 곳곳에 흩어져 있었어요',go:()=>({say:['...설마 다 본 건\n아니겠지?','흠흠! 본 거\n다 알고 있다네.','...그래도 고맙네.\n내 보물 1호라네.','이 보따리는... 할매가?\n새 앨범이구먼. 호호.','이건 사례라네. 받게나.'],end:()=>{setW3({st:5});delete inv.wg_bundle3;LS('sv_inv',inv);give({c:200},['🪙 엽전 200냥','📸 훈장님 화보집 완성']);nav(null);tq('📜 쪽지 1장 완료!')}})}]}});return true}

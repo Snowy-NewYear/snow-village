@@ -355,7 +355,7 @@ function endCard(a,h,b,cb){const U=UI();window.__talk=true;U.an.classList.add('o
 /* 호랑이네: 떡국 심부름 중이면 가게 화면을 안 거치고 바로 살 수 있게(가게 목록에서 찾기 어려움) */
 function tigerCh(){if(W().st!==5||has('soup'))return[];return [{t:'🍲 떡국 한 그릇 주세요',go:()=>{if(coins<60)return {say:['어흥, 엽전이 모자라네!\n떡국은 60냥이야.']};setCoins(coins-60);addItem('soup');
   return {say:['어흥! 갓 끓인 떡국이야.\n식기 전에 갖다줘!'],end:()=>{give({},['🍲 떡국 (-60냥)']);nav(DOGN);tq('🍲 심부름: 강아지에게 떡국 주기')}}}}]}
-function dragonTalk(){npcTalk({name:'떡국집 용',port:'dragon',start:{say:['어이쿠, 손님!\n떡국 냄새 맡고 왔나?'],ch:[...dragonCh(),{t:'아니에요~',go:()=>null}]}})}
+function dragonTalk(){npcTalk({name:'떡국집 용',port:'tdragon',start:{say:['어이쿠, 손님!\n떡국 냄새 맡고 왔나?'],ch:[...dragonCh(),{t:'아니에요~',go:()=>null}]}})}
 function dragonCh(){if(W3().st!==2)return[];return [{t:'📸 혹시 사진 한 장 못 봤어요?',go:()=>({say:['사진? 아, 이거?','떡국 끓이는데 바람에\n날아왔더라고.','냄비 받침으로\n딱이던데... 가져가!'],end:()=>{GPB().add(6);setW3({st:3});give({},['📸 화보집 마지막 장 (7/7)']);nav(GMN);tq('🐢 심부름: 할매에게 가져가기')}})}]}
 function hunTalk(){const t=W3().st;if(t!==4||!has('wg_bundle3'))return false;
  npcTalk({name:'기니 훈장님',port:'gp',start:{say:['어머나, 그건...!','내 화보집!\n어디서 찾았는가?'],ch:[{t:'마을 곳곳에 흩어져 있었어요',go:()=>({say:['...설마 다 본 건\n아니겠지?','흠흠! 본 거\n다 알고 있다네.','...그래도 고맙네.\n내 보물 1호라네.','이 보따리는... 할매가?\n새 앨범이구먼. 호호.','이건 사례라네. 받게나.'],end:()=>{setW3({st:5});delete inv.wg_bundle3;LS('sv_inv',inv);give({c:200},['🪙 엽전 200냥','📸 훈장님 화보집 완성']);nav(null);tq('📜 쪽지 1장 완료!')}})}]}});return true}
