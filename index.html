@@ -3350,8 +3350,14 @@ function updK(now,s){if(!K.mode)return;const u=(now-K.t0)/1000;
  else if(K.mode==='talk'){K.alt=0;K.flip=true}
  else if(K.mode==='pet'){}
  else if(K.mode==='guide'){const G=K.gt||{x:GX,y:GY};const d=Math.hypot(p.x-G.x,p.y-G.y);
-  if(!K.ga||now-K.gat>260){K.gat=now;try{K.ga=window.__pf?window.__pf.dir(p,G,now):Math.atan2(G.y-p.y,G.x-p.x)}catch(e){K.ga=Math.atan2(G.y-p.y,G.x-p.x)}}
-  const a=K.ga,tx=p.x+Math.cos(a)*46,ty=p.y+Math.sin(a)*34;K.x+=(tx-K.x)*.05;K.y+=(ty-K.y)*.05;K.alt+=((24+Math.sin(u*2.3)*3)-K.alt)*.08;K.flip=Math.cos(a)<0?false:true;K.f=null;
+  /* 까치가 길을 따라 먼저 날아감: 가까우면 앞장서고, 너무 멀어지면 멈춰서 기다림, 아주 멀면 되돌아옴 */
+  const L=Math.hypot(K.x-p.x,K.y-p.y),kg=Math.hypot(K.x-G.x,K.y-G.y);
+  if(!K.ga||now-K.gat>260){K.gat=now;const M={x:K.x,y:K.y};try{K.ga=window.__pf?window.__pf.dir(M,G,now):Math.atan2(G.y-M.y,G.x-M.x)}catch(e){K.ga=Math.atan2(G.y-M.y,G.x-M.x)}}
+  const a=K.ga;let mv=false;
+  if(L>230){const b=Math.atan2(p.y-K.y,p.x-K.x);K.x+=Math.cos(b)*2.6;K.y+=Math.sin(b)*2.6;K.flip=Math.cos(b)>=0;mv=true}
+  else if(L<95&&kg>26){K.x+=Math.cos(a)*1.5;K.y+=Math.sin(a)*1.5;K.flip=Math.cos(a)>=0;mv=true}
+  else if(L>=95&&!(K.bub&&now<K.bubT)&&now>(K.waitT||0)){K.waitT=now+6000;say('이쪽이야!\n따라와! 깍!',2200)}
+  K.alt+=((24+Math.sin(u*2.3)*3)-K.alt)*.08;K.f=mv?null:flap(now,240);
   if(d<K.min)K.min=d;else if(d>K.min+110&&now>K.strayT){K.strayT=now+6000;K.min=d;say('까악! 거기 아니야~\n이쪽!',2400)}
   if(!K.c1&&u>6){K.c1=1;say(K.gt?'말 사장님은 바람 쐬는 걸\n좋아하신대.':'할머니 걸음이 느려서\n내가 대신 왔어.',2600)}
   if(!K.c2&&u>17){K.c2=1;say(K.gt?'거의 다 왔어!\n깍깍!':'소원나무에\n쪽지가 엄청 많대!',2600)}
