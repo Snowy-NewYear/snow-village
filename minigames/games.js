@@ -12,7 +12,7 @@
 */
 // 이 파일은 맵 본체(ui_extra.js)보다 먼저 실행된다. 등록표가 아직 없으면 여기서 만든다 (맵은 있던 표를 그대로 쓴다)
 window.MINIGAMES = window.MINIGAMES || {};
-MINIGAMES.jeon = 'minigames/example/index.html';   // ← 예제 (지워도 됨)
+MINIGAMES.jeon = 'https://snowy-newyear.github.io/jesa-game/';   // 제사상 훔쳐 먹기 (게임 안 '한옥마을로 돌아가기'로 돌아온다)
 
 /* ── 만들어진 연 공유(선택) ──
    서버(예: Supabase, Firebase)에 연을 모으면 '만들어진 연 보기'에 모든 유저 연이 떠요.
@@ -23,3 +23,4 @@ window.SV_KITE_API = {
 };
 */
 MINIGAMES.yut = 'https://snowy-newyear.github.io/yut-game/';   // 윷놀이 (맵 안에서 열리면 화면이 가로로 바뀌고, 입구의 "마을로"로 돌아온다)
+MINIGAMES.kite = 'https://snowy-newyear.github.io/kite-game/';   // 설맞이 연날리기 (돌아올 때는 맵 위쪽 '✕ 나가기')
