@@ -901,9 +901,8 @@ window.tigerUI=function(){
   close(){close()},
   /* 게임을 화면 위에 띄움. src: 주소 문자열(iframe) 또는 함수(container,api)=>정리함수 */
   open(id,src){close();ov=document.createElement('div');ov.id='mgov';ov.style.cssText='position:fixed;inset:0;z-index:99990;background:#1d1830;display:flex;flex-direction:column';
-   const bar=document.createElement('div');bar.style.cssText='flex:none;display:flex;justify-content:flex-end;padding:6px;background:#2b2240';
-   const x=document.createElement('button');x.textContent='✕ 나가기';x.style.cssText='font:700 14px sans-serif;padding:6px 12px;border-radius:8px;border:0;background:#ffd36e;color:#4a3040';x.onclick=close;bar.appendChild(x);
-   const box=document.createElement('div');box.style.cssText='flex:1;min-height:0;position:relative';ov.appendChild(bar);ov.appendChild(box);document.body.appendChild(ov);window.__talk=true;cur=null;
+   /* 위쪽 '✕ 나가기' 줄은 두지 않는다: 연결된 게임마다 안에 '마을로' 버튼이 있고, 누르면 {sv:1,type:'exit'}로 닫힌다 */
+   const box=document.createElement('div');box.style.cssText='flex:1;min-height:0;position:relative';ov.appendChild(box);document.body.appendChild(ov);window.__talk=true;cur=null;
    if(typeof src==='function'){cur=src(box,API)||null}
    else{const f=document.createElement('iframe');f.src=src;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';f.allow='autoplay; fullscreen';box.appendChild(f);
     onMsg=e=>{const d=e.data;if(!d||d.sv!==1)return;if(d.type==='reward'){if(d.coins)API.addCoins(d.coins|0);if(d.pouch)API.addPouch(d.pouch|0);if(d.lines)API.reward(d.lines)}else if(d.type==='exit')close()};window.addEventListener('message',onMsg)}}
