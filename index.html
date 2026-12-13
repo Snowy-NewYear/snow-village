@@ -3121,7 +3121,9 @@ window.tigerUI=function(){
    포탈 id: jeon(전 몰래 먹기) kite(연날리기) wish(소원나무) pond(눈썰매) yut(윷놀이) lamp(풍등) tteok(떡국) */
 (function(){
  if(window.SnowVillage)return;
- let ov=null,cur=null,onMsg=null;
+ let ov=null,cur=null,onMsg=null,ownBgm=false;
+ /* 자기 음악을 트는 게임이 열려 있는 동안에는 마을 음악을 다시 켜지 않는다 */
+ try{const _bg=bgmGo;bgmGo=function(){if(!ownBgm)_bg()}}catch(e){}
  const API={
   coins:()=>coins,pouch:()=>pouch,flakes:()=>flakes,
   addCoins(n){window.setCoins(coins+n)},addPouch(n){window.addPouch(n)},
@@ -3134,9 +3136,9 @@ window.tigerUI=function(){
    const box=document.createElement('div');box.style.cssText='flex:1;min-height:0;position:relative';ov.appendChild(box);document.body.appendChild(ov);window.__talk=true;cur=null;
    if(typeof src==='function'){cur=src(box,API)||null}
    else{const f=document.createElement('iframe');f.src=src;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';f.allow='autoplay; fullscreen';box.appendChild(f);
-    onMsg=e=>{const d=e.data;if(!d||d.sv!==1)return;if(d.type==='reward'){if(d.coins)API.addCoins(d.coins|0);if(d.pouch)API.addPouch(d.pouch|0);if(d.lines)API.reward(d.lines)}else if(d.type==='exit')close()};window.addEventListener('message',onMsg)}}
+    onMsg=e=>{const d=e.data;if(!d||d.sv!==1)return;if(d.type==='reward'){if(d.coins)API.addCoins(d.coins|0);if(d.pouch)API.addPouch(d.pouch|0);if(d.lines)API.reward(d.lines)}else if(d.type==='bgm'){/* 게임이 자기 음악을 튼다 → 마을 음악은 게임이 닫힐 때까지 쉬고, 배경음 설정을 알려 준다 */ownBgm=true;BGM.pause();try{e.source.postMessage({sv:1,type:'bgm',on:BGMON},e.origin)}catch(_){}}else if(d.type==='exit')close()};window.addEventListener('message',onMsg)}}
  };
- function close(){if(window.__pendDrop){const d=window.__pendDrop;window.__pendDrop=null;setTimeout(()=>window.__snkRoll&&window.__snkRoll(d),300)}if(onMsg){window.removeEventListener('message',onMsg);onMsg=null}if(typeof cur==='function'){try{cur()}catch(e){}}cur=null;if(ov){ov.remove();ov=null}window.__talk=false}
+ function close(){if(window.__pendDrop){const d=window.__pendDrop;window.__pendDrop=null;setTimeout(()=>window.__snkRoll&&window.__snkRoll(d),300)}if(onMsg){window.removeEventListener('message',onMsg);onMsg=null}if(typeof cur==='function'){try{cur()}catch(e){}}cur=null;if(ov){ov.remove();ov=null}window.__talk=false;if(ownBgm){ownBgm=false;bgmGo()}}
  window.SnowVillage=API;window.MINIGAMES=window.MINIGAMES||{};
  const prev=window.startGame;
  window.startGame=function(id){const g=window.MINIGAMES[id];if(g){API.open(id,g);return}if(typeof prev==='function')return prev(id);API.toast('게임 준비 중이에요. 곧 열려요!')};

@@ -6,6 +6,7 @@
      게임 안에서 월드로 보내는 메시지:
        parent.postMessage({sv:1,type:'reward',coins:30,lines:['🪙 엽전 30개']},'*');  // 보상
        parent.postMessage({sv:1,type:'exit'},'*');                                              // 나가기
+       parent.postMessage({sv:1,type:'bgm'},'*');   // 게임에 자기 음악이 있을 때: 마을 음악은 쉬어요 (맵이 {sv:1,type:'bgm',on:켜짐여부}로 답해요)
 
    방법 2) 함수: 같은 페이지에 직접 그리기 (container=게임 영역 div, api=SnowVillage)
      MINIGAMES.kite = (box, api) => { box.innerHTML='...'; return () => { // 닫힐 때 정리 }; };
