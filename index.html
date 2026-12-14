@@ -3247,7 +3247,7 @@ window.tigerUI=function(){
 
  // ---------- 접속 인원 표시 ----------
  const css=document.createElement('style');css.textContent='#svon{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:31;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(34,26,60,.82);border:2px solid rgba(255,244,220,.55);color:#fff4dc;font:800 13px/1 "SnowText","Noto Sans KR",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#svon i{width:8px;height:8px;border-radius:50%;background:#6ee07a;box-shadow:0 0 6px #6ee07a}#svon.local i{background:#ffc84a;box-shadow:0 0 6px #ffc84a}body.tour #svon{display:none}';document.head.appendChild(css);
- let bd=null;function badge(){if(!bd){bd=document.createElement('div');bd.id='svon';document.body.appendChild(bd);bd.onclick=()=>{const L=Object.values(OT).filter(o=>o.n).map(o=>o.n+'('+window.svAnimalName(o.a)+')');if(window.toast)toast(L.length?'함께 있는 친구: '+L.slice(0,8).join(', ')+(L.length>8?' 외 '+(L.length-8)+'명':''):(mode==='local'?'로컬 테스트 모드: 같은 브라우저의 다른 탭만 보여요':'아직 마을에 다른 친구가 없어요'))}}
+ let bd=null;function badge(){if(!bd){bd=document.createElement('div');bd.id='svon';/* 위쪽 'N명 접속 중' 배지는 숨김(요청) */bd.style.display='none';document.body.appendChild(bd);bd.onclick=()=>{const L=Object.values(OT).filter(o=>o.n).map(o=>o.n+'('+window.svAnimalName(o.a)+')');if(window.toast)toast(L.length?'함께 있는 친구: '+L.slice(0,8).join(', ')+(L.length>8?' 외 '+(L.length-8)+'명':''):(mode==='local'?'로컬 테스트 모드: 같은 브라우저의 다른 탭만 보여요':'아직 마을에 다른 친구가 없어요'))}}
   const n=1+Object.values(OT).filter(o=>o.n).length;bd.className=mode==='local'?'local':'';bd.innerHTML='<i></i>'+n+'명 접속 중'}
  setInterval(()=>{if(bd)badge()},1500);
 
