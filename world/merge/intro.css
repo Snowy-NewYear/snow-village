@@ -157,3 +157,10 @@
 #svi-fb{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:6;width:54px;height:56px;padding:4px 0 3px;border:3px solid #733d2f;border-radius:12px;background:#fff8e6;color:#733d2f;font:800 11px/1 SnowText,'Noto Sans KR',sans-serif;cursor:pointer;box-shadow:inset 0 -4px 0 #f0d9b0,0 3px 0 #4a2a1e,0 4px 10px rgba(30,10,40,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}#svi-fb span{font-size:24px;line-height:1}
 #svi-fb:active{transform:translateY(2px);box-shadow:none}
 #svi.ld #svi-fb,#svi.out #svi-fb{display:none}
+
+/* ---- 글꼴 (2026-12): 본문=프리텐다드 Medium(SnowText 이름으로 snow_help/snow_inventory에서 정의) · 제목=배민 을지로체 · 편지=학교안심 꼬꼬마 ---- */
+@font-face{font-family:'SVTitle';font-display:swap;src:url(assets/fonts/BMEuljiro.woff2) format('woff2')}
+@font-face{font-family:'SVLetter';font-display:swap;src:url(assets/fonts/HakgyoansimKkokkomaR.woff2) format('woff2')}
+.svi-logo .t,.svi-card h2,#svi-tap,#svi-go,.svi-b.main,#wqAnim .cd h2,#wqAnim .ln,#npct .nn,#svb .hd h3,.hin h4,.sh-item h3,.sp-tx h3,#mcard h3{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+#wqPaper .wqpp{font-family:'SVLetter','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important}
+#wqPaper .wqln.wqb{font-weight:400!important;font-size:1.2em!important}
