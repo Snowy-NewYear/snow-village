@@ -94,7 +94,7 @@ rep("a.push({id:'nWQ',x:GX,y:GY,r:28,go:gmTalk})","a.push({id:'nWQ',x:GX,y:GY,r:
 RDX,RDY=296,-326
 rep("if(vis(640,490,850,700)){const T=performance.now(),Ok=n=>CHI[n]&&CHI[n].complete;",
     "if(vis(640+%d,490+%d,850+%d,700+%d)){const _r0=E.length;const T=performance.now(),Ok=n=>CHI[n]&&CHI[n].complete;"%(RDX,RDY,RDX,RDY))
-rep("Math.hypot(p.x-790,p.y-632)>110","Math.hypot(p.x-790-(%d),p.y-632-(%d))>110"%(RDX,RDY))
+rep("Math.hypot(p.x-720,p.y-545)>150","Math.hypot(p.x-720-(%d),p.y-545-(%d))>150"%(RDX,RDY))
 a=s.index("if(vis(640+%d,490+%d"%(RDX,RDY));b=s.index("\n\n}\nfor(let _i=_w0;_i<E.length;_i++)",a)
 s=s[:b]+"\n/* 풍등 마당(오른쪽 위)으로 옮김 */for(let _i=_r0;_i<E.length;_i++){const _e=E[_i],_d=_e.d;_e.sy+=%d;_e.d=()=>{g.save();g.translate(%d,%d);_d();g.restore()}}"%(RDY,RDX,RDY)+s[b:]
 GDX,GDY=244,-340

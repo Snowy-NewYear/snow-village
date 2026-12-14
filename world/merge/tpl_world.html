@@ -434,6 +434,7 @@ function drawMini(){const W=mmc.width,H=mmc.height,k=W/1263;mg.setTransform(1,0,
 const inC=(x,y)=>CORR.some(c=>x>=c[0]&&x<c[2]&&y>=c[1]&&y<c[3]);
 const kindOf=o=>{const w=o.w,h=o.h,n=o.name;if(n.indexOf('plaque')>=0||n==='camA'||n==='dmT')return'X';if((w>=190&&h<=40)||(h>=150&&w<=24))return'C';if(w<=130&&h<=120){if(/^(b_|wheel|fall|hanok|house|pavilion|stall|stove|well|mill|bridge|mortar|tab|table)/.test(n)||n==='house'||n==='pavilion')return'X';return'R'}return'X'};
 function RMfn(name){const [ox,oy]=ORG[name];return (OBJ,L)=>{
+ /* 구역 테두리에 걸쳐 잘려 보이던 소나무(tp·tm·pine)는 구역 안쪽으로 들여 놓기 (지도 바깥 테두리 쪽은 그대로) */{const col=ORG[name][2];OBJ.forEach(o=>{if(!/^(tp|tm|pine)\d/.test(o.name||''))return;let d=0;if(col>0&&o.x<0)d=-o.x;else if(col<2&&o.x+o.w>460)d=460-o.x-o.w;if(d){o.x+=d;if(o.block){o.block[0]+=d;o.block[2]+=d}}})}
  if(name==='jeon'){for(let i=OBJ.length-1;i>=0;i--){const n=OBJ[i].name;if(['dmT','dmBL','dmBR','dmLv','dmRv','pn0','sh1','rtab'].includes(n))OBJ.splice(i,1);else if(n==='pn1'||n==='plB'){OBJ[i].y-=14;OBJ[i].sy-=14}}}
  const hitR=(o,c,pad)=>o.x+ox<c[2]+pad&&o.x+o.w+ox>c[0]-pad&&o.y+oy<c[3]+pad&&o.y+o.h+oy>c[1]-pad;
  for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if(o.name&&o.name.indexOf('cairn')===0)continue;const cs=CORRRM.filter(c=>hitR(o,c,4));if(!cs.length)continue;const k=kindOf(o);
@@ -572,7 +573,7 @@ if(vis(640,490,850,700)){const T=performance.now(),Ok=n=>CHI[n]&&CHI[n].complete
  const br=ph=>Math.sin(T/700+ph)>.3?1:0;
  const su=(()=>{const c=T%8000;return c>=3300&&c<4600?c-3300:-1})(),eh=(()=>{const c=T%8000;return c>=3000&&c<4300})();
  E.push({sy:578,d:()=>{if(!Ok('sp_dog'))return;const h=32+br(0);g.drawImage(CHI.sp_dog,0,0,32,32,666,550-h,32,h)}});
- E.push({keep:1,sy:1e6,d:()=>{if(!eh||Math.hypot(p.x-790,p.y-632)>110)return;wbub(790,591,'에헴!')}});
+ /* 풍등 만드는 학생 넷이 돌아가며 한마디 (예전 '에헴' 자리 말풍선은 없앰) */E.push({sy:1e6,d:()=>{if(Math.hypot(p.x-720,p.y-545)>150)return;const c=T%16000,k=Math.floor(c/4000);if(c%4000>3000)return;const B=[[682,516,'소원 꾹꾹 적는 중!'],[740,506,'Zzz… 풍등… 쿨…'],[710,546,'실 묶기 어려워~'],[768,546,'내 풍등이 제일 클 거야!']][k];wbub(B[0],B[1],B[2])}});
  E.push({sy:606,d:()=>{if(!Ok('v_chicken'))return;const h=40+br(2.1);g.drawImage(CHI.v_chicken,0,0,32,40,752,580-h,32,h)}});
  E.push({sy:578,d:()=>{if(!Ok('v_mouse_sleep'))return;const nod=su>=0?0:Math.round(1.2+1.2*Math.sin(T/1100));g.fillStyle='rgba(120,100,150,.3)';g.fillRect(732,547,16,2);const jp=su>=0&&su<560?-Math.round(11*Math.sin(Math.PI*su/560)):0;g.drawImage(CHI.v_mouse_sleep,0,0,32,30,724,510+nod+jp,32,30);g.drawImage(CHI.v_mouse_sleep,0,30,32,10,724,540+jp,32,10);
   if(su>=0){const ox=724,oy=510+nod+jp,F='#d9d8df',K='#2a1a24';g.fillStyle=F;g.fillRect(ox+8,oy+23,6,5);g.fillRect(ox+19,oy+23,6,5);
