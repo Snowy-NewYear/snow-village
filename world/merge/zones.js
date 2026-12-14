@@ -287,7 +287,7 @@ const inZone=(x,y)=>x>=300&&x<=462&&y>=dY(x)-24&&y<=dY(x)+16;
 const inLane=(x,y)=>x>=300&&x<=462&&(x>=426?(y>=dY(x)-24&&y<=dY(x)+16):(y>=dY(x)-14&&y<=dY(x)+5));
 for(const px of[330,384,424])BL.push([px,dY(px)+5,px+8,dY(px)+30]);BL.push([6,0,299,41]);
 const hw=5;const blk=(xx,y)=>BL.some(b=>xx>=b[0]&&xx<b[2]&&y>=b[1]&&y<b[3]);
-const MK=Uint8Array.from(atob(MASK),c=>c.charCodeAt(0));const onIce=()=>{const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=460||y>=290)return false;const i=y*460+x;return ((MK[i>>3]>>(7-(i&7)))&1)==1&&!onBridge()&&!onDock()};let svx=0,svy=0;
+const MK=Uint8Array.from(atob(MASK),c=>c.charCodeAt(0));const onIce=()=>{const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=460||y>=290)return false;/* 연못 위 담벼락 위쪽(전 먹기↔연못 길)은 눈길: 썰매 안 탐 */if(y<30)return false;const i=y*460+x;return ((MK[i>>3]>>(7-(i&7)))&1)==1&&!onBridge()&&!onDock()};let svx=0,svy=0;
 const hit=(x,y)=>[x-hw,x,x+hw].some(xx=>blk(xx,y)||(inZone(xx,y)&&!inLane(xx,y)))||x<6||y<8;
 const onBridge=()=>inLane(p.x,p.y)||(p.x>=190&&p.x<300&&p.y>=79&&p.y<=98);
 function spr(k,x,y,dir,walk,t,lift=0,seed){const c=CH[k],im=walk?c.w:c.i;if(!im.complete)return;
