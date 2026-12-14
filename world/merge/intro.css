@@ -161,6 +161,9 @@
 /* ---- 글꼴 (2026-12): 본문=프리텐다드 Medium(SnowText 이름으로 snow_help/snow_inventory에서 정의) · 제목=배민 을지로체 · 편지=학교안심 꼬꼬마 ---- */
 @font-face{font-family:'SVTitle';font-display:swap;src:url(assets/fonts/BMEuljiro.woff2) format('woff2')}
 @font-face{font-family:'SVLetter';font-display:swap;src:url(assets/fonts/HakgyoansimKkokkomaR.woff2) format('woff2')}
-.svi-logo .t,.svi-card h2,#svi-tap,#svi-go,.svi-b.main,#wqAnim .cd h2,#wqAnim .ln,#npct .nn,#svb .hd h3,.hin h4,.sh-item h3,.sp-tx h3,#mcard h3{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+.svi-logo .t,.svi-card h2,#svi-go,.svi-b.main,#wqAnim .cd h2,#wqAnim .ln,#npct .nn,#svb .hd h3,.hin h4,.sh-item h3,.sp-tx h3,#mcard h3{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
 #wqPaper .wqpp{font-family:'SVLetter','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important}
 #wqPaper .wqln.wqb{font-weight:400!important;font-size:1.2em!important}
+@font-face{font-family:'SVBody';font-weight:500;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:'SVBody';font-weight:700;font-display:swap;src:url(assets/fonts/Pretendard-Bold.subset.woff2) format('woff2')}
+#svi-tap{font-family:'SVBody','SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important;letter-spacing:0}
