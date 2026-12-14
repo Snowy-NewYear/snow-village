@@ -46,6 +46,10 @@ window.SnowHelp = (() => {
 .sh-mob .mt.me b{background:#e0405a;color:#fff;border-top-color:#e0405a}
 @keyframes shpulse2{50%{box-shadow:0 0 0 6px rgba(224,64,90,.15)}}
 .sh-mob .mh{margin-top:10px!important;text-align:center;font-size:13px;color:#8a6a4e}
+.sh-mob .mhb{position:relative;display:inline-block;background:#fffaf0;border:2px solid #733d2f;border-radius:12px;padding:6px 12px;color:#4a3040;font-weight:700;box-shadow:0 2px 0 #733d2f;margin-top:8px;animation:mhb 1.6s ease-in-out infinite}
+.sh-mob .mhb:before{content:'';position:absolute;left:50%;top:-8px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom:8px solid #733d2f}
+.sh-mob .mhb:after{content:'';position:absolute;left:50%;top:-4px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom:5px solid #fffaf0}
+@keyframes mhb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .sh-title{position:absolute;left:50%;top:10px;width:196px;height:60px;margin-left:-98px!important}
 .sh-x{position:absolute;right:26px;top:18px;width:44px;height:44px;border:0;background:none;cursor:pointer;z-index:2}
 .sh-x img{width:44px;height:44px}

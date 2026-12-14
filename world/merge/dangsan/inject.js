@@ -50,9 +50,21 @@ function toWorld(e){const c=window.__cam,r=cv.getBoundingClientRect();return {x:
 const blocked=()=>!window.__cam||window.__talk||window.__introOn||window.__boardOn||window.__tour;
 function pick(w){const N=window.__nearT&&window.__nearT();if(N&&inBox(boxOf(N),w,8))return N;
  for(const n of (window.__talkList?window.__talkList():[]))if(inBox(boxOf(n),w,2))return n;return null}
-let hintT=0;
-cv.addEventListener('click',e=>{if(blocked())return;const n=pick(toWorld(e));if(!n)return;
- if(n.in()){window.__talkGo(n)}else if(performance.now()-hintT>1500){hintT=performance.now();try{toast('조금 더 가까이 가서 말을 걸어 보세요!')}catch(_){}}});
+/* ---------- 터치(클릭) 이동: 조이스틱 대신 누른 곳으로 걸어감. NPC를 누르면 다가가서 말 걸기 ---------- */
+let mvDown=false,mvLast=null,mvT0=0;
+function setGoal(e,first){const w=toWorld(e);const n=first?pick(w):null;
+ if(n&&n.in()){window.__mvT=null;mvDown=false;window.__talkGo(n);return}
+ window.__mvT=n?{x:n.x,y:n.y+(n.kind?26:12),n,t:performance.now()}:{x:w.x,y:w.y,t:performance.now()};mvLast={x:p.x,y:p.y};mvT0=performance.now()}
+cv.addEventListener('pointerdown',e=>{if(blocked()||e.button>0)return;mvDown=true;setGoal(e,true)});
+cv.addEventListener('pointermove',e=>{if(mvDown&&!blocked()&&window.__mvT&&!window.__mvT.n)setGoal(e,false)});
+addEventListener('pointerup',()=>{mvDown=false});addEventListener('pointercancel',()=>{mvDown=false});
+const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return false}};
+(function mvLoop(){requestAnimationFrame(mvLoop);const T=window.__mvT;if(!T)return;
+ if(blocked()||anyKey()){window.__mvT=null;pset(0,0);return}
+ if(T.n&&T.n.in()){window.__mvT=null;pset(0,0);mvDown=false;window.__talkGo(T.n);return}
+ const d=Math.hypot(T.x-p.x,T.y-p.y);if(d<(T.n?1.5:3)){window.__mvT=null;pset(0,0);return}
+ const now=performance.now();if(now-mvT0>700){if(mvLast&&Math.hypot(p.x-mvLast.x,p.y-mvLast.y)<2&&!mvDown){window.__mvT=null;pset(0,0);return}mvLast={x:p.x,y:p.y};mvT0=now}
+ const a=d>24&&window.__pf?window.__pf.dir(p,T,now):Math.atan2(T.y-p.y,T.x-p.x);const k=Math.min(1,d/10+.35);pset(Math.cos(a)*k,Math.sin(a)*k)})();
 cv.addEventListener('mousemove',e=>{if(blocked()){cv.style.cursor='';return}const n=pick(toWorld(e));cv.style.cursor=n&&n.in()?'pointer':''});
 
 /* ---------- 노란 테두리: 그 NPC만 따로 그려서 실루엣을 뜸 ---------- */
@@ -81,6 +93,7 @@ let fa=1,fp=1;
 function lanternPx(x,y,a){g.globalAlpha=a*.35;g.fillStyle='#ffc46a';g.fillRect(x-4,y-3,9,11);g.globalAlpha=a;
  g.fillStyle='#4a3040';g.fillRect(x-2,y-1,5,1);g.fillRect(x-3,y,7,6);g.fillStyle='#ffe2a0';g.fillRect(x-2,y,5,5);g.fillStyle='#fff6d8';g.fillRect(x-1,y+1,2,3);g.fillStyle='#ff9a3c';g.fillRect(x,y+5,1,2);g.globalAlpha=1}
 function draw(E,t,vis){
+ {const T=window.__mvT;if(T&&!T.n)E.push({sy:-8990,noHl:1,d:()=>{const ph=(t%900)/900,r=3+ph*5;g.save();g.globalAlpha=1-ph;g.strokeStyle='#ffd25e';g.lineWidth=1.5;g.beginPath();g.ellipse(Math.round(T.x),Math.round(T.y),r*1.6,r*.8,0,0,7);g.stroke();g.globalAlpha=.9;g.fillStyle='#fff6d8';g.fillRect(Math.round(T.x)-1,Math.round(T.y)-1,2,2);g.restore()}})}
  if(vis(TL.x,TL.y,PV.x+PV.w,TB.y+30)){
   E.push({sy:-9000,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.16)';g.beginPath();g.ellipse(TB.x,TB.y-2,70,14,0,0,7);g.fill()}});
   const beh=p.x>TL.x+10&&p.x<TL.x+TL.w-10&&p.y>TL.y+14&&p.y<TB.y-18;fa+=((beh?.45:1)-fa)*.18;

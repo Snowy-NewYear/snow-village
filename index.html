@@ -134,6 +134,7 @@ body.mapopen #mmw,body.mapm #mmw{display:none!important}
 .tb span{line-height:1}.tb:active{transform:translateY(2px);background:#52428a}
 #bMap{display:flex}
 #pad{left:auto;right:12px;margin-left:0;bottom:80px;width:128px;height:128px}
+/* 조이스틱 없앰: 화면을 누르면 그곳으로 걸어감 */#pad{display:none!important}
 #zb{left:12px;transform:none;top:34px;bottom:auto;--r:18px}
 }
 #bar{background:#fffaf0!important;border-top:3px solid #e8c36a!important;box-shadow:inset 0 3px 0 #fff!important}
@@ -896,6 +897,10 @@ window.SnowHelp = (() => {
 .sh-mob .mt.me b{background:#e0405a;color:#fff;border-top-color:#e0405a}
 @keyframes shpulse2{50%{box-shadow:0 0 0 6px rgba(224,64,90,.15)}}
 .sh-mob .mh{margin-top:10px!important;text-align:center;font-size:13px;color:#8a6a4e}
+.sh-mob .mhb{position:relative;display:inline-block;background:#fffaf0;border:2px solid #733d2f;border-radius:12px;padding:6px 12px;color:#4a3040;font-weight:700;box-shadow:0 2px 0 #733d2f;margin-top:8px;animation:mhb 1.6s ease-in-out infinite}
+.sh-mob .mhb:before{content:'';position:absolute;left:50%;top:-8px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom:8px solid #733d2f}
+.sh-mob .mhb:after{content:'';position:absolute;left:50%;top:-4px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom:5px solid #fffaf0}
+@keyframes mhb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .sh-title{position:absolute;left:50%;top:10px;width:196px;height:60px;margin-left:-98px!important}
 .sh-x{position:absolute;right:26px;top:18px;width:44px;height:44px;border:0;background:none;cursor:pointer;z-index:2}
 .sh-x img{width:44px;height:44px}
@@ -1933,9 +1938,9 @@ if(web){const L=[["연 날리기",207,133,467,193],["눈꽃당",664,133,851,193]
 const py=Math.max(96,Math.min(1000,p.y));
 h='<div class="sh-mpw"><img src="'+MAPIN+'" alt="">'+L.map(l=>`<b class="ml" style="left:${(l[1]-127)/W*100}%;top:${(l[2]-127)/H*100}%;width:${(l[3]-l[1]+4)/W*100}%;height:${(l[4]-l[2]+3)/H*100}%">${l[0]}</b>`).join('')+`<i class="me" style="left:${p.x/WW*1260/W*100}%;top:${(py-96)/904*970/H*100}%"></i></div>`}
 else{const c=Math.min(2,Math.floor(p.x/460)),r=p.y<362?0:p.y<(c==2?634:706)?1:2,me=r*3+c;
-h='<div class="sh-mob"><div class="mg">'+MTI.map((s,i)=>`<div class="mt${i==me?" me":""}"><img src="${s}" alt=""><b>${MTN[i]}</b></div>`).join('')+'</div><p class="mh">빨간 칸이 지금 있는 곳 · 칸을 누르면 길 안내</p></div>'}
+h='<div class="sh-mob"><div class="mg">'+MTI.map((s,i)=>`<div class="mt${i==me?" me":""}"><img src="${s}" alt=""><b>${MTN[i]}</b></div>`).join('')+'</div><p class="mh"><span class="mhb">가고 싶은 칸을 누르면 바로 이동돼요!</span></p></div>'}
 B.classList.add('mapm');SnowHelp.open({map:h,sound:!MUTE,music:BGMON,onSound(on){MUTE=!on},onMusic(on){BGMON=on;if(on)bgmGo();else BGM.pause()},onClose(){B.classList.remove('mapm')}});/* 칸·이름을 누르면 그쪽으로 길 안내 */document.querySelectorAll('.sh-mob .mt, .sh-mpw .ml').forEach((el,i)=>{el.style.cursor='pointer';el.style.pointerEvents='auto';el.onclick=e=>{e.stopPropagation();navGo(i%9)}})}
-function navGo(i){const c=Math.min(2,Math.floor(p.x/460)),r=p.y<362?0:p.y<(c==2?634:706)?1:2;if(r*3+c===i){toast('지금 여기에 있어요!');return}window.__navT={x:NAVT[i][0],y:NAVT[i][1],n:MTN[i]};SnowHelp.close();toast('🧭 '+MTN[i]+' 쪽으로 길을 알려 줄게요!')}
+function navGo(i){const c=Math.min(2,Math.floor(p.x/460)),r=p.y<362?0:p.y<(c==2?634:706)?1:2;if(r*3+c===i){toast('지금 여기에 있어요!');return}SnowHelp.close();tpGo(i);return;toast('🧭 '+MTN[i]+' 쪽으로 길을 알려 줄게요!')}
 function updMapMe(){const e=document.getElementById('mapme');if(!e)return;const py=Math.max(96,Math.min(1000,p.y));e.style.left=((125+p.x/WW*1260)/1512*100)+'%';e.style.top=((125+(py-96)/904*970)/1272*100)+'%'}
 function closeMap(){if(mapOpen)toggleMap()}
 document.getElementById('mmM').onclick=toggleMap;document.getElementById('mmback').onclick=closeMap;document.getElementById('mapx').onclick=closeMap;document.getElementById('mapov').addEventListener('click',e=>{if(e.target.id==='mapov')closeMap()});
@@ -1946,7 +1951,8 @@ function openModal(h){MC.innerHTML='<button class="x" id="mx">×</button>'+h;MD.
 let helpOpen=false;
 function setSw(){document.getElementById('swSnd').classList.toggle('on',!MUTE);document.getElementById('swBgm').classList.toggle('on',BGMON)}
 const MTI=[__U(653), __U(654), __U(655), __U(656), __U(657), __U(658), __U(659), __U(660), __U(661)],MTN=["연 날리기","눈꽃당","풍등 만들기","전 몰래 먹기","당산나무","저잣거리","연못","정문·윷놀이","떡국 만들기"],NAVT=[[160,274],[690,410],[1165,226],[246,608],[680,567],[1140,520],[258,788],[683,723],[1151,886]];
-function openMapM(){const mi=document.getElementById("mapin");const c=Math.min(2,Math.floor(p.x/460)),r=p.y<362?0:p.y<(c==2?634:706)?1:2,me=r*3+c;mi.innerHTML=MTI.map((s,i)=>`<div class="mc${i==me?" me":""}"><img src="${s}" alt=""><b>${MTN[i]}</b>${i==me?"<u>지금 여기</u>":""}</div>`).join("");mi.querySelectorAll('.mc').forEach((el,i)=>{el.style.cursor='pointer';el.onclick=()=>{if(i===me){toast('지금 여기에 있어요!');return}window.__navT={x:NAVT[i][0],y:NAVT[i][1],n:MTN[i]};toggleHelp(false);toast('🧭 '+MTN[i]+' 쪽으로 길을 알려 줄게요!')}});window.__mm=1;toggleHelp(true);mi.parentNode.scrollTop=0;mi.scrollTop=0}
+/* 지도 칸을 누르면 그 구역으로 순간 이동 */function tpGo(i){let x=NAVT[i][0],y=NAVT[i][1];/* 포탈 위에 내리면 게임이 바로 열리니 포탈 옆 빈 땅에 내림 */const bad=(X,Y)=>wHit(X,Y)||(typeof PORTALS!=='undefined'&&PORTALS.some(q=>Math.hypot(q[0]-X,q[1]-Y)<44));if(bad(x,y)){let ok=0;for(let r=8;r<140&&!ok;r+=6)for(const a of [1.57,0,3.14,.8,2.36,-1.57,-.8,-2.36]){const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(!bad(X,Y)){x=X;y=Y;ok=1;break}}}p.x=x;p.y=y;window.__navT=null;window.__mvT=null;if(window.__cam){window.__tpSnap=1}try{chime&&chime()}catch(_){}toast('✨ '+MTN[i]+'(으)로 이동했어요!')}
+function openMapM(){const mi=document.getElementById("mapin");const c=Math.min(2,Math.floor(p.x/460)),r=p.y<362?0:p.y<(c==2?634:706)?1:2,me=r*3+c;mi.innerHTML=MTI.map((s,i)=>`<div class="mc${i==me?" me":""}"><img src="${s}" alt=""><b>${MTN[i]}</b>${i==me?"<u>지금 여기</u>":""}</div>`).join("");mi.querySelectorAll('.mc').forEach((el,i)=>{el.style.cursor='pointer';el.onclick=()=>{if(i===me){toast('지금 여기에 있어요!');return}toggleHelp(false);tpGo(i);return;toast('🧭 '+MTN[i]+' 쪽으로 길을 알려 줄게요!')}});window.__mm=1;toggleHelp(true);mi.parentNode.scrollTop=0;mi.scrollTop=0}
 function toggleHelp(v){helpOpen=v===undefined?!helpOpen:v;{const _h=document.getElementById("hbox"),mm=!!window.__mm&&helpOpen;window.__mm=0;_h.classList.toggle("mapmode",mm);document.body.classList.toggle("mapm",mm);document.querySelector("#hbox .pl").textContent=mm?"눈꽃마을 지도":"사용법"}document.body.classList.toggle('helpopen',helpOpen);if(helpOpen){if(mapOpen)closeMap();setSw();document.getElementById('nickIn').value=NICK;const hb=document.getElementById('hbox');hb.style.zoom=1;hb.style.maxHeight='none';const hn=hb.querySelector('.hin');hn.style.maxHeight='none';hb.classList.toggle('wide',innerWidth>=900);if(innerWidth>=700){const nh=hb.offsetHeight,wd=hb.offsetWidth,z=Math.min(1.6,innerHeight*.94/nh,innerWidth*.94/wd);if(z>1.05)hb.style.zoom=z}hb.style.maxHeight='';hn.style.maxHeight='';hb.style.animation='none';void hb.offsetWidth;hb.style.animation='';document.querySelectorAll('#helpov .sp,#helpov .rl').forEach(e=>{const a=e.style.animation;e.style.animation='none';void e.offsetWidth;e.style.animation=a||''})}}
 document.getElementById('bMap').onclick=()=>toggleMap();document.getElementById('bHelp').onclick=()=>{bgmGo&&0;SnowHelp.open({sound:!MUTE,music:BGMON,onSound(on){MUTE=!on},onMusic(on){BGMON=on;if(on)bgmGo();else BGM.pause()}})};
 document.getElementById('hx').onclick=()=>toggleHelp(false);
@@ -2124,7 +2130,7 @@ function tick(t){let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.K
  Zs.forEach(q=>{if(!vis(q.ox,q.oy,q.ox+TW,q.oy+TH+(q.name==='plaza'?320:0)))return;const z=q.z;z.setView(vw,vh,Z);z.setP(p.x-q.ox,p.y-q.oy,p.dir,p.mv);z.setMe(q===cur);
   z.ents(t).forEach(e=>{if(window.__wqHide&&q.name==='wish'&&/255,196,96|255,224,150/.test(e.d.toString()))return;E.push({sy:e.sy+q.oy,d:()=>{g.save();g.translate(q.ox,q.oy);e.d();g.restore()}})})});
 if(!cur)E.push({sy:p.y,d:()=>sprR(p.x,p.y,p.dir,p.mv,t)});if(window.__svDrawOthers)window.__svDrawOthers(E,t,vis);if(window.__svDrawOthers)window.__svDrawOthers(E,t,vis);if(window.__wqDraw)window.__wqDraw(E,t,vis);
- E.push({sy:1e6-5,d:()=>{const nm=NICK;if(!nm)return;const ntd=WEAR.nametag&&NT_DATA[WEAR.nametag],nti=ntd&&NTI[WEAR.nametag];if(ntd&&nti&&nti.complete&&nti.naturalWidth){const sc=.5,ox=p.x-ntd.anchor[0]*sc,oy=p.y-(WEAR.head?40:31)-ntd.anchor[1]*sc;g.save();g.imageSmoothingEnabled=false;g.drawImage(nti,ox,oy,ntd.size[0]*sc,ntd.size[1]*sc);g.font='700 8px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ntd.color;const bx=ntd.box;g.fillText([...nm].slice(0,5).join(''),ox+(bx[0]+bx[2])/2*sc,oy+(bx[1]+bx[3])/2*sc+.5);g.restore();return}g.save();g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=p.x-w/2,y=p.y-(WEAR.head?42:33);g.fillStyle='#8a4f6e';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#ffd3e3';g.fillRect(x+2,y+1,w-4,h-2);g.fillRect(x+1,y+2,w-2,h-4);g.fillStyle='#fff0f6';g.fillRect(x+3,y+1,w-6,2);g.fillStyle='#ff8fb5';g.fillRect(x+3,y+h/2-1,2,2);g.fillStyle='#5a3048';g.fillText(nm,p.x+2,y+h/2+.5);g.fillStyle='#8a4f6e';g.fillRect(p.x-1,y+h,3,1);g.restore()}});
+ E.push({sy:1e6-5,d:()=>{const nm=NICK;if(!nm)return;const ntd=WEAR.nametag&&NT_DATA[WEAR.nametag],nti=ntd&&NTI[WEAR.nametag];if(ntd&&nti&&nti.complete&&nti.naturalWidth){const sc=.5,ox=p.x-ntd.anchor[0]*sc,oy=p.y-(WEAR.head?40:31)-ntd.anchor[1]*sc;g.save();g.imageSmoothingEnabled=false;g.drawImage(nti,ox,oy,ntd.size[0]*sc,ntd.size[1]*sc);/* 꾸밈 이름표도 기본 이름표와 같은 글자 크기(7px) */g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ntd.color;const bx=ntd.box;g.fillText([...nm].slice(0,5).join(''),ox+(bx[0]+bx[2])/2*sc,oy+(bx[1]+bx[3])/2*sc+.5);g.restore();return}g.save();g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=p.x-w/2,y=p.y-(WEAR.head?42:33);g.fillStyle='#8a4f6e';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#ffd3e3';g.fillRect(x+2,y+1,w-4,h-2);g.fillRect(x+1,y+2,w-2,h-4);g.fillStyle='#fff0f6';g.fillRect(x+3,y+1,w-6,2);g.fillStyle='#ff8fb5';g.fillRect(x+3,y+h/2-1,2,2);g.fillStyle='#5a3048';g.fillText(nm,p.x+2,y+h/2+.5);g.fillStyle='#8a4f6e';g.fillRect(p.x-1,y+h,3,1);g.restore()}});
  PHO.forEach(o=>{if(vis(o.x,o.y,o.x+o.w,o.y+o.h))E.push({sy:o.sy,d:()=>{if(/pine|plum|tree/i.test(o.name)&&o.h>40){const beh=q=>q&&q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy;const tg=window.__tg;const want=(beh(p)||(tg&&window.__tour&&beh(tg)))?.4:1;o._fa=o._fa==null?1:o._fa+(want-o._fa)*.18;if(Math.abs(want-o._fa)<.01)o._fa=want;if(o._fa<.999){const pa=g.globalAlpha;g.globalAlpha=o._fa;g.drawImage(PHL[o.name],o.x,o.y);g.globalAlpha=pa;return}}g.drawImage(PHL[o.name],o.x,o.y)}})});
  PHGLOW.forEach(q=>{if(vis(q[0]-30,q[1]-30,q[0]+30,q[1]+30))E.push({sy:q[1]+30,d:()=>{const a=.22+.08*Math.sin(performance.now()/500+q[0]);g.globalAlpha=a;g.fillStyle='#ffd88a';g.beginPath();g.arc(q[0],q[1],q[2]*.6,0,6.3);g.fill();g.globalAlpha=1}})});
 if(vis(560,-30,860,170))E.push({sy:150,d:()=>{const T=performance.now();[['monkey',637,152,0,'#4a8fe0','#bfe0ff',0],['tiger',684,150,1,'#f5c542','#e8962c',2.2],['cow',787,148,0,'#f2679c','#ffd0e2',4.1]].forEach((q,i)=>{if(q[0]==='cow'&&window.__wqHideCow)return;const im=CHI['k_'+q[0]];if(!im||!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(q[1]-8,q[2]-1,16,2);g.drawImage(im,0,0,32,32,q[1]-16,q[2]-30+(Math.sin(T/430+i)>.4?-1:0),32,32);const hx=q[1]+9,hy=q[2]-14,kx=q[1]+10+16*Math.sin(T/2300+q[6])+(i-1)*8,ky=44+16*Math.sin(T/1900+q[6]*1.3)+(i==1?-6:0);drawKite(kx,ky,0.18*Math.sin(T/1300+q[6]*2),q[3],q[4],q[5],T,hx,hy)})}});
@@ -2892,7 +2898,7 @@ window.tigerUI=function(){
    if(Math.hypot(p.x-TG.x,p.y-TG.y)>260){await black(()=>{p.x=HOME.x+150;p.y=HOME.y;p.dir=0;TG.x=HOME.x;TG.y=HOME.y})}
    p.dir=0;await sleep(500);await tgHop(p.x-40,p.y);p.dir=0;await sleep(250);
    await talk(['어서 오게나~ 설날을 맞은 눈꽃마을에 잘 왔네!','이곳은 눈송이를 모으고, 게임도 하고, 친구들과 어울려 노는 마을이라네.']);
-   await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 화면의 둥근 조이스틱을 쓰면 된다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리나 음악을 조절한다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','bSet','quest',null,null]);
+   await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 가고 싶은 곳을 톡 누르면 걸어간다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리나 음악을 조절한다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','bSet','quest',null,null]);
    const narrow=(typeof vw!=='undefined'&&typeof Z!=='undefined')?(vw/Z)<270:false;
    await black(()=>{p.x=narrow?604:660;p.y=432;p.dir=3;TG.x=p.x-40;TG.y=432});
    await talk(['저기 게시판이 보이는가?\n이쪽은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.','왼쪽 동물 자랑 게시판엔\n내 동물 사진을 자랑할 수 있지!'],[null,null,null],[RB,RB,PB]);
@@ -4303,9 +4309,21 @@ function toWorld(e){const c=window.__cam,r=cv.getBoundingClientRect();return {x:
 const blocked=()=>!window.__cam||window.__talk||window.__introOn||window.__boardOn||window.__tour;
 function pick(w){const N=window.__nearT&&window.__nearT();if(N&&inBox(boxOf(N),w,8))return N;
  for(const n of (window.__talkList?window.__talkList():[]))if(inBox(boxOf(n),w,2))return n;return null}
-let hintT=0;
-cv.addEventListener('click',e=>{if(blocked())return;const n=pick(toWorld(e));if(!n)return;
- if(n.in()){window.__talkGo(n)}else if(performance.now()-hintT>1500){hintT=performance.now();try{toast('조금 더 가까이 가서 말을 걸어 보세요!')}catch(_){}}});
+/* ---------- 터치(클릭) 이동: 조이스틱 대신 누른 곳으로 걸어감. NPC를 누르면 다가가서 말 걸기 ---------- */
+let mvDown=false,mvLast=null,mvT0=0;
+function setGoal(e,first){const w=toWorld(e);const n=first?pick(w):null;
+ if(n&&n.in()){window.__mvT=null;mvDown=false;window.__talkGo(n);return}
+ window.__mvT=n?{x:n.x,y:n.y+(n.kind?26:12),n,t:performance.now()}:{x:w.x,y:w.y,t:performance.now()};mvLast={x:p.x,y:p.y};mvT0=performance.now()}
+cv.addEventListener('pointerdown',e=>{if(blocked()||e.button>0)return;mvDown=true;setGoal(e,true)});
+cv.addEventListener('pointermove',e=>{if(mvDown&&!blocked()&&window.__mvT&&!window.__mvT.n)setGoal(e,false)});
+addEventListener('pointerup',()=>{mvDown=false});addEventListener('pointercancel',()=>{mvDown=false});
+const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return false}};
+(function mvLoop(){requestAnimationFrame(mvLoop);const T=window.__mvT;if(!T)return;
+ if(blocked()||anyKey()){window.__mvT=null;pset(0,0);return}
+ if(T.n&&T.n.in()){window.__mvT=null;pset(0,0);mvDown=false;window.__talkGo(T.n);return}
+ const d=Math.hypot(T.x-p.x,T.y-p.y);if(d<(T.n?1.5:3)){window.__mvT=null;pset(0,0);return}
+ const now=performance.now();if(now-mvT0>700){if(mvLast&&Math.hypot(p.x-mvLast.x,p.y-mvLast.y)<2&&!mvDown){window.__mvT=null;pset(0,0);return}mvLast={x:p.x,y:p.y};mvT0=now}
+ const a=d>24&&window.__pf?window.__pf.dir(p,T,now):Math.atan2(T.y-p.y,T.x-p.x);const k=Math.min(1,d/10+.35);pset(Math.cos(a)*k,Math.sin(a)*k)})();
 cv.addEventListener('mousemove',e=>{if(blocked()){cv.style.cursor='';return}const n=pick(toWorld(e));cv.style.cursor=n&&n.in()?'pointer':''});
 
 /* ---------- 노란 테두리: 그 NPC만 따로 그려서 실루엣을 뜸 ---------- */
@@ -4334,6 +4352,7 @@ let fa=1,fp=1;
 function lanternPx(x,y,a){g.globalAlpha=a*.35;g.fillStyle='#ffc46a';g.fillRect(x-4,y-3,9,11);g.globalAlpha=a;
  g.fillStyle='#4a3040';g.fillRect(x-2,y-1,5,1);g.fillRect(x-3,y,7,6);g.fillStyle='#ffe2a0';g.fillRect(x-2,y,5,5);g.fillStyle='#fff6d8';g.fillRect(x-1,y+1,2,3);g.fillStyle='#ff9a3c';g.fillRect(x,y+5,1,2);g.globalAlpha=1}
 function draw(E,t,vis){
+ {const T=window.__mvT;if(T&&!T.n)E.push({sy:-8990,noHl:1,d:()=>{const ph=(t%900)/900,r=3+ph*5;g.save();g.globalAlpha=1-ph;g.strokeStyle='#ffd25e';g.lineWidth=1.5;g.beginPath();g.ellipse(Math.round(T.x),Math.round(T.y),r*1.6,r*.8,0,0,7);g.stroke();g.globalAlpha=.9;g.fillStyle='#fff6d8';g.fillRect(Math.round(T.x)-1,Math.round(T.y)-1,2,2);g.restore()}})}
  if(vis(TL.x,TL.y,PV.x+PV.w,TB.y+30)){
   E.push({sy:-9000,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.16)';g.beginPath();g.ellipse(TB.x,TB.y-2,70,14,0,0,7);g.fill()}});
   const beh=p.x>TL.x+10&&p.x<TL.x+TL.w-10&&p.y>TL.y+14&&p.y<TB.y-18;fa+=((beh?.45:1)-fa)*.18;
