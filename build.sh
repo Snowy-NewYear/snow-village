@@ -1,7 +1,7 @@
 #!/bin/bash
 # 월드 빌드: world/ 소스 → index.html (한 파일)
 # 필요: python3 + Pillow(PIL) + numpy. 어디서 실행해도 됨(소스 속 /home/claude 경로는 임시 폴더로 자동 치환).
-# 순서: mk_world.py(월드 전체) → post.py(함께 하기·시작 화면) → games.js 연결
+# 순서: mk_world.py(월드 전체) → post.py(함께 하기·시작 화면) → dangsan/apply.py(당산나무 마당 등) → games.js 연결
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 python3 -c "import PIL, numpy" 2>/dev/null || { echo "❌ python3 Pillow, numpy 가 필요해요:  pip install Pillow numpy"; exit 1; }
@@ -16,6 +16,8 @@ sed -i "s#/home/claude#$T/hc#g" *.py
 if ls ph/*.py >/dev/null 2>&1; then sed -i "s#/home/claude#$T/hc#g" ph/*.py; fi
 python3 mk_world.py
 python3 post.py "$T/hc/merge/world.html"
+# 당산나무 마당·클릭 대화·저잣거리 넓히기 등(시험판에서 만든 변경) 덧입히기
+python3 dangsan/apply.py "$T/hc/merge/world.html"
 python3 - "$T/hc/merge/world.html" "$T/out.html" <<'P'
 import sys
 s=open(sys.argv[1],encoding='utf-8').read();i=s.rindex('</body>')
