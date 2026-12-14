@@ -26,3 +26,4 @@ window.SV_KITE_API = {
 MINIGAMES.yut = 'https://snowy-newyear.github.io/yut-game/';   // 윷놀이 (맵 안에서 열리면 화면이 가로로 바뀌고, 입구의 "마을로"로 돌아온다)
 MINIGAMES.kite = 'https://snowy-newyear.github.io/kite-game/';   // 설맞이 연날리기 (끝 화면의 '마을로 돌아가기'로 돌아온다)
 MINIGAMES.tteok = 'https://snowy-newyear.github.io/tteokguk/';   // 설날 떡국 만들기 (시작 화면과 끝 화면의 '마을로'로 돌아온다)
+MINIGAMES.lamp = 'https://snowy-newyear.github.io/lantern-game/';   // 소원 풍등 만들기 (시작 화면 왼쪽 위 ⌂, 밤하늘의 '마을로 돌아가기'로 돌아온다)
