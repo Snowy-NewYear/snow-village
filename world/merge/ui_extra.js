@@ -377,10 +377,16 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   let M=window.__rkAni||{};try{M=Object.assign({},JSON.parse(localStorage.getItem('sv_rkani')||'{}'),M)}catch(_){}
   let a=M[nm];if(!a&&nm.length>8)a=M[nm.slice(0,8)];return a||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:'')};
  /* 32x44 캔버스에 캐릭터 전신(나는 svDrawAv로 옷까지) */
- const drawCh=(c,a,me)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
+ /* 다른 사람이 지금 입은 옷·꾸미기(접속 중 받은 것, 전에 본 것은 sv_rkwear) */
+ const wearOf=nm=>{let M=window.__rkWear||{};try{M=Object.assign({},JSON.parse(localStorage.getItem('sv_rkwear')||'{}'),M)}catch(_){}return M[nm]||(nm.length>8?M[nm.slice(0,8)]:null)};
+ const drawOtherAv=(c,a,w)=>{const C=window.__aniRef&&window.__aniRef(a);if(!C||typeof WORDER==='undefined'||typeof WL==='undefined')return false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);x.drawImage(C.i,0,0,32,32,0,12,32,32);
+  for(const sl of WORDER){const id=w[sl];if(!id||sl==='nametag')continue;let li=sl==='feet'&&window.__shoeFor?window.__shoeFor(id,C,a):sl==='bottom'&&window.__botFor?window.__botFor(id,a,C):sl==='top'&&window.__topFor?window.__topFor(id,a,C):WL[id];if(!li||!(li.naturalWidth||li.width))continue;
+   if(sl==='bottom'&&w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(w.top,a,C):WL[w.top],bm=window.__botMask(li,t0,0,0,0);if(bm){x.drawImage(bm,0,0);continue}}
+   x.drawImage(li,0,0,32,44,0,(sl==='face'?(window.__faceDY||0):0),32,44)}return true};
+ const drawCh=(c,a,me,nm)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}{const w=nm&&wearOf(nm);if(a&&w&&Object.keys(w).length&&drawOtherAv(c,a,w))return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
   if(a&&m&&IM&&IM.complete&&IM.naturalWidth)x.drawImage(IM,m[0],m[1],32,32,0,12,32,32);else{x.font='14px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',16,30)}};
  function rkDeco(){$$('.rk-r').forEach(r=>{if(r.querySelector('.rk-av'))return;const nm=(r.querySelector('span')||{}).textContent||'',me=r.classList.contains('me');
-   const w=document.createElement('i');w.className='rk-av';const c=document.createElement('canvas');c.width=32;c.height=44;w.appendChild(c);drawCh(c,aniOf(nm,me),me);
+   const w=document.createElement('i');w.className='rk-av';const c=document.createElement('canvas');c.width=32;c.height=44;w.appendChild(c);drawCh(c,aniOf(nm,me),me,nm);
    r.insertBefore(w,r.querySelector('span'))})}
  /* 순위 변동: 지난번과 순위가 달라졌으면 ↑(빨강)/↓(파랑). 예시 기록은 이름으로 정한 임의 변동 */
  function rkMove(k){const now={};$$('.rk-r').forEach(r=>{const n=(r.querySelector('span')||{}).textContent,b=+(r.querySelector('b')||{}).textContent;if(n&&b)now[n]=b});
@@ -403,9 +409,9 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
     const w=document.createElement('div');w.className='ppw rkhw';w.innerHTML=`<div class="pp rkh-pp sh-nopg"><div class="rkh-hd"><div class="rkh-av"><canvas width="32" height="44"></canvas></div><div class="rkh-rk"><p class="rkh-g">${esc(gn)} <b>${esc(rk)}위</b></p>${rec}</div></div>`+o.querySelector('.rkh-tb').outerHTML+`</div>`;gd.appendChild(w);mt.textContent='호패';
     const x=document.querySelector('.sh-back:not([hidden]) .sh-x');const back=()=>{x&&x.removeEventListener('click',onX,true);w.remove();keep.forEach(n=>{n.style.display=n.dataset.rkd||''});mt.textContent=t0;window.dispatchEvent(new Event('resize'))};
     function onX(e){if(!document.body.contains(w))return x.removeEventListener('click',onX,true);e.preventDefault();e.stopImmediatePropagation();back()}x&&x.addEventListener('click',onX,true);
-    drawCh(w.querySelector('canvas'),a,me);window.dispatchEvent(new Event('resize'));try{if(window.chime)chime()}catch(_){}return}
+    drawCh(w.querySelector('canvas'),a,me,nm);window.dispatchEvent(new Event('resize'));try{if(window.chime)chime()}catch(_){}return}
    ['click','pointerdown','touchstart','keydown'].forEach(ev=>o.addEventListener(ev,e=>e.stopPropagation()));
-   o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);o.querySelector('.rkh-x').onclick=()=>o.remove();drawCh(o.querySelector('canvas'),a,me);try{if(window.chime)chime()}catch(_){}}})}
+   o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);o.querySelector('.rkh-x').onclick=()=>o.remove();drawCh(o.querySelector('canvas'),a,me,nm);try{if(window.chime)chime()}catch(_){}}})}
  draw()};
 // ---- 용 동전 내기 (참가비 자동, 배수 사다리, 픽셀 동전)
 const COIN_PX=(()=>{const mk=f=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
