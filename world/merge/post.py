@@ -97,7 +97,8 @@ def main(path):
               'q.delete("reset");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}})();</script>')
         i = t.index('<head>') + len('<head>'); t = t[:i] + RS + t[i:]
     # 빠른확인 목차(하단 📑 버튼 → 소원 심부름 장면 바로가기, 팀원 확인용)
-    if 'id="wqToc"' not in t:
+    # → 하단 메뉴에서 빼 달라는 요청으로 넣지 않음(다시 넣으려면 아래 False를 True로)
+    if False and 'id="wqToc"' not in t:
         i = t.rindex('</body>'); t = t[:i] + open(f'{H}/test_toc.html', encoding='utf-8').read() + t[i:]
     open(path, 'w', encoding='utf-8').write(t); print('post OK', len(t))
 

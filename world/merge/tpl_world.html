@@ -134,7 +134,7 @@ body.mapopen #mmw,body.mapm #mmw{display:none!important}
 .tb span{line-height:1}.tb:active{transform:translateY(2px);background:#52428a}
 #bMap{display:flex}
 #pad{left:auto;right:12px;margin-left:0;bottom:80px;width:128px;height:128px}
-/* 조이스틱 없앰: 화면을 누르면 그곳으로 걸어감 */#pad{display:none!important}
+/* 조이스틱도 쓰고, 화면을 누르면 그곳으로도 걸어감 */
 /* 폰에서 길게 누르면 뜨는 돋보기·글자 선택·두 번 탭 확대 막기 */html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}#c{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #zb{left:12px;transform:none;top:34px;bottom:auto;--r:18px}
 }
@@ -621,7 +621,7 @@ window.__DECO=window.__DECO||@DECO@;
 window.__pf=window.__pf||(function(){const C=8;let blk=null,cst=null,W8=0,H8=0,last={k:'',t:-1e9,a:0};
  let ready=false,building=false;
  function build(){if(building)return;building=true;W8=Math.ceil(WW/C);H8=Math.ceil(WH/C);blk=new Uint8Array(W8*H8);cst=new Uint8Array(W8*H8);let j=0;
-  const fin=()=>{window.__DECO.forEach(r=>{for(let jj=Math.max(0,Math.floor(r[1]/C));jj<=Math.min(H8-1,Math.floor(r[3]/C));jj++)for(let ii=Math.max(0,Math.floor(r[0]/C));ii<=Math.min(W8-1,Math.floor(r[2]/C));ii++)cst[jj*W8+ii]=14});
+  const fin=()=>{window.__DECO.forEach(r=>{for(let jj=Math.max(0,Math.floor(r[1]/C));jj<=Math.min(H8-1,Math.floor(r[3]/C));jj++)for(let ii=Math.max(0,Math.floor(r[0]/C));ii<=Math.min(W8-1,Math.floor(r[2]/C));ii++)cst[jj*W8+ii]=2});/* 꾸밈 소품 자리는 조금만 피함(14면 계단 아래 길을 두고 마을을 빙 돌아감) */
    for(let jj=1;jj<H8-1;jj++)for(let ii=1;ii<W8-1;ii++){if(blk[jj*W8+ii])continue;let n=0;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const a=ii+di,b=jj+dj;if(a>=0&&b>=0&&a<W8&&b<H8&&blk[b*W8+a])n=1}if(n&&cst[jj*W8+ii]<3)cst[jj*W8+ii]=3}ready=true};
   const step=()=>{const t0=performance.now();while(j<H8&&performance.now()-t0<5){for(let i=0;i<W8;i++){const x=i*C+C/2,y=j*C+C/2;blk[j*W8+i]=(wHit(x,y)||wHit(x-5,y)||wHit(x+5,y)||wHit(x,y-5)||wHit(x,y+5))?1:0}j++}if(j<H8)setTimeout(step,12);else setTimeout(fin,12)};step()}
  function near(i,j){i=Math.max(0,Math.min(W8-1,i));j=Math.max(0,Math.min(H8-1,j));if(!blk[j*W8+i])return [i,j];for(let r=1;r<24;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<W8&&b<H8&&!blk[b*W8+a])return [a,b]}return [i,j]}

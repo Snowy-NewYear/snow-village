@@ -58,6 +58,7 @@ function setGoal(e,first){const w=toWorld(e);const n=first?pick(w):null;
 cv.addEventListener('touchstart',e=>{if(!blocked())e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(blocked()||e.button>0)return;mvDown=true;setGoal(e,true)});
 addEventListener('pointerup',()=>{mvDown=false});addEventListener('pointercancel',()=>{mvDown=false});
+/* 조이스틱을 만지면 누른 곳으로 가던 걸음은 멈춤 */{const pd=document.getElementById('pad');if(pd)['touchstart','mousedown'].forEach(ev=>pd.addEventListener(ev,()=>{window.__mvT=null},{passive:true}))}
 const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return false}};
 (function mvLoop(){requestAnimationFrame(mvLoop);const T=window.__mvT;if(!T)return;
  if(blocked()||anyKey()){window.__mvT=null;pset(0,0);return}
