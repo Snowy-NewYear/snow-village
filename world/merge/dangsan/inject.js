@@ -69,24 +69,31 @@ const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return 
 cv.addEventListener('mousemove',e=>{if(blocked()){cv.style.cursor='';return}const n=pick(toWorld(e));cv.style.cursor=n&&n.in()?'pointer':''});
 
 /* ---------- 노란 테두리: 그 NPC만 따로 그려서 실루엣을 뜸 ---------- */
-const BG=document.createElement('canvas'),SP=document.createElement('canvas'),TM=document.createElement('canvas'),bx=BG.getContext('2d'),sx=SP.getContext('2d',{willReadFrequently:true}),tx=TM.getContext('2d',{willReadFrequently:true});
-window.__hlPre=function(E){const n=window.__nearT&&window.__nearT();if(!n||window.__talk)return;
+const BG=document.createElement('canvas'),bx=BG.getContext('2d'),TM=document.createElement('canvas'),tx=TM.getContext('2d',{willReadFrequently:true}),POOL=[];
+/* 평소에도 말 걸 수 있는 NPC·가게·게시판 모두 노란 테두리(가까이 가면 더 진하게 반짝) */
+function hlOne(E,n,k,near){
  const b=boxOf(n),M=g.getTransform(),Zs=M.a;if(!Zs)return;
  const dx=Math.floor(M.a*b.x0+M.e),dy=Math.floor(M.d*b.y0+M.f),dw=Math.ceil((b.x1-b.x0)*Zs)+2,dh=Math.ceil((b.y1-b.y0)*Zs)+2;
  if(dx>cv.width||dy>cv.height||dx+dw<0||dy+dh<0)return;
- const C=E.filter(e=>!e.noHl&&Math.abs(e.sy-b.fy)<=3&&Math.abs(e.sy-p.y)>.01);if(!C.length)return;
- if(BG.width!==dw||BG.height!==dh){BG.width=SP.width=TM.width=dw;BG.height=SP.height=TM.height=dh}
+ const C=E.filter(e=>!e.noHl&&!e.hlO&&Math.abs(e.sy-b.fy)<=3&&Math.abs(e.sy-p.y)>.01);if(!C.length)return;
+ if(!POOL[k]){const c=document.createElement('canvas');POOL[k]={c,x:c.getContext('2d',{willReadFrequently:true})}}
+ const SP=POOL[k].c,sx=POOL[k].x;
+ if(BG.width!==dw||BG.height!==dh){BG.width=TM.width=dw;BG.height=TM.height=dh}
+ if(SP.width!==dw||SP.height!==dh){SP.width=dw;SP.height=dh}
  bx.clearRect(0,0,dw,dh);bx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);sx.clearRect(0,0,dw,dh);
  const A=dw*dh;let used=[];
  /* 하나씩 그려 보고, 칸을 거의 다 덮는 것(가게 건물 등)은 빼고 사람(동물)만 남김 */
  for(const e of C){g.save();g.beginPath();g.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.clip();g.clearRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{e.d()}catch(_){}g.restore();
-  tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let k=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)k++;k*=4;
-  if(k>A*.012&&k<A*.5){sx.drawImage(TM,0,0);used.push(e)}}
+  tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let q=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)q++;q*=4;
+  if(q>A*.012&&q<A*.5){sx.drawImage(TM,0,0);used.push(e)}}
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore();
  if(!used.length)return;
  const id=sx.getImageData(0,0,dw,dh),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>160){d[i]=255;d[i+1]=214;d[i+2]=64;d[i+3]=255}else d[i+3]=0}sx.putImageData(id,0,0);
- const al=.7+.3*Math.sin(performance.now()/220),u=Math.max(1,Math.round(Zs));
- E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);g.restore()}})};
+ const al=near?.7+.3*Math.sin(performance.now()/220):.6,u=Math.max(1,Math.round(Zs));
+ E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);if(near){g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u)}g.restore()}})}
+window.__hlPre=function(E){if(window.__talk)return;const N=window.__nearT&&window.__nearT();let k=0;
+ for(const n of (window.__talkList?window.__talkList():[])){try{hlOne(E,n,k++,N&&(N===n||N.id===n.id&&N.x===n.x&&N.y===n.y))}catch(_){}}
+ if(N&&!(window.__talkList?window.__talkList():[]).some(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y)){try{hlOne(E,N,k++,true)}catch(_){}}};
 
 /* ---------- 당산나무 · 소원 비는 토끼와 뱀 · 풍등 마당 ---------- */
 const VEN=[['rabbit',604,568,'그러게 말이야',3000],['snake',580,562,'이번 설도 시끌벅적하네',0]];

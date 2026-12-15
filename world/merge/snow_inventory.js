@@ -233,7 +233,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     }
     const list = items.filter(i => (tab === 'all' || i.cat === tab) && (!part || i.part === part));
     if (!list.includes(picked)) picked = list[0] || null;
-    const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(); grid.textContent = '';
+    const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(), keepTop = grid.scrollTop; grid.textContent = '';
     const slots = [];
     for (const it of list) {
       const b = el('button', 'si-slot'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', String(it === picked));
@@ -243,7 +243,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     }
     for (let n = list.length; n < Math.max(1, Math.ceil(list.length / size)) * size; n++) slots.push(el('div', 'si-slot'));
     for (let n = 0; n < slots.length; n += size) { const p = el('div', 'si-page'); p.append(...slots.slice(n, n + size)); grid.append(p); }
-    page = Math.min(page, pages() - 1); grid.scrollLeft = page * grid.clientWidth; pager();
+    page = Math.min(page, pages() - 1); grid.scrollLeft = page * grid.clientWidth; pager(); if (!web) grid.scrollTop = keepTop;
     const info = $('.si-info'); info.textContent = ''; info.className = 'si-info' + (picked ? '' : ' none');
     if (!picked) { info.textContent = part ? '이 부위의 옷이 아직 없어요' : '아직 아무것도 없어요 · 저잣거리를 구경해 봐요'; return; }
     const d = el('div'); d.append(el('h4', '', picked.name), el('p', '', picked.desc || '')); info.append(pic(picked.icon), d);
