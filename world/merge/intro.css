@@ -176,12 +176,36 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:500!important}
 /* 구역 이름 두루마리: 배민 을지로체 */
 /* 사용법 창: 창 제목·항목 제목 을지로체, 제목 크게·설명과 간격 좁게 */
 .sh-mt,.sh-back .sh-item h3{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
-.sh-back .sh-item h3{font-size:21px!important;line-height:24px!important;margin-bottom:0!important}
-.sh-back.sh-web .sh-item h3{font-size:34px!important;line-height:38px!important;margin-bottom:4px!important}
+.sh-back .sh-item h3{font-size:18px!important;line-height:22px!important;margin-bottom:0!important}
+.sh-back.sh-web .sh-item h3{font-size:27px!important;line-height:32px!important;margin-bottom:4px!important}
 /* 지도 칸 이름표: 프리텐다드 Bold */
 .sh-mpw .ml{font-weight:700!important}
 /* 행낭: 제목=을지로체 / 닉네임·엽전·눈송이 글자·탭·부위·물건 이름=Bold / 숫자·설명=Medium */
 body .si-back .si-mt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
 body .si-back .si-nick,body .si-back .si-money,body .si-back .si-tab,body .si-back .si-part,body .si-back .si-info h4{font-weight:700!important}
 body .si-back .si-money b,body .si-back .si-info p,body .si-back .si-info.none{font-weight:500!important}
+/* 가게 창: 위 초상화·인사말 줄 없애고 창 제목(을지로체)만, PC에서 두루마리 밖으로 안 넘치게 전체 축소 */
+body .sp-shop .pp-top{display:none!important}
+body .sh-web .pp.sp-shop{font-size:15px!important;justify-content:flex-start!important;gap:.55em!important}
+body .sp-shop .sp-tabs button{font-weight:700!important;height:2.2em!important}
+body .sp-shop .sp-it img{width:2.3em!important;height:2.3em!important}
+body .sh-web .sp-shop .sp-grid{grid-template-columns:repeat(auto-fill,minmax(5.4em,1fr))!important;grid-auto-rows:minmax(5.2em,auto)!important;max-height:12.6em!important}
+body .sp-shop .sp-it b{font-size:.74em!important;font-weight:500!important}
+body .sp-shop .sp-it small{font-size:.66em!important;font-weight:500!important}
+body .sh-web .sp-shop .sp-pv{flex:0 0 7.4em!important;width:7.4em!important;height:7.4em!important}
+body .sp-shop .sp-tx{justify-content:flex-start!important;gap:.15em!important}
+body .sp-shop .sp-pr{font-size:1.1em!important}
+body .sp-shop .sp-tx h3{line-height:1.1!important;margin:0!important;font-size:1.4em!important}
+body .sp-shop .sp-tx p,body .sp-shop .sp-pr{margin:0!important}
+body .sp-shop .sp-ac{margin:.4em .6em .5em 0!important;justify-content:flex-end!important}
+body .sp-shop .sp-tx{gap:0!important}
+body .sp-shop .sp-tx h3{padding:0!important}
+body .sp-shop .sp-pr{margin-top:-.45em!important}
+body .sp-shop .sp-det{align-items:center!important}
+/* 하단 메뉴: 아이콘 칸 크기·글자 크기 통일 */
+body #btns .tb img{width:34px!important;height:30px!important;max-width:none!important;object-fit:contain!important}
+body #btns .tb span{font-size:14px!important;line-height:1!important}
+@media (max-width:700px),(max-height:520px){body #btns .tb img{width:22px!important;height:17px!important}body #btns .tb span{font-size:10px!important}}
+/* 엽전·눈송이 글자 굵게 */
+body #tl #hud .hp>span,body #tl #hud .hp>b{font-weight:700!important;font-family:'SVBody','SnowText',sans-serif!important}
 #zbt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
