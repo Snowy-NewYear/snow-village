@@ -724,7 +724,7 @@ window.tigerUI=function(){
    await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 가고 싶은 곳을 톡 누르면 걸어간다네.\n조이스틱은 설정에서 켜고 끌 수 있지.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리·음악·조이스틱을 켜고 끈다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','bSet','quest',null,null]);
    const narrow=(typeof vw!=='undefined'&&typeof Z!=='undefined')?(vw/Z)<270:false;
    await black(()=>{p.x=narrow?604:660;p.y=432;p.dir=3;TG.x=p.x-40;TG.y=432});
-   await talk(['저기 게시판이 보이는가?\n이쪽은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.','왼쪽 동물 자랑 게시판엔\n내 동물 사진을 자랑할 수 있지!'],[null,null,null],[RB,RB,PB]);
+   await talk(['저기 게시판들이 보이는가?\n맨 왼쪽은 동물 자랑 게시판이라네.','내 동물 사진을 올려 자랑할 수 있지!','그 옆은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.'],[null,null,null,null],[PB,PB,RB,RB]);
    if(narrow){window.__walk=true;p.dir=2;await new Promise(res=>{const x0=p.x,t0=performance.now(),D=1400;const st=n=>{const k=Math.min(1,(n-t0)/D);p.x=x0+(776-x0)*k;TG.x=p.x-40;if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});window.__walk=false;p.dir=3}
    if(window.__tgRp){/* 다시 듣는 사람: 원숭이 대신 게임 포탈 안내 */
     await talk(['이쪽 게시판에서는 매일 새 심부름을 받을 수 있다네.','받은 심부름은 여기에서도 볼 수 있지\n(전체보기를 누르면 목록이 열린다네)','머리 위에 느낌표가 뜨면 도와줄 수 있지!','수락하면 심부름이 시작되고 다 끝내면 보상을 받을 수 있지!','오른쪽 건의함엔\n바라는 점을 남겨 주게나.'],[null,'quest',null,null,null],[QB,null,null,null,FB]);

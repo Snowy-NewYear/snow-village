@@ -118,7 +118,7 @@ seg=seg.replace("(near?480:508)","(near?96:124)").replace("843","952").replace("
 s=s[:a]+seg+s[b:]
 rep("const mkx=()=>843+","const mkx=()=>952+")
 rep("if(L('sv_oil')&&!L('sv_mk'))return {x:mkx(),y:562};","if(L('sv_oil')&&!L('sv_mk'))return {x:mkx(),y:178};")
-rep("p.x=925;p.y=514;p.dir=0;TG.x=900;TG.y=486;window.__mkdemo=true","p.x=990;p.y=204;p.dir=0;TG.x=1014;TG.y=194;window.__mkdemo=true")
+rep("p.x=925;p.y=514;p.dir=0;TG.x=900;TG.y=486;window.__mkdemo=true","p.x=908;p.y=184;p.dir=2;TG.x=868;TG.y=184;window.__mkdemo=true")
 
 # 풍등 마당(노란 영역)은 막힘 없이: 남은 투명 충돌 · 지운 福 석등 밑동 충돌 제거
 rep("BL=[[78, 158, 100, 168], ", "BL=[")

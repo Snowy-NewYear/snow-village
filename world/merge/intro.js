@@ -2,6 +2,10 @@
    - 월드 아틀라스가 풀리기 전에 바로 뜨도록 world.html 맨 앞에서 실행된다(intro_build.py).
    - 그림은 window.__INTRO_IMG(기존 에셋 묶음 한 장) + 코드로 그린 픽셀.
    - 온라인 설정은 online/config.js 의 window.SV_ONLINE (없으면 로컬 테스트 모드). */
+/* 캔버스 글씨도 프리텐다드 Medium(SnowText)으로 통일: ctx.font 에 넣는 글꼴 앞에 SnowText를 끼움.
+   SnowText는 Medium 파일 하나라 700/800/bold를 줘도 Medium으로 그려짐. 제목·편지 글꼴(SVTitle 등)은 그대로 */
+(function(){try{const P=CanvasRenderingContext2D.prototype,D=Object.getOwnPropertyDescriptor(P,'font');if(!D||!D.set)return;const C=new Map();
+ Object.defineProperty(P,'font',{configurable:true,get(){return D.get.call(this)},set(v){if(typeof v==='string'){let w=C.get(v);if(w===undefined){w=/SnowText|SVTitle|SVLetter|SVBody/.test(v)?v:v.replace(/(\d+(?:\.\d+)?px(?:\/\S+)?\s+)/,'$1"SnowText",');if(C.size<500)C.set(v,w)}v=w}D.set.call(this,v)}})}catch(e){}})();
 (function(){
 'use strict';
 const CFG=window.SV_ONLINE||{};

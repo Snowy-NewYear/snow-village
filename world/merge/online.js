@@ -87,6 +87,6 @@
   nkBusy=true;try{if(!await A.syncNick(v))nkAt=T+10000}finally{nkBusy=false}},1000);
 
  // 시작 화면 → 마을: 도착 인사 + 구역 이름 배너
- const start=()=>{window.__svApplyChar();connect();setTimeout(()=>{try{if(typeof showZone==='function')showZone('눈꽃마을');if(window.toast&&LS('sv_tut'))toast('어서 와요, '+NICK+'님! ❄')}catch(e){}},700)};
+ const start=()=>{window.__svApplyChar();connect();setTimeout(()=>{try{if(typeof showZone==='function')showZone('눈꽃마을');if(window.toast&&LS('sv_tut'))toast('어서 와요\n'+NICK+'님! ❄')}catch(e){}},700)};
  if(window.__introOn)addEventListener('sv-intro-done',start,{once:true});else start();
 })();
