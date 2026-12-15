@@ -244,7 +244,7 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
 // ---- 승률 랭킹 (윷놀이·썰매): Supabase 함수 sv_winrate — 윷놀이 저장소 supabase/ranking.sql, docs/온라인_설정.md '3-3'
 // 승/패는 게임 서버가 game_results 표에 적고, 게시판은 이 함수로 닉네임·승·판 수·내 줄인지(me)만 받아 온다.
 // 받아 오는 줄은 이미 승률 높은 순 → 판 수 많은 순 → 닉네임 순으로 정렬되어 있다.
-window.SV_WINRATE=(()=>{const MIN=5;// 이 판 수 이상 한 사람만 순위 번호를 받는다
+window.SV_WINRATE=(()=>{const MIN=3;// 이 판 수 이상 한 사람만 순위 번호를 받는다
  // 게임('yut' | 'pond')의 승률 목록. 실패하면 null
  async function list(g){const c=window.__sb;if(!c)return null;
   try{const {data,error}=await c.rpc('sv_winrate',{p_game:g});if(error)throw error;
@@ -273,7 +273,7 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&live())draw()}));
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // 승률 탭(윷놀이·썰매)의 말풍선 한마디·순위 줄·안내 줄
- function winPart(k){const note='승률 순 · 같으면 많이 한 순 · 5판 이상부터',W=WR[k];
+ function winPart(k){const note='승률 순 · 같으면 많이 한 순 · '+window.SV_WINRATE.MIN+'판 이상부터',W=WR[k];
   if(W===undefined)return{say:'기록을 불러오는 중이에요…',rows:'',note};
   if(W===null)return{say:'랭킹을 불러오지 못했어요',rows:'',note};
   const {ranked,mine}=window.SV_WINRATE.view(W.rows),MIN=window.SV_WINRATE.MIN;
@@ -281,8 +281,8 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   const line=(rk,nm,val,me)=>`<div class="rk-r ${me?'me':''}"><b>${rk}</b><span>${esc(nm)}</span><em>${val}</em></div>`,fmt=r=>r.pct+'% · '+r.plays+'판';
   let rows=ranked.slice(0,10).map(r=>line(r.rank,r.me?myName:r.nick,fmt(r),r.me)).join('');
   if(mine&&mine.rank>10)rows+=line(mine.rank,myName,fmt(mine),1);// 10등 밖이면 맨 아래에 내 줄
-  if(W.login&&!(mine&&mine.rank))rows+=line('-',myName,(mine?mine.plays:0)+'/'+MIN+'판',1);// 아직 5판 미만
-  const say=!W.login?'로그인하면 랭킹에 올라요!':mine&&mine.rank?'내 순위는 '+mine.rank+'위! 더 올라가 보자~':'5판을 채우면 순위에 올라요!';
+  if(W.login&&!(mine&&mine.rank))rows+=line('-',myName,(mine?mine.plays:0)+'/'+MIN+'판',1);// 아직 MIN판 미만
+  const say=!W.login?'로그인하면 랭킹에 올라요!':mine&&mine.rank?'내 순위는 '+mine.rank+'위! 더 올라가 보자~':MIN+'판을 채우면 순위에 올라요!';
   return{say,rows,note}}
  const me=()=>{const r=LS('sv_rank')||{};return{kite:r.kite||0,yut:r.yut||0,jeon:r.jeon||0,pond:r.pond||0,dragon:r.dragon||0,flake:flakes}};
  const myName='나 ('+(typeof NICK!=='undefined'?NICK:'눈토끼')+')';
