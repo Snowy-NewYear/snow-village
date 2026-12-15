@@ -1,6 +1,7 @@
 /* 눈꽃마을 게시판: 애완동물 자랑(갤러리) · 건의함(오류·불편·건의·문의)
  * - 시작 화면(오른쪽 위 ✉)과 마을(눈꽃당 앞 게시판) 어디서든 window.SVBoard.open('pet'|'fb')
- * - Supabase(online/config.js)가 연결돼 있으면 sv_board 테이블에 올려 모두가 봄. 아니면 이 기기에만 저장(sv_board_*)
+ * - 애완동물 자랑: Supabase(online/config.js)가 연결돼 있으면 sv_board 테이블에 올려 모두가 봄. 아니면 이 기기에만 저장(sv_board_*)
+ * - 건의함: 비공개. 구글 시트(+메일)로만 보내고(SV_ONLINE.suggestUrl) 목록엔 내가 쓴 글만 보임
  * - 마을 게시판은 지나가면 바로 열리지 않고 "열어 볼까?"를 먼저 물어봄: window.boardAsk(이름)
  */
 (function(){
@@ -19,11 +20,17 @@ const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z
 /* ---------- 저장소 ---------- */
 const local=k=>(LSg('sv_board_'+k)||[]).filter(p=>p&&p.t);
 async function list(k){const L=local(k);let R=[];const c=sb();
- if(c){try{const {data,error}=await c.from(TB()).select('id,kind,nick,cat,body,img,created_at').eq('kind',k).order('created_at',{ascending:false}).limit(60);
+ /* 건의함은 비공개: 서버 글은 불러오지 않고 내가 쓴 글(이 기기)만 보여 줌 */
+ if(c&&k!=='fb'){try{const {data,error}=await c.from(TB()).select('id,kind,nick,cat,body,img,created_at').eq('kind',k).order('created_at',{ascending:false}).limit(60);
   if(!error&&data)R=data.map(r=>({id:'r'+r.id,nick:String(r.nick||'').slice(0,12),cat:r.cat,body:String(r.body||'').slice(0,400),img:okImg(r.img)?r.img:'',t:Date.parse(r.created_at)||0}))}catch(e){}}
  const all=L.map(p=>Object.assign({mine:1},p)).concat(R).sort((a,b)=>b.t-a.t);
  return k==='pet'?all.concat(seed()):all}
+/* 건의함 → 구글 시트(+메일). online/config.js 의 suggestUrl(구글 Apps Script 웹 앱 주소)로 보냄. 설정법: docs/건의함_구글시트_설정.md */
+async function fbSend(p){const u=window.SV_ONLINE&&SV_ONLINE.suggestUrl;if(!u)return false;
+ const a=(()=>{try{return JSON.parse(localStorage.getItem('sv_char'))||{}}catch(_){return {}}})();
+ try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nick:p.nick,cat:catNm(p.cat),body:p.body,animal:a.animal||'',ua:navigator.userAgent.slice(0,160),page:location.href.slice(0,200)})});return true}catch(e){return false}}
 async function post(k,o){const p={id:'l'+Date.now(),nick:nick().slice(0,12),cat:o.cat||'',body:o.body.slice(0,400),img:o.img||'',t:Date.now()};const c=sb();
+ if(k==='fb'){/* 비공개: 다른 사람이 볼 수 있는 sv_board 에는 올리지 않음. 시트로 보내고 내 기기에 사본만 남김 */const ok=await fbSend(p);p.sent=ok?1:0;const L=local(k);L.unshift(p);while(L.length>30)L.pop();LSs('sv_board_'+k,L);return {ok:1,server:ok}}
  if(c){try{const {error}=await c.from(TB()).insert({kind:k,nick:p.nick,cat:p.cat,body:p.body,img:p.img||null});if(!error)return {ok:1,server:1}}catch(e){}}
  const L=local(k);L.unshift(p);while(L.length>30)L.pop();
  if(!LSs('sv_board_'+k,L)){L.shift();return {ok:0,msg:'기기 저장 공간이 모자라요. 예전 글을 지워 주세요.'}}return {ok:1}}
@@ -104,9 +111,11 @@ function petWrite(){let img='';
   $('#bok').disabled=true;const r=await post('pet',{body:t,img});if(!r.ok){$('#bok').disabled=false;$('#bm').textContent=r.msg;return}petList()}}
 
 /* ---------- 건의함 ---------- */
-async function fbList(){frame('📮 건의·문의','오류, 불편한 점, 바라는 점을 알려 주세요','<div class="emp">불러오는 중...</div>','<button class="btn" type="button" id="bw">✏️ 글쓰기</button>');
- $('#bw').onclick=fbWrite;const L=await list('fb');if(cur!=='fb')return;
- $('.bd').innerHTML=(L.length?L.map(p=>`<div class="it"><div class="meta"><span class="tg ${esc(p.cat)}">${catNm(p.cat)}</span><span>${esc(p.nick)} · ${ago(p.t)}</span><span class="sp"></span>${p.mine?`<button class="dl" type="button" data-id="${esc(p.id)}">지우기</button>`:''}</div><p>${esc(p.body)}</p></div>`).join(''):'<div class="emp">아직 올라온 글이 없어요.<br>불편한 점이 있으면 편하게 알려 주세요!</div>')+serverNote();
+async function fbList(){frame('📮 건의·문의','오류, 불편한 점, 바라는 점을 알려 주세요 (비공개)','<div class="emp">불러오는 중...</div>','<button class="btn" type="button" id="bw">✏️ 글쓰기</button>');
+ $('#bw').onclick=fbWrite;
+ /* 받는 곳(suggestUrl)이 나중에 연결되면, 그 전에 이 기기에만 남았던 글을 한 번 보냄 */if(window.SV_ONLINE&&SV_ONLINE.suggestUrl){const Lo=local('fb');let ch=0;for(const q of Lo)if(!q.sent&&await fbSend(q)){q.sent=1;ch=1}if(ch)LSs('sv_board_fb',Lo)}
+ const L=await list('fb');if(cur!=='fb')return;
+ $('.bd').innerHTML=(L.length?L.map(p=>`<div class="it"><div class="meta"><span class="tg ${esc(p.cat)}">${catNm(p.cat)}</span><span>${esc(p.nick)} · ${ago(p.t)}</span><span class="sp"></span>${p.mine?`<button class="dl" type="button" data-id="${esc(p.id)}">지우기</button>`:''}</div><p>${esc(p.body)}</p></div>`).join(''):'<div class="emp">아직 보낸 글이 없어요.<br>불편한 점이 있으면 편하게 알려 주세요!</div>')+'<p class="note">🔒 건의·문의는 만든 사람들만 읽어요. 여기엔 내가 보낸 글만 보여요.</p>';
  root.querySelectorAll('.dl').forEach(b=>b.onclick=()=>{if(confirm('이 글을 지울까요?')){del('fb',b.dataset.id);fbList()}})}
 function fbWrite(){let cat='bug';
  frame('✏️ 글쓰기','만든 사람들이 꼼꼼히 읽어요',`<label class="f">어떤 글인가요?</label><div class="chips">${CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div>
@@ -116,7 +125,7 @@ function fbWrite(){let cat='bug';
  $('#bt').oninput=()=>{$('#bc').textContent=$('#bt').value.length};$('#bbk').onclick=fbList;
  $('#bok').onclick=async()=>{const t=$('#bt').value.trim();if(t.length<2){$('#bm').textContent='내용을 조금 더 적어 주세요.';return}
   $('#bok').disabled=true;const r=await post('fb',{cat,body:t});if(!r.ok){$('#bok').disabled=false;$('#bm').textContent=r.msg;return}
-  frame('📮 건의·문의','',`<div class="ok"><b>💌</b>잘 받았어요, 고마워요!<br><span style="font-size:13px;color:#9a7458">${r.server?'만든 사람들이 읽고 고칠게요.':'서버 연결 전이라 지금은 이 기기에만 저장됐어요.'}</span></div>`,'<button class="btn sub" type="button" id="bbk">목록 보기</button><button class="btn" type="button" id="bx2">닫기</button>');
+  frame('📮 건의·문의','',`<div class="ok"><b>💌</b>잘 받았어요, 고마워요!<br><span style="font-size:13px;color:#9a7458">${r.server?'만든 사람들만 읽어요. 읽고 고칠게요.':'아직 받는 곳이 연결 전이라 이 기기에만 저장됐어요.'}</span></div>`,'<button class="btn sub" type="button" id="bbk">목록 보기</button><button class="btn" type="button" id="bx2">닫기</button>');
   $('#bbk').onclick=fbList;$('#bx2').onclick=close}}
 
 /* ---------- 마을 게시판: 열기 전에 물어보기 ---------- */
