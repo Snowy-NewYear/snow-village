@@ -184,28 +184,21 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:500!important}
 body .si-back .si-mt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
 body .si-back .si-nick,body .si-back .si-money,body .si-back .si-tab,body .si-back .si-part,body .si-back .si-info h4{font-weight:700!important}
 body .si-back .si-money b,body .si-back .si-info p,body .si-back .si-info.none{font-weight:500!important}
-/* 가게 창: 위 초상화·인사말 줄 없애고 창 제목(을지로체)만, PC에서 두루마리 밖으로 안 넘치게 전체 축소 */
+/* 가게 창(모든 상점 공통): 위 초상화·인사말 줄 없애고 창 제목(을지로체)만, PC에서 두루마리 밖으로 안 넘치게 */
 body .sp-shop .pp-top{display:none!important}
-body .sh-web .pp.sp-shop{font-size:15px!important;justify-content:flex-start!important;gap:.55em!important}
-body .sp-shop .sp-tabs button{font-weight:700!important;height:2.2em!important}
-body .sp-shop .sp-it img{width:2.3em!important;height:2.3em!important}
-body .sh-web .sp-shop .sp-grid{grid-template-columns:repeat(auto-fill,minmax(5.4em,1fr))!important;grid-auto-rows:minmax(5.2em,auto)!important;max-height:12.6em!important}
-body .sp-shop .sp-it b{font-size:.74em!important;font-weight:500!important}
-body .sp-shop .sp-it small{font-size:.66em!important;font-weight:500!important}
-body .sh-web .sp-shop .sp-pv{flex:0 0 7.4em!important;width:7.4em!important;height:7.4em!important}
-body .sp-shop .sp-tx{justify-content:flex-start!important;gap:.15em!important}
-body .sp-shop .sp-pr{font-size:1.1em!important}
-body .sp-shop .sp-tx h3{line-height:1.1!important;margin:0!important;font-size:1.4em!important}
-body .sp-shop .sp-tx p,body .sp-shop .sp-pr{margin:0!important}
-body .sp-shop .sp-ac{margin:.4em .6em .5em 0!important;justify-content:flex-end!important}
-body .sp-shop .sp-tx{gap:0!important}
-body .sp-shop .sp-tx h3{padding:0!important}
-body .sp-shop .sp-pr{margin-top:-.45em!important}
-body .sp-shop .sp-det{align-items:center!important}
-/* 하단 메뉴: 아이콘 칸 크기·글자 크기 통일 */
-body #btns .tb img{width:34px!important;height:30px!important;max-width:none!important;object-fit:contain!important}
-body #btns .tb span{font-size:14px!important;line-height:1!important}
-@media (max-width:700px),(max-height:520px){body #btns .tb img{width:22px!important;height:17px!important}body #btns .tb span{font-size:10px!important}}
-/* 엽전·눈송이 글자 굵게 */
-body #tl #hud .hp>span,body #tl #hud .hp>b{font-weight:700!important;font-family:'SVBody','SnowText',sans-serif!important}
+body .sh-web .pp.sp-shop{font-size:15px!important;justify-content:flex-start!important;gap:.5em!important;padding-top:0!important}
+body .sh-web .sh-body:has(.sp-shop){padding-top:4px!important}
+body .sp-shop .sp-tabs button{font-weight:700!important;height:2em!important;font-size:.95em!important}
+body .sp-shop .sp-it img{width:2.1em!important;height:2.1em!important}
+body .sh-web .sp-shop .sp-grid{grid-template-columns:repeat(auto-fill,minmax(5.6em,1fr))!important;grid-auto-rows:minmax(5.6em,auto)!important;max-height:13.8em!important}
+body .sp-shop .sp-it b{font-size:.76em!important;font-weight:500!important}
+body .sp-shop .sp-it small{font-size:.68em!important;font-weight:500!important}
+body .sh-web .sp-shop .sp-pv{flex:0 0 7em!important;width:7em!important;height:7em!important}
+body .sp-shop .sp-det{align-items:center!important;padding:.6em .8em!important}
+body .sp-shop .sp-tx{justify-content:center!important;gap:.35em!important;padding:.2em 0!important}
+body .sp-shop .sp-tx h3{font-size:1.3em!important;line-height:1.25!important;margin:0!important;padding:0!important}
+body .sp-shop .sp-pr{font-size:1.05em!important;line-height:1.3!important;margin:0!important}
+body .sp-shop .sp-tx p{margin:0!important;line-height:1.4!important}
+body .sp-shop .sp-ac{margin:.2em .2em 0 0!important;justify-content:flex-end!important}
+body .sp-shop .sp-ac .pp-b{min-width:5em!important;height:2.1em!important;font-size:.85em!important;padding:0 1em!important}
 #zbt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
