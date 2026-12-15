@@ -199,7 +199,7 @@ function spr(k,x,y,dir,walk,t,lift=0,seed){const c=CH[k],im=walk?c.w:c.i;if(!im.
 function ring(cx,cy,rx,ry,al){g.fillStyle='#fff';g.globalAlpha=Math.max(0,al);const N=Math.max(8,Math.round((rx+ry)*3));for(let i=0;i<N;i++){const th=i/N*6.283;g.fillRect(Math.round(cx+Math.cos(th)*rx),Math.round(cy+Math.sin(th)*ry),1,1)}g.globalAlpha=1}
 const BUB=[];const say=(x,y,s,sh,r,ang)=>BUB.push({x,y,s,sh,r:r||95,ang});
 function drawBub(t,cx,cy){g.save();const F=7,pd=2,mw=76,LH=9;g.font='500 '+F+'px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textBaseline='middle';g.textAlign='left';
- BUB.forEach(b=>{const d=Math.hypot(p.x-b.x,p.y-b.y),al=d<b.r?1:0;if(al<=0)return;const AN=!!b.ang;g.font='500 '+(AN?13:F)+'px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+ BUB.forEach(b=>{const d=Math.hypot(p.x-b.x,p.y-b.y),al=d<b.r?1:0;if(al<=0)return;const AN=!!b.ang;g.font=(AN?'700 13px "SnowText",':'500 '+F+'px ')+'"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   const ws=b.s.split(' '),ln=[];let cur='';ws.forEach(wd=>{const tt=cur?cur+' '+wd:wd;if(g.measureText(tt).width>(AN?116:mw)&&cur){ln.push(cur);cur=wd}else cur=tt});ln.push(cur);
   const tw=Math.ceil(Math.max(...ln.map(l=>g.measureText(l).width))),w=tw+pd*2+2,h=ln.length*(AN?15:LH)+pd*2-2;
   let x=Math.round(b.x-w/2+(b.sh?Math.round(Math.sin(t/38)*(AN?2.2:1.2)):0));x=Math.max(cx+2,Math.min(cx+vw/Z-w-2,x));let y=Math.round(b.y-h-(AN?11:5)+(AN?Math.round(Math.cos(t/31)*1.3):0));y=Math.max(cy+2,y);
