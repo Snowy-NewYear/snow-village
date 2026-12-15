@@ -56,13 +56,13 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}.sh-back:not(.sh-web) .bq-gal{grid-template-columns:repeat(2,1fr)}
 .bq-cd{padding:.45em;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:.3em;min-width:0}
 .bq-ph{display:block;width:100%;aspect-ratio:1;border-radius:.55em;background:#f3e6d2 center/cover no-repeat}
-.bq-cp{font-size:.82em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bq-nk{font-size:.72em;color:#a07a5c}
+.bq-cp{font-weight:700!important;font-size:.9em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bq-nk{font-size:.72em;color:#a07a5c}
 .bq-rx{display:flex;flex-wrap:wrap;gap:.2em .45em;font-size:.72em;color:#8a6a4e;min-height:1.2em}
 .bq-main:has(.bq-dt){display:flex;flex-direction:column}.bq-dt{flex:1;min-height:0;display:flex;gap:1em;align-items:center;container-type:size}.bq-dt>.bq-ph{flex:0 0 auto;width:min(100cqh,56cqw);height:min(100cqh,56cqw);aspect-ratio:auto;box-sizing:border-box;border:2px solid #ecdcbc}.bq-dt>.bq-tx{align-self:stretch}
-.bq-dt>.bq-tx{flex:1;justify-content:center;gap:.7em;padding:1em 1.1em}.bq-say{font-size:1.25em;font-weight:700!important;color:#5a3a24;text-align:center}.bq-dt .bq-meta{justify-content:center;font-size:.85em}.bq-hr{display:block;border-top:2px dashed #e6d3b0;margin:.2em 0}.bq-dt .bq-lb{text-align:center;margin:0}
+.bq-dt>.bq-tx{flex:1;align-self:stretch;justify-content:flex-start;gap:.45em;padding:1em 1.1em;overflow:auto}.bq-say{font-size:1.6em!important;font-weight:700!important;color:#5a3a24;text-align:left;line-height:1.3}.bq-dt .bq-meta{justify-content:flex-start;font-size:.85em}.bq-body{color:#4a3424;font-size:.98em;margin:.3em 0 0!important;flex:1}.bq-dt .bq-emw{margin-top:auto;display:flex;flex-direction:column;gap:.4em}.bq-hr{display:block;border-top:2px dashed #e6d3b0;margin:.2em 0}.bq-dt .bq-lb{text-align:left;margin:0}
 .sh-back:not(.sh-web) .bq-dt{flex-direction:column;align-items:center;gap:.6em}.sh-back:not(.sh-web) .bq-dt>.bq-ph{width:min(100cqw,40cqh);height:min(100cqw,40cqh)}.sh-back:not(.sh-web) .bq-dt>.bq-tx{align-self:stretch;flex:1;padding:.6em .8em;gap:.5em}
 .bq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}.bq-tx p{margin:0;line-height:1.5;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
-.bq-emo{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em}.bq-emo button{display:flex;flex-direction:column;align-items:center;gap:.15em;padding:.45em 0 .35em;border-radius:.8em;border:2px solid #e6d3b0;background:#fff;font:inherit;cursor:pointer;color:#6a4a32}.bq-emo button span{font-size:1.5em;line-height:1}.bq-emo button.on{background:#ffe1ea;border-color:#e88aa8}.bq-emo b{font-weight:700!important;font-size:.85em}
+.bq-emo{display:grid;grid-template-columns:repeat(5,minmax(0,3.4em));justify-content:start;gap:.4em}.bq-emo button{display:flex;flex-direction:column;align-items:center;gap:.15em;padding:.45em 0 .35em;border-radius:.8em;border:2px solid #e6d3b0;background:#fff;font:inherit;cursor:pointer;color:#6a4a32}.bq-emo button span{font-size:1.5em;line-height:1}.bq-emo button.on{background:#ffe1ea;border-color:#e88aa8}.bq-emo b{font-weight:700!important;font-size:.85em}
 .bq-it{padding:.6em .8em;margin-bottom:.55em}.bq-it p{margin:.35em 0 0;line-height:1.45;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
 .bq-meta{display:flex;align-items:center;gap:.5em;font-size:.78em;color:#a07a5c}.bq-meta .sp{flex:1}
 .bq-dl{border:2px solid #e6b4ac;background:#fff;color:#a8442f;border-radius:.8em;padding:.15em .7em;font:inherit;font-size:.95em;font-weight:700!important;cursor:pointer}.bq-dl.sure{background:#c0503c;color:#fff;border-color:#8a2f20}
@@ -70,10 +70,10 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-tg{display:inline-block;padding:.05em .6em;border-radius:1em;font-size:.95em;font-weight:700!important;color:#fff;background:#c88a4a}.bq-tg.bug{background:#e06a6a}.bq-tg.inc{background:#e39a3a}.bq-tg.idea{background:#5fae78}.bq-tg.ask{background:#6a92d8}.bq-tg.etc{background:#9a8a7a}
 .bq-emp{text-align:center;color:#a88a70;padding:2.4em .5em;line-height:1.7}
 .bq-note{margin:0;font-size:.75em;color:#9a7458;text-align:center}
-.bq-lb{display:block;font-size:.85em;font-weight:700!important;margin:.2em .1em .35em;color:#6a4a32}
+.bq .bq-in{box-sizing:border-box;width:100%;border:2px solid #e0b47c;border-radius:.8em;padding:.5em .6em;font:inherit;font-size:16px;color:#4a2f20;background:#fff;margin-bottom:.3em;-webkit-user-select:text;user-select:text}.bq-lb{display:block;font-size:.85em;font-weight:700!important;margin:.2em .1em .35em;color:#6a4a32}
 .bq textarea{box-sizing:border-box;width:100%;min-height:6.5em;resize:none;border:2px solid #e0b47c;border-radius:.8em;padding:.6em;font:inherit;font-size:16px;color:#4a2f20;background:#fff;-webkit-user-select:text;user-select:text}
 .bq-chips{display:flex;gap:.4em;margin-bottom:.6em}.bq-chips button{flex:1;padding:.4em .2em;border:2px solid #e0b47c;border-radius:.7em;background:#fff;font:inherit;font-weight:700!important;color:#7a5032;cursor:pointer}.bq-chips button.on{background:#c0503c;border-color:#8a2f20;color:#fff}
-.bq-pick{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.2em;width:100%;aspect-ratio:2.2;border:2px dashed #d7a66c;border-radius:.8em;background:#fffdf6 center/cover no-repeat;color:#a07a5c;font:inherit;cursor:pointer;margin-bottom:.6em}.bq-pick.has span{display:none}
+.bq-pick{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.2em;width:100%;aspect-ratio:2.2;border:2px dashed #d7a66c;border-radius:.8em;background:#fffdf6 center/cover no-repeat;color:#a07a5c;font:inherit;cursor:pointer;margin-bottom:.6em}.bq-pick.has span{display:none}.bq-dt .bq-tx,.bq-dt .bq-tx p,.bq-main:has(#bti) .bq-lb{text-align:left}.bq-main:has(#bti) .bq-pick{aspect-ratio:auto;flex:1 1 0;min-height:5em;max-height:13em}.bq-main:has(#bti)>textarea{flex:0 0 auto;min-height:4.5em;height:4.5em}.sh-back:not(.sh-web) .bq-dt>.bq-ph{width:min(100cqw,32cqh);height:min(100cqw,32cqh)}
 .bq-cnt{text-align:right;font-size:.72em;color:#b0907a;margin-top:.2em}.bq-msg{font-size:.82em;color:#d0564a;min-height:1.2em;margin:.3em .1em 0}
 .bq-ok{text-align:center;padding:2.5em .5em;line-height:1.7}.bq-ok b{font-size:2.4em;display:block}`;
 let cur=null,G=null;
@@ -110,18 +110,19 @@ const rxLine=p=>{const C=RC[p.id]||{};return EMO.filter(e=>C[e]>0).map(e=>`<span
 /* ---------- 동물 자랑 ---------- */
 let PL=[],ptab='all';
 /* 탭 없이: 아래 버튼 [내가 쓴 글] [자랑하기] → 내가 쓴 글 화면에서는 [← 목록] [자랑하기] */
+const T1=p=>String(p.body||'').split('\n')[0],T2=p=>String(p.body||'').split('\n').slice(1).join('\n').trim();
 const petFoot=()=>(ptab==='mine'?'<button class="pp-b" type="button" id="bmy">← 목록</button>':'<button class="pp-b" type="button" id="bmy">📝 내가 쓴 글</button>')+'<button class="pp-b go" type="button" id="bw">📷 자랑하기</button>';
 function bindTabs(){const m=$('#bmy');if(m)m.onclick=()=>{ptab=ptab==='mine'?'all':'mine';petDraw()};const w=$('#bw');if(w)w.onclick=petWrite}
 async function petList(){frame('우리 집 친구를 자랑해 주세요!','<div class="bq-emp">불러오는 중...</div>',petFoot());bindTabs();
  PL=await list('pet');await loadRx(PL);if(cur!=='pet')return;petDraw()}
 function petDraw(){if(cur!=='pet')return;const L=ptab==='mine'?PL.filter(p=>p.mine):PL;let main;
- if(ptab==='mine')main=L.length?L.map(p=>`<div class="bq-c bq-mine"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><b class="bq-cp" style="font-size:.9em">${esc(p.body)||'&nbsp;'}</b><div class="bq-meta"><span>${ago(p.t)}</span></div><div class="bq-rx">${rxLine(p)}</div></div><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div>`).join(''):'<div class="bq-emp"><i>🐾</i>아직 올린 자랑이 없어요.<br>내 동물 사진을 자랑해 볼까요?</div>';
- else main=L.length?'<div class="bq-gal">'+L.map((p,i)=>`<button class="bq-c bq-cd" type="button" data-i="${PL.indexOf(p)}"><i class="bq-ph" style="${phStyle(p)}"></i><span class="bq-cp">${esc(p.body)||'&nbsp;'}</span><span class="bq-nk">${esc(p.nick)}</span><span class="bq-rx">${rxLine(p)}</span></button>`).join('')+'</div>':'<div class="bq-emp">아직 자랑이 없어요.<br>첫 번째로 자랑해 볼까요?</div>';
+ if(ptab==='mine')main=L.length?L.map(p=>`<div class="bq-c bq-mine"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><b class="bq-cp">${esc(T1(p))||'&nbsp;'}</b><div class="bq-meta"><span>${ago(p.t)}</span></div></div><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div>`).join(''):'<div class="bq-emp"><i>🐾</i>아직 올린 자랑이 없어요.<br>내 동물 사진을 자랑해 볼까요?</div>';
+ else main=L.length?'<div class="bq-gal">'+L.map((p,i)=>`<button class="bq-c bq-cd" type="button" data-i="${PL.indexOf(p)}"><i class="bq-ph" style="${phStyle(p)}"></i><span class="bq-cp">${esc(T1(p))||'&nbsp;'}</span><span class="bq-nk">${esc(p.nick)}</span></button>`).join('')+'</div>':'<div class="bq-emp">아직 자랑이 없어요.<br>첫 번째로 자랑해 볼까요?</div>';
  frame(ptab==='mine'?'내가 쓴 글이에요. 지울 수도 있어요.':'우리 집 친구를 자랑해 주세요!',main+serverNote(),petFoot());bindTabs();
  $$('.bq-cd').forEach(b=>b.onclick=()=>petView(PL[+b.dataset.i]));
  $$('.bq-mine .bq-dl').forEach(b=>b.onclick=()=>sure(b,async()=>{await del('pet',b.dataset.id);PL=PL.filter(p=>p.id!==b.dataset.id);petDraw()}))}
 function petView(p){const M=myR()[p.id]||[],C=RC[p.id]||{};
- frame('',`<div class="bq-dt"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-c bq-tx"><p class="bq-say">${esc(p.body)}</p><div class="bq-meta"><span>${esc(p.nick)} · ${ago(p.t)}</span>${p.mine?'<span class="sp"></span><button class="bq-dl" type="button" id="bdl">지우기</button>':''}</div><i class="bq-hr"></i><span class="bq-lb">이모티콘 달기</span><div class="bq-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${M.includes(e)?'on':''}"><span>${e}</span><b>${C[e]||0}</b></button>`).join('')}</div></div></div>`,
+ frame('',`<div class="bq-dt"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-c bq-tx"><p class="bq-say">${esc(T1(p))}</p><div class="bq-meta"><span>${esc(p.nick)} · ${ago(p.t)}</span>${p.mine?'<span class="sp"></span><button class="bq-dl" type="button" id="bdl">지우기</button>':''}</div>${T2(p)?`<p class="bq-body">${esc(T2(p))}</p>`:''}<div class="bq-emw"><i class="bq-hr"></i><span class="bq-lb">이모티콘 달기</span><div class="bq-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${M.includes(e)?'on':''}"><span>${e}</span><b>${C[e]||0}</b></button>`).join('')}</div></div></div></div>`,
   '<button class="pp-b" type="button" id="bbk">← 목록</button><button class="pp-b go" type="button" id="bw">📷 자랑하기</button>');
  $('#bbk').onclick=petDraw;$('#bw').onclick=petWrite;
  $$('.bq-emo button').forEach(b=>b.onclick=async()=>{const e=b.dataset.e;const on=!b.classList.contains('on');b.classList.toggle('on',on);const k=b.querySelector('b');k.textContent=Math.max(0,(+k.textContent||0)+(on?1:-1));try{if(window.chime&&on)chime()}catch(_){}await toggleRx(p,e)});
@@ -130,13 +131,13 @@ function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();f
  const s=Math.min(1,560/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
  let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>140000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}res(u)};im.src=fr.result};fr.readAsDataURL(file)})}
 function petWrite(){let img='';
- frame('사진 한 장과 한마디를 남겨요',`<input type="file" accept="image/*" id="bf" hidden><button class="bq-pick" type="button" id="bpk"><span style="font-size:1.8em">📷</span><span>눌러서 사진 고르기</span></button>
-  <label class="bq-lb" for="bt">한마디</label><textarea id="bt" maxlength="80" placeholder="예) 우리 집 콩이예요! 간식 주면 춤춰요"></textarea><div class="bq-cnt"><span id="bc">0</span>/80</div><div class="bq-msg" id="bm"></div>`,
+ frame('사진과 제목, 내용을 남겨요',`<input type="file" accept="image/*" id="bf" hidden><button class="bq-pick" type="button" id="bpk"><span style="font-size:1.8em">📷</span><span>눌러서 사진 고르기</span></button>
+  <label class="bq-lb" for="bti">제목</label><input id="bti" class="bq-in" maxlength="30" placeholder="예) 우리 집 콩이예요!"><label class="bq-lb" for="bt">내용 <span style="font-weight:500;color:#a07a5c">(안 써도 돼요)</span></label><textarea id="bt" maxlength="200" placeholder="예) 간식 주면 빙글빙글 춤춰요. 이름은 콩이, 세 살이에요."></textarea><div class="bq-cnt"><span id="bc">0</span>/200</div><div class="bq-msg" id="bm"></div>`,
   '<button class="pp-b" type="button" id="bbk">취소</button><button class="pp-b go" type="button" id="bok">올리기</button>');
  $('#bbk').onclick=petDraw;$('#bpk').onclick=()=>$('#bf').click();
  $('#bt').oninput=()=>{$('#bc').textContent=$('#bt').value.length};
  $('#bf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('#bm').textContent='';try{img=await shrink(f);const pk=$('#bpk');pk.style.backgroundImage='url('+img+')';pk.classList.add('has')}catch(_){$('#bm').textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'}};
- $('#bok').onclick=async()=>{const t=$('#bt').value.trim();if(!img){$('#bm').textContent='사진을 먼저 골라 주세요.';return}if(!t){$('#bm').textContent='한마디를 적어 주세요.';return}
+ $('#bok').onclick=async()=>{const ti=$('#bti').value.replace(/\s+/g,' ').trim(),bd=$('#bt').value.trim(),t=bd?ti+'\n'+bd:ti;if(!img){$('#bm').textContent='사진을 먼저 골라 주세요.';return}if(!ti){$('#bm').textContent='제목을 적어 주세요.';return}
   $('#bok').disabled=true;const r=await post('pet',{body:t,img});if(!r.ok){$('#bok').disabled=false;$('#bm').textContent=r.msg;return}ptab='mine';petList()}}
 
 /* ---------- 건의·문의 ---------- */
