@@ -203,3 +203,14 @@ const KD=window.__KITE_ART={
 ['kite','taegeuk','bandal','gaori'].forEach(id=>{const c=cat(id);if(c&&window.__pxi)c.icon=__pxi(KD[id],KP)});
 {const c=cat('kite');if(c)c.d='하늘빛 꼬리를 단 우리 마을 방패연이에요. 사면 연날리기에서 날릴 수 있어요.';const t=cat('taegeuk');if(t)t.d='빨강·파랑 태극을 품은 방패연이에요. 사면 연날리기에서 날릴 수 있어요.';const b=cat('bandal');if(b)b.d='꼭지에 노란 반달이 뜬 연이에요. 사면 연날리기에서 날릴 수 있어요.';const g=cat('gaori');if(g)g.d='분홍 가오리처럼 꼬리를 흔들어요. 사면 연날리기에서 날릴 수 있어요.'}
 })();
+
+/* ---------- 상점 칸 아이콘 크기 맞춤: 투명 여백을 잘라 모든 아이콘이 같은 칸을 채우게 ---------- */
+(function(){const TC={};
+ const trim=im=>{const k=im.src;if(TC[k]){im.src=TC[k];return}
+  const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);
+  let d;try{d=g.getImageData(0,0,w,h).data}catch(e){return}let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return;const bw=x1-x0+1,bh=y1-y0+1,S=Math.max(bw,bh)+2,o=document.createElement('canvas');o.width=o.height=S;
+  o.getContext('2d').drawImage(c,x0,y0,bw,bh,(S-bw)>>1,(S-bh)>>1,bw,bh);TC[k]=o.toDataURL();TC[TC[k]]=TC[k];im.src=TC[k]};
+ const run=()=>document.querySelectorAll('.sp-it img:not([data-tr])').forEach(im=>{im.dataset.tr=1;if(im.complete)trim(im);else im.addEventListener('load',()=>trim(im),{once:true})});
+ new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true})})();

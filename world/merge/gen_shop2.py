@@ -231,22 +231,33 @@ def fluff(v, isF, isL, isB, pal):
         for x in range(32):
             if v[y, x, 3] and (x*7+y*3) % 9 == 0: v[y, x] = light(tuple(v[y, x]), .6)
 
-# 머리띠(머리 위 둥근 띠 + 귀)
+# 머리띠(머리 위 가는 띠 + 작은 귀). 귀를 먼저 그리고 띠로 귀 밑동을 덮어 붙어 보이게
+EARB = {
+ 'round': ['.ooooo.', 'oaaaaao', 'oaiiiao', 'oaiiiao', 'oaiiiao', 'oaaaaao', 'oaaaaao'],
+ 'tri':   ['.o.....', 'oao....', 'oaio...', 'oaiio..', 'oaiiio.', 'oaiiiao', 'oaaaaao'],
+ 'triR':  ['.....o.', '....oao', '...oiao', '..oiiao', '.oiiiao', 'oaiiiao', 'oaaaaao'],
+ 'long':  ['.oooo.', 'oaaaao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaaaao', 'oaaaao'],
+ 'flop':  ['.oooo.', 'ohhhho', 'ohhhho', 'ohhhho', 'ohhhho', 'ohhhho', '.ohho.', '..oo..'],
+}
 def band(main, inner, ear, bandc=None):
     pal = {'a': hx(main), 'i': hx(inner), 'o': dark(main, .45), 'h': hx(inner)}
     F, L = V(), V()
     bc = hx(bandc or main)
-    arcF = {4: 24, 5: 23, 6: 22, 7: 21, 8: 21, 9: 20, 10: 20}; arcL = {5: 24, 6: 23, 7: 22, 8: 21, 9: 21, 10: 20}
-    for x in range(4, 28):
-        y = arcF.get(x, arcF.get(31-x, 19)); F[y-1, x] = dark(bc, .5); F[y, x] = light(bc, .35); F[y+1, x] = bc; F[y+2, x] = dark(bc, .5)
+    pos = {'round': [(5, 14, 'round'), (20, 14, 'round'), (17, 13, 'round')],
+           'tri': [(6, 13, 'tri'), (19, 13, 'triR'), (17, 12, 'triR')],
+           'long': [(7, 11, 'long'), (19, 11, 'long'), (16, 10, 'long')],
+           'flop': [(3, 19, 'flop'), (23, 19, 'flop'), (20, 18, 'flop')]}[ear]
+    if ear != 'flop':
+        put(F, pos[0][0], pos[0][1], EARB[pos[0][2]], pal); put(F, pos[1][0], pos[1][1], EARB[pos[1][2]], pal)
+        put(L, pos[2][0], pos[2][1], EARB[pos[2][2]], pal)
+    arcF = {5: 23, 6: 22, 7: 21, 8: 21, 9: 20, 10: 20}; arcL = {6: 23, 7: 22, 8: 21, 9: 21, 10: 20}
     for x in range(5, 27):
-        y = arcL.get(x, arcL.get(31-x, 19)); L[y-1, x] = dark(bc, .5); L[y, x] = light(bc, .35); L[y+1, x] = bc; L[y+2, x] = dark(bc, .5)
-    pos = {'round': [(2, 11, 'round'), (21, 11, 'round'), (16, 10, 'round')],
-           'tri': [(3, 9, 'tri'), (20, 9, 'triR'), (17, 9, 'triR')],
-           'long': [(6, 4, 'long'), (18, 4, 'long'), (15, 4, 'long')],
-           'flop': [(1, 17, 'flop'), (24, 17, 'flop'), (19, 16, 'flop')]}[ear]
-    put(F, pos[0][0], pos[0][1], EAR[pos[0][2]], pal); put(F, pos[1][0], pos[1][1], EAR[pos[1][2]], pal)
-    put(L, pos[2][0], pos[2][1], EAR[pos[2][2]], pal)
+        y = arcF.get(x, arcF.get(31-x, 19)); F[y-1, x] = dark(bc, .5); F[y, x] = light(bc, .3); F[y+1, x] = dark(bc, .62)
+    for x in range(6, 26):
+        y = arcL.get(x, arcL.get(31-x, 19)); L[y-1, x] = dark(bc, .5); L[y, x] = light(bc, .3); L[y+1, x] = dark(bc, .62)
+    if ear == 'flop':
+        put(F, pos[0][0], pos[0][1], EARB['flop'], pal); put(F, pos[1][0], pos[1][1], EARB['flop'], pal)
+        put(L, pos[2][0], pos[2][1], EARB['flop'], pal)
     return from_views(F, L)
 
 # 모자·링
