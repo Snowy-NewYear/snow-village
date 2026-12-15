@@ -2514,10 +2514,14 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',62],['호박전',55],['동그랑땡',48],['육전왕',41],['김치전',36],['꼬치전',30],['녹두',24],['배추전',18],['고추전',12],['깻잎전',7]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
  if(!ppOpen('실시간 랭킹','<div class="ppw"><div class="pp"></div></div>'))return;
  // 연날리기 전체 랭킹은 서버(sv_rank)에서 — 받아 오면 다시 그린다
- let KR=null;window.SV_RANK.list('kite').then(r=>{KR=r;if(GS[cur][0]==='kite'&&document.querySelector('.rk-list'))draw()});
+ // 게시판을 열 때마다 새 번호. 늦게 도착한 결과는 "지금 열려 있는 이 게시판"일 때만 다시 그린다
+ // (닫았다가 다시 열었거나 다른 창으로 바뀌었으면 건드리지 않는다)
+ const gen=window.__rkGen=(window.__rkGen||0)+1;
+ const live=()=>{const l=document.querySelector('.rk-list');return SnowHelp.isOpen&&!!l&&l.dataset.rk==gen};
+ let KR=null;window.SV_RANK.list('kite').then(r=>{KR=r;if(GS[cur][0]==='kite'&&live())draw()});
  // 윷놀이·썰매 승률 순위도 게시판을 열 때마다 새로 받아 온다. WR[게임]: undefined=불러오는 중, null=실패, {rows,login}
  // 받아 왔을 때 그 탭이 열려 있을 때만 다시 그린다 (다른 탭 화면을 덮어쓰지 않게)
- const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&document.querySelector('.rk-list'))draw()}));
+ const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&live())draw()}));
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // 승률 탭(윷놀이·썰매)의 말풍선 한마디·순위 줄·안내 줄
  function winPart(k){const note='승률 순 · 같으면 많이 한 순 · 5판 이상부터',W=WR[k];
@@ -2550,7 +2554,7 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
    note:server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
-  <div class="rk-list">${P.rows}</div>
+  <div class="rk-list" data-rk="${gen}">${P.rows}</div>
   <p class="rk-note">${P.note}</p></div></div>`;
   drawAv($('#rkav'),'sp_dog');setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.rk-tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()})}
