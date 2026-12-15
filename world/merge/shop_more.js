@@ -283,8 +283,19 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     if(!edge&&P.data[i+3]>40){q.fillStyle='rgb('+P.data[i]+','+P.data[i+1]+','+P.data[i+2]+')'}else q.fillStyle=edge?P.d:P.c;q.fillRect(X,Y,1,1)}}
   cv.complete=true;cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;cv.__out=1;cv.src=src;r.S[ck]=cv;return cv}
  window.__shoeFor=(id,C,an)=>{if(!SRC[id]&&WL[id]&&!WL[id].__out&&WL[id].complete&&WL[id].naturalWidth)SRC[id]=WL[id];return shoeFor(id,C,an)};
+ /* 하의(바지·치마): 몸통이 큰 동물은 가운데를 늘려 가로로 넓힘(옷 칸마다 가운데 2k칸을 한 번 더 그림) */
+ const BW={sheep:5,snake:5,dragon:4,chicken:4},BSRC={},BOUT={};
+ function botFor(id,an){const src=BSRC[id]||(WL[id]&&!WL[id].__wd&&WL[id].complete&&WL[id].naturalWidth?(BSRC[id]=WL[id]):null);if(!src)return WL[id];const k=BW[an]||0;if(!k)return src;
+  const ck=id+'@'+an;if(BOUT[ck])return BOUT[ck];const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
+  const D=q.getImageData(0,0,W,H).data;q.clearRect(0,0,W,H);
+  for(let cy=0;cy*44<H;cy++)for(let cx=0;cx*32<W;cx++){const X=cx*32,Y=cy*44;let x0=99,x1=-1;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(D[((Y+y)*W+X+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x}if(x1<0)continue;
+   const c=Math.round((x0+x1+1)/2);q.save();q.beginPath();q.rect(X,Y,32,44);q.clip();
+   q.drawImage(src,X,Y,c,44,X-k,Y,c,44);q.drawImage(src,X+c,Y,32-c,44,X+c+k,Y,32-c,44);q.drawImage(src,X+c-k,Y,2*k,44,X+c-k,Y,2*k,44);q.restore()}
+  cv.complete=true;cv.naturalWidth=W;cv.naturalHeight=H;cv.__wd=1;cv.__fx=1;BOUT[ck]=cv;return cv}
+ window.__botFor=botFor;
  function fix(){const ME=window.__ME_CH||RAB,an=(window.svChar&&window.svChar().animal)||'rabbit';
   for(const k in WL){const s=WL[k];if(!s)continue;
+   if(/^(bottom|skirt)_/.test(k)){const o=botFor(k,an);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(/^feet_/.test(k)){if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s;delete s.__pal}const o=ok(ME)?shoeFor(k,ME,an):null;if(o&&WL[k]!==o){WL[k]=o;OUT[k]=o}continue}
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
