@@ -147,7 +147,7 @@ EAR = {
  'round': ['..ooooo..', '.oaaaaao.', 'oaaiiiaao', 'oaiiiiiao', 'oaiiiiiao', 'oaiiiiiao', 'oaaiiiaao', '.oaaaaao.', '..ooooo..'],
  'tri':   ['.o.......', 'oao......', 'oaio.....', 'oaiio....', 'oaiiio...', 'oaiiiio..', 'oaiiiiao.', 'oaaaaaaao', 'oaaaaaaao'],
  'triR':  ['.......o.', '......oao', '.....oiao', '....oiiao', '...oiiiao', '..oiiiiao', '.oaiiiiao', 'oaaaaaaao', 'oaaaaaaao'],
- 'long':  ['.oooo.', 'oaaaao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaaaao', 'oaaaao', 'oaaaao'],
+ 'long':  ['..oooo..', '.oaaaao.', 'oaaiiaao', 'oaiiiiao', 'oaiiiiao', 'oaiiiiao', 'oaiiiiao', 'oaiiiiao', 'oaiiiiao', 'oaiiiiao', 'oaaiiaao', 'oaaaaaao', 'oaaaaaao', 'oaaaaaao'],
  'horn':  ['...oo', '..oho', '.oho.', '.oho.', 'oho..', 'oho..'],
  'hornR': ['oo...', 'oho..', '.oho.', '.oho.', '..oho', '..oho'],
  'pigL':  ['oooo...', 'oiiao..', 'oiiaao.', '.oiaaao', '..oaaao', '...oooo'],
@@ -162,9 +162,9 @@ EAR = {
 def hood(main, inner, kind, extra=None, deco=None):
     pal = {'a': hx(main), 'i': hx(inner), 'o': dark(main, .45), 'h': hx(extra or inner)}
     BEH = {
-     'round': [('F', 0, 9, 'round'), ('F', 23, 9, 'round'), ('L', 17, 8, 'round')],
-     'tri':   [('F', 1, 7, 'tri'), ('F', 22, 7, 'triR'), ('L', 18, 7, 'triR')],
-     'long':  [('F', 6, 1, 'long'), ('F', 20, 1, 'long'), ('L', 16, 1, 'long')],
+     'round': [('F', 1, 12, 'round'), ('F', 22, 12, 'round'), ('L', 17, 11, 'round')],
+     'tri':   [('F', 3, 11, 'tri'), ('F', 20, 11, 'triR'), ('L', 17, 10, 'triR')],
+     'long':  [('F', 5, 2, 'long'), ('F', 19, 2, 'long'), ('L', 15, 2, 'long')],
      'horn':  [('F', 5, 9, 'horn'), ('F', 22, 9, 'hornR'), ('L', 19, 9, 'hornR')],
      'pig':   [('F', 1, 11, 'pigL'), ('F', 24, 11, 'pigR'), ('L', 19, 11, 'pigR')],
      'comb':  [('F', 11, 10, 'comb'), ('L', 12, 10, 'comb')],
@@ -243,7 +243,7 @@ def band(main, inner, ear, bandc=None):
         y = arcL.get(x, arcL.get(31-x, 19)); L[y-1, x] = dark(bc, .5); L[y, x] = light(bc, .35); L[y+1, x] = bc; L[y+2, x] = dark(bc, .5)
     pos = {'round': [(2, 11, 'round'), (21, 11, 'round'), (16, 10, 'round')],
            'tri': [(3, 9, 'tri'), (20, 9, 'triR'), (17, 9, 'triR')],
-           'long': [(7, 4, 'long'), (19, 4, 'long'), (16, 4, 'long')],
+           'long': [(6, 4, 'long'), (18, 4, 'long'), (15, 4, 'long')],
            'flop': [(1, 17, 'flop'), (24, 17, 'flop'), (19, 16, 'flop')]}[ear]
     put(F, pos[0][0], pos[0][1], EAR[pos[0][2]], pal); put(F, pos[1][0], pos[1][1], EAR[pos[1][2]], pal)
     put(L, pos[2][0], pos[2][1], EAR[pos[2][2]], pal)
