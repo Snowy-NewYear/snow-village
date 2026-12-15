@@ -140,7 +140,7 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return 
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,false);
   if(W2.wing)drawWings(q,16,by+23,0,W2.wing,t);
   const I=walk?RAB.w:RAB.i;if(I&&I.complete)q.drawImage(I,walk?(wc-1)*32:0,0,32,32,0,by,32,32);
-  for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,wc*32,0,32,44,0,by-12+(sl==='feet'||!walk||typeof WOF!=='function'?0:WOF(0,wc))+(sl==='face'?(window.__faceDY||0):0),32,44)}
+  for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];const _tl=sl==='bottom'&&W2.top&&WL[W2.top],_bm=_tl&&window.__botMask?window.__botMask(li,_tl,wc,0,_tl.__nw||!walk||typeof WOF!=='function'?0:WOF(0,wc)):null;if(_bm){q.drawImage(_bm,0,by-12);continue}if(li&&li.complete&&li.naturalWidth)q.drawImage(li,wc*32,0,32,44,0,by-12+(sl==='feet'||sl==='bottom'||li.__nw||!walk||typeof WOF!=='function'?0:WOF(0,wc))+(sl==='face'?(window.__faceDY||0):0),32,44)}
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,true);
   if(!fx)return;const k=KIND[W2.feet];if(k&&walk&&n-pl>120){pl=n;P.push({x:16+(Math.random()*10-5),y:43-lift+(Math.random()*2-1),t0:n,k,r:Math.random()})}
   for(let i=P.length-1;i>=0;i--){const p=P[i],u=(n-p.t0)/LIFE[p.k];if(u>=1){P.splice(i,1);continue}q.save();q.globalAlpha=1-u;FXD[p.k](q,Math.round(p.x),Math.round(p.y),u,p.r);q.restore()}};
@@ -283,8 +283,58 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     if(!edge&&P.data[i+3]>40){q.fillStyle='rgb('+P.data[i]+','+P.data[i+1]+','+P.data[i+2]+')'}else q.fillStyle=edge?P.d:P.c;q.fillRect(X,Y,1,1)}}
   cv.complete=true;cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;cv.__out=1;cv.src=src;r.S[ck]=cv;return cv}
  window.__shoeFor=(id,C,an)=>{if(!SRC[id]&&WL[id]&&!WL[id].__out&&WL[id].complete&&WL[id].naturalWidth)SRC[id]=WL[id];return shoeFor(id,C,an)};
+ /* 하의(바지·치마): 토끼 몸에 맞춰 그린 옷을 그 동물 몸 모양에 맞춤 — 줄마다 몸 폭을 재서 그 폭만큼 옷 줄을 늘이거나 줄이고, 몸 아래 끝에 맞춰 붙임 */
+ const BSRC={};
+ const runAt=(D,y,cx)=>{if(y<0||y>31)return null;const A=x=>x>=0&&x<32&&D[(y*32+x)*4+3]>40;let s=-1;for(let k=0;k<=5;k++){if(A(cx-k)){s=cx-k;break}if(A(cx+k)){s=cx+k;break}}if(s<0)return null;let l=s,r=s;while(A(l-1))l--;while(A(r+1))r++;return [l,r]};
+ const bodyBot=(D,cx)=>{for(let y=31;y>=0;y--){const q=runAt(D,y,cx);if(q&&q[1]-q[0]+1>=10)return y}return 31};
+ const frm=(C,d,col)=>col?cell(C.w,(col-1)*32,d*32):cell(C.i,[0,2,3,1][d]*32,0);
+ const isDk=(D,x,y)=>{if(x<0||x>31||y<0||y>31)return false;const i=(y*32+x)*4;return D[i+3]>40&&D[i]*.3+D[i+1]*.59+D[i+2]*.11<110};
+ const isOp=(D,x,y)=>x>=0&&x<32&&y>=0&&y<32&&D[(y*32+x)*4+3]>40;
+ /* 팔: 가운데에서 바깥으로 가다 만나는 첫 테두리 다음에 2~5칸 안에 또 테두리가 있으면 그 사이를 팔로 봄 */
+ const armCols=(D,y,gc)=>{const out=[];if(isDk(D,gc,y)||!isOp(D,gc,y))return out;for(const st of [-1,1]){let a=gc;while(a>=0&&a<32&&isOp(D,a,y)&&!isDk(D,a,y))a+=st;if(!isDk(D,a,y))continue;
+   let b=a+st,fill=0;while(Math.abs(b-a)<=5&&isOp(D,b,y)&&!isDk(D,b,y)){fill++;b+=st}if(fill>=1&&isDk(D,b,y)&&Math.abs(b-a)<=5)for(let x=Math.min(a,b);x<=Math.max(a,b);x++)out.push(x)}return out};
+ const SRCK={};
+ function conform(id,an,C,kind){const src=SRCK[id]||(WL[id]&&!WL[id].__wd&&WL[id].complete&&WL[id].naturalWidth?(SRCK[id]=WL[id]):null);if(!src)return WL[id];
+  C=C||window.__ME_CH||RAB;an=an||(window.svChar&&window.svChar().animal)||'rabbit';const REF=window.__aniRef&&window.__aniRef('rabbit');const ok2=c=>c&&c.i&&c.w&&(c.i.naturalWidth||c.i.width)&&(c.w.naturalWidth||c.w.width)&&c.i.complete!==false&&c.w.complete!==false;
+  if(!REF||kind==='t'&&an!=='snake')return src;if(an==='rabbit')C=REF;if(!ok2(C))return src;
+  const r=BYC.get(C.i)||(BYC.set(C.i,{S:{}}),BYC.get(C.i));const ck=kind+':'+id+':'+an;if(r.S[ck]&&r.S[ck].src===src)return r.S[ck];
+  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
+  const SD=q.getImageData(0,0,W,H).data,O=q.createImageData(W,H),OD=O.data;
+  const put=(sx,sy,x,y,X,Y)=>{if(sx<0||sx>31||y<0||y>43||x<0||x>31)return;const si=((Y+sy)*W+X+sx)*4,oi=((Y+y)*W+X+x)*4;if(SD[si+3]>20){OD[oi]=SD[si];OD[oi+1]=SD[si+1];OD[oi+2]=SD[si+2];OD[oi+3]=SD[si+3]}};
+  for(let cy=0;cy*44<H;cy++)for(let cx=0;cx*32<W;cx++){const d=cy%4,col=cx%5,X=cx*32,Y=cy*44;
+   const R=frm(REF,d,col),A=frm(C,d,col);let x0=99,x1=-1,y0=99,y1=-1;
+   for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+   if(x1<0)continue;const gc=Math.round((x0+x1+1)/2);
+   const sym=(D,y)=>{const qq=runAt(D,y,gc);if(!qq)return null;const h=Math.min(gc-qq[0],qq[1]+1-gc);return {w:2*h,l:gc-h,r:gc+h-1}};
+   if(an==='snake'){
+    /* 뱀: 똬리 맨 아래 칸 = 하의, 그 위 칸 = 상의. 가운데 세로줄에서 테두리(어두운 줄)로 칸을 나눔 */
+    const bb=bodyBot(A,gc);let ya=-1,yt=-1;for(let y=bb-1;y>8;y--)if(isDk(A,gc,y)&&isOp(A,gc,y)){ya=y;break}
+    if(ya>0)for(let y=ya-2;y>4;y--)if(isDk(A,gc,y)){yt=y;break}
+    const t0=kind==='b'?ya:yt,t1=kind==='b'?bb:ya;if(t0<0||t1<=t0)continue;
+    for(let fy=t0;fy<=t1;fy++){const m=sym(A,fy);if(!m)continue;const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));
+     let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
+     const n=sr-sl+1,mw=m.r-m.l+1;for(let x=m.l;x<=m.r;x++)put(sl+(mw>1?Math.round((x-m.l)*(n-1)/(mw-1)):0),sy,x,fy+12,X,Y)}
+    continue}
+   const bR=bodyBot(R,gc),bA=bodyBot(A,gc),dy=bA-bR;
+   const ws=(D,off)=>{const a=[];for(let y=y0;y<=Math.min(y0+2,y1);y++){const m=sym(D,y-12+off);if(m)a.push(m)}a.sort((u,v)=>u.w-v.w);return a.length?a[a.length>>1]:null};
+   const mR=ws(R,0),mA=ws(A,dy);let e=0;if(mR&&mA){e=Math.max(-4,Math.min(12,mA.w-mR.w));e-=e&1}const h=e>>1;
+   for(let y=y0;y<=y1;y++){const ty=y+dy;if(ty<0||ty>43)continue;const arm=d===0?armCols(A,ty-12,gc):[];
+    for(let x=0;x<32;x++){if(arm.includes(x))continue;const sx=x<gc-h?x+h:x>=gc+h?x-h:x;put(sx,y,x,ty,X,Y)}}}
+  q.putImageData(O,0,0);cv.complete=true;cv.naturalWidth=W;cv.naturalHeight=H;cv.__wd=1;cv.__fx=1;cv.__nw=1;cv.src=src;r.S[ck]=cv;return cv}
+ const botFor=(id,an,C)=>conform(id,an,C,'b'),topFor=(id,an,C)=>conform(id,an,C,'t');
+ let TOPK=null;const isTop=k=>{if(!TOPK&&window.__CAT){TOPK=new Set(window.__CAT.filter(c=>c.eq==='top').map(c=>c.wid))}return TOPK&&TOPK.has(k)};
+ window.__botFor=botFor;window.__topFor=topFor;
+ /* 상의를 입으면 하의는 상의 밑으로: 칸마다 상의 아랫단(열마다 가장 아래 줄)보다 위에 있는 하의 픽셀은 지움(옆쪽은 가까운 상의 열 기준) */
+ const BM=new WeakMap();
+ window.__botMask=(b,t,col,row,off)=>{if(!b||!t||!(t.naturalWidth||t.width)||t.complete===false)return null;let m1=BM.get(b);if(!m1){m1=new WeakMap();BM.set(b,m1)}let m2=m1.get(t);if(!m2){m2={};m1.set(t,m2)}const k=col+','+row+','+(off|0);if(m2[k])return m2[k];
+  const c=document.createElement('canvas');c.width=32;c.height=44;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(t,col*32,row*44,32,44,0,off|0,32,44);const T=q.getImageData(0,0,32,44).data;
+  const cm=[];for(let x=0;x<32;x++){cm[x]=-1;for(let y=43;y>=0;y--)if(T[(y*32+x)*4+3]>40){cm[x]=y;break}}if(cm.every(v=>v<0)){q.clearRect(0,0,32,44);q.drawImage(b,col*32,row*44,32,44,0,0,32,44);return m2[k]=c}
+  for(let x=0;x<32;x++)if(cm[x]<0){let best=-1,bd=99;for(let z=0;z<32;z++)if(cm[z]>=0&&Math.abs(z-x)<bd){bd=Math.abs(z-x);best=cm[z]}cm[x]=best}
+  q.clearRect(0,0,32,44);q.drawImage(b,col*32,row*44,32,44,0,0,32,44);for(let x=0;x<32;x++)if(cm[x]>=0)q.clearRect(x,0,1,cm[x]+1);{const B=q.getImageData(0,0,32,44),D=B.data;for(let x=0;x<32;x++){let n=0;for(let y=0;y<44;y++)if(D[(y*32+x)*4+3]>20)n++;if(n<=1)for(let y=0;y<44;y++)D[(y*32+x)*4+3]=0}q.putImageData(B,0,0)}return m2[k]=c};
  function fix(){const ME=window.__ME_CH||RAB,an=(window.svChar&&window.svChar().animal)||'rabbit';
   for(const k in WL){const s=WL[k];if(!s)continue;
+   if(/^(bottom|skirt)_/.test(k)){const o=botFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
+   if(isTop(k)){const o=topFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(/^feet_/.test(k)){if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s;delete s.__pal}const o=ok(ME)?shoeFor(k,ME,an):null;if(o&&WL[k]!==o){WL[k]=o;OUT[k]=o}continue}
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
