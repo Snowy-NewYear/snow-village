@@ -506,12 +506,13 @@ function sprR(x,y,dir,walk,t){const _C=window.__ME_CH||RAB,im=walk?_C.w:_C.i;if(
  window.__shoeFx&&window.__shoeFx(g,x,y,dir,walk,t);
  /* 주막 음식 효과: 커짐(발 기준)·통통 뛰기·빨개짐 */const FX=window.__fx||{},_n=performance.now(),_S=FX.big>_n?Math.min(2.2,1+.2*(FX.bigN||1)):1,_hop=FX.hop>_n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,_tf=_S!==1||_hop;
  if(_tf){g.save();g.translate(x,y);g.scale(_S,_S);g.translate(-x,-y-_hop/_S)}
- const by=Math.round(y-30-(window.BLIFT||0)+(walk?0:(Math.sin(t/430)>.4?-1:0)));
+ const by=Math.round(y-30-(window.BLIFT||0)-(window.__shoeLift?window.__shoeLift(t):0)+(walk?0:(Math.sin(t/430)>.4?-1:0)));
  const _fx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][dir]*32,_fy=walk?dir*32:0;
  /* 신속신: 지나온 자리에 내 모습 잔상 */if(WEAR.feet==='feet_sh_white'&&window.__pPos){const H=sprR.gh||(sprR.gh=[]),gp=window.__pPos(),ox=gp.x-x,nn=performance.now();if(walk&&(!H.lt||nn-H.lt>40)){H.lt=nn;H.unshift({x:gp.x,y:gp.y,fx:_fx,fy:_fy,im,t:nn});if(H.length>6)H.pop()}
-  for(let i=H.length-1;i>=0;i--){const h=H[i],a=1-(nn-h.t)/380;if(a<=0){H.splice(i,1);continue}if(Math.hypot(h.x-gp.x,h.y-gp.y)<3)continue;g.globalAlpha=Math.max(0,.6*a*(1-i/8));g.drawImage(h.im,h.fx,h.fy,32,32,Math.round(h.x-ox-16),Math.round(by+(h.y-gp.y)),32,32)}g.globalAlpha=1}g.drawImage(im,_fx,_fy,32,32,Math.round(x-16),by,32,32);
+  for(let i=H.length-1;i>=0;i--){const h=H[i],a=1-(nn-h.t)/380;if(a<=0){H.splice(i,1);continue}if(Math.hypot(h.x-gp.x,h.y-gp.y)<3)continue;g.globalAlpha=Math.max(0,.6*a*(1-i/8));g.drawImage(h.im,h.fx,h.fy,32,32,Math.round(h.x-ox-16),Math.round(by+(h.y-gp.y)),32,32)}g.globalAlpha=1}window.__sprPre&&window.__sprPre(g,x,by,dir,walk,t);g.drawImage(im,_fx,_fy,32,32,Math.round(x-16),by,32,32);
  if(FX.red>_n){const rc=sprR.rc||(sprR.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,_fx,_fy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,Math.round(x-16),by)}
  const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12+(sl==='feet'?0:WOF(dir,wc)),32,44)}
+ window.__sprPost&&window.__sprPost(g,x,by,dir,walk,t);
  if(_tf)g.restore()}
 let NICK='눈토끼';try{NICK=localStorage.getItem('nick')||NICK}catch(e){}
 const FP=[];let snx=-999,sny=-999,fpx=null,fpy=0,fps=0,AC=null,MUTE=false;
@@ -694,4 +695,4 @@ const FL=window.FL||(window.FL=Array.from({length:64},(_,i)=>({x:Math.random(),y
  {const T=performance.now()/1000,W=cv.width,H=cv.height;g.setTransform(1,0,0,1,0,0);FL.forEach(f=>{const u=Math.max(2,Math.round(Z*(.9+f.s*.55))),sp=f.v*Z,x=Math.round(((f.x*W+Math.sin(T*f.sw+f.ph)*f.am*Z)%W+W)%W),y=Math.round((f.y*(H+40*Z)+T*sp)%(H+40*Z)-20*Z);g.globalAlpha=f.big?.92:.75;g.fillStyle='#ffffff';if(f.big){g.fillRect(x+u,y,u,u*3);g.fillRect(x,y+u,u*3,u);g.fillStyle='#e6dcf6';g.fillRect(x+u,y+u,u,u)}else g.fillRect(x,y,u,u)});g.globalAlpha=1}
  drawMini();if(window.__Z0){Z=window.__Z0;window.__Z0=0}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
-</script><script>@UIX@</script><script>@ONLINE@</script></body></html>
+</script><script>@UIX@</script><script>@SHOP2@</script><script>@ONLINE@</script></body></html>

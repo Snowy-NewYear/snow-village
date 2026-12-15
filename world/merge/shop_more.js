@@ -1,0 +1,203 @@
+/* ===== 상점 확장 (2026 겨울) =====
+   - shop2.png 한 장: 치마·무사/해적/잠옷/인형탈 옷·십이지 모자·동물 머리띠·모자·헤어·복주머니 (gen_shop2.py로 다시 그림)
+   - 날개 6종·효과(아우라) 12종·신발 이펙트·얼레·연 아이콘은 실행 중에 픽셀로 그림(임베드 이미지 수 그대로)
+   - 캐릭터 그리기 훅: sprR 안 window.__sprPre(스프라이트 뒤)·__sprPost(옷 위)
+*/
+(function(){
+const CAT=window.__CAT,SHOPD=window.__SHOPD;if(!CAT||!SHOPD)return;
+const cat=id=>CAT.find(c=>c.id===id);
+const META=@SHOP2META@;
+if(!WORDER.includes('hair'))WORDER.splice(WORDER.indexOf('head'),0,'hair');
+const LSg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}};
+const pxc=(rows,pal,s)=>{s=s||1;const w=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');c.width=w*s;c.height=rows.length*s;const g=c.getContext('2d');
+ rows.forEach((r,y)=>[...r].forEach((ch,x)=>{const v=pal[ch];if(v){g.fillStyle=v;g.fillRect(x*s,y*s,s,s)}}));return c};
+const icon24=f=>{const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.imageSmoothingEnabled=false;f(g);return c.toDataURL()};
+
+/* ---------- 1. shop2.png 레이어 ---------- */
+const SH=new Image();
+META.forEach(m=>{const cv=document.createElement('canvas');cv.width=160;cv.height=176;cv.complete=false;cv.naturalWidth=0;WL[m.id]=cv;
+ CAT.push({id:'s2_'+m.id,nm:m.nm,d:m.d,cat:'deco',icon:'',price:m.price,own:1,eq:m.slot,wid:m.id})});
+SH.onload=()=>{META.forEach(m=>{const cv=WL[m.id];cv.getContext('2d').drawImage(SH,m.lx,m.ly,160,176,0,0,160,176);cv.complete=true;cv.naturalWidth=160;cv.naturalHeight=176;
+ const ic=document.createElement('canvas');ic.width=ic.height=24;ic.getContext('2d').drawImage(SH,m.ix,m.iy,24,24,0,0,24,24);const c=cat('s2_'+m.id);if(c)c.icon=ic.toDataURL()})};
+SH.src='@SHOP2PNG@';
+const S2=id=>'s2_'+id,has2=id=>META.some(m=>m.id===id);
+const ids=f=>META.filter(f).map(m=>S2(m.id));
+
+/* ---------- 2. 날개 6종 ---------- */
+const WSH={
+ F:["........oooo","......ooHHHo","....ooHHHHo.","...oHHHMMMo.","..oHHMMMMMo.",".oHMMMMMDDDo","oHMMMDDDDDo.","oMMDDoDDoDo.","oMDo.oDo.o..",".oo...o....."],
+ B:["...........o","..........oM","........ooMo",".....oooMMMo","..ooMMMMMMMo",".oMMHMMMHMMo","oMMDDMMDDMMo","oMDDoMDDoMDo","oDo..oDo..oo",".o....o....."],
+ I:[".....oooo...","...ooHHHHo..","..oHHMMMHo..",".oHMMMMMMo..","oHMMMMMMo...","oMMMMoo.....","oDDDDo......","oDDDDDo.....",".oDDDDo.....","..oooo......"]};
+const WA={F:6,B:6,I:5};
+const WINGS=[
+ ['wing_jujak','주작 날개','남쪽 하늘을 지키는 붉은 새 주작의 날개예요. 불꽃처럼 타오르며 펄럭여요.',520,'F',{o:'#7a1a0c',H:'#ffe066',M:'#ff8a2a',D:'#d8301e'},'#ffb03a'],
+ ['wing_angel','천사 날개','구름 위에서 떨어진 깃털을 모아 지었대요. 새하얀 날개가 포근해요.',480,'F',{o:'#8a98b8',H:'#ffffff',M:'#f1f5ff',D:'#c9d5ee'},'#ffffff'],
+ ['wing_devil','악마 날개','장난꾸러기 꼬마 악마가 두고 간 날개예요. 박쥐처럼 뾰족해요.',480,'B',{o:'#22080f',H:'#a8324a',M:'#7a1a2e',D:'#45101c'},null],
+ ['wing_fairy','요정 날개','달빛 연못에 사는 요정의 날개예요. 투명하게 반짝여요.',500,'I',{o:'#5aa6d6',H:'#ffffff',M:'#c8ecff',D:'#ffc8ec'},'#bfe8ff'],
+ ['wing_fallen','타락 날개','어둠에 물든 깃털이 보랏빛으로 일렁여요. 아는 사람만 아는 전설이에요.',540,'F',{o:'#120a1c',H:'#9a6ae8',M:'#3a2850',D:'#1e142c'},'#8a4ae0'],
+ ['wing_fantasy','환상 날개','꿈속에서만 볼 수 있다는 무지갯빛 날개예요. 분홍빛으로 은은히 빛나요.',560,'F',{o:'#7a5ab8',H:'#ffffff',M:'#ffc4ec',D:'#9ad8ff'},'#ff9ae0']];
+const WC={};WINGS.forEach(([id,nm,d,pr,sh,pal,glow])=>{WC[id]={cv:pxc(WSH[sh],pal),a:WA[sh],glow,sh};
+ CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'wing',wid:id,icon:icon24(g=>{const c=WC[id].cv;g.save();g.translate(12,17);g.drawImage(c,1,-WA[sh]-4);g.scale(-1,1);g.drawImage(c,1,-WA[sh]-4);g.restore()})})});
+let flap0=-1e9;window.__wingFlap=()=>{flap0=performance.now()};
+const flapAng=n=>{/* 30초마다 펄럭(1.4초), 그 사이엔 살랑 */const u=((n-flap0)<1400)?(n-flap0)/1400:((n%30000)<1400?(n%30000)/1400:-1);return u>=0?Math.sin(u*Math.PI*4)*.55*(1-u*.4):0};
+function drawWings(g,cx,cy,dir,id,t,still){const w=WC[id];if(!w)return;const n=performance.now();
+ const ang=-.12+(still?0:Math.sin(t/650)*.05+flapAng(n));
+ const sides=dir===0||dir===3?[-1,1]:[dir===1?1:-1];
+ g.save();g.imageSmoothingEnabled=false;if(w.glow){g.shadowColor=w.glow;g.shadowBlur=4}
+ for(const s of sides){g.save();g.translate(cx+s*(dir===0||dir===3?4:2),cy-2);g.scale(s*1.6,1.6);g.rotate(ang);g.drawImage(w.cv,0,-w.a);g.restore()}
+ g.restore()}
+
+/* ---------- 3. 효과(아우라) 12종 + 간식 잠깐 효과 ---------- */
+const AI={
+ flower:["..a.a..",".ahaha.","aahyhaa",".ahaha.","..a.a.."],
+ note:["...dd.","...daa","...d.a","...d..",".ddd..","dhdd..",".dd..."],
+ gyul:["...g...","..gg...",".aaaaa.","ahaaaaa","ahaaaaa","aaaaaad",".aaddd."],
+ star:["...a...","..aha..","aaahaaa",".aaaaa.","..aaa..",".aa.aa.","a.....a"],
+ heart:[".aa.aa.","ahaaaaa","ahaaaaa",".aaaaa.","..aaa..","...a..."],
+ snow:["...a...",".a.a.a.","..aaa..","aaahaaa","..aaa..",".a.a.a.","...a..."],
+ fly:["aa...aa","aha.aha","aaadaaa",".aadaa.","aa.d.aa","a.....a"],
+ maple:["...a...",".a.a.a.","aaahaaa",".aaaaa.","aaaaaaa","...d...","...d..."],
+ bubble:[".aaa.","ah..a","a...a","a...a",".aaa."],
+ coin:[".aaaaa.","ahhhhaa","ah...da","ah...da","ah...da","aadddda",".aaaaa."],
+ firefly:[".h.","hah",".h."],
+ steam:[".a.","a..",".a.","..a",".a."],
+ cheese:["......a","....aaa","..aahaa","aaaaada","adaaaaa","aaaaaaa"]};
+const AU=[
+ ['aura_sakura','벚꽃 효과','봄날 꽃비를 몰래 담아 왔어요. 내 곁에 분홍 꽃잎이 맴돌아요.',1300,'flower',[{a:'#ffb3c8',h:'#ffe6ee',y:'#ffd34a'},{a:'#ff9ab8',h:'#fff',y:'#ffe066'}]],
+ ['aura_note','음표 효과','흥얼흥얼 콧노래가 눈에 보여요. 알록달록 음표가 둥실둥실.',1300,'note',[{a:'#5a8ae8',d:'#2a4ab0',h:'#bfe0ff'},{a:'#ff7aa8',d:'#c03a6a',h:'#ffd0e0'},{a:'#6ac88a',d:'#2a8a4a',h:'#c8f0d0'}]],
+ ['aura_gyul','귤 효과','제주에서 온 귤 할망의 선물이래요. 새콤달콤 귤이 동동 떠다녀요.',1350,'gyul',[{a:'#ff9a20',h:'#ffd070',d:'#d86a10',g:'#4a9a40'}]],
+ ['aura_star','별 효과','은하수에서 길 잃은 별들이 나를 따라왔어요. 밤에 더 반짝여요.',1400,'star',[{a:'#ffd84a',h:'#fff6c0'},{a:'#ffe98a',h:'#ffffff'}]],
+ ['aura_heart','하트 효과','좋아하는 마음이 넘쳐흘렀대요. 두근두근 하트가 퐁퐁 솟아요.',1400,'heart',[{a:'#ff6a8a',h:'#ffc8d4'},{a:'#ff9ab8',h:'#ffe0ea'}]],
+ ['aura_snow','눈꽃 효과','눈꽃마을 첫눈의 정령이 깃들었어요. 반짝이는 눈꽃이 나를 감싸요.',1450,'snow',[{a:'#bfe6ff',h:'#ffffff'},{a:'#8ac8f0',h:'#e8f6ff'}]],
+ ['aura_butterfly','나비 효과','꽃밭에서 놀던 나비들이 친구가 되었어요. 팔랑팔랑 따라다녀요.',1450,'fly',[{a:'#ffb84a',h:'#fff0b0',d:'#5a3a20'},{a:'#9ab8ff',h:'#e0ecff',d:'#3a3a6a'},{a:'#ff9ad8',h:'#ffe0f4',d:'#5a2a4a'}]],
+ ['aura_maple','단풍 효과','가을 산 단풍잎이 겨울까지 놀러 왔어요. 빙글빙글 춤을 춰요.',1350,'maple',[{a:'#e8502a',h:'#ffb070',d:'#8a3a1a'},{a:'#ff9a2a',h:'#ffd88a',d:'#8a4a1a'}]],
+ ['aura_bubble','비눗방울 효과','개울가 수달이 불어 준 방울이에요. 무지갯빛으로 동글동글.',1300,'bubble',[{a:'#8ad8ff',h:'#ffffff'},{a:'#c8a8ff',h:'#ffffff'},{a:'#ffb8e0',h:'#ffffff'}]],
+ ['aura_coin','복엽전 효과','복을 부르는 엽전이 데구르르 굴러와요. 부자 될 기운 가득!',1600,'coin',[{a:'#f2c14e',h:'#ffe58a',d:'#a8741a'}]],
+ ['aura_firefly','반딧불 효과','여름밤 반딧불이를 유리병에 담아 두었대요. 은은한 빛이 깜빡여요.',1500,'firefly',[{a:'#d8ff6a',h:'#ffffc0'},{a:'#a8f05a',h:'#f0ffc0'}]],
+ ['aura_plum','매화 효과','눈 속에 피는 매화의 향기를 모았어요. 하얀 꽃잎이 살랑살랑.',1450,'flower',[{a:'#ffffff',h:'#ffe6ee',y:'#e2485a'},{a:'#ffe0e8',h:'#ffffff',y:'#ffd34a'}]]];
+const AC={};const auraCv=(k,pals)=>pals.map(p=>pxc(AI[k],p));
+AU.forEach(([id,nm,d,pr,k,pals])=>{AC[id]={k,cv:auraCv(k,pals)};
+ CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'aura',wid:id,icon:icon24(g=>{const C=AC[id].cv;[[2,10],[13,3],[12,14]].forEach(([x,y],i)=>{const c=C[i%C.length];g.drawImage(c,x,y,c.width*1.4|0,c.height*1.4|0)})})})});
+/* 간식 먹으면 잠깐 뜨는 효과(30초) */
+const TA={steam:auraCv('steam',[{a:'#ffffff'},{a:'#f0f0f6'}]),heart:AC.aura_heart.cv,coin:AC.aura_coin.cv,bubble:AC.aura_bubble.cv,note:AC.aura_note.cv,gyul:AC.aura_gyul.cv,star:AC.aura_star.cv,cheese:auraCv('cheese',[{a:'#f5c842',h:'#fff0a0',d:'#d9a21c'}])};
+function drawAura(g,cx,cy,C,k,t,front){const N=C===TA.steam?4:5,n=performance.now();
+ for(let i=0;i<N;i++){let x,y,a=1;
+  if(k==='steam'){const u=((t/1600)+i/N)%1;x=cx+(i-1.5)*5+Math.sin(u*6+i)*2;y=cy-10-u*14;a=1-u;if(!front)continue}
+  else if(k==='bubble'||k==='firefly'){const u=((t/2600)+i/N)%1,ph=i*1.3;x=cx+Math.sin(ph+t/700)*14;y=cy+8-u*26;if((Math.sin(ph+t/700+Math.PI/2)>0)!==front)continue;a=k==='firefly'?.5+.5*Math.sin(t/180+i*2):Math.min(1,(1-u)*3)}
+  else{const an=t/1500+i*Math.PI*2/N,s=Math.sin(an);if((s>0)!==front)continue;x=cx+Math.cos(an)*15;y=cy+s*5-3+Math.sin(t/320+i)*1.5}
+  const c=C[i%C.length];g.save();g.globalAlpha=Math.max(0,a);if(k==='firefly'){g.shadowColor='#e8ff8a';g.shadowBlur=4}g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height/2));g.restore()}}
+
+/* ---------- 4. 신발 이펙트 ---------- */
+const KIND={feet_shoes:'plum',feet_sh_pink:'camellia',feet_sh_fur:'feather',feet_sh_wood:'leaf',feet_sh_silk:'silk',feet_jipsin:'straw',feet_sh_snow:'snow',feet_sh_fire:'fire',feet_sh_cloud:'cloud'};
+const px=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w||1,h||1)};
+const FXD={
+ plum:(g,x,y,u,r)=>{const fy=y-Math.round(u*6);px(g,'#e2383a',x-1,fy-2,2);px(g,'#e2383a',x-1,fy+1,2);px(g,'#e2383a',x-2,fy-1,1,2);px(g,'#e2383a',x+1,fy-1,1,2);px(g,'#ff8a7a',x-1,fy-1);px(g,'#ffe066',x,fy)},
+ camellia:(g,x,y,u,r)=>{const fy=y-Math.round(u*7);px(g,'#c81e3a',x-2,fy-2,4,4);px(g,'#c81e3a',x-1,fy-3,2,6);px(g,'#c81e3a',x-3,fy-1,6,2);px(g,'#ff5a6a',x-1,fy-2,1,1);px(g,'#ffe066',x-1,fy-1,2,2)},
+ feather:(g,x,y,u,r)=>{const fx=x+Math.round(Math.sin(u*6+r*6)*3),fy=y-6+Math.round(u*5);px(g,'#ffffff',fx,fy,1,3);px(g,'#dfe8ff',fx+1,fy+1,1,2);px(g,'#9ab0d8',fx,fy+3)},
+ leaf:(g,x,y,u,r)=>{const fx=x+Math.round(Math.sin(u*5+r*6)*4),fy=y-8+Math.round(u*8),c=r<.5?'#5aa040':'#8ac850';px(g,c,fx,fy,2,2);px(g,c,fx+1,fy-1);px(g,'#3a7a2a',fx,fy+2)},
+ silk:(g,x,y,u,r)=>{const fy=y-3-Math.round(u*8),s=u<.5?1:0;px(g,'#c89af0',fx0(x,r),fy,1,1);px(g,'#b07ae0',fx0(x,r)-1-s,fy,1);px(g,'#b07ae0',fx0(x,r)+1+s,fy,1);px(g,'#b07ae0',fx0(x,r),fy-1-s,1);px(g,'#b07ae0',fx0(x,r),fy+1+s,1);px(g,'#f6e6ff',fx0(x,r),fy)},
+ straw:(g,x,y,u,r)=>{const fy=y-1-Math.round(u*5),fx=x+Math.round((r-.5)*8*u);px(g,'#e8c86a',fx,fy,3,1);px(g,'#c8a040',fx+1,fy-1,2,1);if(r>.5)px(g,'#d8c8a0',fx-2,fy+1)},
+ snow:(g,x,y,u,r)=>{const fy=y-2-Math.round(u*9),fx=x+Math.round(Math.sin(u*4+r*5)*3);px(g,'#ffffff',fx-1,fy,3,1);px(g,'#ffffff',fx,fy-1,1,3);px(g,'#9ad8ff',fx,fy)},
+ fire:(g,x,y,u,r)=>{const fy=y-1-Math.round(u*9),s=u<.5?1:0;px(g,'#e2382a',x-1-s,fy,2+s*2,2);px(g,'#ff9a2a',x-1,fy-1,2,2);px(g,'#ffe066',x,fy-2,1,2)},
+ cloud:(g,x,y,u,r)=>{const rr=1.5+u*3;g.fillStyle='#ffffff';g.beginPath();g.arc(x+(r-.5)*6,y-2-u*3,rr,0,7);g.fill();g.fillStyle='#dfe6f5';g.beginPath();g.arc(x+(r-.5)*6+1,y-1-u*3,rr*.6,0,7);g.fill()}};
+function fx0(x,r){return x+Math.round((r-.5)*8)}
+const LIFE={plum:800,camellia:850,feather:1000,leaf:1000,silk:650,straw:600,snow:1000,fire:600,cloud:700};
+const WP=[];let wlast=0;
+window.__shoeFx=function(g,x,y,dir,walk,t){const k=KIND[WEAR.feet];const n=performance.now();
+ const gp=window.__pPos?window.__pPos():{x,y},ox=gp.x-x,oy=gp.y-y;
+ if(k&&walk&&n-wlast>(k==='silk'||k==='fire'?80:110)){wlast=n;const bx=dir===1?6:dir===2?-6:0,by=dir===3?3:dir===0?-2:0;WP.push({x:gp.x+bx+(Math.random()*6-3),y:gp.y+by-1+(Math.random()*3-1),t0:n,k,r:Math.random()})}
+ for(let i=WP.length-1;i>=0;i--){const q=WP[i],u=(n-q.t0)/LIFE[q.k];if(u>=1){WP.splice(i,1);continue}g.save();g.globalAlpha=1-u;FXD[q.k](g,Math.round(q.x-ox),Math.round(q.y-oy),u,q.r);g.restore()}};
+
+/* ---------- 5. 캐릭터 훅: 날개(뒤)·효과·날개신 ---------- */
+const tmpAura=()=>{const F=window.__fx||{};return F.au&&F.au.t>performance.now()?F.au:null};
+window.__sprPre=function(g,x,by,dir,walk,t){
+ if(WEAR.aura&&AC[WEAR.aura])drawAura(g,x,by+18,AC[WEAR.aura].cv,AC[WEAR.aura].k,t,false);
+ const ta=tmpAura();if(ta)drawAura(g,x,by+18,TA[ta.k],ta.k,t,false);
+ if(WEAR.wing&&dir!==3)drawWings(g,x,by+23,dir,WEAR.wing,t)};
+window.__sprPost=function(g,x,by,dir,walk,t){
+ if(WEAR.wing&&dir===3)drawWings(g,x,by+23,dir,WEAR.wing,t);
+ if(WEAR.aura&&AC[WEAR.aura])drawAura(g,x,by+18,AC[WEAR.aura].cv,AC[WEAR.aura].k,t,true);
+ const ta=tmpAura();if(ta)drawAura(g,x,by+18,TA[ta.k],ta.k,t,true)};
+window.__shoeLift=t=>WEAR.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0;
+/* 호패·순위 얼굴에도 날개 */
+{const o=window.svDrawAv;if(o)window.svDrawAv=e=>{if(!e)return;const tc=document.createElement('canvas');tc.width=32;tc.height=44;o(tc);const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(WEAR.wing)drawWings(c,16,35,0,WEAR.wing,0,true);c.drawImage(tc,0,0)}}
+
+/* ---------- 6. 상점 미리보기: 움직이는 그림(신발 이펙트·날개 펄럭·효과) ---------- */
+const REELS=[['reel_red','다홍 얼레','#d8402a','#f07a5a','#8a2a1a'],['reel_blue','쪽빛 얼레','#3a6ac8','#6a9ae8','#1e3a7a'],['reel_green','풀빛 얼레','#4aa060','#7acc88','#1e5a30'],['reel_pink','분홍 얼레','#f08aa8','#ffc0d0','#a84a6a'],['reel_purple','보라 얼레','#8a5ab8','#b88ae0','#4a2a6a'],['reel_gold','황금 얼레','#e8b030','#ffe070','#8a6010']];
+const reelCv=(c,h,d)=>pxc(["................","..kk........kk..",".kcck......kcck.",".khck......khck.",".khckkkkkkkkhck.",".khckwwwwwwkhck.",".khckwsssswkhckkkk",".khckwwwwwwkhckaak",".khckwsssswkhckaak",".khckwwwwwwkhckkkk",".khckkkkkkkkhck.",".khck......khck.",".kcdk......kcdk.","..kk........kk.."],{k:'#462c24',c,h,d,w:'#f0ece0',s:'#c8c4b8',a:'#be8250'});
+REELS.forEach(([id,nm,c,h,d])=>{const cv=reelCv(c,h,d);CAT.push({id,nm,d:'얼레 판을 '+nm.split(' ')[0]+'으로 칠했어요. 끼우면 연날리기 얼레 색이 바뀌어요.',cat:'play',price:70,own:1,eq:'reel',wid:id,part:'arm',icon:icon24(g=>g.drawImage(cv,3,5))});});
+const RC={};REELS.forEach(r=>RC[r[0]]=reelCv(r[2],r[3],r[4]));RC.spool=reelCv('#be8250','#d9a170','#9c6638');{const sp=cat('spool');if(sp){sp.eq='reel';sp.wid='spool';sp.part='arm';sp.nm='나무 얼레';sp.d='손때 묻은 기본 나무 얼레예요. 끼우면 연날리기 얼레가 나무색이 돼요.'}}
+const oldTry=window.tryOn;
+window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return oldTry(cv,c);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
+ const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;
+ if(c.eq==='wing'&&c.wid&&c.wid!==WEAR.wing)window.__wingFlap();
+ const P=[];let pl=0;const walk=c.eq==='feet'&&!!KIND[W2.feet];
+ const frame=()=>{if(cv.__tok!==tok||!document.body.contains(cv))return;const n=performance.now(),t=n;q.clearRect(0,0,128,150);
+  const sc=3.35,ox=64-16*sc,oy=150-44*sc-2;
+  if(c.eq==='reel'){const r=RC[W2.reel];if(r)q.drawImage(r,64-r.width*3.5,75-r.height*3.5,r.width*7,r.height*7);return}
+  q.fillStyle='rgba(120,100,150,.25)';q.beginPath();q.ellipse(64,150-4,26,5,0,0,7);q.fill();
+  q.save();q.translate(ox,oy);q.scale(sc,sc);
+  const lift=W2.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0,wc=walk?1+Math.floor(t/110)%4:0,by=12-lift;
+  if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,false);
+  if(W2.wing)drawWings(q,16,by+23,0,W2.wing,t);
+  const I=walk?RAB.w:RAB.i;if(I&&I.complete)q.drawImage(I,walk?(wc-1)*32:0,0,32,32,0,by,32,32);
+  for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,wc*32,0,32,44,0,by-12+(sl==='feet'||!walk||typeof WOF!=='function'?0:WOF(0,wc)),32,44)}
+  if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,true);
+  const k=KIND[W2.feet];if(k&&walk&&n-pl>120){pl=n;P.push({x:16+(Math.random()*10-5),y:43-lift+(Math.random()*2-1),t0:n,k,r:Math.random()})}
+  for(let i=P.length-1;i>=0;i--){const p=P[i],u=(n-p.t0)/LIFE[p.k];if(u>=1){P.splice(i,1);continue}q.save();q.globalAlpha=1-u;FXD[p.k](q,Math.round(p.x),Math.round(p.y),u,p.r);q.restore()}
+  q.restore();requestAnimationFrame(frame)};
+ frame();if(!RAB.i.complete)setTimeout(()=>{if(cv.__tok===tok)frame()},400)};
+
+/* ---------- 7. 간식 12종 + 먹은 효과 ---------- */
+const M=window.__PXM,K='#3a2418';
+[['f_potato','구운 감자','포슬포슬 김이 나요. 먹으면 30초 동안 든든하게 몸이 커져요.',30,'round',{c:'#c8945a',h:'#e8c088',d:'#8a5a2a',g:'#c8945a'}],
+ ['f_mandu','만두','속이 꽉 찬 찐만두예요. 먹으면 30초 동안 콧노래 음표가 흘러나와요.',35,'round',{c:'#f8f2e2',h:'#ffffff',d:'#d8c8a8',g:'#f8f2e2'}]].forEach(([id,nm,d,pr,m,pal])=>{if(!cat(id))CAT.push({id,nm,d,cat:'food',price:pr,icon:__pxi(M[m],Object.assign({k:K},pal))})});
+{const ch=cat('gift_cheese');if(ch){ch.cat='food';ch.nm='치즈';ch.d='쥐가 아주 좋아하는 고소한 치즈예요. 먹으면 30초 동안 치즈가 둥실둥실 따라와요.'}}
+const SND={gogu:'호호 불어 먹는 달콤한 군고구마예요. 먹으면 30초 동안 힘이 나서 빨라져요.',hotteok:'꿀이 주르륵 흐르는 호떡이에요. 먹으면 30초 동안 하트가 퐁퐁 솟아요.',gotgam:'호랑이도 무서워한 곶감이에요. 먹으면 30초 동안 기운이 펄펄 통통 뛰어요.',gunbam:'톡톡 터지는 군밤이에요. 먹으면 30초 동안 복엽전이 데구르르 따라와요.',
+ f_bungeo:'팥이 꽉 찬 붕어빵이에요. 먹으면 30초 동안 보글보글 물방울이 올라와요.',f_hoppang:'호호 불어 먹는 찐빵이에요. 먹으면 30초 동안 머리 위로 김이 모락모락.',f_gyul:'새콤달콤 겨울 귤이에요. 먹으면 30초 동안 빨라지고 귤이 둥실 떠요.',f_yeot:'쫀득쫀득 착 붙는 엿이에요. 먹으면 30초 동안 행운의 별이 반짝여요.',f_gangjeong:'깨가 고소한 쌀강정이에요. 먹으면 30초 동안 바삭바삭 통통 뛰어요.'};
+for(const k in SND){const c=cat(k);if(c)c.d=SND[k]}
+const SHD={shoes:'붉은 매화를 수놓았어요. 걸으면 매화 꽃잎이 날려요.',sh_pink:'겨울에 피는 동백을 수놓았어요. 걸으면 동백꽃이 피어나요.',sh_fur:'발목에 작은 날개가 달렸어요. 신으면 살짝 떠서 걸어요.',sh_wood:'숲속 나무로 깎은 신이에요. 걸으면 나뭇잎이 흩날려요.',sh_silk:'보랏빛 비단으로 지었어요. 걸을 때마다 보랏빛이 반짝여요.',jipsin:'볏짚을 꼬아 만든 신이에요. 걸으면 지푸라기가 폴폴 날려요.',sh_snow:'첫눈을 모아 지은 신이에요. 걸으면 눈꽃이 흩날려요.',sh_fire:'도깨비불을 담았대요. 걸으면 발밑에 불꽃이 일어요.',sh_cloud:'구름 위를 걷듯 폭신해요. 걸으면 구름이 몽글몽글.'};
+for(const k in SHD){const c=cat(k);if(c)c.d=SHD[k]}{const c=cat('shoes');if(c)c.nm='매화신';const f=cat('sh_fur');if(f)f.nm='날개신';const pk=cat('sh_pink');if(pk)pk.nm='동백신'}
+SHOPD['간식'].items=['gogu','f_potato','hotteok','gotgam','gunbam','f_bungeo','f_hoppang','f_mandu','f_gyul','f_yeot','f_gangjeong','gift_cheese'].filter(cat);
+{const o=window.__eatFx,D=30000;window.__eatFx=function(id,n){const F=window.__fx=window.__fx||{},au=(k,m)=>{F.au={k,t:n+D};return m};
+ switch(id){
+  case 'gogu':window.__boost=n+D;return au('steam','군고구마 먹고 힘이 불끈! 30초 동안 빨라져요 🍠');
+  case 'f_potato':if(!(F.big>n))F.bigN=1;F.big=n+D;return au('steam','포슬포슬 든든해서 30초 동안 몸이 커져요 🥔');
+  case 'hotteok':return au('heart','달콤해서 30초 동안 하트가 퐁퐁 솟아요 💕');
+  case 'gotgam':F.hop=n+D;return '곶감 먹고 기운 펄펄! 30초 동안 통통 뛰어요';
+  case 'gunbam':return au('coin','톡톡! 30초 동안 복엽전이 따라와요 🌰');
+  case 'f_bungeo':return au('bubble','보글보글~ 30초 동안 물방울이 올라와요 🐟');
+  case 'f_hoppang':return au('steam','호호~ 30초 동안 김이 모락모락 나요');
+  case 'f_mandu':return au('note','배불러서 30초 동안 콧노래가 절로 ♪');
+  case 'f_gyul':window.__boost=n+D;return au('gyul','새콤달콤! 30초 동안 빨라지고 귤이 둥실 🍊');
+  case 'f_yeot':return au('star','착 붙는 행운! 30초 동안 별이 반짝여요 ✨');
+  case 'f_gangjeong':F.hop=n+D;return '바삭바삭! 30초 동안 통통 뛰어요';
+  case 'gift_cheese':return au('cheese','고소해라~ 30초 동안 치즈가 둥실둥실 🧀');
+  default:return o?o(id,n):null}}}
+
+/* ---------- 8. 교환소 이름표 이야기 + 효과 ---------- */
+const NTS={snow:'첫눈 오던 밤 마을 이름이 생겼대요. 그날의 눈꽃을 본떠 만들었어요.',plum:'추위 속에 가장 먼저 피는 매화예요. 올해도 꿋꿋하라는 응원이 담겼어요.',bamboo:'대쪽 같은 마음을 지키라는 뜻이에요. 뒷산 대숲 바람 소리가 들려요.',pine:'사철 푸른 소나무처럼 변치 말자는 약속이에요. 마을 어귀 소나무 아래서 지었대요.',maple:'가을 산을 물들인 단풍잎이에요. 지난가을 추억을 오래 간직해요.',lotus:'진흙 속에서도 맑게 피는 연꽃이에요. 마음씨 고운 친구에게 어울려요.',cloud:'산마루에 걸린 뭉게구름이에요. 어디든 둥실 떠나고 싶은 날 달아요.',moon:'보름달에 소원을 빌던 밤을 담았어요. 달님이 내 이름을 기억해 줄 거예요.',wave:'바다 건너온 이야기꾼이 남긴 물결무늬예요. 넓은 세상을 꿈꾸는 친구 거예요.',vine:'끝없이 이어지는 덩굴무늬예요. 오래오래 이어질 인연을 빌어요.',knot:'한 올 한 올 엮은 매듭처럼 맺은 우정이에요. 풀리지 않게 꼭 묶었어요.',flame:'밤길을 밝혀 준 도깨비불 이야기예요. 장난꾸러기 도깨비가 몰래 붙여 줬대요.'};
+for(const k in NTS){const c=cat('nt_d_'+k);if(c)c.d=NTS[k]}
+SHOPD['말'].items=SHOPD['말'].items.concat(AU.map(a=>a[0]));
+
+/* ---------- 9. 가게 진열 ---------- */
+const owHand=CAT.filter(c=>/^ow_/.test(c.id)&&c.eq==='hand').map(c=>c.id);
+SHOPD['돼지'].items=SHOPD['돼지'].items.concat(
+ ids(m=>/^skirt_/.test(m.id)),
+ ['top_musa','bottom_musa','head_satgat','hand_sword','top_pirate','bottom_pirate','head_pirate','hand_cutlass','top_pajama','bottom_pajama','head_nightcap','top_bearsuit','head_bearhood','top_bunnysuit','head_bunnyhood'].filter(has2).map(S2),
+ owHand,ids(m=>/^hand_pouch_/.test(m.id)));
+SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>!owHand.includes(i)).concat(
+ ids(m=>/^head_(ribbon|hwangjini|crown|halo|devil)$/.test(m.id)),ids(m=>m.slot==='hair'),ids(m=>/^band_/.test(m.id)),ids(m=>/^hood_/.test(m.id)),WINGS.map(w=>w[0]));
+if(!SHOPD['쥐'].items.includes('gift_marble'))SHOPD['쥐'].items.push('gift_marble');
+SHOPD['연가게'].items=SHOPD['연가게'].items.filter(i=>!/^t_/.test(i)&&i!=='gift_marble').concat(REELS.map(r=>r[0]));
+SHOPD['연가게'].line='예쁜 연이랑 얼레 사세요~ 산 연은 연날리기에서 바로 날릴 수 있어요!';
+/* 연 아이콘: 연날리기 게임 그림과 같은 도안 */
+const KP={k:'#5e4a3a',w:'#f4efe4',r:'#d9453f',b:'#3b6fc4',y:'#f2c14e',g:'#5aa060',p:'#f08aa8',o:'#ef8a3c',n:'#2a3a6a',s:'#fff6d8'};
+const KD=window.__KITE_ART={
+ kite:['kkkkkkkkkkkkk','kwwwwwkwwwwwk','kkwrrwkwrrwkk','kwkrrwkwrrkwk','kwwkwwkwwkwwk','kwwwkwkwkwwwk','kbbbb...bbbbk','kkkkk...kkkkk','kbbbb...bbbbk','kwwwkwkwkwwwk','kwwkwwkwwkwwk','kykwwwkwwwkyk','kyykwwkwwkyyk','kyyykwkwkyyyk','kkkkkkkkkkkkk'],
+ taegeuk:['kkkkkkkkkkkkk','kwwwwwwwwwwwk','kwnwwwwwwwnwk','kwwwrrrrrwwwk','kwwrrrrrrrwwk','kwrrrrrrrbbwk','kwrrr...bbbwk','kwrrb...bbbwk','kwrbb...bbbwk','kwrbbbbbbbbwk','kwwbbbbbbbwwk','kwwwbbbbbwwwk','kwnwwwwwwwnwk','kwwwwwwwwwwwk','kkkkkkkkkkkkk'],
+ bandal:['kkkkkkkkkkkkk','kssyyyyyyyssk','kssyyyyyyyssk','kwsswyyywsswk','kwwwwsssswwwk','kwwwwwwwwwwwk','kwwww...wwwwk','kkkkk...kkkkk','kwwww...wwwwk','kwwkwwwwwkwwk','kgwwkwwwkwwpk','kggwwkwkwwppk','kgggwwkwwpppk','kggggwkwppppk','kkkkkkkkkkkkk'],
+ gaori:['......k......','.....kpk.....','....kpppk....','...kppwppk...','..kppwwwppk..','.kppwwrwwppk.','kbppwrrrwppok','kbbpwwrwwpook','.kbbpwwwpook.','..kbbpwpook..','...kbbpook...','....kbbok....','.....kkk.....','......k......','......k......']};
+['kite','taegeuk','bandal','gaori'].forEach(id=>{const c=cat(id);if(c&&window.__pxi)c.icon=__pxi(KD[id],KP)});
+{const c=cat('kite');if(c)c.d='하늘빛 꼬리를 단 우리 마을 방패연이에요. 사면 연날리기에서 날릴 수 있어요.';const t=cat('taegeuk');if(t)t.d='빨강·파랑 태극을 품은 방패연이에요. 사면 연날리기에서 날릴 수 있어요.';const b=cat('bandal');if(b)b.d='꼭지에 노란 반달이 뜬 연이에요. 사면 연날리기에서 날릴 수 있어요.';const g=cat('gaori');if(g)g.d='분홍 가오리처럼 꼬리를 흔들어요. 사면 연날리기에서 날릴 수 있어요.'}
+})();

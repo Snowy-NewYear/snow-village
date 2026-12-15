@@ -53,7 +53,7 @@ function ents(t){BUB.length=0;const E=[];
  VEN.forEach(v=>{const c=(t+15000-v[4])%15000;if(c<4800)say(v[1],v[2]-37,v[3],0,110)});
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]==='sheep')window.__shp={x:q.x,y:r[1]+96,t:performance.now()};if(r[7]&&(Math.floor(t/3500)%2===(r[0]==='mouse'?0:1)))say(q.x,r[1]-34,r[7],0,95);E.push({sy:r[1],d:()=>spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x)})});
  KITEFX(E,t);
- /* 노점 간판(말풍선이 위에 그려짐) */E.push({sy:1e5,d:()=>{if(window.__svSign)[['간식 가게',95,40,'tile','#f0c040'],['연 가게',185,40,'tile','#7cc8e8'],['공방',278,40,'tile','#f4a6c0']].forEach(q=>window.__svSign(g,...q))}});
+ /* 노점 간판(말풍선이 위에 그려짐) */E.push({sy:1e5,d:()=>{if(window.__svSign)[['간식 가게',95,40,'tile','#f0c040'],['연 가게',185,40,'tile','#7cc8e8'],['연 만들기',278,40,'tile','#f4a6c0']].forEach(q=>window.__svSign(g,...q))}});
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 

@@ -226,5 +226,18 @@ p.mh{font-size:18px!important}.sh-web p.mh{font-size:30px!important;margin-top:1
 body .sp-shop .sp-it img.nt{transform:scale(2.1);image-rendering:pixelated;margin:.35em 0}
 
 /* 상품 목록: 이름은 을지로체, 값(냥)은 본문 글꼴 */
-body .sp-shop .sp-it b{font-family:'SVTitle','SnowText',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+body .sp-shop .sp-it b{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important;letter-spacing:0}
 body .sp-shop .sp-it small{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
+
+/* 폰: 상품 목록 두 줄(옆으로 넘김), 두루마리 세로로 길게 */
+body .sh-back:not(.sh-web) .sp-shop .sp-grid{display:grid!important;grid-auto-flow:column!important;grid-template-rows:repeat(2,auto)!important;grid-auto-columns:6.4em!important;grid-template-columns:none!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it{width:auto!important}
+
+/* 수량 버튼을 구매하기 버튼과 같은 높이로 */
+body .sp-shop .sp-ac .sp-q{height:2.1em;box-sizing:border-box;font-size:.85em;padding:0 .2em!important}
+body .sp-shop .sp-ac .sp-q button{width:1.6em!important;height:1.6em!important;font-size:1em!important}
+body .sp-shop .sp-ac .sp-q b{font-size:1em!important}
+
+/* HUD: 이름은 볼드, 숫자는 미디엄 */
+#hud .hp span{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important}
+#hud .hp b{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}

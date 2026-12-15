@@ -238,7 +238,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (const it of list) {
       const b = el('button', 'si-slot'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', String(it === picked));
       b.append(pic(it.icon)); if (it.part && worn[it.part] === it.id) b.append(el('i', '', '착용')); if (it.count > 1) b.append(el('span', '', it.count));
-      b.addEventListener('click', () => { picked = it; if (it.part && opt.toggle) opt.toggle(it); paint(); opt.onSelect && opt.onSelect(it); });
+      b.addEventListener('click', () => { picked = it; if ((it.part || it.cat === 'food') && opt.toggle) opt.toggle(it); paint(); opt.onSelect && opt.onSelect(it); });
       slots.push(b);
     }
     for (let n = list.length; n < Math.max(1, Math.ceil(list.length / size)) * size; n++) slots.push(el('div', 'si-slot'));
