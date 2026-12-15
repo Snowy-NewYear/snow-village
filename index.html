@@ -272,6 +272,9 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-sub{margin:0;font-weight:700;color:#8a5a3a;text-align:center}
 .bq-tabs{display:flex;gap:.5em}.bq-tabs button{flex:1;height:2.2em;border-radius:1.1em;border:2px solid #d9b873;background:#f6ecd8;color:#6a4a32;font:inherit;font-weight:700!important;cursor:pointer}.bq-tabs button.on{background:#c0503c;border-color:#8a2f20;color:#fff}
 .bq-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:.15em .2em .3em}
+/* 가운데가 비어 보이지 않게: 빈 안내·완료는 세로 가운데, 안내 쪽지는 맨 아래, 글쓰기 칸은 남는 높이만큼 */
+.bq-main{display:flex;flex-direction:column}.bq-main>.bq-emp,.bq-main>.bq-ok{margin:auto 0}.bq-main>.bq-note{margin-top:auto;padding-top:.8em}.bq-main>textarea{flex:1;min-height:6.5em}
+.bq-emp i{display:block;font-style:normal;font-size:2.6em;margin-bottom:.25em}.bq-emp{font-size:1.05em}
 .bq-foot{display:flex;gap:.6em}.bq-foot .pp-b{flex:1;min-width:0;height:2.5em}
 .bq-c{box-sizing:border-box;background:#fbf3e1;border:2px dashed #d9b873;border-radius:.8em;box-shadow:0 2px 0 rgba(120,80,40,.15)}
 .bq-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}.sh-back:not(.sh-web) .bq-gal{grid-template-columns:repeat(2,1fr)}
@@ -279,9 +282,11 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-ph{display:block;width:100%;aspect-ratio:1;border-radius:.55em;background:#f3e6d2 center/cover no-repeat}
 .bq-cp{font-size:.82em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bq-nk{font-size:.72em;color:#a07a5c}
 .bq-rx{display:flex;flex-wrap:wrap;gap:.2em .45em;font-size:.72em;color:#8a6a4e;min-height:1.2em}
-.bq-dt{display:flex;gap:.9em;align-items:flex-start}.bq-dt .bq-ph{flex:0 0 46%;width:46%}.sh-back:not(.sh-web) .bq-dt{flex-direction:column}.sh-back:not(.sh-web) .bq-dt .bq-ph{width:100%}
+.bq-main:has(.bq-dt){display:flex;flex-direction:column}.bq-dt{flex:1;min-height:0;display:flex;gap:1em;align-items:center;container-type:size}.bq-dt>.bq-ph{flex:0 0 auto;width:min(100cqh,56cqw);height:min(100cqh,56cqw);aspect-ratio:auto;box-sizing:border-box;border:2px solid #ecdcbc}.bq-dt>.bq-tx{align-self:stretch}
+.bq-dt>.bq-tx{flex:1;justify-content:center;gap:.7em;padding:1em 1.1em}.bq-say{font-size:1.25em;font-weight:700!important;color:#5a3a24;text-align:center}.bq-dt .bq-meta{justify-content:center;font-size:.85em}.bq-hr{display:block;border-top:2px dashed #e6d3b0;margin:.2em 0}.bq-dt .bq-lb{text-align:center;margin:0}
+.sh-back:not(.sh-web) .bq-dt{flex-direction:column;align-items:center;gap:.6em}.sh-back:not(.sh-web) .bq-dt>.bq-ph{width:min(100cqw,40cqh);height:min(100cqw,40cqh)}.sh-back:not(.sh-web) .bq-dt>.bq-tx{align-self:stretch;flex:1;padding:.6em .8em;gap:.5em}
 .bq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}.bq-tx p{margin:0;line-height:1.5;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
-.bq-emo{display:flex;flex-wrap:wrap;gap:.35em}.bq-emo button{display:flex;align-items:center;gap:.25em;padding:.25em .6em;border-radius:1em;border:2px solid #e6d3b0;background:#fff;font:inherit;font-size:.9em;cursor:pointer;color:#6a4a32}.bq-emo button.on{background:#ffe1ea;border-color:#e88aa8}.bq-emo b{font-weight:700!important;font-size:.85em}
+.bq-emo{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em}.bq-emo button{display:flex;flex-direction:column;align-items:center;gap:.15em;padding:.45em 0 .35em;border-radius:.8em;border:2px solid #e6d3b0;background:#fff;font:inherit;cursor:pointer;color:#6a4a32}.bq-emo button span{font-size:1.5em;line-height:1}.bq-emo button.on{background:#ffe1ea;border-color:#e88aa8}.bq-emo b{font-weight:700!important;font-size:.85em}
 .bq-it{padding:.6em .8em;margin-bottom:.55em}.bq-it p{margin:.35em 0 0;line-height:1.45;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
 .bq-meta{display:flex;align-items:center;gap:.5em;font-size:.78em;color:#a07a5c}.bq-meta .sp{flex:1}
 .bq-dl{border:2px solid #e6b4ac;background:#fff;color:#a8442f;border-radius:.8em;padding:.15em .7em;font:inherit;font-size:.95em;font-weight:700!important;cursor:pointer}.bq-dl.sure{background:#c0503c;color:#fff;border-color:#8a2f20}
@@ -328,20 +333,20 @@ const rxLine=p=>{const C=RC[p.id]||{};return EMO.filter(e=>C[e]>0).map(e=>`<span
 
 /* ---------- 동물 자랑 ---------- */
 let PL=[],ptab='all';
-const petTabs=()=>`<div class="bq-tabs"><button type="button" data-t="all" class="${ptab==='all'?'on':''}">모두의 자랑</button><button type="button" data-t="mine" class="${ptab==='mine'?'on':''}">내 자랑</button></div>`;
-const petFoot='<button class="pp-b go" type="button" id="bw">📷 자랑하기</button>';
-function bindTabs(){$$('.bq-tabs button').forEach(b=>b.onclick=()=>{ptab=b.dataset.t;petDraw()});const w=$('#bw');if(w)w.onclick=petWrite}
-async function petList(){frame('우리 집 친구를 자랑해 주세요!','<div class="bq-emp">불러오는 중...</div>',petFoot,petTabs());bindTabs();
+/* 탭 없이: 아래 버튼 [내가 쓴 글] [자랑하기] → 내가 쓴 글 화면에서는 [← 목록] [자랑하기] */
+const petFoot=()=>(ptab==='mine'?'<button class="pp-b" type="button" id="bmy">← 목록</button>':'<button class="pp-b" type="button" id="bmy">📝 내가 쓴 글</button>')+'<button class="pp-b go" type="button" id="bw">📷 자랑하기</button>';
+function bindTabs(){const m=$('#bmy');if(m)m.onclick=()=>{ptab=ptab==='mine'?'all':'mine';petDraw()};const w=$('#bw');if(w)w.onclick=petWrite}
+async function petList(){frame('우리 집 친구를 자랑해 주세요!','<div class="bq-emp">불러오는 중...</div>',petFoot());bindTabs();
  PL=await list('pet');await loadRx(PL);if(cur!=='pet')return;petDraw()}
 function petDraw(){if(cur!=='pet')return;const L=ptab==='mine'?PL.filter(p=>p.mine):PL;let main;
- if(ptab==='mine')main=L.length?L.map(p=>`<div class="bq-c bq-mine"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><b class="bq-cp" style="font-size:.9em">${esc(p.body)||'&nbsp;'}</b><div class="bq-meta"><span>${ago(p.t)}</span></div><div class="bq-rx">${rxLine(p)}</div></div><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div>`).join(''):'<div class="bq-emp">아직 올린 자랑이 없어요.<br>내 동물 사진을 자랑해 볼까요?</div>';
+ if(ptab==='mine')main=L.length?L.map(p=>`<div class="bq-c bq-mine"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><b class="bq-cp" style="font-size:.9em">${esc(p.body)||'&nbsp;'}</b><div class="bq-meta"><span>${ago(p.t)}</span></div><div class="bq-rx">${rxLine(p)}</div></div><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div>`).join(''):'<div class="bq-emp"><i>🐾</i>아직 올린 자랑이 없어요.<br>내 동물 사진을 자랑해 볼까요?</div>';
  else main=L.length?'<div class="bq-gal">'+L.map((p,i)=>`<button class="bq-c bq-cd" type="button" data-i="${PL.indexOf(p)}"><i class="bq-ph" style="${phStyle(p)}"></i><span class="bq-cp">${esc(p.body)||'&nbsp;'}</span><span class="bq-nk">${esc(p.nick)}</span><span class="bq-rx">${rxLine(p)}</span></button>`).join('')+'</div>':'<div class="bq-emp">아직 자랑이 없어요.<br>첫 번째로 자랑해 볼까요?</div>';
- frame('우리 집 친구를 자랑해 주세요!',main+serverNote(),petFoot,petTabs());bindTabs();
+ frame(ptab==='mine'?'내가 쓴 글이에요. 지울 수도 있어요.':'우리 집 친구를 자랑해 주세요!',main+serverNote(),petFoot());bindTabs();
  $$('.bq-cd').forEach(b=>b.onclick=()=>petView(PL[+b.dataset.i]));
  $$('.bq-mine .bq-dl').forEach(b=>b.onclick=()=>sure(b,async()=>{await del('pet',b.dataset.id);PL=PL.filter(p=>p.id!==b.dataset.id);petDraw()}))}
 function petView(p){const M=myR()[p.id]||[],C=RC[p.id]||{};
- frame('',`<div class="bq-dt"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><p>${esc(p.body)}</p><div class="bq-meta"><span>${esc(p.nick)} · ${ago(p.t)}</span><span class="sp"></span>${p.mine?'<button class="bq-dl" type="button" id="bdl">지우기</button>':''}</div><span class="bq-lb" style="margin-top:.4em">이모티콘 달기</span><div class="bq-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${M.includes(e)?'on':''}">${e}<b>${C[e]||0}</b></button>`).join('')}</div></div></div>`,
-  '<button class="pp-b" type="button" id="bbk">← 목록</button>'+petFoot);
+ frame('',`<div class="bq-dt"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-c bq-tx"><p class="bq-say">${esc(p.body)}</p><div class="bq-meta"><span>${esc(p.nick)} · ${ago(p.t)}</span>${p.mine?'<span class="sp"></span><button class="bq-dl" type="button" id="bdl">지우기</button>':''}</div><i class="bq-hr"></i><span class="bq-lb">이모티콘 달기</span><div class="bq-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${M.includes(e)?'on':''}"><span>${e}</span><b>${C[e]||0}</b></button>`).join('')}</div></div></div>`,
+  '<button class="pp-b" type="button" id="bbk">← 목록</button><button class="pp-b go" type="button" id="bw">📷 자랑하기</button>');
  $('#bbk').onclick=petDraw;$('#bw').onclick=petWrite;
  $$('.bq-emo button').forEach(b=>b.onclick=async()=>{const e=b.dataset.e;const on=!b.classList.contains('on');b.classList.toggle('on',on);const k=b.querySelector('b');k.textContent=Math.max(0,(+k.textContent||0)+(on?1:-1));try{if(window.chime&&on)chime()}catch(_){}await toggleRx(p,e)});
  if(p.mine)$('#bdl').onclick=()=>sure($('#bdl'),async()=>{await del('pet',p.id);PL=PL.filter(x=>x.id!==p.id);petDraw()})}
@@ -363,7 +368,7 @@ const fbFoot='<button class="pp-b go" type="button" id="bw">✏️ 글쓰기</bu
 async function fbList(){frame('오류·불편·바라는 점을 알려 주세요','<div class="bq-emp">불러오는 중...</div>',fbFoot);$('#bw').onclick=fbWrite;
  /* 받는 곳(suggestUrl)이 나중에 연결되면, 그 전에 이 기기에만 남았던 글을 한 번 보냄 */if(window.SV_ONLINE&&SV_ONLINE.suggestUrl){const Lo=local('fb');let ch=0;for(const q of Lo)if(!q.sent&&await fbSend(q)){q.sent=1;ch=1}if(ch)LSs('sv_board_fb',Lo)}
  const L=await list('fb');if(cur!=='fb')return;
- frame('오류·불편·바라는 점을 알려 주세요',(L.length?L.map(p=>`<div class="bq-c bq-it"><div class="bq-meta"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span>${ago(p.t)}</span><span class="sp"></span><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div><p>${esc(p.body)}</p></div>`).join(''):'<div class="bq-emp">아직 보낸 글이 없어요.<br>불편한 점이 있으면 편하게 알려 주세요!</div>')+'<p class="bq-note">🔒 만든 사람들만 읽어요. 여기엔 내가 보낸 글만 보여요.</p>',fbFoot);
+ frame('오류·불편·바라는 점을 알려 주세요',(L.length?L.map(p=>`<div class="bq-c bq-it"><div class="bq-meta"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span>${ago(p.t)}</span><span class="sp"></span><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div><p>${esc(p.body)}</p></div>`).join(''):'<div class="bq-emp"><i>📮</i>아직 보낸 글이 없어요.<br>불편한 점이 있으면 편하게 알려 주세요!</div>')+'<p class="bq-note">🔒 만든 사람들만 읽어요. 여기엔 내가 보낸 글만 보여요.</p>',fbFoot);
  $('#bw').onclick=fbWrite;$$('.bq-dl').forEach(b=>b.onclick=()=>sure(b,async()=>{await del('fb',b.dataset.id);fbList()}))}
 function fbWrite(){let cat='bug';
  frame('만든 사람들이 꼼꼼히 읽어요',`<span class="bq-lb">어떤 글인가요?</span><div class="bq-chips">${CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div>
@@ -2384,6 +2389,7 @@ const css=`
 .dg-cvw{display:flex;justify-content:center}.dg-cv{width:8.4em;height:9.5em;image-rendering:pixelated}.dg-mini{width:1.6em;height:1.6em;image-rendering:pixelated;margin-right:.4em;vertical-align:middle}
 .dg-lad{display:flex;gap:.5em;justify-content:center}.dg-lad div{display:flex;flex-direction:column;align-items:center;min-width:3em;padding:.3em .2em;border-radius:.6em;border:2px solid #d9b873;background:#f6ecd8;color:#8a6a3a;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.dg-lad i{width:.9em;height:.9em;background:#e6d3b0;border:2px solid #c9b48a;border-radius:50%;margin-bottom:.15em}.dg-lad .done{background:#fbe7a6;color:#7a4a10}.dg-lad .done i{background:#f2c14e;border-color:#a8741a}.dg-lad .now{border-color:#c0503c;background:#fff;color:#a8442f;transform:translateY(-2px)}
 .rk-tabs{flex-wrap:wrap}.rk-list{display:flex;flex-direction:column;gap:.3em;width:100%}.rk-r{display:flex;align-items:center;gap:.7em;padding:.35em .9em;border-radius:.8em;background:#f6ecd8;border:2px solid #e6d3b0;color:#4a2f20;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.rk-r b{width:1.6em;text-align:center;color:#a8442f}.rk-r span{flex:1;text-align:left}.rk-r em{font-style:normal;color:#8a6a3a}.rk-r.me{background:#fbe7a6;border-color:#d8b86a}.rk-r:nth-child(-n+3) b{color:#d8892a}.rk-note{font-size:.85em;opacity:.7;margin:0}
+.rk-pp .rk-list{gap:.4em;max-height:16.5em;overflow-y:auto;padding-right:.2em}.rk-pp .rk-r{min-height:2.9em;padding:.25em .9em .25em .6em;gap:.6em;font-size:1.05em}.rk-pp .rk-r b{font-size:1.1em}.rk-av{flex:none;width:2.3em;height:2.3em;border-radius:.6em;background:#fffaf0;border:2px solid #e6d3b0;image-rendering:pixelated;box-sizing:border-box}.rk-r.me .rk-av{border-color:#d8b86a}.sh-back:not(.sh-web) .rk-pp .rk-list{max-height:9.6em}
 .dg-pot{font-size:1.3em;font-weight:700;color:#a8442f}
 .sh-web .pp.dg-pp{justify-content:stretch!important;align-items:stretch!important;padding-top:0!important;height:100%;box-sizing:border-box}.sh-web .sh-body:has(.dg-pp){align-items:stretch!important;padding-top:4px!important}.sh-web .sh-body:has(.dg-pp)>.sh-guide{flex:1;display:flex!important;flex-direction:column}.sh-web .sh-guide>.ppw:has(.dg-pp){flex:1;display:flex;flex-direction:column}.sh-web .pp.dg-pp{flex:1}.sh-web .dg-stage .dg-cv{width:12em;height:13.6em}.sh-web .dg-say{font-size:1.1em}.sh-web .dg-stage .dg-pot{font-size:1.5em}.sh-web .dg-tip{font-size:.9em}.sh-web .dg-side h4{font-size:1.4em}.pp.dg-pp{font-size:15px}
 .dg{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr auto;gap:.8em;width:100%;flex:1;min-height:0}
@@ -2597,10 +2603,10 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
  // 연날리기: 1000m 도달자가 먼저(빠른 순), 나머지는 높이 순 / 그 밖의 게임: 점수 높은 순
  const CMP={kite:(a,b)=>{const ac=a.clear_ms>0,bc=b.clear_ms>0;if(ac&&bc)return a.clear_ms-b.clear_ms;if(ac!==bc)return ac?-1:1;return b.score-a.score}};
  const cmp=g=>CMP[g]||((a,b)=>b.score-a.score);
- const clean=r=>({user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
+ const clean=r=>({animal:typeof r.animal==='string'?r.animal.slice(0,12):'',user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
  async function sess(){const c=window.__sb;if(!c)return{c:null,uid:null};try{const {data}=await c.auth.getSession();return{c,uid:data&&data.session?data.session.user.id:null}}catch(e){return{c,uid:null}}}
- async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('user_id,nick,score,clear_ms').eq('game',g).limit(3000);if(error)throw error;
-  return{rows:(data||[]).map(clean).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
+ async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('*').eq('game',g).limit(3000);if(error)throw error;
+  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal)AN[r.nick]=r.animal});return{rows:(data||[]).map(clean).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
  // 이 기기의 내 최고 기록 (게시판의 '나' 줄, 서버가 없을 때도 보인다)
  function keepLocal(g,row){try{const r=LS('sv_rank')||{},k=g+'_row';if(!r[k]||cmp(g)(row,r[k])<0)r[k]=row;if(!(row.score<=(r[g]||0)))r[g]=row.score;LS('sv_rank',r)}catch(e){}}
  async function submit(g,raw){const row=clean(raw);keepLocal(g,row);
@@ -2608,7 +2614,8 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
   if(uid){const mine=L.rows.find(r=>r.user_id===uid);
    if(mine&&cmp(g)(mine,row)<=0){me=mine;saved=true}
    else{try{const nick=String((typeof NICK!=='undefined'&&NICK)||localStorage.getItem('nick')||'마을 친구').slice(0,12);
-    const {error}=await L.c.from(T()).upsert({game:g,user_id:uid,nick,score:row.score,clear_ms:row.clear_ms,updated_at:new Date().toISOString()},{onConflict:'game,user_id'});
+    const base={game:g,user_id:uid,nick,score:row.score,clear_ms:row.clear_ms,updated_at:new Date().toISOString()};let ani='';try{ani=(JSON.parse(localStorage.getItem('sv_char'))||{}).animal||''}catch(_){}
+    let {error}=await L.c.from(T()).upsert(Object.assign({animal:ani},base),{onConflict:'game,user_id'});if(error)({error}=await L.c.from(T()).upsert(base,{onConflict:'game,user_id'}));/* animal 칸이 없는 표면 빼고 다시 */
     if(error)throw error;saved=true}catch(e){console.warn('[눈꽃마을] 랭킹 저장 실패',e)}}}
   const others=L.rows.filter(r=>!uid||r.user_id!==uid);
   return{rank:others.filter(r=>cmp(g)(r,me)<0).length+1,total:others.length+1,saved,loggedIn:!!uid}}
@@ -2673,12 +2680,21 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 도전해 봐요!',
    rows:L.slice(0,10).map((x,i)=>`<div class="rk-r ${x[2]?'me':''}"><b>${i+1}</b><span>${x[0]}</span><em>${x[1]}</em></div>`).join('')+(my>10?`<div class="rk-r me"><b>${my}</b><span>나</span><em>${mv}</em></div>`:''),
    note:server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
-  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
+  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp rk-pp sh-nopg"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
   <div class="rk-list" data-rk="${gen}">${P.rows}</div>
   <p class="rk-note">${P.note}</p></div></div>`;
-  drawAv($('#rkav'),'sp_dog');setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
+  drawAv($('#rkav'),'sp_dog');rkDeco();setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.rk-tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()})}
+ /* 줄마다 그 사람 캐릭터(시작 화면 그림 묶음의 정면 그림). 예시 기록은 이름으로 동물을 정해 보여 주고, 서버 기록인데 동물 정보가 없으면 ❄ */
+ function rkDeco(){const IM=window.__svIntroImg,MP=window.__INTRO_MAP||{},SN=new Set(Object.values(SAMPLE).flat().map(x=>x[0])),AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);
+  let my='';try{my=(JSON.parse(localStorage.getItem('sv_char'))||{}).animal||localStorage.getItem('sv_animal')||'rabbit'}catch(_){my='rabbit'}
+  const hs=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+  $$('.rk-r').forEach(r=>{if(r.querySelector('.rk-av'))return;const nm=(r.querySelector('span')||{}).textContent||'';
+   const a=r.classList.contains('me')?my:((window.__rkAni||{})[nm]||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:''));
+   const c=document.createElement('canvas');c.className='rk-av';c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const m=MP['i_'+a];
+   if(a&&m&&IM&&IM.complete&&IM.naturalWidth){/* 32칸 정면 그림에서 얼굴·몸 위쪽만 */x.drawImage(IM,m[0]+6,m[1]+6,20,20,0,0,20,20)}else{x.font='13px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',10,15)}
+   r.insertBefore(c,r.querySelector('span'))})}
  draw()};
 // ---- 용 동전 내기 (참가비 자동, 배수 사다리, 픽셀 동전)
 const COIN_PX=(()=>{const mk=f=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');

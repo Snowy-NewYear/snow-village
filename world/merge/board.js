@@ -48,6 +48,9 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-sub{margin:0;font-weight:700;color:#8a5a3a;text-align:center}
 .bq-tabs{display:flex;gap:.5em}.bq-tabs button{flex:1;height:2.2em;border-radius:1.1em;border:2px solid #d9b873;background:#f6ecd8;color:#6a4a32;font:inherit;font-weight:700!important;cursor:pointer}.bq-tabs button.on{background:#c0503c;border-color:#8a2f20;color:#fff}
 .bq-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:.15em .2em .3em}
+/* 가운데가 비어 보이지 않게: 빈 안내·완료는 세로 가운데, 안내 쪽지는 맨 아래, 글쓰기 칸은 남는 높이만큼 */
+.bq-main{display:flex;flex-direction:column}.bq-main>.bq-emp,.bq-main>.bq-ok{margin:auto 0}.bq-main>.bq-note{margin-top:auto;padding-top:.8em}.bq-main>textarea{flex:1;min-height:6.5em}
+.bq-emp i{display:block;font-style:normal;font-size:2.6em;margin-bottom:.25em}.bq-emp{font-size:1.05em}
 .bq-foot{display:flex;gap:.6em}.bq-foot .pp-b{flex:1;min-width:0;height:2.5em}
 .bq-c{box-sizing:border-box;background:#fbf3e1;border:2px dashed #d9b873;border-radius:.8em;box-shadow:0 2px 0 rgba(120,80,40,.15)}
 .bq-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}.sh-back:not(.sh-web) .bq-gal{grid-template-columns:repeat(2,1fr)}
@@ -55,9 +58,11 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-ph{display:block;width:100%;aspect-ratio:1;border-radius:.55em;background:#f3e6d2 center/cover no-repeat}
 .bq-cp{font-size:.82em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bq-nk{font-size:.72em;color:#a07a5c}
 .bq-rx{display:flex;flex-wrap:wrap;gap:.2em .45em;font-size:.72em;color:#8a6a4e;min-height:1.2em}
-.bq-dt{display:flex;gap:.9em;align-items:flex-start}.bq-dt .bq-ph{flex:0 0 46%;width:46%}.sh-back:not(.sh-web) .bq-dt{flex-direction:column}.sh-back:not(.sh-web) .bq-dt .bq-ph{width:100%}
+.bq-main:has(.bq-dt){display:flex;flex-direction:column}.bq-dt{flex:1;min-height:0;display:flex;gap:1em;align-items:center;container-type:size}.bq-dt>.bq-ph{flex:0 0 auto;width:min(100cqh,56cqw);height:min(100cqh,56cqw);aspect-ratio:auto;box-sizing:border-box;border:2px solid #ecdcbc}.bq-dt>.bq-tx{align-self:stretch}
+.bq-dt>.bq-tx{flex:1;justify-content:center;gap:.7em;padding:1em 1.1em}.bq-say{font-size:1.25em;font-weight:700!important;color:#5a3a24;text-align:center}.bq-dt .bq-meta{justify-content:center;font-size:.85em}.bq-hr{display:block;border-top:2px dashed #e6d3b0;margin:.2em 0}.bq-dt .bq-lb{text-align:center;margin:0}
+.sh-back:not(.sh-web) .bq-dt{flex-direction:column;align-items:center;gap:.6em}.sh-back:not(.sh-web) .bq-dt>.bq-ph{width:min(100cqw,40cqh);height:min(100cqw,40cqh)}.sh-back:not(.sh-web) .bq-dt>.bq-tx{align-self:stretch;flex:1;padding:.6em .8em;gap:.5em}
 .bq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}.bq-tx p{margin:0;line-height:1.5;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
-.bq-emo{display:flex;flex-wrap:wrap;gap:.35em}.bq-emo button{display:flex;align-items:center;gap:.25em;padding:.25em .6em;border-radius:1em;border:2px solid #e6d3b0;background:#fff;font:inherit;font-size:.9em;cursor:pointer;color:#6a4a32}.bq-emo button.on{background:#ffe1ea;border-color:#e88aa8}.bq-emo b{font-weight:700!important;font-size:.85em}
+.bq-emo{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em}.bq-emo button{display:flex;flex-direction:column;align-items:center;gap:.15em;padding:.45em 0 .35em;border-radius:.8em;border:2px solid #e6d3b0;background:#fff;font:inherit;cursor:pointer;color:#6a4a32}.bq-emo button span{font-size:1.5em;line-height:1}.bq-emo button.on{background:#ffe1ea;border-color:#e88aa8}.bq-emo b{font-weight:700!important;font-size:.85em}
 .bq-it{padding:.6em .8em;margin-bottom:.55em}.bq-it p{margin:.35em 0 0;line-height:1.45;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
 .bq-meta{display:flex;align-items:center;gap:.5em;font-size:.78em;color:#a07a5c}.bq-meta .sp{flex:1}
 .bq-dl{border:2px solid #e6b4ac;background:#fff;color:#a8442f;border-radius:.8em;padding:.15em .7em;font:inherit;font-size:.95em;font-weight:700!important;cursor:pointer}.bq-dl.sure{background:#c0503c;color:#fff;border-color:#8a2f20}
@@ -104,20 +109,20 @@ const rxLine=p=>{const C=RC[p.id]||{};return EMO.filter(e=>C[e]>0).map(e=>`<span
 
 /* ---------- 동물 자랑 ---------- */
 let PL=[],ptab='all';
-const petTabs=()=>`<div class="bq-tabs"><button type="button" data-t="all" class="${ptab==='all'?'on':''}">모두의 자랑</button><button type="button" data-t="mine" class="${ptab==='mine'?'on':''}">내 자랑</button></div>`;
-const petFoot='<button class="pp-b go" type="button" id="bw">📷 자랑하기</button>';
-function bindTabs(){$$('.bq-tabs button').forEach(b=>b.onclick=()=>{ptab=b.dataset.t;petDraw()});const w=$('#bw');if(w)w.onclick=petWrite}
-async function petList(){frame('우리 집 친구를 자랑해 주세요!','<div class="bq-emp">불러오는 중...</div>',petFoot,petTabs());bindTabs();
+/* 탭 없이: 아래 버튼 [내가 쓴 글] [자랑하기] → 내가 쓴 글 화면에서는 [← 목록] [자랑하기] */
+const petFoot=()=>(ptab==='mine'?'<button class="pp-b" type="button" id="bmy">← 목록</button>':'<button class="pp-b" type="button" id="bmy">📝 내가 쓴 글</button>')+'<button class="pp-b go" type="button" id="bw">📷 자랑하기</button>';
+function bindTabs(){const m=$('#bmy');if(m)m.onclick=()=>{ptab=ptab==='mine'?'all':'mine';petDraw()};const w=$('#bw');if(w)w.onclick=petWrite}
+async function petList(){frame('우리 집 친구를 자랑해 주세요!','<div class="bq-emp">불러오는 중...</div>',petFoot());bindTabs();
  PL=await list('pet');await loadRx(PL);if(cur!=='pet')return;petDraw()}
 function petDraw(){if(cur!=='pet')return;const L=ptab==='mine'?PL.filter(p=>p.mine):PL;let main;
- if(ptab==='mine')main=L.length?L.map(p=>`<div class="bq-c bq-mine"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><b class="bq-cp" style="font-size:.9em">${esc(p.body)||'&nbsp;'}</b><div class="bq-meta"><span>${ago(p.t)}</span></div><div class="bq-rx">${rxLine(p)}</div></div><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div>`).join(''):'<div class="bq-emp">아직 올린 자랑이 없어요.<br>내 동물 사진을 자랑해 볼까요?</div>';
+ if(ptab==='mine')main=L.length?L.map(p=>`<div class="bq-c bq-mine"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><b class="bq-cp" style="font-size:.9em">${esc(p.body)||'&nbsp;'}</b><div class="bq-meta"><span>${ago(p.t)}</span></div><div class="bq-rx">${rxLine(p)}</div></div><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div>`).join(''):'<div class="bq-emp"><i>🐾</i>아직 올린 자랑이 없어요.<br>내 동물 사진을 자랑해 볼까요?</div>';
  else main=L.length?'<div class="bq-gal">'+L.map((p,i)=>`<button class="bq-c bq-cd" type="button" data-i="${PL.indexOf(p)}"><i class="bq-ph" style="${phStyle(p)}"></i><span class="bq-cp">${esc(p.body)||'&nbsp;'}</span><span class="bq-nk">${esc(p.nick)}</span><span class="bq-rx">${rxLine(p)}</span></button>`).join('')+'</div>':'<div class="bq-emp">아직 자랑이 없어요.<br>첫 번째로 자랑해 볼까요?</div>';
- frame('우리 집 친구를 자랑해 주세요!',main+serverNote(),petFoot,petTabs());bindTabs();
+ frame(ptab==='mine'?'내가 쓴 글이에요. 지울 수도 있어요.':'우리 집 친구를 자랑해 주세요!',main+serverNote(),petFoot());bindTabs();
  $$('.bq-cd').forEach(b=>b.onclick=()=>petView(PL[+b.dataset.i]));
  $$('.bq-mine .bq-dl').forEach(b=>b.onclick=()=>sure(b,async()=>{await del('pet',b.dataset.id);PL=PL.filter(p=>p.id!==b.dataset.id);petDraw()}))}
 function petView(p){const M=myR()[p.id]||[],C=RC[p.id]||{};
- frame('',`<div class="bq-dt"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-tx"><p>${esc(p.body)}</p><div class="bq-meta"><span>${esc(p.nick)} · ${ago(p.t)}</span><span class="sp"></span>${p.mine?'<button class="bq-dl" type="button" id="bdl">지우기</button>':''}</div><span class="bq-lb" style="margin-top:.4em">이모티콘 달기</span><div class="bq-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${M.includes(e)?'on':''}">${e}<b>${C[e]||0}</b></button>`).join('')}</div></div></div>`,
-  '<button class="pp-b" type="button" id="bbk">← 목록</button>'+petFoot);
+ frame('',`<div class="bq-dt"><i class="bq-ph" style="${phStyle(p)}"></i><div class="bq-c bq-tx"><p class="bq-say">${esc(p.body)}</p><div class="bq-meta"><span>${esc(p.nick)} · ${ago(p.t)}</span>${p.mine?'<span class="sp"></span><button class="bq-dl" type="button" id="bdl">지우기</button>':''}</div><i class="bq-hr"></i><span class="bq-lb">이모티콘 달기</span><div class="bq-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${M.includes(e)?'on':''}"><span>${e}</span><b>${C[e]||0}</b></button>`).join('')}</div></div></div>`,
+  '<button class="pp-b" type="button" id="bbk">← 목록</button><button class="pp-b go" type="button" id="bw">📷 자랑하기</button>');
  $('#bbk').onclick=petDraw;$('#bw').onclick=petWrite;
  $$('.bq-emo button').forEach(b=>b.onclick=async()=>{const e=b.dataset.e;const on=!b.classList.contains('on');b.classList.toggle('on',on);const k=b.querySelector('b');k.textContent=Math.max(0,(+k.textContent||0)+(on?1:-1));try{if(window.chime&&on)chime()}catch(_){}await toggleRx(p,e)});
  if(p.mine)$('#bdl').onclick=()=>sure($('#bdl'),async()=>{await del('pet',p.id);PL=PL.filter(x=>x.id!==p.id);petDraw()})}
@@ -139,7 +144,7 @@ const fbFoot='<button class="pp-b go" type="button" id="bw">✏️ 글쓰기</bu
 async function fbList(){frame('오류·불편·바라는 점을 알려 주세요','<div class="bq-emp">불러오는 중...</div>',fbFoot);$('#bw').onclick=fbWrite;
  /* 받는 곳(suggestUrl)이 나중에 연결되면, 그 전에 이 기기에만 남았던 글을 한 번 보냄 */if(window.SV_ONLINE&&SV_ONLINE.suggestUrl){const Lo=local('fb');let ch=0;for(const q of Lo)if(!q.sent&&await fbSend(q)){q.sent=1;ch=1}if(ch)LSs('sv_board_fb',Lo)}
  const L=await list('fb');if(cur!=='fb')return;
- frame('오류·불편·바라는 점을 알려 주세요',(L.length?L.map(p=>`<div class="bq-c bq-it"><div class="bq-meta"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span>${ago(p.t)}</span><span class="sp"></span><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div><p>${esc(p.body)}</p></div>`).join(''):'<div class="bq-emp">아직 보낸 글이 없어요.<br>불편한 점이 있으면 편하게 알려 주세요!</div>')+'<p class="bq-note">🔒 만든 사람들만 읽어요. 여기엔 내가 보낸 글만 보여요.</p>',fbFoot);
+ frame('오류·불편·바라는 점을 알려 주세요',(L.length?L.map(p=>`<div class="bq-c bq-it"><div class="bq-meta"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span>${ago(p.t)}</span><span class="sp"></span><button class="bq-dl" type="button" data-id="${esc(p.id)}">지우기</button></div><p>${esc(p.body)}</p></div>`).join(''):'<div class="bq-emp"><i>📮</i>아직 보낸 글이 없어요.<br>불편한 점이 있으면 편하게 알려 주세요!</div>')+'<p class="bq-note">🔒 만든 사람들만 읽어요. 여기엔 내가 보낸 글만 보여요.</p>',fbFoot);
  $('#bw').onclick=fbWrite;$$('.bq-dl').forEach(b=>b.onclick=()=>sure(b,async()=>{await del('fb',b.dataset.id);fbList()}))}
 function fbWrite(){let cat='bug';
  frame('만든 사람들이 꼼꼼히 읽어요',`<span class="bq-lb">어떤 글인가요?</span><div class="bq-chips">${CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div>

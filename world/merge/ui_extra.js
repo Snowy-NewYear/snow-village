@@ -50,6 +50,7 @@ const css=`
 .dg-cvw{display:flex;justify-content:center}.dg-cv{width:8.4em;height:9.5em;image-rendering:pixelated}.dg-mini{width:1.6em;height:1.6em;image-rendering:pixelated;margin-right:.4em;vertical-align:middle}
 .dg-lad{display:flex;gap:.5em;justify-content:center}.dg-lad div{display:flex;flex-direction:column;align-items:center;min-width:3em;padding:.3em .2em;border-radius:.6em;border:2px solid #d9b873;background:#f6ecd8;color:#8a6a3a;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.dg-lad i{width:.9em;height:.9em;background:#e6d3b0;border:2px solid #c9b48a;border-radius:50%;margin-bottom:.15em}.dg-lad .done{background:#fbe7a6;color:#7a4a10}.dg-lad .done i{background:#f2c14e;border-color:#a8741a}.dg-lad .now{border-color:#c0503c;background:#fff;color:#a8442f;transform:translateY(-2px)}
 .rk-tabs{flex-wrap:wrap}.rk-list{display:flex;flex-direction:column;gap:.3em;width:100%}.rk-r{display:flex;align-items:center;gap:.7em;padding:.35em .9em;border-radius:.8em;background:#f6ecd8;border:2px solid #e6d3b0;color:#4a2f20;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.rk-r b{width:1.6em;text-align:center;color:#a8442f}.rk-r span{flex:1;text-align:left}.rk-r em{font-style:normal;color:#8a6a3a}.rk-r.me{background:#fbe7a6;border-color:#d8b86a}.rk-r:nth-child(-n+3) b{color:#d8892a}.rk-note{font-size:.85em;opacity:.7;margin:0}
+.rk-pp .rk-list{gap:.4em;max-height:16.5em;overflow-y:auto;padding-right:.2em}.rk-pp .rk-r{min-height:2.9em;padding:.25em .9em .25em .6em;gap:.6em;font-size:1.05em}.rk-pp .rk-r b{font-size:1.1em}.rk-av{flex:none;width:2.3em;height:2.3em;border-radius:.6em;background:#fffaf0;border:2px solid #e6d3b0;image-rendering:pixelated;box-sizing:border-box}.rk-r.me .rk-av{border-color:#d8b86a}.sh-back:not(.sh-web) .rk-pp .rk-list{max-height:9.6em}
 .dg-pot{font-size:1.3em;font-weight:700;color:#a8442f}
 .sh-web .pp.dg-pp{justify-content:stretch!important;align-items:stretch!important;padding-top:0!important;height:100%;box-sizing:border-box}.sh-web .sh-body:has(.dg-pp){align-items:stretch!important;padding-top:4px!important}.sh-web .sh-body:has(.dg-pp)>.sh-guide{flex:1;display:flex!important;flex-direction:column}.sh-web .sh-guide>.ppw:has(.dg-pp){flex:1;display:flex;flex-direction:column}.sh-web .pp.dg-pp{flex:1}.sh-web .dg-stage .dg-cv{width:12em;height:13.6em}.sh-web .dg-say{font-size:1.1em}.sh-web .dg-stage .dg-pot{font-size:1.5em}.sh-web .dg-tip{font-size:.9em}.sh-web .dg-side h4{font-size:1.4em}.pp.dg-pp{font-size:15px}
 .dg{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr auto;gap:.8em;width:100%;flex:1;min-height:0}
@@ -263,10 +264,10 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
  // 연날리기: 1000m 도달자가 먼저(빠른 순), 나머지는 높이 순 / 그 밖의 게임: 점수 높은 순
  const CMP={kite:(a,b)=>{const ac=a.clear_ms>0,bc=b.clear_ms>0;if(ac&&bc)return a.clear_ms-b.clear_ms;if(ac!==bc)return ac?-1:1;return b.score-a.score}};
  const cmp=g=>CMP[g]||((a,b)=>b.score-a.score);
- const clean=r=>({user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
+ const clean=r=>({animal:typeof r.animal==='string'?r.animal.slice(0,12):'',user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
  async function sess(){const c=window.__sb;if(!c)return{c:null,uid:null};try{const {data}=await c.auth.getSession();return{c,uid:data&&data.session?data.session.user.id:null}}catch(e){return{c,uid:null}}}
- async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('user_id,nick,score,clear_ms').eq('game',g).limit(3000);if(error)throw error;
-  return{rows:(data||[]).map(clean).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
+ async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('*').eq('game',g).limit(3000);if(error)throw error;
+  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal)AN[r.nick]=r.animal});return{rows:(data||[]).map(clean).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
  // 이 기기의 내 최고 기록 (게시판의 '나' 줄, 서버가 없을 때도 보인다)
  function keepLocal(g,row){try{const r=LS('sv_rank')||{},k=g+'_row';if(!r[k]||cmp(g)(row,r[k])<0)r[k]=row;if(!(row.score<=(r[g]||0)))r[g]=row.score;LS('sv_rank',r)}catch(e){}}
  async function submit(g,raw){const row=clean(raw);keepLocal(g,row);
@@ -274,7 +275,8 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
   if(uid){const mine=L.rows.find(r=>r.user_id===uid);
    if(mine&&cmp(g)(mine,row)<=0){me=mine;saved=true}
    else{try{const nick=String((typeof NICK!=='undefined'&&NICK)||localStorage.getItem('nick')||'마을 친구').slice(0,12);
-    const {error}=await L.c.from(T()).upsert({game:g,user_id:uid,nick,score:row.score,clear_ms:row.clear_ms,updated_at:new Date().toISOString()},{onConflict:'game,user_id'});
+    const base={game:g,user_id:uid,nick,score:row.score,clear_ms:row.clear_ms,updated_at:new Date().toISOString()};let ani='';try{ani=(JSON.parse(localStorage.getItem('sv_char'))||{}).animal||''}catch(_){}
+    let {error}=await L.c.from(T()).upsert(Object.assign({animal:ani},base),{onConflict:'game,user_id'});if(error)({error}=await L.c.from(T()).upsert(base,{onConflict:'game,user_id'}));/* animal 칸이 없는 표면 빼고 다시 */
     if(error)throw error;saved=true}catch(e){console.warn('[눈꽃마을] 랭킹 저장 실패',e)}}}
   const others=L.rows.filter(r=>!uid||r.user_id!==uid);
   return{rank:others.filter(r=>cmp(g)(r,me)<0).length+1,total:others.length+1,saved,loggedIn:!!uid}}
@@ -339,12 +341,21 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 도전해 봐요!',
    rows:L.slice(0,10).map((x,i)=>`<div class="rk-r ${x[2]?'me':''}"><b>${i+1}</b><span>${x[0]}</span><em>${x[1]}</em></div>`).join('')+(my>10?`<div class="rk-r me"><b>${my}</b><span>나</span><em>${mv}</em></div>`:''),
    note:server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
-  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
+  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp rk-pp sh-nopg"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
   <div class="rk-list" data-rk="${gen}">${P.rows}</div>
   <p class="rk-note">${P.note}</p></div></div>`;
-  drawAv($('#rkav'),'sp_dog');setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
+  drawAv($('#rkav'),'sp_dog');rkDeco();setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.rk-tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()})}
+ /* 줄마다 그 사람 캐릭터(시작 화면 그림 묶음의 정면 그림). 예시 기록은 이름으로 동물을 정해 보여 주고, 서버 기록인데 동물 정보가 없으면 ❄ */
+ function rkDeco(){const IM=window.__svIntroImg,MP=window.__INTRO_MAP||{},SN=new Set(Object.values(SAMPLE).flat().map(x=>x[0])),AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);
+  let my='';try{my=(JSON.parse(localStorage.getItem('sv_char'))||{}).animal||localStorage.getItem('sv_animal')||'rabbit'}catch(_){my='rabbit'}
+  const hs=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+  $$('.rk-r').forEach(r=>{if(r.querySelector('.rk-av'))return;const nm=(r.querySelector('span')||{}).textContent||'';
+   const a=r.classList.contains('me')?my:((window.__rkAni||{})[nm]||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:''));
+   const c=document.createElement('canvas');c.className='rk-av';c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const m=MP['i_'+a];
+   if(a&&m&&IM&&IM.complete&&IM.naturalWidth){/* 32칸 정면 그림에서 얼굴·몸 위쪽만 */x.drawImage(IM,m[0]+6,m[1]+6,20,20,0,0,20,20)}else{x.font='13px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',10,15)}
+   r.insertBefore(c,r.querySelector('span'))})}
  draw()};
 // ---- 용 동전 내기 (참가비 자동, 배수 사다리, 픽셀 동전)
 const COIN_PX=(()=>{const mk=f=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
