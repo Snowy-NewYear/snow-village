@@ -237,7 +237,7 @@ const sb=()=>window.__sb||null, TB=()=>(window.SV_ONLINE&&SV_ONLINE.boardTable)|
 // 미리 넣은 자랑 사진 (빌드 때 world/board/pet*.jpg → 한 장 판)
 const SEED=[['코앞까지 왔어요! 킁킁'],['아기 기니보구 월요팅하세요💕'],['별 목걸이 했어요 ⭐'],['빼꼼… 간식 있어요?'],['건초 먹는 중이에요 🌾']];
 const seed=()=>{const n=window.__PET_N||0,a=[];for(let i=0;i<n;i++)a.push({id:'s'+i,seed:i,nick:'눈꽃마을',body:(SEED[i]||[''])[0],t:Date.UTC(2026,11,1,3,i)});return a.reverse()};
-const CATS=[['bug','오류'],['inc','불편'],['idea','건의'],['ask','문의']];
+const CATS=[['bug','오류'],['inc','불편'],['idea','건의'],['ask','문의'],['etc','기타']];
 const catNm=k=>(CATS.find(c=>c[0]===k)||['','기타'])[1];
 const ago=t=>{const d=(Date.now()-t)/1000;if(d<60)return '방금';if(d<3600)return Math.floor(d/60)+'분 전';if(d<86400)return Math.floor(d/3600)+'시간 전';const x=new Date(t);return (x.getMonth()+1)+'월 '+x.getDate()+'일'};
 const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<400000;
@@ -286,7 +286,7 @@ const css=`.sh-back.sh-web:has(.bq) .sh-scroll{zoom:.74}.sh-back.sh-web:has(.bq)
 .bq-meta{display:flex;align-items:center;gap:.5em;font-size:.78em;color:#a07a5c}.bq-meta .sp{flex:1}
 .bq-dl{border:2px solid #e6b4ac;background:#fff;color:#a8442f;border-radius:.8em;padding:.15em .7em;font:inherit;font-size:.95em;font-weight:700!important;cursor:pointer}.bq-dl.sure{background:#c0503c;color:#fff;border-color:#8a2f20}
 .bq-mine{display:flex;gap:.7em;align-items:center;padding:.5em;margin-bottom:.55em}.bq-mine .bq-ph{flex:0 0 4.6em;width:4.6em}.bq-mine .bq-tx{gap:.25em}
-.bq-tg{display:inline-block;padding:.05em .6em;border-radius:1em;font-size:.95em;font-weight:700!important;color:#fff;background:#c88a4a}.bq-tg.bug{background:#e06a6a}.bq-tg.inc{background:#e39a3a}.bq-tg.idea{background:#5fae78}.bq-tg.ask{background:#6a92d8}
+.bq-tg{display:inline-block;padding:.05em .6em;border-radius:1em;font-size:.95em;font-weight:700!important;color:#fff;background:#c88a4a}.bq-tg.bug{background:#e06a6a}.bq-tg.inc{background:#e39a3a}.bq-tg.idea{background:#5fae78}.bq-tg.ask{background:#6a92d8}.bq-tg.etc{background:#9a8a7a}
 .bq-emp{text-align:center;color:#a88a70;padding:2.4em .5em;line-height:1.7}
 .bq-note{margin:0;font-size:.75em;color:#9a7458;text-align:center}
 .bq-lb{display:block;font-size:.85em;font-weight:700!important;margin:.2em .1em .35em;color:#6a4a32}
