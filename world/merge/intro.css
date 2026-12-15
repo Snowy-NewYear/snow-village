@@ -218,3 +218,9 @@ body .sp-shop .sp-q b{width:2.4em;min-width:0!important;text-align:center;font-s
 body .sp-shop .sp-it small,body .sp-shop .sp-hd .sp-pr{font-family:'SVTitle','SnowText',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
 body .sp-shop.sp-jm .sp-tx p{min-height:2.8em}
 body .sh-back:not(.sh-web) .sp-shop.sp-jm .sp-det{height:13em!important;box-sizing:border-box}
+
+/* 지도 아래 안내 글씨 크게 */
+p.mh{font-size:18px!important}.sh-web p.mh{font-size:30px!important;margin-top:14px!important}
+
+/* 교환소 이름표 그림만 크게(칸 크기는 그대로) */
+body .sp-shop .sp-it img.nt{transform:scale(2.1);image-rendering:pixelated;margin:.35em 0}
