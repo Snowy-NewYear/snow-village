@@ -4086,13 +4086,17 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     const t0=kind==='b'?ya:yt,t1=kind==='b'?bb:ya;if(t0<0||t1<=t0)continue;
     for(let fy=t0;fy<=t1;fy++){const m=sym(A,fy);if(!m)continue;const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));
      let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
-     const n=sr-sl+1,mw=m.r-m.l+1;for(let x=m.l;x<=m.r;x++)put(sl+(mw>1?Math.round((x-m.l)*(n-1)/(mw-1)):0),sy,x,fy+12,X,Y)}
+     const n=sr-sl+1,mw=m.r-m.l+1,op=x=>SD[((Y+sy)*W+X+x)*4+3]>20;for(let x=m.l;x<=m.r;x++){let sx=sl+(mw>1?Math.round((x-m.l)*(n-1)/(mw-1)):0);if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}
     continue}
    const bR=bodyBot(R,gc),bA=bodyBot(A,gc),dy=bA-bR;
    const ws=(D,off)=>{const a=[];for(let y=y0;y<=Math.min(y0+2,y1);y++){const m=sym(D,y-12+off);if(m)a.push(m)}a.sort((u,v)=>u.w-v.w);return a.length?a[a.length>>1]:null};
    const mR=ws(R,0),mA=ws(A,dy);let e=0;if(mR&&mA){e=Math.max(-4,Math.min(12,mA.w-mR.w));e-=e&1}const h=e>>1;
-   for(let y=y0;y<=y1;y++){const ty=y+dy;if(ty<0||ty>43)continue;const arm=d===0?armCols(A,ty-12,gc):[];
-    for(let x=0;x<32;x++){if(arm.includes(x))continue;const sx=x<gc-h?x+h:x>=gc+h?x-h:x;put(sx,y,x,ty,X,Y)}}}
+   /* 양·용: 바지를 위로 더 길게(허리띠 줄은 위로 올리고, 그 아래 줄을 되풀이) */
+   const ext=kind==='b'&&/^bottom_/.test(id)&&y1-y0>=2?({sheep:5,dragon:4})[an]||0:0;
+   let fr=y0+1,fb=-1;if(ext)for(let y=y0+1;y<=y1;y++){let n=0;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20)n++;if(n>fb){fb=n;fr=y}}
+   for(let ty=y0+dy-ext;ty<=y1+dy;ty++){if(ty<0||ty>43)continue;const y=ty-dy<y0?(ty===y0+dy-ext?y0:fr):ty-dy===y0&&ext?fr:ty-dy;const arm=d===0?armCols(A,ty-12,gc):[];
+    const gf=ext&&ty<y0+dy+1;let rl=99,rr=-1;if(gf)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){if(x<rl)rl=x;if(x>rr)rr=x}
+    for(let x=0;x<32;x++){if(arm.includes(x))continue;let sx=x<gc-h?x+h:x>=gc+h?x-h:x;if(gf&&sx>=rl&&sx<=rr&&!(SD[((Y+y)*W+X+sx)*4+3]>20))for(let k=1;k<32;k++){if(sx-k>=rl&&SD[((Y+y)*W+X+sx-k)*4+3]>20){sx-=k;break}if(sx+k<=rr&&SD[((Y+y)*W+X+sx+k)*4+3]>20){sx+=k;break}}put(sx,y,x,ty,X,Y)}}}
   q.putImageData(O,0,0);cv.complete=true;cv.naturalWidth=W;cv.naturalHeight=H;cv.__wd=1;cv.__fx=1;cv.__nw=1;cv.src=src;r.S[ck]=cv;return cv}
  const botFor=(id,an,C)=>conform(id,an,C,'b'),topFor=(id,an,C)=>conform(id,an,C,'t');
  let TOPK=null;const isTop=k=>{if(!TOPK&&window.__CAT){TOPK=new Set(window.__CAT.filter(c=>c.eq==='top').map(c=>c.wid))}return TOPK&&TOPK.has(k)};
