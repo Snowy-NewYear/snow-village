@@ -351,7 +351,7 @@ function ents(t){BUB.length=0;const E=[];
    g.fillStyle='#8fc8f0';g.fillRect(ox+9,oy+17,1,2);g.fillRect(ox+22,oy+17,1,2);g.fillRect(ox+27,oy+8,2,3);g.fillRect(ox+28,oy+7,1,1)}}});
 
  [['duckA0','duckA1',372,26,0,0],['duckB0','duckB1',396,32,1.7,1]].forEach(d=>{const c=(t+d[4]*900)%2800,pk=(c>=240&&c<660)?1:0;if(d[0]=='duckA0'&&((t+3000)%12000)<3800)say(d[2]+8,d[3]-8,'닭 팔자가 상팔자지');E.push({sy:d[3]+9,d:()=>{g.drawImage(L[pk?d[1]:d[0]],d[2]-(d[5]?16:14),d[3]-8);if(c>=240&&c<900){const u=(c-240)/660;ring(d[5]?d[2]-12:d[2]+12,d[3]+11,2+u*8,1+u*2.6,.85*(1-u))}}})});
- const ob=onBridge();OBJ.forEach(o=>{if(o.name=='bridge_rail')return;let sy=o.sy;if(o.name=='bridge_back')sy=ob?-1:79;if(o.name=='bridge_front')sy=ob?-1:81;if(o.name=='pavilion'&&ob){sy=30}E.push({sy,d:()=>g.drawImage(L[o.name],o.x,o.y)})});
+ const ob=onBridge();OBJ.forEach(o=>{if(o.name=='bridge_rail')return;let sy=o.sy;if(o.name=='bridge_back')sy=ob?-1:79;if(o.name=='bridge_front')sy=ob?p.y+.5:81;if(o.name=='pavilion'&&ob){sy=30}E.push({sy,d:()=>g.drawImage(L[o.name],o.x,o.y)})});
  E.push({sy:p.y,d:()=>{const ice=onIce(),px=Math.round(p.x),py=Math.round(p.y);if(ice){g.fillStyle='rgba(90,120,170,.25)';g.fillRect(px-15,py+7,30,2);g.drawImage(L.sled_e,px-17,py-8)}spr('__me',p.x,p.y,p.dir,p.mv&&!ice,t,0,0);if(ice){g.fillStyle='#733d2f';for(let k=0;k<=14;k++){const u=k/14;g.fillRect(Math.round(px-7-8*u),Math.round(py-8+12*u),1,1);g.fillRect(Math.round(px+7+8*u),Math.round(py-8+12*u),1,1)}}}});return E.sort((a,b)=>a.sy-b.sy)}
 
 BL.push([180,79,190,106],[190,99,300,106]);

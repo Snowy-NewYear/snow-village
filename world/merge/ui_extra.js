@@ -201,11 +201,11 @@ window.__PXM={
   const frames=[];for(let d=0;d<4;d++){frames.push([0,d,cell(I,[0,2,3,1][d]*32,0)]);for(let f=0;f<4;f++)frames.push([f+1,d,cell(W,f*32,d*32)])}
   for(const id of ids){const P=SHOE[id],cv=document.createElement('canvas');cv.width=160;cv.height=176;const g2=cv.getContext('2d');
    for(const [col,d,im] of frames){const D=im.data,A=(x,y)=>D[(y*32+x)*4+3]>40;let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}if(yb<0)continue;
-    const top=yb-2,ox=col*32,oy=d*44+12;
-    for(let y=top;y<=yb;y++)for(let x=0;x<32;x++){if(!A(x,y))continue;const i=(y*32+x)*4,lum=D[i]*.3+D[i+1]*.59+D[i+2]*.11,edge=lum<95||!A(x,Math.min(31,y+1))&&y===yb;
+    const top=yb-1,ox=col*32,oy=d*44+12;
+    for(let y=top;y<=yb;y++)for(let x=0;x<32;x++){if(!A(x,y)||Math.abs(x-15.5)>7)continue;const i=(y*32+x)*4,lum=D[i]*.3+D[i+1]*.59+D[i+2]*.11,edge=lum<95||!A(x,Math.min(31,y+1))&&y===yb;
      let col2=edge?P.d:(y===top?P.h:P.c);if(!edge&&P.s&&(x+y)%2===0)col2=P.s;g2.fillStyle=col2;g2.fillRect(ox+x,oy+y,1,1)}
     if(P.a){/* 꽃신: 발마다 노란 꽃점 하나 */let run=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,top);if(on&&run<0)run=x;if(!on&&run>=0){const cx=Math.floor((run+x-1)/2);g2.fillStyle=P.a;g2.fillRect(ox+cx,oy+top+1,1,1);run=-1}}}}
-   cv.complete=true;cv.naturalWidth=160;cv.naturalHeight=176;WL['feet_'+id]=cv}}
+   cv.complete=true;cv.naturalWidth=160;cv.naturalHeight=176;WL['feet_'+id]=cv}if(window.__wlFix)__wlFix()}
  build();setInterval(build,700);
 })();
 /* 간식·주막·연 가게도 12개 이상으로 */(function(){const M=__PXM,K='#3a2418',add=(shop,arr)=>arr.forEach(([id,nm,d,cat,pr,m,pal])=>{CAT.push({id,nm,d,cat,price:pr,icon:__pxi(M[m],Object.assign({k:K},pal))});SHOPD[shop].items.push(id)});

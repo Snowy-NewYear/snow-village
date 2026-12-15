@@ -96,7 +96,7 @@ rep("if(vis(640,490,850,700)){const T=performance.now(),Ok=n=>CHI[n]&&CHI[n].com
     "if(vis(640+%d,490+%d,850+%d,700+%d)){const _r0=E.length;const T=performance.now(),Ok=n=>CHI[n]&&CHI[n].complete;"%(RDX,RDY,RDX,RDY))
 rep("Math.hypot(p.x-720,p.y-545)>150","Math.hypot(p.x-720-(%d),p.y-545-(%d))>150"%(RDX,RDY))
 a=s.index("if(vis(640+%d,490+%d"%(RDX,RDY));b=s.index("\n\n}\nfor(let _i=_w0;_i<E.length;_i++)",a)
-s=s[:b]+"\n/* 풍등 마당(오른쪽 위)으로 옮김 */for(let _i=_r0;_i<E.length;_i++){const _e=E[_i],_d=_e.d;_e.sy+=%d;_e.d=()=>{g.save();g.translate(%d,%d);_d();g.restore()}}"%(RDY,RDX,RDY)+s[b:]
+s=s[:b]+"\n/* 풍등 마당(오른쪽 위)으로 옮김. 책상에 앉은 동물은 조금 아래로 내리고 책상보다 먼저 그려 책상이 가리게 */for(let _i=_r0;_i<E.length;_i++){const _e=E[_i],_d=_e.d,_a=_e.sy===578||_e.sy===606,_s=_a||_e.sy===1e5||_e.sy===1e6?8:0;if(_a)_e.sy-=31;_e.sy+=%d;_e.d=()=>{g.save();g.translate(%d,%d+_s);_d();g.restore()}}"%(RDY,RDX,RDY)+s[b:]
 GDX,GDY=244,-340
 rep("if(vis(700,520,800,680)){const T=performance.now();E.push({sy:610,d:()=>{const im=CHI.ref_gpb;if(!im||!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(734,609,24,2);g.drawImage(im,0,0,32,42,722,547+",
     "if(0&&vis(%d,%d,%d,%d)){const T=performance.now();E.push({sy:%d,d:()=>{const im=CHI.ref_gpb;if(!im||!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(%d,%d,24,2);g.drawImage(im,0,0,32,42,%d,%d+"%(700+GDX,520+GDY,800+GDX,680+GDY,610+GDY,734+GDX,609+GDY,722+GDX,547+GDY))
@@ -155,6 +155,7 @@ _shift("if(vis(560,630,830,830)){","if(vis(%d,%d,%d,%d)){const _y0=E.length;"%(5
 # ---------- 7. 저잣거리 넓히기 (윗줄 16 위, 아랫줄 16 아래, 용 가게 오른쪽 18, 통로 충돌 없앰) ----------
 rep("function coinFx(t){", r"""/* 저잣거리: 가게 사이 길 넓히기 */
 {const T=/^(b_pig|b_mouse|b_cow|crates|lamp|pole\d|rib\d|cart)/,B=/^(b_tiger|b_horse|b_dragon|hsign\d|planter|jarpair|flag)/;
+ /* 길 정리 때 빠진 돼지네 왼쪽 기둥 다시 세움 */{const q=OBJ.find(o=>o.name==='pole0');if(q){L.cairn_pole0=L.pole0;q.name='cairn_pole0';q.x=2;q.y-=16;q.sy-=16;q.block=null}}
  for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if(o.name==='jarsT'||o.name==='crateL'||o.name==='crateR'){OBJ.splice(i,1);continue}
   if(T.test(o.name)){o.y-=16;o.sy-=16;o.block=null}else if(B.test(o.name)){o.y+=8;o.sy+=8;o.block=null;if(/^b_dragon/.test(o.name))o.x+=18;if(o.name==='flag')o.x=442}}
  BL.length=0;BL.push([6,0,426,94],[440,20,462,104],[14,176,94,226],[170,176,282,226],[348,176,438,226],[0,282,62,292],[302,264,400,292],[0,0,462,10]);

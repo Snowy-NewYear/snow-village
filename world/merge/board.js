@@ -156,7 +156,7 @@ async function fbList(){frame(FBSUB,'<div class="bq-emp">불러오는 중...</di
  /* 받는 곳(suggestUrl)이 나중에 연결되면, 그 전에 이 기기에만 남았던 글을 한 번 보냄 */if(window.SV_ONLINE&&SV_ONLINE.suggestUrl){const Lo=local('fb');let ch=0;for(const q of Lo)if(!q.sent&&await fbSend(q)){q.sent=1;ch=1}if(ch)LSs('sv_board_fb',Lo)}
  const L=await list('fb');if(cur!=='fb')return;
  /* 비공개: 한 줄 미리보기만(분류 / 내용 / 글쓴이 / 시간), 눌러서 자세히 보기 없음 */
- frame(L.length?FBSUB:'',(L.length?'<div class="bq-fl">'+L.map(p=>`<div class="bq-c bq-fr"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span class="bq-pv">${esc(String(p.body||'').replace(/\s+/g,' '))}</span><b class="bq-fn">${esc(p.nick)}</b><span class="bq-ft">${ago(p.t)}</span></div>`).join('')+'</div>':'')+(L.length?'<p class="bq-note">🔒 글 내용은 만든 사람들만 볼 수 있어요.</p>':'<div class="bq-emp bq-fe"><p>'+esc(FBSUB)+'</p><p class="bq-note">🔒 글 내용은 만든 사람들만 볼 수 있어요.</p></div>'),fbFoot);
+ frame(L.length?FBSUB:'',(L.length?'<div class="bq-fl">'+L.map(p=>`<div class="bq-c bq-fr"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span class="bq-pv">${esc(String(p.body||'').replace(/\s+/g,' '))}</span><b class="bq-fn">${esc(p.nick)}</b><span class="bq-ft">${ago(p.t)}</span></div>`).join('')+'</div>':'')+(L.length?'':'<div class="bq-emp bq-fe"><p>'+esc(FBSUB)+'</p></div>'),fbFoot);
  $('#bw').onclick=fbWrite}
 function fbWrite(){let cat='inc';
  frame(FBSUB,`<div class="bq-chips">${CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div>

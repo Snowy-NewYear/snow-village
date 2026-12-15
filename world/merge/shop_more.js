@@ -247,3 +247,27 @@ if(!window.SV_KITE_API)(function(){
 /* ---------- 간식 가게 아이콘: 같은 화풍으로 다시 그린 16x16 (gen_snack_icons.py) ---------- */
 if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,[rows,pal]])=>{const c=(window.__CAT||[]).find(x=>x.id===id);if(c)c.icon=__pxi(rows,pal)});
 /* 상품 이름 뒤 색 이름(금빛·청록 등) 빼기 */(window.__CAT||[]).forEach(c=>{if(c&&typeof c.nm==='string'&&/\s\([^)]*\)$/.test(c.nm))c.nm=c.nm.replace(/\s+\([^)]*\)$/,'')});
+
+/* 모자는 모든 동물 머리에 붙게 아래로(후드·고리는 그대로), 신발은 그 동물의 두 발바닥 자리에만(꼬리·배는 빼고) */
+(function(){const HD=4,OUT={},SRC={};let FM=null,FMk=null;
+ const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const q=o.getContext('2d');q.drawImage(src,sx,sy,32,32,0,0,32,32);return q.getImageData(0,0,32,32).data};
+ function mask(){const C=window.__ME_CH||RAB,I=C&&C.i,W=C&&C.w;if(!I||!W||!I.complete||!W.complete||!I.naturalWidth)return null;if(FMk===I+'|'+I.src)return FM;
+  const M=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(W,(col-1)*32,d*32):cell(I,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,m=new Uint8Array(32*44);
+   let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}
+   if(yb>=0){const cols=[];let r=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&r<0)r=x;if(!on&&r>=0){const L=x-r,c=(r+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++){cols.push(r+i,x-1-i)}}else for(let i=r;i<x;i++)cols.push(i)}r=-1}}
+    for(const x of cols)for(let y=yb-1;y<=yb+1;y++)if(y+12<44)m[(y+12)*32+x]=1}
+   M[d*5+col]=m}
+  FMk=I+'|'+I.src;FM=M;for(const k in OUT)delete OUT[k];return M}
+ function fix(){const M=mask();
+  for(const k in WL){const s=WL[k];if(!s)continue;
+   if(/^feet_/.test(k)){if(!M)continue;if(s===OUT[k])continue;if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s}if(!SRC[k])continue;
+    const src=SRC[k],c=document.createElement('canvas');c.width=src.naturalWidth||src.width;c.height=src.naturalHeight||src.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
+    const id=q.getImageData(0,0,c.width,c.height),d=id.data,Wd=c.width;
+    for(let cy=0;cy*44<c.height;cy++)for(let cx=0;cx*32<Wd;cx++){const m=M[(cy%4)*5+(cx%5)];for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(!m[y*32+x])d[((cy*44+y)*Wd+cx*32+x)*4+3]=0}
+    q.putImageData(id,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__out=1;OUT[k]=c;WL[k]=c;continue}
+   if(s.__fx||!s.complete||!s.naturalWidth)continue;
+   if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
+    for(let r=0;r*44<c.height;r++)q.drawImage(s,0,r*44,c.width,44-HD,0,r*44+HD,c.width,44-HD);
+    c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;WL[k]=c}
+   else s.__fx=1}}
+ window.__wlFix=fix;fix();setInterval(fix,400)})();

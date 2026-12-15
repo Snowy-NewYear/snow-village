@@ -380,7 +380,7 @@ async function fbList(){frame(FBSUB,'<div class="bq-emp">불러오는 중...</di
  /* 받는 곳(suggestUrl)이 나중에 연결되면, 그 전에 이 기기에만 남았던 글을 한 번 보냄 */if(window.SV_ONLINE&&SV_ONLINE.suggestUrl){const Lo=local('fb');let ch=0;for(const q of Lo)if(!q.sent&&await fbSend(q)){q.sent=1;ch=1}if(ch)LSs('sv_board_fb',Lo)}
  const L=await list('fb');if(cur!=='fb')return;
  /* 비공개: 한 줄 미리보기만(분류 / 내용 / 글쓴이 / 시간), 눌러서 자세히 보기 없음 */
- frame(L.length?FBSUB:'',(L.length?'<div class="bq-fl">'+L.map(p=>`<div class="bq-c bq-fr"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span class="bq-pv">${esc(String(p.body||'').replace(/\s+/g,' '))}</span><b class="bq-fn">${esc(p.nick)}</b><span class="bq-ft">${ago(p.t)}</span></div>`).join('')+'</div>':'')+(L.length?'<p class="bq-note">🔒 글 내용은 만든 사람들만 볼 수 있어요.</p>':'<div class="bq-emp bq-fe"><p>'+esc(FBSUB)+'</p><p class="bq-note">🔒 글 내용은 만든 사람들만 볼 수 있어요.</p></div>'),fbFoot);
+ frame(L.length?FBSUB:'',(L.length?'<div class="bq-fl">'+L.map(p=>`<div class="bq-c bq-fr"><span class="bq-tg ${esc(p.cat)}">${catNm(p.cat)}</span><span class="bq-pv">${esc(String(p.body||'').replace(/\s+/g,' '))}</span><b class="bq-fn">${esc(p.nick)}</b><span class="bq-ft">${ago(p.t)}</span></div>`).join('')+'</div>':'')+(L.length?'':'<div class="bq-emp bq-fe"><p>'+esc(FBSUB)+'</p></div>'),fbFoot);
  $('#bw').onclick=fbWrite}
 function fbWrite(){let cat='inc';
  frame(FBSUB,`<div class="bq-chips">${CATS.map(c=>`<button type="button" data-c="${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</button>`).join('')}</div>
@@ -1715,6 +1715,7 @@ function roamPos(r,t){const len=r[3]-r[2],mv=len/r[4]*1000,ps=r[6],D=2*(mv+ps),u
  if(u<mv)return{x:r[2]+len*u/mv,d:2,m:true};if(u<mv+ps)return{x:r[3],d:0,m:false};if(u<2*mv+ps)return{x:r[3]-len*(u-mv-ps)/mv,d:1,m:true};return{x:r[2],d:0,m:false}}
 /* 저잣거리: 가게 사이 길 넓히기 */
 {const T=/^(b_pig|b_mouse|b_cow|crates|lamp|pole\d|rib\d|cart)/,B=/^(b_tiger|b_horse|b_dragon|hsign\d|planter|jarpair|flag)/;
+ /* 길 정리 때 빠진 돼지네 왼쪽 기둥 다시 세움 */{const q=OBJ.find(o=>o.name==='pole0');if(q){L.cairn_pole0=L.pole0;q.name='cairn_pole0';q.x=2;q.y-=16;q.sy-=16;q.block=null}}
  for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if(o.name==='jarsT'||o.name==='crateL'||o.name==='crateR'){OBJ.splice(i,1);continue}
   if(T.test(o.name)){o.y-=16;o.sy-=16;o.block=null}else if(B.test(o.name)){o.y+=8;o.sy+=8;o.block=null;if(/^b_dragon/.test(o.name))o.x+=18;if(o.name==='flag')o.x=442}}
  BL.length=0;BL.push([6,0,426,94],[440,20,462,104],[14,176,94,226],[170,176,282,226],[348,176,438,226],[0,282,62,292],[302,264,400,292],[0,0,462,10]);
@@ -1919,7 +1920,7 @@ function ents(t){BUB.length=0;const E=[];
    g.fillStyle='#8fc8f0';g.fillRect(ox+9,oy+17,1,2);g.fillRect(ox+22,oy+17,1,2);g.fillRect(ox+27,oy+8,2,3);g.fillRect(ox+28,oy+7,1,1)}}});
 
  [['duckA0','duckA1',372,26,0,0],['duckB0','duckB1',396,32,1.7,1]].forEach(d=>{const c=(t+d[4]*900)%2800,pk=(c>=240&&c<660)?1:0;if(d[0]=='duckA0'&&((t+3000)%12000)<3800)say(d[2]+8,d[3]-8,'닭 팔자가 상팔자지');E.push({sy:d[3]+9,d:()=>{g.drawImage(L[pk?d[1]:d[0]],d[2]-(d[5]?16:14),d[3]-8);if(c>=240&&c<900){const u=(c-240)/660;ring(d[5]?d[2]-12:d[2]+12,d[3]+11,2+u*8,1+u*2.6,.85*(1-u))}}})});
- const ob=onBridge();OBJ.forEach(o=>{if(o.name=='bridge_rail')return;let sy=o.sy;if(o.name=='bridge_back')sy=ob?-1:79;if(o.name=='bridge_front')sy=ob?-1:81;if(o.name=='pavilion'&&ob){sy=30}E.push({sy,d:()=>g.drawImage(L[o.name],o.x,o.y)})});
+ const ob=onBridge();OBJ.forEach(o=>{if(o.name=='bridge_rail')return;let sy=o.sy;if(o.name=='bridge_back')sy=ob?-1:79;if(o.name=='bridge_front')sy=ob?p.y+.5:81;if(o.name=='pavilion'&&ob){sy=30}E.push({sy,d:()=>g.drawImage(L[o.name],o.x,o.y)})});
  E.push({sy:p.y,d:()=>{const ice=onIce(),px=Math.round(p.x),py=Math.round(p.y);if(ice){g.fillStyle='rgba(90,120,170,.25)';g.fillRect(px-15,py+7,30,2);g.drawImage(L.sled_e,px-17,py-8)}spr('__me',p.x,p.y,p.dir,p.mv&&!ice,t,0,0);if(ice){g.fillStyle='#733d2f';for(let k=0;k<=14;k++){const u=k/14;g.fillRect(Math.round(px-7-8*u),Math.round(py-8+12*u),1,1);g.fillRect(Math.round(px+7+8*u),Math.round(py-8+12*u),1,1)}}}});return E.sort((a,b)=>a.sy-b.sy)}
 
 BL.push([180,79,190,106],[190,99,300,106]);
@@ -2367,7 +2368,7 @@ if(vis(640+296,490+-326,850+296,700+-326)){const _r0=E.length;const T=performanc
  E.push({sy:606,d:()=>{if(!Ok('v_sheep'))return;const f=Math.floor(T/110)%2,dy=f?-1:0,dx=f?1:-1;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(702,577,16,2);g.drawImage(CHI.v_sheep,0,0,32,22,694+dx,540+dy,32,22);g.drawImage(CHI.v_sheep,0,22,32,18,694,562+dy,32,18)}});
  E.push({sy:1e5,d:()=>{const C=['#ff8fb0','#ffd25e','#7fd6a0','#8ec5ff'];for(let i=0;i<5;i++){const ph=((T/650+i/5)%1),x=Math.round(710-12+i*6+Math.sin(ph*9+i*2)*3),y=Math.round(552-ph*20);g.globalAlpha=Math.sin(Math.PI*ph);g.fillStyle=C[i%4];g.fillRect(x,y,2,2);g.fillStyle='#fff';g.fillRect(x,y,1,1)}g.globalAlpha=1;if(Math.floor(T/900)%3===0){const q=(T%900)/900;g.fillStyle='#8ec5ff';g.fillRect(724,538+Math.round(q*8),2,3);g.fillRect(725,537+Math.round(q*8),1,1)}}});
  [[654,540],[712,540],[682,568],[740,568]].forEach(q=>E.push({sy:q[1]+40,d:()=>{for(let i=0;i<3;i++){const ph=((T/1500+i/3+q[0]*.01)%1),x=Math.round(q[0]+16+Math.sin(ph*6+i*2)*2+(i-1)*3),y=Math.round(q[1]+4-ph*13);g.globalAlpha=.7*Math.sin(Math.PI*ph);g.fillStyle='#fffaf3';g.fillRect(x,y,2,2);g.fillRect(x+1,y-1,1,1)}g.globalAlpha=1;const k=Math.floor(T/160)%10;g.fillStyle='rgba(255,255,255,.55)';g.fillRect(q[0]+33+k,q[1]+15,2,1)}}));
-/* 풍등 마당(오른쪽 위)으로 옮김 */for(let _i=_r0;_i<E.length;_i++){const _e=E[_i],_d=_e.d;_e.sy+=-326;_e.d=()=>{g.save();g.translate(296,-326);_d();g.restore()}}
+/* 풍등 마당(오른쪽 위)으로 옮김. 책상에 앉은 동물은 조금 아래로 내리고 책상보다 먼저 그려 책상이 가리게 */for(let _i=_r0;_i<E.length;_i++){const _e=E[_i],_d=_e.d,_a=_e.sy===578||_e.sy===606,_s=_a||_e.sy===1e5||_e.sy===1e6?8:0;if(_a)_e.sy-=31;_e.sy+=-326;_e.d=()=>{g.save();g.translate(296,-326+_s);_d();g.restore()}}
 
 }
 for(let _i=_w0;_i<E.length;_i++){const _e=E[_i];if(_e.keep)continue;const _d0=_e.d;_e.sy-=WSH;_e.d=()=>{g.save();g.translate(0,-WSH);_d0();g.restore()}}
@@ -2666,11 +2667,11 @@ window.__PXM={
   const frames=[];for(let d=0;d<4;d++){frames.push([0,d,cell(I,[0,2,3,1][d]*32,0)]);for(let f=0;f<4;f++)frames.push([f+1,d,cell(W,f*32,d*32)])}
   for(const id of ids){const P=SHOE[id],cv=document.createElement('canvas');cv.width=160;cv.height=176;const g2=cv.getContext('2d');
    for(const [col,d,im] of frames){const D=im.data,A=(x,y)=>D[(y*32+x)*4+3]>40;let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}if(yb<0)continue;
-    const top=yb-2,ox=col*32,oy=d*44+12;
-    for(let y=top;y<=yb;y++)for(let x=0;x<32;x++){if(!A(x,y))continue;const i=(y*32+x)*4,lum=D[i]*.3+D[i+1]*.59+D[i+2]*.11,edge=lum<95||!A(x,Math.min(31,y+1))&&y===yb;
+    const top=yb-1,ox=col*32,oy=d*44+12;
+    for(let y=top;y<=yb;y++)for(let x=0;x<32;x++){if(!A(x,y)||Math.abs(x-15.5)>7)continue;const i=(y*32+x)*4,lum=D[i]*.3+D[i+1]*.59+D[i+2]*.11,edge=lum<95||!A(x,Math.min(31,y+1))&&y===yb;
      let col2=edge?P.d:(y===top?P.h:P.c);if(!edge&&P.s&&(x+y)%2===0)col2=P.s;g2.fillStyle=col2;g2.fillRect(ox+x,oy+y,1,1)}
     if(P.a){/* 꽃신: 발마다 노란 꽃점 하나 */let run=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,top);if(on&&run<0)run=x;if(!on&&run>=0){const cx=Math.floor((run+x-1)/2);g2.fillStyle=P.a;g2.fillRect(ox+cx,oy+top+1,1,1);run=-1}}}}
-   cv.complete=true;cv.naturalWidth=160;cv.naturalHeight=176;WL['feet_'+id]=cv}}
+   cv.complete=true;cv.naturalWidth=160;cv.naturalHeight=176;WL['feet_'+id]=cv}if(window.__wlFix)__wlFix()}
  build();setInterval(build,700);
 })();
 /* 간식·주막·연 가게도 12개 이상으로 */(function(){const M=__PXM,K='#3a2418',add=(shop,arr)=>arr.forEach(([id,nm,d,cat,pr,m,pal])=>{CAT.push({id,nm,d,cat,price:pr,icon:__pxi(M[m],Object.assign({k:K},pal))});SHOPD[shop].items.push(id)});
@@ -3936,6 +3937,30 @@ if(!window.SV_KITE_API)(function(){
 /* ---------- 간식 가게 아이콘: 같은 화풍으로 다시 그린 16x16 (gen_snack_icons.py) ---------- */
 if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,[rows,pal]])=>{const c=(window.__CAT||[]).find(x=>x.id===id);if(c)c.icon=__pxi(rows,pal)});
 /* 상품 이름 뒤 색 이름(금빛·청록 등) 빼기 */(window.__CAT||[]).forEach(c=>{if(c&&typeof c.nm==='string'&&/\s\([^)]*\)$/.test(c.nm))c.nm=c.nm.replace(/\s+\([^)]*\)$/,'')});
+
+/* 모자는 모든 동물 머리에 붙게 아래로(후드·고리는 그대로), 신발은 그 동물의 두 발바닥 자리에만(꼬리·배는 빼고) */
+(function(){const HD=4,OUT={},SRC={};let FM=null,FMk=null;
+ const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const q=o.getContext('2d');q.drawImage(src,sx,sy,32,32,0,0,32,32);return q.getImageData(0,0,32,32).data};
+ function mask(){const C=window.__ME_CH||RAB,I=C&&C.i,W=C&&C.w;if(!I||!W||!I.complete||!W.complete||!I.naturalWidth)return null;if(FMk===I+'|'+I.src)return FM;
+  const M=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(W,(col-1)*32,d*32):cell(I,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,m=new Uint8Array(32*44);
+   let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}
+   if(yb>=0){const cols=[];let r=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&r<0)r=x;if(!on&&r>=0){const L=x-r,c=(r+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++){cols.push(r+i,x-1-i)}}else for(let i=r;i<x;i++)cols.push(i)}r=-1}}
+    for(const x of cols)for(let y=yb-1;y<=yb+1;y++)if(y+12<44)m[(y+12)*32+x]=1}
+   M[d*5+col]=m}
+  FMk=I+'|'+I.src;FM=M;for(const k in OUT)delete OUT[k];return M}
+ function fix(){const M=mask();
+  for(const k in WL){const s=WL[k];if(!s)continue;
+   if(/^feet_/.test(k)){if(!M)continue;if(s===OUT[k])continue;if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s}if(!SRC[k])continue;
+    const src=SRC[k],c=document.createElement('canvas');c.width=src.naturalWidth||src.width;c.height=src.naturalHeight||src.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
+    const id=q.getImageData(0,0,c.width,c.height),d=id.data,Wd=c.width;
+    for(let cy=0;cy*44<c.height;cy++)for(let cx=0;cx*32<Wd;cx++){const m=M[(cy%4)*5+(cx%5)];for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(!m[y*32+x])d[((cy*44+y)*Wd+cx*32+x)*4+3]=0}
+    q.putImageData(id,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__out=1;OUT[k]=c;WL[k]=c;continue}
+   if(s.__fx||!s.complete||!s.naturalWidth)continue;
+   if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
+    for(let r=0;r*44<c.height;r++)q.drawImage(s,0,r*44,c.width,44-HD,0,r*44+HD,c.width,44-HD);
+    c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;WL[k]=c}
+   else s.__fx=1}}
+ window.__wlFix=fix;fix();setInterval(fix,400)})();
 </script><script type="text/x-boot">// ---- 함께 하기(멀티플레이) · 내 캐릭터(동물/직업) · 클라우드 저장
 // 전송: online/config.js 에 Supabase 가 설정돼 있으면 Supabase Realtime(broadcast),
 //       없으면 BroadcastChannel(같은 브라우저의 탭끼리만 = 로컬 테스트 모드).
@@ -5081,24 +5106,31 @@ const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return 
 cv.addEventListener('mousemove',e=>{if(blocked()){cv.style.cursor='';return}const n=pick(toWorld(e));cv.style.cursor=n&&n.in()?'pointer':''});
 
 /* ---------- 노란 테두리: 그 NPC만 따로 그려서 실루엣을 뜸 ---------- */
-const BG=document.createElement('canvas'),SP=document.createElement('canvas'),TM=document.createElement('canvas'),bx=BG.getContext('2d'),sx=SP.getContext('2d',{willReadFrequently:true}),tx=TM.getContext('2d',{willReadFrequently:true});
-window.__hlPre=function(E){const n=window.__nearT&&window.__nearT();if(!n||window.__talk)return;
+const BG=document.createElement('canvas'),bx=BG.getContext('2d'),TM=document.createElement('canvas'),tx=TM.getContext('2d',{willReadFrequently:true}),POOL=[];
+/* 평소에도 말 걸 수 있는 NPC·가게·게시판 모두 노란 테두리(가까이 가면 더 진하게 반짝) */
+function hlOne(E,n,k,near){
  const b=boxOf(n),M=g.getTransform(),Zs=M.a;if(!Zs)return;
  const dx=Math.floor(M.a*b.x0+M.e),dy=Math.floor(M.d*b.y0+M.f),dw=Math.ceil((b.x1-b.x0)*Zs)+2,dh=Math.ceil((b.y1-b.y0)*Zs)+2;
  if(dx>cv.width||dy>cv.height||dx+dw<0||dy+dh<0)return;
- const C=E.filter(e=>!e.noHl&&Math.abs(e.sy-b.fy)<=3&&Math.abs(e.sy-p.y)>.01);if(!C.length)return;
- if(BG.width!==dw||BG.height!==dh){BG.width=SP.width=TM.width=dw;BG.height=SP.height=TM.height=dh}
+ const C=E.filter(e=>!e.noHl&&!e.hlO&&Math.abs(e.sy-b.fy)<=3&&Math.abs(e.sy-p.y)>.01);if(!C.length)return;
+ if(!POOL[k]){const c=document.createElement('canvas');POOL[k]={c,x:c.getContext('2d',{willReadFrequently:true})}}
+ const SP=POOL[k].c,sx=POOL[k].x;
+ if(BG.width!==dw||BG.height!==dh){BG.width=TM.width=dw;BG.height=TM.height=dh}
+ if(SP.width!==dw||SP.height!==dh){SP.width=dw;SP.height=dh}
  bx.clearRect(0,0,dw,dh);bx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);sx.clearRect(0,0,dw,dh);
  const A=dw*dh;let used=[];
  /* 하나씩 그려 보고, 칸을 거의 다 덮는 것(가게 건물 등)은 빼고 사람(동물)만 남김 */
  for(const e of C){g.save();g.beginPath();g.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.clip();g.clearRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{e.d()}catch(_){}g.restore();
-  tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let k=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)k++;k*=4;
-  if(k>A*.012&&k<A*.5){sx.drawImage(TM,0,0);used.push(e)}}
+  tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let q=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)q++;q*=4;
+  if(q>A*.012&&q<A*.5){sx.drawImage(TM,0,0);used.push(e)}}
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore();
  if(!used.length)return;
  const id=sx.getImageData(0,0,dw,dh),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>160){d[i]=255;d[i+1]=214;d[i+2]=64;d[i+3]=255}else d[i+3]=0}sx.putImageData(id,0,0);
- const al=.7+.3*Math.sin(performance.now()/220),u=Math.max(1,Math.round(Zs));
- E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);g.restore()}})};
+ const al=near?.7+.3*Math.sin(performance.now()/220):.6,u=Math.max(1,Math.round(Zs));
+ E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);if(near){g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u)}g.restore()}})}
+window.__hlPre=function(E){if(window.__talk)return;const N=window.__nearT&&window.__nearT();let k=0;
+ for(const n of (window.__talkList?window.__talkList():[])){try{hlOne(E,n,k++,N&&(N===n||N.id===n.id&&N.x===n.x&&N.y===n.y))}catch(_){}}
+ if(N&&!(window.__talkList?window.__talkList():[]).some(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y)){try{hlOne(E,N,k++,true)}catch(_){}}};
 
 /* ---------- 당산나무 · 소원 비는 토끼와 뱀 · 풍등 마당 ---------- */
 const VEN=[['rabbit',604,568,'그러게 말이야',3000],['snake',580,562,'이번 설도 시끌벅적하네',0]];
