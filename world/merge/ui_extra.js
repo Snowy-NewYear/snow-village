@@ -50,7 +50,7 @@ const css=`
 .dg-cvw{display:flex;justify-content:center}.dg-cv{width:8.4em;height:9.5em;image-rendering:pixelated}.dg-mini{width:1.6em;height:1.6em;image-rendering:pixelated;margin-right:.4em;vertical-align:middle}
 .dg-lad{display:flex;gap:.5em;justify-content:center}.dg-lad div{display:flex;flex-direction:column;align-items:center;min-width:3em;padding:.3em .2em;border-radius:.6em;border:2px solid #d9b873;background:#f6ecd8;color:#8a6a3a;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.dg-lad i{width:.9em;height:.9em;background:#e6d3b0;border:2px solid #c9b48a;border-radius:50%;margin-bottom:.15em}.dg-lad .done{background:#fbe7a6;color:#7a4a10}.dg-lad .done i{background:#f2c14e;border-color:#a8741a}.dg-lad .now{border-color:#c0503c;background:#fff;color:#a8442f;transform:translateY(-2px)}
 .rk-tabs{flex-wrap:wrap}.rk-list{display:flex;flex-direction:column;gap:.3em;width:100%}.rk-r{display:flex;align-items:center;gap:.7em;padding:.35em .9em;border-radius:.8em;background:#f6ecd8;border:2px solid #e6d3b0;color:#4a2f20;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.rk-r b{width:1.6em;text-align:center;color:#a8442f}.rk-r span{flex:1;text-align:left}.rk-r em{font-style:normal;color:#8a6a3a}.rk-r.me{background:#fbe7a6;border-color:#d8b86a}.rk-r:nth-child(-n+3) b{color:#d8892a}.rk-note{font-size:.85em;opacity:.7;margin:0}
-.rk-pp .rk-list{gap:.4em;max-height:16.5em;overflow-y:auto;padding-right:.2em}.rk-pp .rk-r{min-height:2.9em;padding:.25em .9em .25em .6em;gap:.6em;font-size:1.05em}.rk-pp .rk-r b{font-size:1.1em}.rk-av{flex:none;width:2.3em;height:2.3em;border-radius:.6em;background:#fffaf0;border:2px solid #e6d3b0;image-rendering:pixelated;box-sizing:border-box}.rk-r.me .rk-av{border-color:#d8b86a}.sh-back:not(.sh-web) .rk-pp .rk-list{max-height:9.6em}
+.rk-pp .rk-list{gap:.45em;max-height:24em;overflow-y:auto;padding-right:.2em}.rk-pp .rk-r{min-height:3.3em;padding:.2em .9em .2em .6em;gap:.7em;font-size:1.1em}.rk-emp{margin:2em 0;text-align:center;color:#8a6a4e}.rk-pp .rk-r b{font-size:1.1em}.rk-av{flex:none;width:2.9em;height:2.9em;border-radius:.6em;background:#fffaf0;border:2px solid #e6d3b0;image-rendering:pixelated;box-sizing:border-box}.rk-r.me .rk-av{border-color:#d8b86a}.sh-back:not(.sh-web) .rk-pp .rk-list{max-height:17em}
 .dg-pot{font-size:1.3em;font-weight:700;color:#a8442f}
 .sh-web .pp.dg-pp{justify-content:stretch!important;align-items:stretch!important;padding-top:0!important;height:100%;box-sizing:border-box}.sh-web .sh-body:has(.dg-pp){align-items:stretch!important;padding-top:4px!important}.sh-web .sh-body:has(.dg-pp)>.sh-guide{flex:1;display:flex!important;flex-direction:column}.sh-web .sh-guide>.ppw:has(.dg-pp){flex:1;display:flex;flex-direction:column}.sh-web .pp.dg-pp{flex:1}.sh-web .dg-stage .dg-cv{width:12em;height:13.6em}.sh-web .dg-say{font-size:1.1em}.sh-web .dg-stage .dg-pot{font-size:1.5em}.sh-web .dg-tip{font-size:.9em}.sh-web .dg-side h4{font-size:1.4em}.pp.dg-pp{font-size:15px}
 .dg{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr auto;gap:.8em;width:100%;flex:1;min-height:0}
@@ -341,11 +341,11 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 도전해 봐요!',
    rows:L.slice(0,10).map((x,i)=>`<div class="rk-r ${x[2]?'me':''}"><b>${i+1}</b><span>${x[0]}</span><em>${x[1]}</em></div>`).join('')+(my>10?`<div class="rk-r me"><b>${my}</b><span>나</span><em>${mv}</em></div>`:''),
    note:server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
-  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp rk-pp sh-nopg"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
+  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp rk-pp sh-nopg">
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
-  <div class="rk-list" data-rk="${gen}">${P.rows}</div>
-  <p class="rk-note">${P.note}</p></div></div>`;
-  drawAv($('#rkav'),'sp_dog');rkDeco();setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
+  <div class="rk-list" data-rk="${gen}">${P.rows||`<p class="rk-emp">${P.say}</p>`}</div>
+  ${P.note&&!/예시/.test(P.note)?`<p class="rk-note">${P.note}</p>`:''}</div></div>`;/* 강아지·말풍선·예시 안내 없이 순위 목록만 크게 */
+  rkDeco();setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.rk-tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()})}
  /* 줄마다 그 사람 캐릭터(시작 화면 그림 묶음의 정면 그림). 예시 기록은 이름으로 동물을 정해 보여 주고, 서버 기록인데 동물 정보가 없으면 ❄ */
  function rkDeco(){const IM=window.__svIntroImg,MP=window.__INTRO_MAP||{},SN=new Set(Object.values(SAMPLE).flat().map(x=>x[0])),AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);
@@ -353,8 +353,8 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   const hs=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
   $$('.rk-r').forEach(r=>{if(r.querySelector('.rk-av'))return;const nm=(r.querySelector('span')||{}).textContent||'';
    const a=r.classList.contains('me')?my:((window.__rkAni||{})[nm]||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:''));
-   const c=document.createElement('canvas');c.className='rk-av';c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const m=MP['i_'+a];
-   if(a&&m&&IM&&IM.complete&&IM.naturalWidth){/* 32칸 정면 그림에서 얼굴·몸 위쪽만 */x.drawImage(IM,m[0]+6,m[1]+6,20,20,0,0,20,20)}else{x.font='13px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',10,15)}
+   const c=document.createElement('canvas');c.className='rk-av';c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const m=MP['i_'+a];
+   if(a&&m&&IM&&IM.complete&&IM.naturalWidth){/* 32칸 정면 그림에서 얼굴·몸 위쪽만 */x.drawImage(IM,m[0],m[1],32,32,0,0,32,32)}else{x.font='13px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',16,21)}
    r.insertBefore(c,r.querySelector('span'))})}
  draw()};
 // ---- 용 동전 내기 (참가비 자동, 배수 사다리, 픽셀 동전)
