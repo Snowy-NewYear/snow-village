@@ -5,7 +5,7 @@
 /* 캔버스 글씨도 프리텐다드 Medium(SnowText)으로 통일: ctx.font 에 넣는 글꼴 앞에 SnowText를 끼움.
    SnowText는 Medium 파일 하나라 700/800/bold를 줘도 Medium으로 그려짐. 제목·편지 글꼴(SVTitle 등)은 그대로 */
 (function(){try{const P=CanvasRenderingContext2D.prototype,D=Object.getOwnPropertyDescriptor(P,'font');if(!D||!D.set)return;const C=new Map();
- Object.defineProperty(P,'font',{configurable:true,get(){return D.get.call(this)},set(v){if(typeof v==='string'){let w=C.get(v);if(w===undefined){w=/SnowText|SVTitle|SVLetter|SVBody/.test(v)?v:v.replace(/(\d+(?:\.\d+)?px(?:\/\S+)?\s+)/,'$1"SnowText",');if(C.size<500)C.set(v,w)}v=w}D.set.call(this,v)}})}catch(e){}})();
+ Object.defineProperty(P,'font',{configurable:true,get(){return D.get.call(this)},set(v){if(typeof v==='string'){let w=C.get(v);if(w===undefined){w=/SnowText|SVTitle|SVLetter|SVBody/.test(v)?v:v.replace(/(\d+(?:\.\d+)?px(?:\/\S+)?\s+)/,'$1"SVBody","SnowText",');if(C.size<500)C.set(v,w)}v=w}D.set.call(this,v)}})}catch(e){}})();
 (function(){
 'use strict';
 const CFG=window.SV_ONLINE||{};

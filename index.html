@@ -528,7 +528,7 @@ window.SVBoard={open,close,isOpen:()=>!!(root&&root.classList.contains('on'))};
 .svi-logo .t,.svi-card h2,#svi-go,.svi-b.main,#wqAnim .cd h2,#wqAnim .ln,#npct .nn,#svb .hd h3,.hin h4,.sh-item h3,.sp-tx h3,#mcard h3{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
 #wqPaper .wqpp,#wqPaper .wqpp *{font-family:'SVLetter','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important}
 #wqPaper .wqln.wqb{font-weight:400!important;font-size:1.2em!important}
-@font-face{font-family:'SVBody';font-weight:100 900;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:'SVBody';font-weight:100 900;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}@font-face{font-family:'SnowText';font-weight:100 900;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}
 
 #svi-tap{font-family:'SVBody','SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important;letter-spacing:0}
 
@@ -543,7 +543,7 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:500!important}
 /* 캔버스 글씨도 프리텐다드 Medium(SnowText)으로 통일: ctx.font 에 넣는 글꼴 앞에 SnowText를 끼움.
    SnowText는 Medium 파일 하나라 700/800/bold를 줘도 Medium으로 그려짐. 제목·편지 글꼴(SVTitle 등)은 그대로 */
 (function(){try{const P=CanvasRenderingContext2D.prototype,D=Object.getOwnPropertyDescriptor(P,'font');if(!D||!D.set)return;const C=new Map();
- Object.defineProperty(P,'font',{configurable:true,get(){return D.get.call(this)},set(v){if(typeof v==='string'){let w=C.get(v);if(w===undefined){w=/SnowText|SVTitle|SVLetter|SVBody/.test(v)?v:v.replace(/(\d+(?:\.\d+)?px(?:\/\S+)?\s+)/,'$1"SnowText",');if(C.size<500)C.set(v,w)}v=w}D.set.call(this,v)}})}catch(e){}})();
+ Object.defineProperty(P,'font',{configurable:true,get(){return D.get.call(this)},set(v){if(typeof v==='string'){let w=C.get(v);if(w===undefined){w=/SnowText|SVTitle|SVLetter|SVBody/.test(v)?v:v.replace(/(\d+(?:\.\d+)?px(?:\/\S+)?\s+)/,'$1"SVBody","SnowText",');if(C.size<500)C.set(v,w)}v=w}D.set.call(this,v)}})}catch(e){}})();
 (function(){
 'use strict';
 const CFG=window.SV_ONLINE||{};
