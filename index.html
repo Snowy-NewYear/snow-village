@@ -3882,6 +3882,7 @@ const SHD={shoes:'붉은 매화를 수놓았어요. 걸으면 매화 꽃잎이 �
 for(const k in SHD){const c=cat(k);if(c)c.d=SHD[k]}{const c=cat('shoes');if(c)c.nm='매화신';const f=cat('sh_fur');if(f)f.nm='날개신';const pk=cat('sh_pink');if(pk)pk.nm='동백신'}
 SHOPD['간식'].items=['gogu','f_potato','hotteok','gotgam','gunbam','f_bungeo','f_hoppang','f_mandu','f_gyul','f_yeot','f_gangjeong','gift_cheese','f_mint'].filter(cat);
 /* 간식은 10초짜리라 싸게, 주막(호랑이) 음식은 30초라 비싸게 */
+{const w=cat('sh_white');if(w)w.price=900}
 {const SP={gogu:12,f_potato:15,hotteok:15,gotgam:12,gunbam:12,f_bungeo:12,f_hoppang:15,f_mandu:15,f_gyul:8,f_yeot:10,f_gangjeong:15,gift_cheese:12,f_mint:10};for(const k in SP){const c=cat(k);if(c)c.price=SP[k]}
  const SN=new Set(SHOPD['간식'].items);for(const k of SHOPD['호랑이'].items){const c=cat(k);if(c&&!SN.has(k)&&c.price)c.price=Math.round(c.price*1.8/10)*10}}
 {const o=window.__eatFx,D=10000;window.__eatFx=function(id,n){const F=window.__fx=window.__fx||{},au=(k,m)=>{F.au={k,t:n+D};return m};
@@ -3968,23 +3969,37 @@ if(!window.SV_KITE_API)(function(){
 if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,[rows,pal]])=>{const c=(window.__CAT||[]).find(x=>x.id===id);if(c)c.icon=__pxi(rows,pal)});
 /* 상품 이름 뒤 색 이름(금빛·청록 등) 빼기 */(window.__CAT||[]).forEach(c=>{if(c&&typeof c.nm==='string'&&/\s\([^)]*\)$/.test(c.nm))c.nm=c.nm.replace(/\s+\([^)]*\)$/,'')});
 
-/* 모자는 모든 동물 머리에 붙게 아래로(후드·고리는 그대로), 신발은 그 동물의 두 발바닥 자리에만(꼬리·배는 빼고) */
-(function(){const HD=4,OUT={},SRC={};let FM=null,FMk=null;
+/* 모자는 모든 동물 머리에 붙게 아래로(후드·고리는 그대로).
+   신발은 동물마다 따로: 그 동물의 두 발바닥 자리(맨 아래 두 줄, 가운데 쪽 발)만 칠함. 꼬리·배·다리는 안 칠함.
+   다른 사람(동물이 다름)도 __shoeFor(id, 그 동물 그림)으로 자기 발에 맞는 신발을 받음 */
+(function(){const HD=4,SRC={},OUT={},BYC=new WeakMap();
  const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const q=o.getContext('2d');q.drawImage(src,sx,sy,32,32,0,0,32,32);return q.getImageData(0,0,32,32).data};
- function mask(){const C=window.__ME_CH||RAB,I=C&&C.i,W=C&&C.w;if(!I||!W||!I.complete||!W.complete||!I.naturalWidth)return null;if(FMk===I+'|'+I.src)return FM;
-  const M=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(W,(col-1)*32,d*32):cell(I,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,m=new Uint8Array(32*44);
+ const ok=C=>C&&C.i&&C.w&&C.i.complete&&C.w.complete&&C.i.naturalWidth&&C.w.naturalWidth;
+ function feet(C){let r=BYC.get(C.i);if(r&&r.F)return r.F;if(!r){r={S:{}};BYC.set(C.i,r)}
+  const F=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(C.w,(col-1)*32,d*32):cell(C.i,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,P=[];
    let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}
-   if(yb>=0){const cols=[];let r=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&r<0)r=x;if(!on&&r>=0){const L=x-r,c=(r+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++){cols.push(r+i,x-1-i)}}else for(let i=r;i<x;i++)cols.push(i)}r=-1}}
-    for(const x of cols)for(let y=yb-1;y<=yb+1;y++)if(y+12<44)m[(y+12)*32+x]=1}
-   M[d*5+col]=m}
-  FMk=I+'|'+I.src;FM=M;for(const k in OUT)delete OUT[k];return M}
- function fix(){const M=mask();
+   if(yb>=0){const cols=[];let st=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&st<0)st=x;if(!on&&st>=0){const L=x-st,c=(st+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++)cols.push(st+i,x-1-i)}else for(let i=st;i<x;i++)cols.push(i)}st=-1}}
+    for(const x of new Set(cols))for(let y=yb-1;y<=yb;y++)if(A(x,y)){const i=(y*32+x)*4;P.push([x,y,y===yb||D[i]*.3+D[i+1]*.59+D[i+2]*.11<95])}}
+   let yt=-1;for(let y=0;y<32&&yt<0;y++)for(let x=11;x<21;x++)if(A(x,y)){yt=y;break}P.yt=yt;
+   F[d*5+col]=P}
+  r.F=F;return F}
+ function pal(src){const c=document.createElement('canvas');c.width=src.naturalWidth||src.width;c.height=src.naturalHeight||src.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
+  const d=q.getImageData(0,0,c.width,c.height).data,N={};for(let i=0;i<d.length;i+=4)if(d[i+3]>40){const k=d[i]<<16|d[i+1]<<8|d[i+2];N[k]=(N[k]||0)+1}
+  const L=k=>((k>>16)&255)*.3+((k>>8)&255)*.59+(k&255)*.11,ks=Object.keys(N).map(Number);if(!ks.length)return null;
+  ks.sort((a,b)=>N[b]-N[a]);const main=ks[0],dk=ks.filter(k=>N[k]>=3).sort((a,b)=>L(a)-L(b))[0];
+  const hx=k=>'#'+k.toString(16).padStart(6,'0');return {c:hx(main),d:hx(L(dk)<L(main)-30?dk:main),W:c.width,H:c.height,data:d}}
+ function shoeFor(id,C,an){const src=SRC[id];if(!src||!ok(C))return null;const r=BYC.get(C.i)||(BYC.set(C.i,{S:{}}),BYC.get(C.i));const ck=id+(an==='snake'?'@s':'');if(r.S[ck]&&r.S[ck].src===src)return r.S[ck];
+  const P=src.__pal||(src.__pal=pal(src));if(!P)return null;const F=feet(C),cv=document.createElement('canvas');cv.width=P.W;cv.height=P.H;const q=cv.getContext('2d');
+  if(an==='snake'){/* 뱀은 발이 없어서 머리 위에 신 한 켤레를 얹음 */const SH=['.ddd.','dcccd','ddddd'];
+   for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L||L.yt<0)continue;const by=cy*44+12+L.yt-2;
+    for(const sx of [10,17])SH.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;q.fillStyle=ch==='d'?P.d:P.c;q.fillRect(cx*32+sx+i,by+j,1,1)}))}}
+  else for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L)continue;for(const [x,y,edge] of L){const X=cx*32+x,Y=cy*44+y+12,i=(Y*P.W+X)*4;
+    if(!edge&&P.data[i+3]>40){q.fillStyle='rgb('+P.data[i]+','+P.data[i+1]+','+P.data[i+2]+')'}else q.fillStyle=edge?P.d:P.c;q.fillRect(X,Y,1,1)}}
+  cv.complete=true;cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;cv.__out=1;cv.src=src;r.S[ck]=cv;return cv}
+ window.__shoeFor=(id,C,an)=>{if(!SRC[id]&&WL[id]&&!WL[id].__out&&WL[id].complete&&WL[id].naturalWidth)SRC[id]=WL[id];return shoeFor(id,C,an)};
+ function fix(){const ME=window.__ME_CH||RAB,an=(window.svChar&&window.svChar().animal)||'rabbit';
   for(const k in WL){const s=WL[k];if(!s)continue;
-   if(/^feet_/.test(k)){if(!M)continue;if(s===OUT[k])continue;if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s}if(!SRC[k])continue;
-    const src=SRC[k],c=document.createElement('canvas');c.width=src.naturalWidth||src.width;c.height=src.naturalHeight||src.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
-    const id=q.getImageData(0,0,c.width,c.height),d=id.data,Wd=c.width;
-    for(let cy=0;cy*44<c.height;cy++)for(let cx=0;cx*32<Wd;cx++){const m=M[(cy%4)*5+(cx%5)];for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(!m[y*32+x])d[((cy*44+y)*Wd+cx*32+x)*4+3]=0}
-    q.putImageData(id,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__out=1;OUT[k]=c;WL[k]=c;continue}
+   if(/^feet_/.test(k)){if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s;delete s.__pal}const o=ok(ME)?shoeFor(k,ME,an):null;if(o&&WL[k]!==o){WL[k]=o;OUT[k]=o}continue}
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
     for(let r=0;r*44<c.height;r++)q.drawImage(s,0,r*44,c.width,44-HD,0,r*44+HD,c.width,44-HD);
@@ -4058,7 +4073,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   if(au)window.__drawTmpAura(g,x,by,au,t,false);
   const sx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][o.d]*32,sy=walk?o.d*32:0;g.drawImage(im,sx,sy,32,32,x-16,by,32,32);
   if(f.r>n){const rc=drawOther.rc||(drawOther.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,sx,sy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,x-16,by)}
-  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
+  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
  function tagOther(o){const nm=o.n||'친구';g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?54:44));
@@ -5038,8 +5053,8 @@ const PGS=[];im.addEventListener('load',()=>{R.r.forEach((r,i)=>{try{const c=doc
 const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3a2a4a,#160f20);font-family:"Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none}
 #gpBook.on{display:flex}
 #gpBook .bk{position:relative;width:300px;aspect-ratio:6/7;perspective:1800px}
-#gpBook .lf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.05,.2,1),opacity .3s .7s}
-#gpBook .lf.tn{transform:rotateY(-176deg);opacity:0}
+#gpBook .lf{position:absolute;inset:0}
+#gpBook .lf.tn{visibility:hidden}
 #gpBook .fc,#gpBook .bc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 #gpBook .fc{background:#fffaf5}#gpBook .fc:after{content:"";position:absolute;inset:0 auto 0 0;width:16px;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent);pointer-events:none}
 #gpBook .bc{transform:rotateY(180deg);background:linear-gradient(90deg,#efe6dc,#fffaf5)}
@@ -5051,7 +5066,7 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .tr{background:repeating-linear-gradient(45deg,#efe8ee 0 8px,#f6f1f5 8px 16px)!important;clip-path:polygon(0 0,100% 0,100% 18%,94% 23%,99% 31%,91% 38%,97% 47%,90% 55%,96% 63%,89% 71%,95% 80%,90% 88%,96% 94%,100% 100%,0 100%)}
 #gpBook .tr b{position:absolute;left:0;right:12%;top:44%;text-align:center;font:900 46px Georgia,serif;color:#d6c8d4}
 #gpBook .nv{display:flex;align-items:center;gap:14px;color:#f4eaff;font:700 13px sans-serif}
-#gpBook .nv button{font:700 15px "Noto Sans KR",sans-serif;background:#fffaf0;color:#733d2f;border:2px solid #733d2f;border-radius:10px;padding:7px 14px}
+#gpBook .nv button{-webkit-appearance:none;appearance:none;font:700 15px "Noto Sans KR",sans-serif;background:#fffaf0!important;background-image:none!important;color:#733d2f;border:2px solid #733d2f;border-radius:10px;padding:7px 14px;box-shadow:none;filter:none;opacity:1;text-shadow:none}
 #gpBook .nv button:disabled{opacity:.35}
 #gpBook .cm{display:none;position:relative;width:min(88vw,420px);box-sizing:border-box;margin:4px 0 10px;background:#fff8e6;border:3px solid #c88a4a;border-radius:14px;padding:16px 14px 10px;font:700 15px/1.5 SnowText,"Noto Sans KR",sans-serif;color:#4a2f20;white-space:pre-wrap;word-break:keep-all;text-align:center;min-height:3em}#gpBook.with .cm{display:block}#gpBook .cm b{position:absolute;left:12px;top:-13px;background:#ffe8b8;border:2px solid #c88a4a;border-radius:9px;padding:1px 10px;font-size:12px;color:#8a3a1a}#gpBook.with .hint{display:none}
 #gpBook .hint{color:#cdbfe0;font-size:11px;margin-top:-6px}`;
