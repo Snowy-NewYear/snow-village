@@ -315,3 +315,8 @@ body .sh-back:not(.sh-web) .kg-sky{height:7.2em!important}
 body .sh-back:not(.sh-web) .kg-grid{grid-template-rows:repeat(3,6.2em)!important}
 body .sh-back:not(.sh-web) .kg-it canvas{width:2.8em!important;height:3.5em!important}
 body .sh-back:not(.sh-web) .kg-it span{line-height:1.25!important;overflow:visible!important}
+/* 폰 행낭: 창 가로·세로 키우고, 아래 설명은 두 줄까지만 */
+@media (orientation:portrait){body .si-back:not(.si-web) .si-scroll{width:384px!important;height:560px!important}}
+body .si-back:not(.si-web) .si-info p{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;max-height:32px;margin:0!important}
+body .si-back:not(.si-web) .si-info h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .si-back:not(.si-web) .si-info{flex:none!important}
