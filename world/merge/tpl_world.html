@@ -502,9 +502,13 @@ function kamaDraw(cx,Y,b){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.ro
 
 /* 옷 그림은 토끼 걷기(프레임별 위아래 0,+1,-1,-1)에 맞춰져 있어 다른 동물은 그 차이만큼 옮겨 그림 */const WREF=[0,1,-1,-1];let WOFc=null;function WOF(dir,wc){if(!wc)return 0;const _C=window.__ME_CH||RAB,W=_C.w,I=_C.i;if(!W||!I||!W.complete||!I.complete)return 0;if(!WOFc||WOFc.w!==W||WOFc.i!==I){const c=document.createElement('canvas');c.width=32;c.height=32;const q=c.getContext('2d');const top=(im,sx,sy)=>{q.clearRect(0,0,32,32);q.drawImage(im,sx,sy,32,32,0,0,32,32);const d=q.getImageData(0,0,32,32).data;for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(d[(y*32+x)*4+3]>40)return y;return 0};const a=[];try{for(let d=0;d<4;d++){const i0=top(I,[0,2,3,1][d]*32,0);a.push([0,1,2,3].map(f=>(top(W,f*32,d*32)-i0)-WREF[f]))}}catch(e){for(let d=0;d<4;d++)a.push([0,0,0,0])}WOFc={w:W,i:I,a}}return WOFc.a[dir][wc-1]||0}
 function sprR(x,y,dir,walk,t){const _C=window.__ME_CH||RAB,im=walk?_C.w:_C.i;if(!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);
+ /* 주막 음식 효과: 커짐(발 기준)·통통 뛰기·빨개짐 */const FX=window.__fx||{},_n=performance.now(),_S=FX.big>_n?Math.min(2.2,1+.2*(FX.bigN||1)):1,_hop=FX.hop>_n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,_tf=_S!==1||_hop;
+ if(_tf){g.save();g.translate(x,y);g.scale(_S,_S);g.translate(-x,-y-_hop/_S)}
  const by=Math.round(y-30-(window.BLIFT||0)+(walk?0:(Math.sin(t/430)>.4?-1:0)));
- if(walk)g.drawImage(im,(Math.floor(t/110)%4)*32,dir*32,32,32,Math.round(x-16),by,32,32);else g.drawImage(im,[0,2,3,1][dir]*32,0,32,32,Math.round(x-16),by,32,32);
- const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12+(sl==='feet'?0:WOF(dir,wc)),32,44)}}
+ const _fx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][dir]*32,_fy=walk?dir*32:0;g.drawImage(im,_fx,_fy,32,32,Math.round(x-16),by,32,32);
+ if(FX.red>_n){const rc=sprR.rc||(sprR.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,_fx,_fy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,Math.round(x-16),by)}
+ const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12+(sl==='feet'?0:WOF(dir,wc)),32,44)}
+ if(_tf)g.restore()}
 let NICK='눈토끼';try{NICK=localStorage.getItem('nick')||NICK}catch(e){}
 const FP=[];let snx=-999,sny=-999,fpx=null,fpy=0,fps=0,AC=null,MUTE=false;
 function audInit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*0.12|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;AC._nb=b}catch(e){AC=null}}
@@ -541,7 +545,7 @@ function bumpFx(t){for(let k=0;k<7;k++){const a=Math.PI*(.15+.7*k/6),sx=(k%2?1:-
  if(AC&&!MUTE&&AC.state==='running'){try{const t0=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.setValueAtTime(190,t0);o.frequency.exponentialRampToValueAtTime(60,t0+.12);gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.3,t0+.01);gn.gain.exponentialRampToValueAtTime(.0001,t0+.16);o.connect(gn);gn.connect(AC.destination);o.start(t0);o.stop(t0+.18)}catch(e){}}}
 function tick(t){let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+jx,dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+jy;if(window.__talk||window.__introOn||window.__boardOn||(window.__tour&&!window.__free)){dx=0;dy=0}const l=Math.hypot(dx,dy);p.mv=l>.15||!!window.__walk;
  const [pc,pr]=tileOf(p.x,p.y);const cur=Zs.find(q=>{const o=ORG[q.name];return o[2]===pc&&o[3]===pr});
- let tx=0,ty=0;if(p.mv){p.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(l>1){dx/=l;dy/=l}const _sp=1.9*((window.__boost||0)>performance.now()?1.35:1);tx=dx*_sp;ty=dy*_sp}
+ let tx=0,ty=0;if(p.mv){p.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(l>1){dx/=l;dy/=l}const _sp=1.9*(window.__spdMul?window.__spdMul():((window.__boost||0)>performance.now()?1.35:1));tx=dx*_sp;ty=dy*_sp}
  if(t-BN.t<230&&(BN.kx||BN.ky)){tx=0;ty=0}
  const _dt=Math.min(50,Math.max(3,t-(window.__lt||t-16.7)));window.__lt=t;const _f=_dt/16.667,_n=Math.max(1,Math.ceil(_f-.001)),_fs=_f/_n;window.DTF=_fs;
  for(let _s=0;_s<_n;_s++){
