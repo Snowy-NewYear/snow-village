@@ -7,7 +7,9 @@
 const CAT=window.__CAT,SHOPD=window.__SHOPD;if(!CAT||!SHOPD)return;
 const cat=id=>CAT.find(c=>c.id===id);
 const META=@SHOP2META@;
-if(!WORDER.includes('hair'))WORDER.splice(WORDER.indexOf('head'),0,'hair');
+if(!WORDER.includes('hair'))WORDER.splice(WORDER.indexOf('head'),0,'hair');if(!WORDER.includes('face'))WORDER.splice(WORDER.indexOf('hair'),0,'face');
+/* 얼굴 장신구는 토끼 눈 높이(16줄)로 그려 둠 → 지금 동물의 앞모습에서 눈을 찾아 위아래로 옮김 */
+{const eyeY=()=>{const I=RAB.i;if(!I||!I.complete||!(I.naturalWidth||I.width))return;try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(I,0,0,32,32,0,0,32,32);const D=g.getImageData(0,0,32,32).data,A=(x,y)=>D[(y*32+x)*4+3]>40,L=(x,y)=>{const i=(y*32+x)*4;return D[i]+D[i+1]+D[i+2]};for(let y=6;y<26;y++)for(let x=6;x<14;x++)if(A(x,y)&&L(x,y)<200&&A(x,y-1)&&L(x,y-1)>=200&&A(x-1,y)&&A(x+1,y)&&A(x,y+1)){window.__faceDY=y-16;return}window.__faceDY=0}catch(_){window.__faceDY=0}};eyeY();setInterval(eyeY,700)}
 const LSg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}};
 const pxc=(rows,pal,s)=>{s=s||1;const w=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');c.width=w*s;c.height=rows.length*s;const g=c.getContext('2d');
  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{const v=pal[ch];if(v){g.fillStyle=v;g.fillRect(x*s,y*s,s,s)}}));return c};
@@ -25,26 +27,26 @@ const ids=f=>META.filter(f).map(m=>S2(m.id));
 
 /* ---------- 2. 날개 6종 ---------- */
 const WSH={
- F:["........oooo","......ooHHHo","....ooHHHHo.","...oHHHMMMo.","..oHHMMMMMo.",".oHMMMMMDDDo","oHMMMDDDDDo.","oMMDDoDDoDo.","oMDo.oDo.o..",".oo...o....."],
- B:["...........o","..........oM","........ooMo",".....oooMMMo","..ooMMMMMMMo",".oMMHMMMHMMo","oMMDDMMDDMMo","oMDDoMDDoMDo","oDo..oDo..oo",".o....o....."],
- I:[".....oooo...","...ooHHHHo..","..oHHMMMHo..",".oHMMMMMMo..","oHMMMMMMo...","oMMMMoo.....","oDDDDo......","oDDDDDo.....",".oDDDDo.....","..oooo......"]};
-const WA={F:6,B:6,I:5};
+ F:["..............oo","...........ooHHo",".........ooHHHo.",".......ooHHHHHo.",".....ooHHHMMMo..","...ooHHHMMMMMo..","..oHHHMMMMMMo...",".oHHMMMMDDDDo...","oHMMMMDDDDDDDo..","oHMMDDDoDDDoDDo.","oMMDDo.oDDo.oDo.",".oDo...oDo...o..","..o.....o......."],
+ B:["...............o",".............ooM","...........ooMMo","........oooMMMMo",".....oooMMMMMMMo","..ooMMMHMMMMMMMo",".oMMMMHMMMMHMMMo","oMMMDHMMMDHMMMMo","oMMDDMMMDDMMMDMo","oMDDooMDDooMDDDo","oDo...oDo...oDDo",".o.....o.....oo."],
+ I:["......ooooo...","....ooHHHHHo..","...oHHMMMMHo..","..oHMMMMMMMo..",".oHMMMMMMMo...","oHMMMMMMMo....","oMMMMMMoo.....","oMMMoo........","oDDDDo........","oDDDDDo.......",".oDDDDDo......","..oDDDDo......","...oooo......."]};
+const WA={F:8,B:7,I:7};
 const WINGS=[
- ['wing_jujak','주작 날개','남쪽 하늘을 지키는 붉은 새 주작의 날개예요. 불꽃처럼 타오르며 펄럭여요.',520,'F',{o:'#7a1a0c',H:'#ffe066',M:'#ff8a2a',D:'#d8301e'},'#ffb03a'],
- ['wing_angel','천사 날개','구름 위에서 떨어진 깃털을 모아 지었대요. 새하얀 날개가 포근해요.',480,'F',{o:'#8a98b8',H:'#ffffff',M:'#f1f5ff',D:'#c9d5ee'},'#ffffff'],
- ['wing_devil','악마 날개','장난꾸러기 꼬마 악마가 두고 간 날개예요. 박쥐처럼 뾰족해요.',480,'B',{o:'#22080f',H:'#a8324a',M:'#7a1a2e',D:'#45101c'},null],
- ['wing_fairy','요정 날개','달빛 연못에 사는 요정의 날개예요. 투명하게 반짝여요.',500,'I',{o:'#5aa6d6',H:'#ffffff',M:'#c8ecff',D:'#ffc8ec'},'#bfe8ff'],
- ['wing_fallen','타락 날개','어둠에 물든 깃털이 보랏빛으로 일렁여요. 아는 사람만 아는 전설이에요.',540,'F',{o:'#120a1c',H:'#9a6ae8',M:'#3a2850',D:'#1e142c'},'#8a4ae0'],
- ['wing_fantasy','환상 날개','꿈속에서만 볼 수 있다는 무지갯빛 날개예요. 분홍빛으로 은은히 빛나요.',560,'F',{o:'#7a5ab8',H:'#ffffff',M:'#ffc4ec',D:'#9ad8ff'},'#ff9ae0']];
+ ['wing_jujak','주작 날개','남쪽 하늘을 지키는 붉은 새 주작의 날개예요. 불꽃처럼 타오르며 펄럭여요.',520,'F',{o:'#b8361a',H:'#ffe680',M:'#ff9a3a',D:'#e8482a'},'#ffb03a'],
+ ['wing_angel','천사 날개','구름 위에서 떨어진 깃털을 모아 지었대요. 새하얀 날개가 포근해요.',480,'F',{o:'#a8b6d4',H:'#ffffff',M:'#f4f7ff',D:'#d4ddf2'},'#ffffff'],
+ ['wing_devil','악마 날개','장난꾸러기 꼬마 악마가 두고 간 날개예요. 박쥐처럼 뾰족해요.',480,'B',{o:'#3a0e1c',H:'#c8486a',M:'#8a2238',D:'#5a1428'},null],
+ ['wing_fairy','요정 날개','달빛 연못에 사는 요정의 날개예요. 투명하게 반짝여요.',500,'I',{o:'#86c4e8',H:'#ffffff',M:'#d4f0ff',D:'#ffd4f0'},'#bfe8ff'],
+ ['wing_fallen','타락 날개','어둠에 물든 깃털이 보랏빛으로 일렁여요. 아는 사람만 아는 전설이에요.',540,'F',{o:'#2a1a3c',H:'#a87af0',M:'#4a3466',D:'#2e2042'},'#8a4ae0'],
+ ['wing_fantasy','환상 날개','꿈속에서만 볼 수 있다는 무지갯빛 날개예요. 분홍빛으로 은은히 빛나요.',560,'F',{o:'#b08ad8',H:'#ffffff',M:'#ffcaf0',D:'#a8deff'},'#ff9ae0']];
 const WC={};WINGS.forEach(([id,nm,d,pr,sh,pal,glow])=>{WC[id]={cv:pxc(WSH[sh],pal),a:WA[sh],glow,sh};
- CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'wing',wid:id,icon:icon24(g=>{const c=WC[id].cv;g.save();g.translate(12,17);g.drawImage(c,1,-WA[sh]-4);g.scale(-1,1);g.drawImage(c,1,-WA[sh]-4);g.restore()})})});
+ CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'wing',wid:id,icon:icon24(g=>{const c=WC[id].cv;g.save();g.translate(12,15);g.drawImage(c,0,-WA[sh],c.width*.72,c.height*.72);g.scale(-1,1);g.drawImage(c,0,-WA[sh],c.width*.72,c.height*.72);g.restore()})})});
 let flap0=-1e9;window.__wingFlap=()=>{flap0=performance.now()};
 const flapAng=n=>{/* 30초마다 펄럭(1.4초), 그 사이엔 살랑 */const u=((n-flap0)<1400)?(n-flap0)/1400:((n%30000)<1400?(n%30000)/1400:-1);return u>=0?Math.sin(u*Math.PI*4)*.55*(1-u*.4):0};
 function drawWings(g,cx,cy,dir,id,t,still){const w=WC[id];if(!w)return;const n=performance.now();
  const ang=-.12+(still?0:Math.sin(t/650)*.05+flapAng(n));
  const sides=dir===0||dir===3?[-1,1]:[dir===1?1:-1];
  g.save();g.imageSmoothingEnabled=false;if(w.glow){g.shadowColor=w.glow;g.shadowBlur=4}
- for(const s of sides){g.save();g.translate(cx+s*(dir===0||dir===3?4:2),cy-2);g.scale(s*1.6,1.6);g.rotate(ang);g.drawImage(w.cv,0,-w.a);g.restore()}
+ for(const s of sides){g.save();g.translate(cx+s*(dir===0||dir===3?3:2),cy-1);g.scale(s,1);g.rotate(ang);g.drawImage(w.cv,0,-w.a);g.restore()}
  g.restore()}
 
 /* ---------- 3. 효과(아우라) 12종 + 간식 잠깐 효과 ---------- */
@@ -80,11 +82,11 @@ AU.forEach(([id,nm,d,pr,k,pals])=>{AC[id]={k,cv:auraCv(k,pals)};
  CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'aura',wid:id,icon:icon24(g=>{const C=AC[id].cv;[[2,10],[13,3],[12,14]].forEach(([x,y],i)=>{const c=C[i%C.length];g.drawImage(c,x,y,c.width*1.4|0,c.height*1.4|0)})})})});
 /* 간식 먹으면 잠깐 뜨는 효과(30초) */
 const TA={steam:auraCv('steam',[{a:'#ffffff'},{a:'#f0f0f6'}]),heart:AC.aura_heart.cv,coin:AC.aura_coin.cv,bubble:AC.aura_bubble.cv,note:AC.aura_note.cv,gyul:AC.aura_gyul.cv,star:AC.aura_star.cv,cheese:auraCv('cheese',[{a:'#f5c842',h:'#fff0a0',d:'#d9a21c'}])};
-function drawAura(g,cx,cy,C,k,t,front){const N=C===TA.steam?4:5,n=performance.now();
+function drawAura(g,cx,cy,C,k,t,front){const N=C===TA.steam?4:6,n=performance.now();
  for(let i=0;i<N;i++){let x,y,a=1;
   if(k==='steam'){const u=((t/1600)+i/N)%1;x=cx+(i-1.5)*5+Math.sin(u*6+i)*2;y=cy-10-u*14;a=1-u;if(!front)continue}
-  else if(k==='bubble'||k==='firefly'){const u=((t/2600)+i/N)%1,ph=i*1.3;x=cx+Math.sin(ph+t/700)*14;y=cy+8-u*26;if((Math.sin(ph+t/700+Math.PI/2)>0)!==front)continue;a=k==='firefly'?.5+.5*Math.sin(t/180+i*2):Math.min(1,(1-u)*3)}
-  else{const an=t/1500+i*Math.PI*2/N,s=Math.sin(an);if((s>0)!==front)continue;x=cx+Math.cos(an)*15;y=cy+s*5-3+Math.sin(t/320+i)*1.5}
+  else if(k==='bubble'||k==='firefly'){const u=((t/2600)+i/N)%1,ph=i*1.3;x=cx+Math.sin(ph+t/700)*19;y=cy+14-u*30;if((Math.sin(ph+t/700+Math.PI/2)>0)!==front)continue;a=k==='firefly'?.5+.5*Math.sin(t/180+i*2):Math.min(1,(1-u)*3)}
+  else{const an=t/2200+i*Math.PI*2/N,s=Math.sin(an);if((s>0)!==front)continue;x=cx+Math.cos(an)*20;y=cy+2+s*16+Math.sin(t/320+i)*1}
   const c=C[i%C.length];g.save();g.globalAlpha=Math.max(0,a);if(k==='firefly'){g.shadowColor='#e8ff8a';g.shadowBlur=4}g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height/2));g.restore()}}
 
 /* ---------- 4. 신발 이펙트 ---------- */
@@ -120,7 +122,7 @@ window.__sprPost=function(g,x,by,dir,walk,t){
  const ta=tmpAura();if(ta)drawAura(g,x,by+18,TA[ta.k],ta.k,t,true)};
 window.__shoeLift=t=>WEAR.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0;
 /* 호패·순위 얼굴에도 날개 */
-{const o=window.svDrawAv;if(o)window.svDrawAv=e=>{if(!e)return;const tc=document.createElement('canvas');tc.width=32;tc.height=44;o(tc);const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(WEAR.wing)drawWings(c,16,35,0,WEAR.wing,0,true);c.drawImage(tc,0,0)}}
+window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(WEAR.wing)drawWings(c,16,35,0,WEAR.wing,0,true);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,sl==='face'?(window.__faceDY||0):0,32,44)}};
 
 /* ---------- 6. 상점 미리보기: 움직이는 그림(신발 이펙트·날개 펄럭·효과) ---------- */
 const REELS=[['reel_red','다홍 얼레','#d8402a','#f07a5a','#8a2a1a'],['reel_blue','쪽빛 얼레','#3a6ac8','#6a9ae8','#1e3a7a'],['reel_green','풀빛 얼레','#4aa060','#7acc88','#1e5a30'],['reel_pink','분홍 얼레','#f08aa8','#ffc0d0','#a84a6a'],['reel_purple','보라 얼레','#8a5ab8','#b88ae0','#4a2a6a'],['reel_gold','황금 얼레','#e8b030','#ffe070','#8a6010']];
@@ -133,15 +135,15 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return 
  if(c.eq==='wing'&&c.wid&&c.wid!==WEAR.wing)window.__wingFlap();
  const P=[];let pl=0;const walk=c.eq==='feet'&&!!KIND[W2.feet];
  const frame=()=>{if(cv.__tok!==tok||!document.body.contains(cv))return;const n=performance.now(),t=n;q.clearRect(0,0,128,150);
-  const sc=3.35,ox=64-16*sc,oy=150-44*sc-2;
+  const big=!!(W2.aura||W2.wing),sc=big?2.5:3.35,ox=64-16*sc,oy=big?150-52*sc:150-44*sc-2;
   if(c.eq==='reel'){const r=RC[W2.reel];if(r)q.drawImage(r,64-r.width*3.5,75-r.height*3.5,r.width*7,r.height*7);return}
-  q.fillStyle='rgba(120,100,150,.25)';q.beginPath();q.ellipse(64,150-4,26,5,0,0,7);q.fill();
+  q.fillStyle='rgba(120,100,150,.25)';q.beginPath();q.ellipse(64,oy+43*sc,26*sc/3.35,5,0,0,7);q.fill();
   q.save();q.translate(ox,oy);q.scale(sc,sc);
   const lift=W2.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0,wc=walk?1+Math.floor(t/110)%4:0,by=12-lift;
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,false);
   if(W2.wing)drawWings(q,16,by+23,0,W2.wing,t);
   const I=walk?RAB.w:RAB.i;if(I&&I.complete)q.drawImage(I,walk?(wc-1)*32:0,0,32,32,0,by,32,32);
-  for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,wc*32,0,32,44,0,by-12+(sl==='feet'||!walk||typeof WOF!=='function'?0:WOF(0,wc)),32,44)}
+  for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,wc*32,0,32,44,0,by-12+(sl==='feet'||!walk||typeof WOF!=='function'?0:WOF(0,wc))+(sl==='face'?(window.__faceDY||0):0),32,44)}
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,true);
   const k=KIND[W2.feet];if(k&&walk&&n-pl>120){pl=n;P.push({x:16+(Math.random()*10-5),y:43-lift+(Math.random()*2-1),t0:n,k,r:Math.random()})}
   for(let i=P.length-1;i>=0;i--){const p=P[i],u=(n-p.t0)/LIFE[p.k];if(u>=1){P.splice(i,1);continue}q.save();q.globalAlpha=1-u;FXD[p.k](q,Math.round(p.x),Math.round(p.y),u,p.r);q.restore()}
@@ -184,10 +186,10 @@ SHOPD['말'].items=SHOPD['말'].items.concat(AU.map(a=>a[0]));
 const owHand=CAT.filter(c=>/^ow_/.test(c.id)&&c.eq==='hand').map(c=>c.id);
 SHOPD['돼지'].items=SHOPD['돼지'].items.concat(
  ids(m=>/^skirt_/.test(m.id)),
- ['top_musa','bottom_musa','head_satgat','hand_sword','top_pirate','bottom_pirate','head_pirate','hand_cutlass','top_pajama','bottom_pajama','head_nightcap','top_bearsuit','head_bearhood','top_bunnysuit','head_bunnyhood'].filter(has2).map(S2),
+ ['top_musa','bottom_musa','top_pirate','bottom_pirate','top_pajama','bottom_pajama','top_bearsuit','top_bunnysuit'].filter(has2).map(S2),
  owHand,ids(m=>/^hand_pouch_/.test(m.id)));
 SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>!owHand.includes(i)).concat(
- ids(m=>/^head_(ribbon|hwangjini|crown|halo|devil)$/.test(m.id)),ids(m=>m.slot==='hair'),ids(m=>/^band_/.test(m.id)),ids(m=>/^hood_/.test(m.id)),WINGS.map(w=>w[0]));
+ ids(m=>/^head_(ribbon|hwangjini|crown|halo|devil|satgat|pirate|nightcap|bearhood|bunnyhood)$/.test(m.id)),ids(m=>m.slot==='face'),ids(m=>/^hand_(sword|cutlass)$/.test(m.id)),ids(m=>m.slot==='hair'),ids(m=>/^band_/.test(m.id)),ids(m=>/^hood_/.test(m.id)),WINGS.map(w=>w[0]));
 if(!SHOPD['쥐'].items.includes('gift_marble'))SHOPD['쥐'].items.push('gift_marble');
 SHOPD['연가게'].items=SHOPD['연가게'].items.filter(i=>!/^t_/.test(i)&&i!=='gift_marble').concat(REELS.map(r=>r[0]));
 SHOPD['연가게'].line='예쁜 연이랑 얼레 사세요~ 산 연은 연날리기에서 바로 날릴 수 있어요!';

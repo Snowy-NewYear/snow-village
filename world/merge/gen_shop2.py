@@ -81,11 +81,11 @@ def skirt(main, band):
     """치마: 몸 가슴 아래부터 발끝까지, 아래로 갈수록 한 칸씩 넓게"""
     def f(d, x, y, edge, I, M): return None
     def extra(S, d, col, I, M):
-        t, b = I['top']+1, I['bot']
+        t, b = I['top'], 43
         cx = I['cx']; w0 = (I['x1']-I['x0'])/2-0.5
         if d in (1, 2): w0 -= .5
         for y in range(t, b+1):
-            k = (y-t)/max(1, b-t); w = w0-1+k*3.2
+            k = (y-t)/max(1, b-t); w = w0-1.5+k*4.2
             xs = [x for x in range(32) if abs(x+.0-cx) <= w]
             for x in xs:
                 e = (abs(x-cx) > w-1) or y == b
@@ -144,15 +144,15 @@ def shade(a, cx, cy, main):
 
 # 귀·뿔 도장(앞모습 기준). 뒤(탈 밑)에 붙는 것과 위에 얹는 것
 EAR = {
- 'round': ['..ooo..', '.oaaao.', 'oaiiiao', 'oaiiiao', 'oaiiiao', '.oaaao.', '..ooo..'],
- 'tri':   ['o......', 'oo.....', 'oao....', 'oaio...', 'oaiio..', 'oaiiao.', 'oaaaaao', 'oaaaaao'],
- 'triR':  ['......o', '.....oo', '....oao', '...oiao', '..oiiao', '.oaiiao', 'oaaaaao', 'oaaaaao'],
- 'long':  ['.ooo.', 'oaaao', 'oaiao', 'oaiao', 'oaiao', 'oaiao', 'oaiao', 'oaiao', 'oaiao', 'oaaao', 'oaaao'],
+ 'round': ['..ooooo..', '.oaaaaao.', 'oaaiiiaao', 'oaiiiiiao', 'oaiiiiiao', 'oaiiiiiao', 'oaaiiiaao', '.oaaaaao.', '..ooooo..'],
+ 'tri':   ['.o.......', 'oao......', 'oaio.....', 'oaiio....', 'oaiiio...', 'oaiiiio..', 'oaiiiiao.', 'oaaaaaaao', 'oaaaaaaao'],
+ 'triR':  ['.......o.', '......oao', '.....oiao', '....oiiao', '...oiiiao', '..oiiiiao', '.oaiiiiao', 'oaaaaaaao', 'oaaaaaaao'],
+ 'long':  ['.oooo.', 'oaaaao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaiiao', 'oaaaao', 'oaaaao', 'oaaaao'],
  'horn':  ['...oo', '..oho', '.oho.', '.oho.', 'oho..', 'oho..'],
  'hornR': ['oo...', 'oho..', '.oho.', '.oho.', '..oho', '..oho'],
  'pigL':  ['oooo...', 'oiiao..', 'oiiaao.', '.oiaaao', '..oaaao', '...oooo'],
  'pigR':  ['...oooo', '..oaiio', '.oaaiio', 'oaaaio.', 'oaaao..', 'oooo...'],
- 'flop':  ['.oooo.', 'ohhhho', 'ohhhho', 'ohhhho', 'ohhhho', 'ohhhho', 'ohhhho', '.ohho.', '..oo..'],
+ 'flop':  ['.ooooo.', 'ohhhhho', 'ohhhhho', 'ohhhhho', 'ohhhhho', 'ohhhhho', 'ohhhhho', 'ohhhhho', '.ohhho.', '..ooo..'],
  'curl':  ['.oooo.', 'ohhhho', 'oh..ho', 'oh.oho', 'oh.oo.', '.ho...'],
  'curlR': ['.oooo.', 'ohhhho', 'oh..ho', 'oho.ho', '.oo.ho', '...oh.'],
  'comb':  ['.oo.oo.oo.', 'ohhohhohho', 'ohhhhhhhho', '.ohhhhhho.'],
@@ -162,9 +162,9 @@ EAR = {
 def hood(main, inner, kind, extra=None, deco=None):
     pal = {'a': hx(main), 'i': hx(inner), 'o': dark(main, .45), 'h': hx(extra or inner)}
     BEH = {
-     'round': [('F', 0, 10, 'round'), ('F', 25, 10, 'round'), ('L', 18, 9, 'round')],
-     'tri':   [('F', 1, 8, 'tri'), ('F', 24, 8, 'triR'), ('L', 18, 8, 'triR')],
-     'long':  [('F', 7, 3, 'long'), ('F', 20, 3, 'long'), ('L', 17, 3, 'long')],
+     'round': [('F', 0, 9, 'round'), ('F', 23, 9, 'round'), ('L', 17, 8, 'round')],
+     'tri':   [('F', 1, 7, 'tri'), ('F', 22, 7, 'triR'), ('L', 18, 7, 'triR')],
+     'long':  [('F', 6, 1, 'long'), ('F', 20, 1, 'long'), ('L', 16, 1, 'long')],
      'horn':  [('F', 5, 9, 'horn'), ('F', 22, 9, 'hornR'), ('L', 19, 9, 'hornR')],
      'pig':   [('F', 1, 11, 'pigL'), ('F', 24, 11, 'pigR'), ('L', 19, 11, 'pigR')],
      'comb':  [('F', 11, 10, 'comb'), ('L', 12, 10, 'comb')],
@@ -172,7 +172,7 @@ def hood(main, inner, kind, extra=None, deco=None):
      'spike': [('F', 12, 10, 'spike'), ('L', 14, 10, 'spike')],
     }
     TOP = {
-     'flop':  [('F', 0, 16, 'flop'), ('F', 26, 16, 'flop'), ('L', 20, 16, 'flop')],
+     'flop':  [('F', 0, 15, 'flop'), ('F', 25, 15, 'flop'), ('L', 20, 15, 'flop')],
      'curl':  [('F', 0, 17, 'curl'), ('F', 26, 17, 'curlR'), ('L', 21, 17, 'curlR')],
     }
     out = []
@@ -195,6 +195,11 @@ def hood(main, inner, kind, extra=None, deco=None):
             for x in range(32):
                 if m[y, x] and ((x+2 < 32 and not m[y, x+2]) or (y+2 < 44 and not m[y+2, x])) and x > 15: h[y, x] = dark(main, .85)
         if deco: deco(h, vn == 'F', vn == 'L', vn == 'B', pal)
+        if hole:
+            hx0, hy0, hrx, hry = hole
+            for y in range(44):
+                for x in range(32):
+                    if h[y, x, 3] and ((x-hx0)/(hrx+1.6))**2+((y-hy0)/(hry+1.6))**2 <= 1: h[y, x] = light(main, .55) if hx(inner) == hx(main) else hx(inner) if sum(hx(inner)[:3]) > 450 else light(main, .55)
         h = outline(h, pal['o'])
         v = np.where(h[:, :, 3:4] > 0, h, v)
         for k in kind.split('+'):
@@ -231,15 +236,15 @@ def band(main, inner, ear, bandc=None):
     pal = {'a': hx(main), 'i': hx(inner), 'o': dark(main, .45), 'h': hx(inner)}
     F, L = V(), V()
     bc = hx(bandc or main)
-    arcF = {5: 22, 6: 21, 7: 20, 8: 20}; arcL = {6: 22, 7: 21, 8: 20}
+    arcF = {4: 24, 5: 23, 6: 22, 7: 21, 8: 21, 9: 20, 10: 20}; arcL = {5: 24, 6: 23, 7: 22, 8: 21, 9: 21, 10: 20}
+    for x in range(4, 28):
+        y = arcF.get(x, arcF.get(31-x, 19)); F[y-1, x] = dark(bc, .5); F[y, x] = light(bc, .35); F[y+1, x] = bc; F[y+2, x] = dark(bc, .5)
     for x in range(5, 27):
-        y = arcF.get(x, arcF.get(31-x, 19)); F[y, x] = bc; F[y-1, x] = dark(bc, .5)
-    for x in range(6, 26):
-        y = arcL.get(x, arcL.get(31-x, 19)); L[y, x] = bc; L[y-1, x] = dark(bc, .5)
-    pos = {'round': [(4, 12, 'round'), (23, 12, 'round'), (17, 12, 'round')],
-           'tri': [(5, 11, 'tri'), (22, 11, 'triR'), (18, 11, 'triR')],
-           'long': [(8, 8, 'long'), (19, 8, 'long'), (17, 8, 'long')],
-           'flop': [(2, 18, 'flop'), (26, 18, 'flop'), (19, 17, 'flop')]}[ear]
+        y = arcL.get(x, arcL.get(31-x, 19)); L[y-1, x] = dark(bc, .5); L[y, x] = light(bc, .35); L[y+1, x] = bc; L[y+2, x] = dark(bc, .5)
+    pos = {'round': [(2, 11, 'round'), (21, 11, 'round'), (16, 10, 'round')],
+           'tri': [(3, 9, 'tri'), (20, 9, 'triR'), (17, 9, 'triR')],
+           'long': [(7, 4, 'long'), (19, 4, 'long'), (16, 4, 'long')],
+           'flop': [(1, 17, 'flop'), (24, 17, 'flop'), (19, 16, 'flop')]}[ear]
     put(F, pos[0][0], pos[0][1], EAR[pos[0][2]], pal); put(F, pos[1][0], pos[1][1], EAR[pos[1][2]], pal)
     put(L, pos[2][0], pos[2][1], EAR[pos[2][2]], pal)
     return from_views(F, L)
@@ -375,6 +380,62 @@ add('hair_perm_black', 'hair', '뽀글 머리 (검정)', 280, '동네 미용실 
 add('hair_gachae', 'hair', '큰 가채', 340, '머리를 높이 올려 비녀로 꽂은 가채예요.', gachae(False))
 add('hair_gachae_flower', 'hair', '꽃 가채', 380, '꽃 장식을 꽂아 더 화려한 가채예요.', gachae(True))
 
+# ---- 얼굴: 토끼 기준 눈(앞 x10-11·20-21, 옆 x8-9, y28-30), 볼(앞 x4-8·23-27, 옆 x9-13, y31-33). 동물마다 눈 높이 차는 실행 중에 맞춤
+def face(F, L):
+    return from_views(F, L, V())
+def blush(main, kind):
+    F, L = V(), V(); c = hx(main); h = light(main, .55); d = dark(main, .8)
+    if kind == 'dot':
+        st = ['.ccc.', 'ccccc', '.ccc.']
+    elif kind == 'line':
+        st = ['.c.c.c', 'c.c.c.', '......']
+    elif kind == 'heart':
+        st = ['cc.cc', 'ccccc', '.ccc.', '..c..']
+    elif kind == 'star':
+        st = ['..c..', 'ccccc', '.ccc.', '.c.c.']
+    else:
+        st = ['.hcc.', 'hcccc', '.ccd.']
+    pal = {'c': c, 'h': h, 'd': d}
+    put(F, 4, 31, st, pal); put(F, 23, 31, st, pal); put(L, 9, 31, st, pal)
+    return face(F, L)
+def glasses(sun=False):
+    F, L = V(), V()
+    o = hx('#3a2a30' if not sun else '#1e1a24'); g = hx('#2a2a3a'); w = hx('#8ab0d8'); r = (0, 0, 0, 0)
+    ring = ['.oooo.', 'o....o', 'o....o', 'o....o', '.oooo.'] if not sun else ['oooooo', 'oggggo', 'owgggo', 'oggggo', '.oooo.']
+    pal = {'o': o, 'g': g, 'w': w}
+    put(F, 8, 27, ring, pal); put(F, 18, 27, ring, pal)
+    for x in range(14, 18): F[28, x] = o
+    for x in range(3, 8): F[28, x] = o
+    for x in range(24, 29): F[28, x] = o
+    put(L, 6, 27, ring, pal)
+    for x in range(12, 22): L[28, x] = o
+    return face(F, L)
+def eyepatch():
+    F, L = V(), V(); k = hx('#24202a'); s = hx('#4a4050')
+    put(F, 18, 27, ['.kkkk.', 'kkskkk', 'kkkkkk', '.kkkk.'], {'k': k, 's': s})
+    for x in range(3, 18): F[27 if x > 10 else 26 if x > 6 else 25, x] = k
+    for x in range(24, 29): F[27, x] = k
+    put(L, 6, 27, ['.kkkk.', 'kkskkk', 'kkkkkk', '.kkkk.'], {'k': k, 's': s})
+    for x in range(12, 24): L[27, x] = k
+    return face(F, L)
+def bandaid():
+    F, L = V(), V(); b = hx('#f2c89a'); d = hx('#c8905a'); p = hx('#ffe6cc')
+    st = ['dddddd', 'dbppbd', 'dbppbd', 'dddddd']
+    put(F, 22, 31, st, {'d': d, 'b': b, 'p': p}); put(L, 9, 31, st, {'d': d, 'b': b, 'p': p})
+    # 이마에 작은 X 반창고
+    put(F, 8, 23, ['d...d', '.dbd.', '..p..', '.dbd.', 'd...d'], {'d': d, 'b': b, 'p': p})
+    return face(F, L)
+for k, n, c, kind, d in [('pink', '분홍 볼터치', '#ff8aa8', 'dot', '동글동글 분홍 볼, 언제나 수줍은 얼굴이에요.'),
+                         ('red', '빨개진 볼', '#ff5a5a', 'line', '부끄러워서 빗금처럼 빨개진 볼이에요.'),
+                         ('peach', '복숭아 볼', '#ffa070', 'soft', '말랑말랑 복숭아처럼 물든 볼이에요.'),
+                         ('heart', '하트 볼', '#ff5a8a', 'heart', '좋아하는 마음이 볼에 하트로 떠올랐어요.'),
+                         ('star', '반짝 별 볼', '#ffd34a', 'star', '신나서 볼에 별이 반짝반짝 떴어요.')]:
+    add(f'face_blush_{k}', 'face', n, 120, d, blush(c, kind))
+add('face_bandaid', 'face', '반창고', 80, '넘어져도 씩씩하게! 볼과 이마에 붙인 반창고예요.', bandaid())
+add('face_eyepatch', 'face', '안대', 160, '해적 선장처럼 한쪽 눈을 가린 안대예요.', eyepatch())
+add('face_glasses', 'face', '동그란 안경', 180, '책 읽는 훈장님 같은 동그란 안경이에요.', glasses(False))
+add('face_sunglasses', 'face', '선글라스', 220, '눈밭 햇살도 끄떡없는 멋쟁이 선글라스예요.', glasses(True))
+
 # 손에 드는 칼: 기존 복주머니 손 위치에 그림
 def held(rows, pal):
     """손 위치(기존 복주머니 그림의 자리)에 세로로 든 물건"""
@@ -440,7 +501,11 @@ meta = []
 for i, (k, slot, nm, pr, d, S) in enumerate(ITEMS):
     x, y = (i % COLS)*160, (i//COLS)*176
     sheet[y:y+176, x:x+160] = S
-    ic = icon(S); ix, iy = (i % (COLS*160//24))*24, rows*176+(i//(COLS*160//24))*24
+    if slot == 'face':
+        base = frame(0, 0).copy(); v = S[0:44, 0:32]; m = v[:, :, 3:4] > 0; base = np.where(m, v, base)
+        c = base[14:38, 4:28]; ic = np.array(Image.fromarray(c).resize((24, 24), Image.NEAREST))
+    else: ic = icon(S)
+    ix, iy = (i % (COLS*160//24))*24, rows*176+(i//(COLS*160//24))*24
     sheet[iy:iy+24, ix:ix+24] = ic
     meta.append(dict(id=k, slot=slot, nm=nm, price=pr, d=d, lx=x, ly=y, ix=ix, iy=iy))
 used_h = rows*176+((N-1)//(COLS*160//24)+1)*24
