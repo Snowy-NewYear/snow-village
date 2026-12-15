@@ -3257,8 +3257,14 @@ window.tigerUI=function(){
   if('BroadcastChannel' in window){const bc=new BroadcastChannel('sv-village');bc.onmessage=e=>recv(e.data);send=m=>{try{bc.postMessage(m)}catch(e){}};mode='local';badge();hello(true)}}
  const info=()=>{const c=myChar;return{n:NICK,a:c.animal,w:typeof WEAR==='object'?WEAR:{}}};
  let lastHi=0,lx=-1,ly=-1,ld=-1,lm=null,lastMv=0;
- function hello(force){const T=performance.now();if(!force&&T-lastHi<3000)return;if(force&&T-lastHi<120)return;lastHi=T;send(Object.assign({k:'hi',id:myId,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv},info()))}
+ // 미니게임 창(#mgov)이 열려 있으면 마을에서 잠깐 사라진다 (포탈 앞에 사람이 몰려 보이지 않게)
+ const away=()=>!!document.getElementById('mgov');let wasAway=false;
+ function hello(force){if(away())return;const T=performance.now();if(!force&&T-lastHi<3000)return;if(force&&T-lastHi<120)return;lastHi=T;send(Object.assign({k:'hi',id:myId,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv},info()))}
  setInterval(()=>{if(window.__introOn||mode==='off')return;const T=performance.now();
+  // 게임에 들어가면 '나가요' 신호를 한 번 보내 다른 사람 화면에서 지우고, 게임 중에는 위치를 보내지 않는다
+  if(away()){if(!wasAway){wasAway=true;send({k:'bye',id:myId})}for(const id in OT)if(T-OT[id].last>12000)delete OT[id];return}
+  // 게임에서 나오면 다시 인사해서 나타난다 (위치도 새로 보내게 기억을 지운다)
+  if(wasAway){wasAway=false;lx=-1;hello(true)}
   if(Math.round(p.x)!==lx||Math.round(p.y)!==ly||p.dir!==ld||p.mv!==lm){if(T-lastMv>=160){lastMv=T;lx=Math.round(p.x);ly=Math.round(p.y);ld=p.dir;lm=p.mv;send({k:'mv',id:myId,x:lx,y:ly,d:ld,m:lm})}}
   hello(false);for(const id in OT)if(T-OT[id].last>12000)delete OT[id]},80);
  addEventListener('pagehide',()=>send({k:'bye',id:myId}));
@@ -3275,11 +3281,8 @@ window.tigerUI=function(){
  window.__svDrawOthers=function(E,t,vis){const T=performance.now();for(const id in OT){const o=OT[id];if(!o.n)continue;const k=Math.min(1,.18*(window.DTF||1));o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;
   if(!vis(o.x-20,o.y-60,o.x+20,o.y+10))continue;E.push({sy:o.y,d:()=>drawOther(o,t)});E.push({sy:1e6-6,d:()=>{tagOther(o);if(o.bub&&T-o.bub.at<5000&&typeof wbub==='function')wbub(o.x,o.y-36-(o.w&&o.w.head?10:0),o.bub.t)}})}};
 
- // ---------- 접속 인원 표시 ----------
- const css=document.createElement('style');css.textContent='#svon{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:31;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(34,26,60,.82);border:2px solid rgba(255,244,220,.55);color:#fff4dc;font:800 13px/1 "SnowText","Noto Sans KR",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#svon i{width:8px;height:8px;border-radius:50%;background:#6ee07a;box-shadow:0 0 6px #6ee07a}#svon.local i{background:#ffc84a;box-shadow:0 0 6px #ffc84a}body.tour #svon{display:none}';document.head.appendChild(css);
- let bd=null;function badge(){if(!bd){bd=document.createElement('div');bd.id='svon';document.body.appendChild(bd);bd.onclick=()=>{const L=Object.values(OT).filter(o=>o.n).map(o=>o.n+'('+window.svAnimalName(o.a)+')');if(window.toast)toast(L.length?'함께 있는 친구: '+L.slice(0,8).join(', ')+(L.length>8?' 외 '+(L.length-8)+'명':''):(mode==='local'?'로컬 테스트 모드: 같은 브라우저의 다른 탭만 보여요':'아직 마을에 다른 친구가 없어요'))}}
-  const n=1+Object.values(OT).filter(o=>o.n).length;bd.className=mode==='local'?'local':'';bd.innerHTML='<i></i>'+n+'명 접속 중'}
- setInterval(()=>{if(bd)badge()},1500);
+ // 접속 인원 표시("○명 접속 중")는 뺐다. 연결될 때 부르는 badge()는 아무것도 하지 않는다
+ function badge(){}
 
  // ---------- 클라우드 저장 (저장하고 하기) ----------
  const snap=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth'&&k!=='sv_cloud_t')||k==='nick')d[k]=localStorage.getItem(k)}return d};
