@@ -26,7 +26,7 @@ function talkList(){const a=[{id:'qs',x:QS[0],y:QS[1],in:()=>Math.hypot(p.x-QS[0
  for(const s of SHOPS){const bd=s[2]==='심부름'||s[2]==='랭킹판'||s[2]==='펫게시판'||s[2]==='건의함';
   a.push({id:'shop'+s[2],kind:bd?'board':'shop',x:s[0],y:s[1],in:()=>Math.abs(p.x-s[0])<30&&p.y>s[1]+10&&p.y<s[1]+44,
    go:()=>{if(s[2]==='용')window.shopTalk('용');else if(s[2]==='연공방')window.kiteShopUI();else if(bd)(window.boardAsk||(()=>{}))(s[2],true);else if(s[2]==='쥐')window.mouseUI();else window.shopTalk(s[2])}})}
- return a}
+ return window.__tgGone&&window.__tgGone()?a.filter(n=>n.id!=='tg'):a}
 window.__talkList=talkList;window.__nearT=()=>NEAR;window.__talkGo=n=>{NEAR=null;pOpen=true;n.go()};
 function portalTick(){NEAR=null;if(window.__talk||window.__tour)return;if(pOpen&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!mapOpen)pOpen=false;if(pOpen||mapOpen)return;
  for(const q of PORTALS){const d=Math.hypot(p.x-q[0],(p.y-q[1])*1.5);if(d<15){if(pCool!==q[2]){pCool=q[2];pOpen=true;window.portalPopup(q)}return}}

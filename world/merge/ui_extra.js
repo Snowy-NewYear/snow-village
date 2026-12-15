@@ -831,6 +831,7 @@ window.tigerUI=function(){
   }catch(e){if(e!=='skip')console.error(e)}
   finally{if(window.__skip&&!window.__tgRp)LS('sv_tskip',1);LS('sv_tut',1);if(window.__tgRp){window.__mkdemo=false;window.__mkf=!!LS('sv_mk');window.__tgRp=false}if(window.__skip||Math.hypot(TG.x-HOME.x,TG.y-HOME.y)>4){TG.x=HOME.x;TG.y=HOME.y;TG.face='f'}window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
+ /* 원숭이 심부름 끝나고 훈장님 엽전까지 받으면 정문 앞 훈장님은 사라짐(사용법 다시 듣기 중엔 잠깐 나옴) */window.__tgGone=()=>!!LS('sv_tgrw')&&!window.__tour&&!window.__tourRun;
  window.tgUI=function(){
   if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 엽전을 받게나.'],ch:[{t:'🎁 엽전 받기',go:()=>{LS('sv_tgrw',1);setCoins(coins+300);hudUp();chime();try{toast('엽전 300냥을 받았어요! 🪙')}catch(e){}return {say:['엽전 300냥을 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
   const GR=['어서오게나~','새해 복 많이 받게나!','떡국은 많이 먹었는가?','이번 설날은 참 풍요롭구먼.'];

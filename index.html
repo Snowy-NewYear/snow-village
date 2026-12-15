@@ -2330,7 +2330,7 @@ function talkList(){const a=[{id:'qs',x:QS[0],y:QS[1],in:()=>Math.hypot(p.x-QS[0
  for(const s of SHOPS){const bd=s[2]==='심부름'||s[2]==='랭킹판'||s[2]==='펫게시판'||s[2]==='건의함';
   a.push({id:'shop'+s[2],kind:bd?'board':'shop',x:s[0],y:s[1],in:()=>Math.abs(p.x-s[0])<30&&p.y>s[1]+10&&p.y<s[1]+44,
    go:()=>{if(s[2]==='용')window.shopTalk('용');else if(s[2]==='연공방')window.kiteShopUI();else if(bd)(window.boardAsk||(()=>{}))(s[2],true);else if(s[2]==='쥐')window.mouseUI();else window.shopTalk(s[2])}})}
- return a}
+ return window.__tgGone&&window.__tgGone()?a.filter(n=>n.id!=='tg'):a}
 window.__talkList=talkList;window.__nearT=()=>NEAR;window.__talkGo=n=>{NEAR=null;pOpen=true;n.go()};
 function portalTick(){NEAR=null;if(window.__talk||window.__tour)return;if(pOpen&&!(window.SnowHelp&&SnowHelp.isOpen)&&!(window.SnowInventory&&SnowInventory.isOpen)&&!mapOpen)pOpen=false;if(pOpen||mapOpen)return;
  for(const q of PORTALS){const d=Math.hypot(p.x-q[0],(p.y-q[1])*1.5);if(d<15){if(pCool!==q[2]){pCool=q[2];pOpen=true;window.portalPopup(q)}return}}
@@ -2415,7 +2415,7 @@ if(PORTALS.length){const T=performance.now();PORTALS.forEach(q=>{if(window.__wqH
  g.fillStyle='#4a3040';g.fillRect(-3,7,6,1);g.fillRect(-2,8,4,1);g.fillRect(-1,9,2,1);g.fillStyle=hs(88);g.fillRect(-2,7,4,1);g.fillRect(-1,8,2,1);
  g.restore()}})})}
 if(vis(552,567,822,767)){const _y0=E.length;const T=performance.now();[['tiger',598,686,0],['dragon',624,682,0],['horse',610,807,1],['sheep',638,808,1],['chicken',798,736,2],['snake',750,807,1],['mouse',777,808,1],['rabbit',730,678,0],['monkey',790,712,2]].forEach((q,i)=>{const im=CHI[q[0]==='monkey'?'k_monkey':'sp_'+q[0]];E.push({sy:q[2],d:()=>{if(!im||!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(q[1]-8,q[2]-1,16,2);g.drawImage(im,q[3]*32,0,32,32,q[1]-16,q[2]-30+(Math.sin(T/520+i*1.7)>.45?-1:0),32,32)}})});for(let _i=_y0;_i<E.length;_i++){const _e=E[_i],_d=_e.d;_e.sy+=-63;_e.d=()=>{g.save();g.translate(-8,-63);_d();g.restore()}}}
-{const TG=window.__tg;if(vis(TG.x-40,TG.y-80,TG.x+40,TG.y+12)){const T=performance.now();E.push({sy:TG.y+4,d:()=>{const im=CHI.tg;if(!im||!im.complete)return;const c=T%4200,f=c<700?2:(Math.sin(T/520)>.45?1:0);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(TG.x-12,TG.y+3,24,2);const hop=Math.round(TG.hy||0);g.fillStyle='rgba(120,100,150,.3)';g.drawImage(im,f*32,0,32,42,TG.x-24,TG.y+4-63+(Math.sin(T/520)>.45?-1:0)-hop,48,63)}})}
+{const TG=window.__tg;if(!(window.__tgGone&&window.__tgGone())&&vis(TG.x-40,TG.y-80,TG.x+40,TG.y+12)){const T=performance.now();E.push({sy:TG.y+4,d:()=>{const im=CHI.tg;if(!im||!im.complete)return;const c=T%4200,f=c<700?2:(Math.sin(T/520)>.45?1:0);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(TG.x-12,TG.y+3,24,2);const hop=Math.round(TG.hy||0);g.fillStyle='rgba(120,100,150,.3)';g.drawImage(im,f*32,0,32,42,TG.x-24,TG.y+4-63+(Math.sin(T/520)>.45?-1:0)-hop,48,63)}})}
 if(window.__rdy&&LS('sv_mk')&&!LS('sv_tgrw')&&!window.__tour){const T6=performance.now(),TG2=window.__tg;if(vis(TG2.x-30,TG2.y-100,TG2.x+30,TG2.y)){E.push({sy:1e6-2,d:()=>{const yy=TG2.y-84+Math.round(Math.sin(T6/260)*2),mx=Math.round(TG2.x);g.fillStyle='#8a4f10';g.fillRect(mx-2,yy-1,5,9);g.fillStyle='#ffd84a';g.fillRect(mx-1,yy,3,7);g.fillRect(mx-1,yy+8,3,2);g.fillStyle='#8a4f10';g.fillRect(mx-1,yy+9,3,1)}})}}
 if(window.__tfx&&window.__tfx.length){E.push({sy:1e6-5,d:()=>{const a=window.__tfx,now=performance.now(),dt=Math.min(50,now-(window.__tfxT||now));window.__tfxT=now;for(let i=a.length-1;i>=0;i--){const q=a[i];q.l-=dt;if(q.l<=0){a.splice(i,1);continue}q.x+=q.vx*dt/1000;q.y+=q.vy*dt/1000;const k=q.l/q.m;if(q.t===0){g.globalAlpha=k*.85;g.fillStyle='#ffffff';const s=2+Math.round((1-k)*3);g.fillRect(Math.round(q.x-s/2),Math.round(q.y-s/2),s,s);g.fillStyle='#cfe6ff';g.fillRect(Math.round(q.x-s/2),Math.round(q.y+s/2-1),s,1)}else{g.globalAlpha=Math.min(1,k*1.6);const x=Math.round(q.x),y=Math.round(q.y);g.fillStyle='#ffd84a';g.fillRect(x-2,y,5,1);g.fillRect(x,y-2,1,5);g.fillStyle='#fffbe0';g.fillRect(x,y,1,1)}}g.globalAlpha=1}})}}
 if(window.__rdy&&(LS('sv_mka')||LS('sv_mkh'))&&!LS('sv_mk')&&!LS('sv_tgacc')&&!LS('sv_oil')&&vis(260,500,340,580)){const T5=performance.now();E.push({sy:1e6-2,d:()=>{/* 호랑이가 움직이면 느낌표도 따라감 */const to=window.__tgOff||{x:0,y:0},yy=(Math.hypot(p.x-296,p.y-568)<110?486:522)+to.y+Math.round(Math.sin(T5/260)*2),mx=296+to.x;g.fillStyle='#8a4f10';g.fillRect(mx-2,yy-1,5,9);g.fillStyle='#ffd84a';g.fillRect(mx-1,yy,3,7);g.fillRect(mx-1,yy+8,3,2);g.fillStyle='#8a4f10';g.fillRect(mx-1,yy+9,3,1)}})}
@@ -3321,6 +3321,7 @@ window.tigerUI=function(){
   }catch(e){if(e!=='skip')console.error(e)}
   finally{if(window.__skip&&!window.__tgRp)LS('sv_tskip',1);LS('sv_tut',1);if(window.__tgRp){window.__mkdemo=false;window.__mkf=!!LS('sv_mk');window.__tgRp=false}if(window.__skip||Math.hypot(TG.x-HOME.x,TG.y-HOME.y)>4){TG.x=HOME.x;TG.y=HOME.y;TG.face='f'}window.__skip=false;window.__tourRej=null;hl(null);window.__glowR=null;fade.style.opacity=0;window.__tourRun=false;window.__tour=false;window.__walk=false;TG.hy=0;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
+ /* 원숭이 심부름 끝나고 훈장님 엽전까지 받으면 정문 앞 훈장님은 사라짐(사용법 다시 듣기 중엔 잠깐 나옴) */window.__tgGone=()=>!!LS('sv_tgrw')&&!window.__tour&&!window.__tourRun;
  window.tgUI=function(){
   if(LS('sv_mk')&&!LS('sv_tgrw')){npcTalk({name:'기니 훈장님',port:'gp',start:{say:['오, 왔는가! 원숭이 친구를 잘 도와줬더군. 참으로 기특하네!','이건 훈장님이 주는 선물이라네. 엽전을 받게나.'],ch:[{t:'🎁 엽전 받기',go:()=>{LS('sv_tgrw',1);setCoins(coins+300);hudUp();chime();try{toast('엽전 300냥을 받았어요! 🪙')}catch(e){}return {say:['엽전 300냥을 주었네!','이제 마을 어디든 마음껏 둘러보게. 즐거운 설 보내게나~ 허허!'],ch:[{t:'감사합니다!',go:()=>null}]}}}]}});return}
   const GR=['어서오게나~','새해 복 많이 받게나!','떡국은 많이 먹었는가?','이번 설날은 참 풍요롭구먼.'];
@@ -5178,7 +5179,7 @@ function hlOne(E,n,k,near){
  /* 하나씩 그려 보고, 칸을 거의 다 덮는 것(가게 건물 등)은 빼고 사람(동물)만 남김 */
  for(const e of C){g.save();g.beginPath();g.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.clip();g.clearRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{e.d()}catch(_){}g.restore();
   tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let q=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)q++;q*=4;
-  if(q>A*.012&&q<A*.5){sx.drawImage(TM,0,0);used.push(e)}}
+  if(q>A*.012&&q<A*(n.kind==='board'?.99:.5)){sx.drawImage(TM,0,0);used.push(e)}}
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore();
  if(!used.length)return;
  const id=sx.getImageData(0,0,dw,dh),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>160){d[i]=255;d[i+1]=214;d[i+2]=64;d[i+3]=255}else d[i+3]=0}sx.putImageData(id,0,0);
