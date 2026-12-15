@@ -275,7 +275,7 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
  const clean=r=>({animal:typeof r.animal==='string'?r.animal.slice(0,12):'',user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
  async function sess(){const c=window.__sb;if(!c)return{c:null,uid:null};try{const {data}=await c.auth.getSession();return{c,uid:data&&data.session?data.session.user.id:null}}catch(e){return{c,uid:null}}}
  async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('*').eq('game',g).limit(3000);if(error)throw error;
-  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal)AN[r.nick]=r.animal});return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
+  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal&&AN[r.nick]!==r.animal){AN[r.nick]=r.animal;window.__rkAniV=(window.__rkAniV||0)+1}});return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
  // 이 기기의 내 최고 기록 (게시판의 '나' 줄, 서버가 없을 때도 보인다)
  function keepLocal(g,row){try{const r=LS('sv_rank')||{},k=g+'_row';if(!r[k]||cmp(g)(row,r[k])<0)r[k]=row;if(!(row.score<=(r[g]||0)))r[g]=row.score;LS('sv_rank',r)}catch(e){}}
  async function submit(g,raw){const row=clean(raw);if(!counts(g,row))return null;keepLocal(g,row);
@@ -320,6 +320,9 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  let JR=null;window.SV_RANK.list('jeon').then(r=>{JR=r;if(GS[cur][0]==='jeon'&&live())draw()});
  // 윷놀이·썰매 승률 순위도 게시판을 열 때마다 새로 받아 온다. WR[게임]: undefined=불러오는 중, null=실패, {rows,login}
  // 받아 왔을 때 그 탭이 열려 있을 때만 다시 그린다 (다른 탭 화면을 덮어쓰지 않게)
+ /* 승률 순위는 동물이 안 와서, 모든 게임 기록에서 닉네임→동물을 한 번 받아 둠. 열려 있는 동안 새로 알게 되면 초상화 다시 그림 */
+ (async()=>{try{const c=window.__sb;if(!c)return;const {data}=await c.from((window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank').select('nick,animal').limit(5000);const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal&&AN[r.nick]!==r.animal){AN[r.nick]=r.animal;window.__rkAniV=(window.__rkAniV||0)+1}})}catch(_){}})();
+ {let v0=window.__rkAniV||0;const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}const v=window.__rkAniV||0;if(v!==v0){v0=v;document.querySelectorAll('.rk-r .rk-av').forEach(e=>e.remove());rkDeco()}},1000)}
  const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&live())draw()}));
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // 승률 탭(윷놀이·썰매)의 말풍선 한마디·순위 줄·안내 줄
@@ -369,7 +372,10 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  const myAni=()=>{try{return (JSON.parse(localStorage.getItem('sv_char'))||{}).animal||localStorage.getItem('sv_animal')||'rabbit'}catch(_){return 'rabbit'}};
  const SN=new Set(Object.values(SAMPLE).flat().map(x=>x[0]).concat(['윷왕','모도장','도개걸','백도','낙장','빽도','개굴','걸이','윷돌','말판','쌩쌩이','얼음왕','눈썰매','미끄럼','씽씽','펭귄','스키어','꽁꽁','얼음꽃','살얼음']));
  const hs=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
- const aniOf=(nm,me)=>{const AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);return me?myAni():((window.__rkAni||{})[nm]||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:''))};
+ const aniOf=(nm,me)=>{const AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);if(me)return myAni();
+  /* 다른 사람 동물: 랭킹 표·지금 접속한 사람(온라인)·전에 본 사람(sv_rkani)에서 찾음 */
+  let M=window.__rkAni||{};try{M=Object.assign({},JSON.parse(localStorage.getItem('sv_rkani')||'{}'),M)}catch(_){}
+  let a=M[nm];if(!a&&nm.length>8)a=M[nm.slice(0,8)];return a||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:'')};
  /* 32x44 캔버스에 캐릭터 전신(나는 svDrawAv로 옷까지) */
  const drawCh=(c,a,me)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
   if(a&&m&&IM&&IM.complete&&IM.naturalWidth)x.drawImage(IM,m[0],m[1],32,32,0,12,32,32);else{x.font='14px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',16,30)}};

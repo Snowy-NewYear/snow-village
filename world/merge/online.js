@@ -26,7 +26,7 @@
  function recv(m){if(!m||m.id===myId)return;if(m.k==='bye'){delete OT[m.id];return}
   let o=OT[m.id];if(!o){o=OT[m.id]={x:m.x||0,y:m.y||0,tx:m.x||0,ty:m.y||0,d:0,m:false,bub:null};if(m.k!=='hi')hello(true);else setTimeout(()=>hello(true),150+Math.random()*400)}
   o.last=performance.now();
-  if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';o.w=m.w&&typeof m.w==='object'?m.w:{};
+  if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';try{if(o.n){const M=window.__rkAni=window.__rkAni||{};if(M[o.n]!==o.a){M[o.n]=o.a;window.__rkAniV=(window.__rkAniV||0)+1;const S=JSON.parse(localStorage.getItem('sv_rkani')||'{}');S[o.n]=o.a;const ks=Object.keys(S);if(ks.length>300)delete S[ks[0]];localStorage.setItem('sv_rkani',JSON.stringify(S))}}}catch(_){}o.w=m.w&&typeof m.w==='object'?m.w:{};
    {const f=m.f&&typeof m.f==='object'?m.f:{},T=performance.now(),ms=v=>T+Math.max(0,Math.min(60000,+v||0));o.f={b:+f.b>=1&&+f.b<=2.2?+f.b:0,bt:ms(f.bt),s:ms(f.s),h:ms(f.h),r:ms(f.r),a:typeof f.a==='string'&&/^[a-z]{1,12}$/.test(f.a)?f.a:'',at:ms(f.at)}}}
   if(typeof m.x==='number'){o.tx=m.x;o.ty=m.y;o.d=m.d|0;o.m=!!m.m;if(Math.hypot(o.tx-o.x,o.ty-o.y)>200){o.x=o.tx;o.y=o.ty}}
   if(CHAT&&m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}}
