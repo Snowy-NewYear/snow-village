@@ -473,7 +473,7 @@ window.ANI_K=ANI_K;window.ANI_N=ANI_N;
 const aniRdy=f=>{if(ANIS.complete&&ANIS.naturalWidth)f();else ANIS.addEventListener('load',f,{once:true})};
 window.svAniIcon=(cv,k)=>{const n=ANI_K.indexOf(k);if(n<0||!cv)return;aniRdy(()=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(ANIS,(n%4)*128,(n/4|0)*160,32,32,0,0,cv.width,cv.height)})};
 window.__svRab=k=>{const n=ANI_K.indexOf(k);if(n<0)return;aniRdy(()=>{const x=(n%4)*128,y=(n/4|0)*160,mk=(h,oy)=>{const c=document.createElement('canvas');c.width=128;c.height=h;c.getContext('2d').drawImage(ANIS,x,y+oy,128,h,0,0,128,h);c.complete=true;return c};RAB.i=mk(32,0);RAB.w=mk(128,32)})};
-window.__meSpr=()=>({i:RAB.i,w:RAB.w});
+window.__meSpr=()=>({i:RAB.i,w:RAB.w});const ANREF={};window.__aniRef=k=>{if(ANREF[k])return ANREF[k];const n=ANI_K.indexOf(k);if(n<0||!ANIS.complete||!ANIS.naturalWidth)return null;const x=(n%4)*128,y=(n/4|0)*160,mk=(h,oy)=>{const c=document.createElement('canvas');c.width=128;c.height=h;c.getContext('2d').drawImage(ANIS,x,y+oy,128,h,0,0,128,h);c.complete=true;return c};return ANREF[k]={i:mk(32,0),w:mk(128,32)}};
 /* 내 동물: 시작 화면·호패·온라인이 같이 쓰는 sv_char.animal 이 기준 (예전 sv_animal 은 읽기만) */
 window.svAnimalNow=()=>{try{const c=LS('sv_char');if(c&&ANI_K.includes(c.animal))return c.animal;const a=localStorage.getItem('sv_animal');return ANI_K.includes(a)?a:'rabbit'}catch(e){return 'rabbit'}};
 window.svAnimal=k=>{if(!ANI_K.includes(k))return;__svRab(k);LS('sv_char',Object.assign({},LS('sv_char')||{},{animal:k}));try{localStorage.setItem('sv_animal',k)}catch(e){}if(window.__svApplyChar)window.__svApplyChar()};
@@ -512,7 +512,7 @@ function sprR(x,y,dir,walk,t){const _C=window.__ME_CH||RAB,im=walk?_C.w:_C.i;if(
  /* 신속신: 지나온 자리에 내 모습 잔상 */if(WEAR.feet==='feet_sh_white'&&window.__pPos){const H=sprR.gh||(sprR.gh=[]),gp=window.__pPos(),ox=gp.x-x,nn=performance.now();if(walk&&(!H.lt||nn-H.lt>40)){H.lt=nn;H.unshift({x:gp.x,y:gp.y,fx:_fx,fy:_fy,im,t:nn});if(H.length>6)H.pop()}
   for(let i=H.length-1;i>=0;i--){const h=H[i],a=1-(nn-h.t)/380;if(a<=0){H.splice(i,1);continue}if(Math.hypot(h.x-gp.x,h.y-gp.y)<3)continue;g.globalAlpha=Math.max(0,.6*a*(1-i/8));g.drawImage(h.im,h.fx,h.fy,32,32,Math.round(h.x-ox-16),Math.round(by+(h.y-gp.y)),32,32)}g.globalAlpha=1}window.__sprPre&&window.__sprPre(g,x,by,dir,walk,t);g.drawImage(im,_fx,_fy,32,32,Math.round(x-16),by,32,32);
  if(FX.red>_n){const rc=sprR.rc||(sprR.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,_fx,_fy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,Math.round(x-16),by)}
- const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12+(sl==='feet'?0:WOF(dir,wc))+(sl==='face'?(window.__faceDY||0):0),32,44)}
+ const wc=walk?1+Math.floor(t/110)%4:0;for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,dir*44,32,44,Math.round(x-16),by-12+(sl==='feet'||sl==='bottom'?0:WOF(dir,wc))+(sl==='face'?(window.__faceDY||0):0),32,44)}
  window.__sprPost&&window.__sprPost(g,x,by,dir,walk,t);
  if(_tf)g.restore()}
 let NICK='눈토끼';try{NICK=localStorage.getItem('nick')||NICK}catch(e){}
