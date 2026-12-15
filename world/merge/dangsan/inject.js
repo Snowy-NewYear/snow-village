@@ -58,6 +58,7 @@ function setGoal(e,first){const w=toWorld(e);const n=first?pick(w):null;
 cv.addEventListener('touchstart',e=>{if(!blocked())e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(blocked()||e.button>0)return;mvDown=true;setGoal(e,true)});
 addEventListener('pointerup',()=>{mvDown=false});addEventListener('pointercancel',()=>{mvDown=false});
+/* 조이스틱을 만지면 누른 곳으로 가던 걸음은 멈춤 */{const pd=document.getElementById('pad');if(pd)['touchstart','mousedown'].forEach(ev=>pd.addEventListener(ev,()=>{window.__mvT=null},{passive:true}))}
 const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return false}};
 (function mvLoop(){requestAnimationFrame(mvLoop);const T=window.__mvT;if(!T)return;
  if(blocked()||anyKey()){window.__mvT=null;pset(0,0);return}
@@ -93,8 +94,11 @@ let fa=1,fp=1;
 function lanternPx(x,y,a){g.globalAlpha=a*.35;g.fillStyle='#ffc46a';g.fillRect(x-4,y-3,9,11);g.globalAlpha=a;
  g.fillStyle='#4a3040';g.fillRect(x-2,y-1,5,1);g.fillRect(x-3,y,7,6);g.fillStyle='#ffe2a0';g.fillRect(x-2,y,5,5);g.fillStyle='#fff6d8';g.fillRect(x-1,y+1,2,3);g.fillStyle='#ff9a3c';g.fillRect(x,y+5,1,2);g.globalAlpha=1}
 function draw(E,t,vis){
- {const F=window.__tapFx;if(F){const age=t-F.t;if(age>900)window.__tapFx=null;else E.push({keep:1,sy:1e6+5,noHl:1,d:()=>{const u=age/900,x=Math.round(F.x),y=Math.round(F.y);g.save();g.globalAlpha=(1-u)*.95;g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,4+u*9,2+u*4.5,0,0,7);g.stroke();g.strokeStyle='#ff8fb5';g.lineWidth=1.2;g.stroke();g.fillStyle='#fff';g.fillRect(x-1,y-1,2,2);g.restore()}})}
-  const T=window.__mvT;if(T&&!T.n)E.push({keep:1,sy:-8990,noHl:1,d:()=>{const x=Math.round(T.x),y=Math.round(T.y);g.save();g.globalAlpha=.55;g.fillStyle='#ff8fb5';g.beginPath();g.ellipse(x,y,3,1.5,0,0,7);g.fill();g.restore()}})}
+ {/* 누른 자리 표시(픽셀): 노란 화살표가 떨어지며 사라짐 + 걷는 동안 목표 위에 노란 화살표가 통통 */
+  const arrow=(x,y)=>{const O='#8a4f10',Y='#ffd84a';for(let i=0;i<4;i++){g.fillStyle=O;g.fillRect(x-4+i,y+i-1,9-2*i,1)}g.fillStyle=O;g.fillRect(x-1,y+3,3,1);for(let i=0;i<3;i++){g.fillStyle=Y;g.fillRect(x-3+i,y+i,7-2*i,1)}g.fillStyle='#fff6c0';g.fillRect(x-3,y,2,1)};
+  const F=window.__tapFx;if(F){const age=t-F.t;if(age>700)window.__tapFx=null;else E.push({keep:1,sy:1e6+5,noHl:1,d:()=>{const u=Math.min(1,age/320),x=Math.round(F.x),y=Math.round(F.y),dd=Math.round(9-u*5),L=3;g.save();g.globalAlpha=age<450?1:Math.max(0,1-(age-450)/250);
+   /* 네모 테두리 없이: 화살표가 위에서 톡 떨어지며 사라짐(걷는 중엔 통통 화살표만) */if(!(window.__mvT&&!window.__mvT.n))arrow(x,y-8-Math.round((1-u)*6));g.restore()}})}
+  const T=window.__mvT;if(T&&!T.n)E.push({keep:1,sy:1e6+4,noHl:1,d:()=>{const x=Math.round(T.x),y=Math.round(T.y),b=Math.round(Math.abs(Math.sin(t/180))*3);g.save();g.fillStyle='rgba(60,40,80,.28)';g.fillRect(x-2,y,5,1);g.fillRect(x-1,y-1,3,1);arrow(x,y-8-b);g.restore()}})}
  if(vis(TL.x,TL.y,PV.x+PV.w,TB.y+30)){
   E.push({sy:-9000,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.16)';g.beginPath();g.ellipse(TB.x,TB.y-2,70,14,0,0,7);g.fill()}});
   const beh=p.x>TL.x+10&&p.x<TL.x+TL.w-10&&p.y>TL.y+14&&p.y<TB.y-18;fa+=((beh?.45:1)-fa)*.18;

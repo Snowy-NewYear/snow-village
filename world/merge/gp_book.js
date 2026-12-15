@@ -29,7 +29,7 @@ function addCat(){const CAT=window.__CAT;if(!CAT)return false;if(!CAT.some(c=>c.
 let say=null;
 function add(i){const a=got();if(a.includes(i))return false;a.push(i);LS('sv_gpb2',a);if(!inv.gp_book){inv.gp_book=1;LS('sv_inv',inv)}upCat();try{hudUp()}catch(_){}return true}
 function pick(i){if(!add(i))return;try{chime()}catch(_){}say={t:'…기니 훈장님의 사진이다.\n어디서 온 거지?',u:performance.now()+3200}}
-function bub(x,y,t){g.save();g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';const ls=t.split('\n'),w=Math.round(Math.max(...ls.map(l=>g.measureText(l).width))+8),h=ls.length*9+5,bx=Math.round(x-w/2),by=Math.round(y-h);
+function bub(x,y,t){g.save();g.font='500 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';const ls=t.split('\n'),w=Math.round(Math.max(...ls.map(l=>g.measureText(l).width))+8),h=ls.length*9+5,bx=Math.round(x-w/2),by=Math.round(y-h);
  g.fillStyle='#733d2f';g.fillRect(bx-1,by,w+2,h);g.fillRect(bx,by-1,w,h+2);g.fillStyle='#fffaf0';g.fillRect(bx,by,w,h);g.fillRect(Math.round(x)-1,by+h,3,2);g.fillStyle='#733d2f';g.fillRect(Math.round(x),by+h+2,1,1);
  g.fillStyle='#4a3040';g.textBaseline='middle';g.textAlign='center';ls.forEach((l,k)=>g.fillText(l,Math.round(x),by+7+k*9));g.restore()}
 (function w(){const d0=window.__wqDraw;if(!window.__WQ_VER&&!d0)return setTimeout(w,400);

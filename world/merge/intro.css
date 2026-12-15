@@ -162,8 +162,119 @@
 @font-face{font-family:'SVTitle';font-display:swap;src:url(assets/fonts/BMEuljiro.woff2) format('woff2')}
 @font-face{font-family:'SVLetter';font-display:swap;src:url(assets/fonts/HakgyoansimKkokkomaR.woff2) format('woff2')}
 .svi-logo .t,.svi-card h2,#svi-go,.svi-b.main,#wqAnim .cd h2,#wqAnim .ln,#npct .nn,#svb .hd h3,.hin h4,.sh-item h3,.sp-tx h3,#mcard h3{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
-#wqPaper .wqpp{font-family:'SVLetter','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important}
+#wqPaper .wqpp,#wqPaper .wqpp *{font-family:'SVLetter','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important}
 #wqPaper .wqln.wqb{font-weight:400!important;font-size:1.2em!important}
-@font-face{font-family:'SVBody';font-weight:500;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}
-@font-face{font-family:'SVBody';font-weight:700;font-display:swap;src:url(assets/fonts/Pretendard-Bold.subset.woff2) format('woff2')}
+@font-face{font-family:'SVBody';font-weight:100 600;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}@font-face{font-family:'SVBody';font-weight:700 900;font-display:swap;src:url(assets/fonts/Pretendard-Bold.subset.woff2) format('woff2')}@font-face{font-family:'SnowText';font-weight:100 600;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}@font-face{font-family:'SnowText';font-weight:700 900;font-display:swap;src:url(assets/fonts/Pretendard-Bold.subset.woff2) format('woff2')}
+
 #svi-tap{font-family:'SVBody','SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important;letter-spacing:0}
+
+/* ---- 본문 글꼴 (2026-12): 기본은 프리텐다드 Medium, 아래 굵게 목록만 Bold, 제목(SVTitle)·편지(SVLetter)는 따로 ---- */
+body,body *{font-family:'SVBody','SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
+b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:500!important}
+/* 굵게(프리텐다드 Bold): 엽전·눈송이, 심부름 칸 제목, 하단 메뉴 */
+#hud .hp span,#hud .hp b,#qtrk h6>span:first-child,#btns .tb span,#btns .tb b{font-weight:700!important}
+/* 구역 이름 두루마리: 배민 을지로체 */
+/* 사용법 창: 창 제목·항목 제목 을지로체, 제목 크게·설명과 간격 좁게 */
+.sh-mt,.sh-back .sh-item h3{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
+.sh-back .sh-item h3{font-size:18px!important;line-height:22px!important;margin-bottom:0!important}
+.sh-back.sh-web .sh-item h3{font-size:27px!important;line-height:32px!important;margin-bottom:4px!important}
+/* 지도 칸 이름표: 프리텐다드 Bold */
+.sh-mpw .ml{font-weight:700!important}
+/* 행낭: 제목=을지로체 / 닉네임·엽전·눈송이 글자·탭·부위·물건 이름=Bold / 숫자·설명=Medium */
+body .si-back .si-mt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
+body .si-back .si-nick,body .si-back .si-money,body .si-back .si-tab,body .si-back .si-part,body .si-back .si-info h4{font-weight:700!important}
+body .si-back .si-money b,body .si-back .si-info p,body .si-back .si-info.none{font-weight:500!important}
+/* 가게 창(모든 상점 공통): 위 초상화·인사말 줄 없애고 창 제목(을지로체)만, PC에서 두루마리 밖으로 안 넘치게 */
+body .sp-shop .pp-top{display:none!important}
+body .sh-web .pp.sp-shop{font-size:15px!important;justify-content:flex-start!important;gap:.5em!important;padding-top:0!important}
+body .sh-web .sh-body:has(.sp-shop){padding-top:4px!important}
+body .sp-shop .sp-tabs button{font-weight:700!important;height:2em!important;font-size:.95em!important}
+body .sp-shop .sp-it img{width:2.1em!important;height:2.1em!important}
+body .sh-web .sp-shop .sp-grid{grid-template-columns:repeat(auto-fill,minmax(5.6em,1fr))!important;grid-auto-rows:minmax(5.6em,auto)!important;max-height:13.8em!important}
+body .sp-shop .sp-it b{font-size:.76em!important;font-weight:500!important}
+body .sp-shop .sp-it small{font-size:.68em!important;font-weight:500!important}
+body .sh-web .sp-shop .sp-pv{flex:0 0 7em!important;width:7em!important;height:7em!important}
+body .sp-shop .sp-det{align-items:center!important;padding:.6em .8em!important}
+body .sp-shop .sp-tx{justify-content:center!important;gap:.35em!important;padding:.2em 0!important}
+body .sp-shop .sp-tx h3{font-size:1.3em!important;line-height:1.25!important;margin:0!important;padding:0!important}
+body .sp-shop .sp-pr{font-size:1.05em!important;line-height:1.3!important;margin:0!important}
+body .sp-shop .sp-tx p{margin:0!important;line-height:1.4!important}
+body .sp-shop .sp-ac{margin:.2em .2em 0 0!important;justify-content:flex-end!important}
+/* PC: 이름·값·설명은 상자 세로 가운데, 구매 버튼은 오른쪽 아래 구석에 (폰은 원래대로 글 아래) */body .sh-web .sp-shop .sp-det{position:relative!important}body .sh-web .sp-shop .sp-ac{position:absolute!important;right:.9em!important;bottom:.75em!important;margin:0!important}body .sh-web .sp-shop .sp-tx{justify-content:center!important;padding:0 0 .4em!important}
+body .sp-shop .sp-ac .pp-b{min-width:5em!important;height:2.1em!important;font-size:.85em!important;padding:0 1em!important}
+#zbt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
+
+/* 상점 정보칸(2026-12): 이름 / 값 한 줄 → 설명(문장마다 줄바꿈) → 왼쪽에 수량·구매하기 */
+body .sp-shop .sp-det{align-items:center!important}
+body .sp-shop .sp-tx{justify-content:center!important;align-items:flex-start!important;gap:.4em!important;padding:.2em 0!important}
+body .sh-web .sp-shop .sp-tx{padding:.2em 0!important}
+.sp-hd{display:flex;align-items:baseline;gap:.45em;flex-wrap:wrap}.sp-hd .sp-sl{font-style:normal;color:#c8a070;font-size:1.1em}
+body .sp-shop .sp-hd .sp-pr{font-size:1.15em!important;color:#46302a}
+body .sp-shop .sp-ac,body .sh-web .sp-shop .sp-ac{position:static!important;margin:.25em 0 0!important;justify-content:flex-end!important;align-self:stretch!important;display:flex;align-items:center;gap:.7em}
+body .sp-shop .sp-q{gap:0!important;border:2px solid #e0c890;border-radius:2em;background:#fff;padding:.15em}
+body .sp-shop .sp-q button{width:1.9em!important;height:1.9em!important;border:0!important;background:#f6ecd8!important;display:flex;align-items:center;justify-content:center;padding:0!important;line-height:1}
+body .sp-shop .sp-q b{width:2.4em;min-width:0!important;text-align:center;font-size:1.05em!important;line-height:1}
+/* 값(냥)은 을지로체, 주막은 설명 두 줄 높이로 고정(눌러도 칸 크기 그대로) */
+body .sp-shop .sp-hd .sp-pr{font-family:'SVTitle','SnowText',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+body .sp-shop.sp-jm .sp-tx p{min-height:2.8em}
+body .sh-back:not(.sh-web) .sp-shop.sp-jm .sp-det{height:13em!important;box-sizing:border-box}
+
+/* 지도 아래 안내 글씨 크게 */
+p.mh{font-size:18px!important}.sh-web p.mh{font-size:30px!important;margin-top:14px!important}
+
+/* 교환소 이름표 그림만 크게(칸 크기는 그대로) */
+body .sp-shop .sp-it img.nt{transform:scale(2.1);image-rendering:pixelated;margin:.35em 0}
+
+/* 상품 목록: 이름은 을지로체, 값(냥)은 본문 글꼴 */
+body .sp-shop .sp-it b{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important;letter-spacing:0}
+body .sp-shop .sp-it small{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
+
+/* 폰: 상품 목록 두 줄(옆으로 넘김), 두루마리 세로로 길게 */
+body .sh-back:not(.sh-web) .sp-shop .sp-grid{display:grid!important;grid-auto-flow:column!important;grid-template-rows:repeat(2,auto)!important;grid-auto-columns:6.4em!important;grid-template-columns:none!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it{width:auto!important}
+
+/* 수량 버튼을 구매하기 버튼과 같은 높이로 */
+body .sp-shop .sp-ac .sp-q{height:2.1em;box-sizing:border-box;font-size:.85em;padding:0 .2em!important}
+body .sp-shop .sp-ac .sp-q button{width:1.6em!important;height:1.6em!important;font-size:1em!important}
+body .sp-shop .sp-ac .sp-q b{font-size:1em!important}
+
+/* HUD: 이름은 볼드, 숫자는 미디엄 */
+#hud .hp span{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important}
+#hud .hp b{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
+
+/* ===== 폰 정리 (2026-12): 상품 목록 세로 스크롤 · 버튼 크기 통일 ===== */
+body .sh-back:not(.sh-web) .sp-shop .sp-grid{grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-columns:auto!important;grid-auto-rows:auto!important;overflow-x:hidden!important;overflow-y:auto!important;max-height:15em!important;overscroll-behavior:contain}
+body .sh-back:not(.sh-web) .sp-shop .hs-ar,body .sh-back:not(.sh-web) .hs-tip{display:none!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-tabs button{white-space:nowrap!important;min-width:0!important}
+/* 상점 버튼: 사기/팔기·분류·구매 줄 모두 같은 높이 */
+body .sh-back:not(.sh-web) .sp-shop .sp-tabs:not(.sp-sub) button{height:26px!important;font-size:12px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-tabs.sp-sub button{height:22px!important;font-size:11px!important;padding:0 .6em!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-ac .pp-b,body .sh-back:not(.sh-web) .sp-shop .sp-ac .sp-q{height:26px!important;min-height:0!important;font-size:11px!important;line-height:1!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-ac .pp-b{padding:0 1em!important;min-width:0!important}
+/* 게시판·팝업 버튼: 모두 같은 높이·글씨 */
+body .sh-back:not(.sh-web) .sh-guide .pp:not(.sp-shop) .pp-b{height:30px!important;min-height:0!important;font-size:12px!important;font-weight:700!important;line-height:1!important;padding:0 1.2em!important}
+body .sh-back:not(.sh-web) .rk-tabs button{height:30px!important;font-size:12px!important;font-weight:700!important}
+/* 연 만들기: 위로 쏠리지 않게 세로 가운데 */
+body .sh-back:not(.sh-web) .pp.kd{justify-content:center!important}
+body .sh-back:not(.sh-web) .sp-shop:has(.sp-sub) .sp-grid{max-height:13.4em!important}
+
+/* ===== 폰 2차 (실기기 피드백): 상품 3칸×2줄 크게 · 설명 글씨 키움 ===== */
+body .sh-back:not(.sh-web) .sp-shop .sp-grid,body .sh-back:not(.sh-web) .sp-shop:has(.sp-sub) .sp-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:82px!important;gap:6px!important;max-height:176px!important;padding:2px 3px 4px 1px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it{height:82px!important;gap:2px!important;justify-content:center!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it img{width:32px!important;height:32px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it b{font-size:12px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it small{font-size:10.5px!important}
+/* 상점 공통 구매 줄: 수량은 왼쪽, 버튼은 오른쪽, 모두 같은 높이·글씨 */
+body .sp-shop .sp-ac,body .sh-web .sp-shop .sp-ac{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:100%!important;margin:.35em 0 0!important}
+body .sp-shop .sp-ac .sp-q{margin-right:auto!important}
+body .sp-shop .sp-ac .pp-b,body .sp-shop .sp-ac .sp-q{height:30px!important;min-height:0!important;font-size:12px!important;font-weight:700!important;line-height:1!important;box-sizing:border-box!important}
+body .sp-shop .sp-ac .pp-b{padding:0 1.1em!important;min-width:0!important;white-space:nowrap}
+body .sp-shop .sp-ac .sp-q button{width:22px!important;height:22px!important;font-size:12px!important}
+body .sp-shop .sp-ac .sp-q b{font-size:13px!important;min-width:2ch;text-align:center}
+body .sp-shop .sp-ac #spoff{background:#fffaf0!important;color:#8a4a34!important;border-color:#d9b873!important}
+/* 폰 상점: 두루마리를 세로로 더 길게 → 줄이지 않고 원래 크기로 */
+@media (orientation:portrait){body .sh-back:not(.sh-web) .sh-scroll:has(.sp-shop){height:520px!important}}
+/* 폰 연 만들기: 두루마리 안 세로 가운데 */
+body .sh-back:not(.sh-web) .sh-guide:has(.pp.kd){display:flex!important;flex-direction:column;justify-content:center;height:100%;width:100%}
+body .sh-back:not(.sh-web) .ppw:has(.pp.kd){margin:auto 0}body .sh-back:not(.sh-web) .pp.kd{height:auto!important;min-height:0!important}
+body .sh-back .pp-portal .ppt-tx b.ppt-nm{font-size:1.7em!important;line-height:1.35!important}

@@ -6,6 +6,7 @@ window.SV_ONLINE = {
   anonKey: 'sb_publishable_8e_UoPH981FLhB7yrhe3UQ_IMdEBqhu',  // 공개 키 (비밀 키 service_role/secret 은 절대 넣지 않는다)
   room: 'sv-village', // 같은 room 끼리 한 마을에서 만나요
   table: 'sv_saves',  // 저장 테이블 이름
+  suggestUrl: 'https://script.google.com/macros/s/AKfycbxcrx6RMJ-lc67khwUyF2nB_RIi_XN3f7v1DxzOuktkF20P6eeP4AfcpZ2rybmhdtphgQ/exec',  // 건의함 받는 곳: 구글 Apps Script 웹 앱 주소(…/exec). 설정법 docs/건의함_구글시트_설정.md
   // chat: true,     // 마을 채팅을 다시 켜려면 (지금은 꺼 둠)
   // logo: 'assets/logo.png', // 로고 이미지 경로 (파일이 있으면 글자 로고 대신 사용)
 };

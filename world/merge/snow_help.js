@@ -32,7 +32,7 @@ window.SnowHelp = (() => {
 .sh-web .sh-mt{width:252px;height:56px;margin-left:-126px;font-size:26px}
 .sh-web.sh-map .sh-scroll{background-image:url(${A.frameMap})!important}
 .sh-back.sh-web.sh-map .sh-body{display:flex;align-items:center;justify-content:center;padding:10px!important}
-.sh-mpw{position:relative;width:min(100%,calc(640px*1.2954));aspect-ratio:1.2954;container-type:inline-size}
+.sh-mpw{position:relative;width:min(100%,calc(min(540px,100vh - 330px)*1.2954));margin:0 auto;aspect-ratio:1.2954;container-type:inline-size}
 .sh-mpw>img{display:block;width:100%;height:100%;image-rendering:pixelated}
 .sh-mpw .ml{position:absolute;display:flex;align-items:center;justify-content:center;background:#fff6e4;border:max(2px,.3cqw) solid #8a4a2a;border-radius:max(4px,.8cqw);color:#4a2412;font:700 2.3cqw/1 'SnowText',sans-serif;white-space:nowrap}
 .sh-mpw .me{position:absolute;width:3.2%;aspect-ratio:1;margin:-1.6% 0 0 -1.6%;border-radius:50%;background:#ff4d6d;border:3px solid #fff;box-shadow:0 0 0 2px #2a2140,0 0 14px #ff4d6d;animation:shpulse 1.1s ease-in-out infinite}
@@ -46,9 +46,9 @@ window.SnowHelp = (() => {
 .sh-mob .mt.me b{background:#e0405a;color:#fff;border-top-color:#e0405a}
 @keyframes shpulse2{50%{box-shadow:0 0 0 6px rgba(224,64,90,.15)}}
 .sh-mob .mh{margin-top:10px!important;text-align:center;font-size:13px;color:#8a6a4e}
-.sh-mob .mhb{position:relative;display:inline-block;background:#fffaf0;border:2px solid #733d2f;border-radius:12px;padding:6px 12px;color:#4a3040;font-weight:700;box-shadow:0 2px 0 #733d2f;margin-top:8px;animation:mhb 1.6s ease-in-out infinite}
-.sh-mob .mhb:before{content:'';position:absolute;left:50%;top:-8px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom:8px solid #733d2f}
-.sh-mob .mhb:after{content:'';position:absolute;left:50%;top:-4px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom:5px solid #fffaf0}
+.mhb{position:relative;display:inline-block;background:#fffaf0;border:2px solid #733d2f;border-radius:12px;padding:6px 12px;color:#4a3040;font-weight:700;box-shadow:0 2px 0 #733d2f;margin-top:8px;animation:mhb 1.6s ease-in-out infinite}
+.mhb:before{content:'';position:absolute;left:50%;top:-8px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom:8px solid #733d2f}
+.mhb:after{content:'';position:absolute;left:50%;top:-4px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom:5px solid #fffaf0}
 @keyframes mhb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .sh-title{position:absolute;left:50%;top:10px;width:196px;height:60px;margin-left:-98px!important}
 .sh-x{position:absolute;right:26px;top:18px;width:44px;height:44px;border:0;background:none;cursor:pointer;z-index:2}
@@ -94,7 +94,9 @@ window.SnowHelp = (() => {
 
   /* 호패 픽셀 그림(이미지 파일을 늘리지 않으려고 실행 중에 그림) */
   const hopae = () => { try { const P = ['.....rr.....', '....r..r....', '....r..r....', '..oooooooo..', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.owwwwwwwwo.', '..oooooooo..', '.....rr.....', '....rrrr....', '.....rr.....'], C = {o: '#5a3218', y: '#e8b96a', w: '#c98a44', d: '#7a4a24', r: '#d8523f'}, c = document.createElement('canvas'); c.width = 12; c.height = 18; const g = c.getContext('2d'); P.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) { g.fillStyle = C[ch]; g.fillRect(x, y, 1, 1); } })); return c.toDataURL(); } catch (e) { return ''; } };
-  const ICX = n => n === '🎒' ? ((document.querySelector('#bInv img') || {}).src || '') : n === '🪪' ? (ICX.h || (ICX.h = hopae())) : '';
+  /* 심부름·느낌표·엽전·간식 픽셀 아이콘(이미지 파일을 늘리지 않으려고 실행 중에 그림, 16×14) */
+  const PXI = {}; const pxIcon = n => { if (PXI[n] !== undefined) return PXI[n]; const D = {"📜": [["...oooooooooo...", "..orrrrrrrrrro..", "..owwwwwwwwwwo..", "...oppppppppo...", "...opllllllpo...", "...oppppppppo...", "...opllllllpo...", "...oppppppppo...", "...oplllllppo...", "...oppppppppo...", "..orrrrrrrrrro..", "..owwwwwwwwwwo..", "...oooooooooo...", "................"], {"o": "#6b3e1e", "r": "#c98a44", "w": "#e8b96a", "p": "#fff6e0", "l": "#c9a27a"}], "❗": [["......oooo......", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", "......oooo......", "................", "......oooo......", ".....oyyyyo.....", ".....oyyyyo.....", "......oooo......"], {"o": "#7a3a10", "y": "#ffd23f"}], "🪙": [[".....oooooo.....", "...oohhyyyyoo...", "..ohhyyyyyyyyo..", ".ohyyyyyyyyyydo.", ".ohyyyyyyyyyydo.", ".oyyyyooooyyydo.", ".oyyyyo..oyyydo.", ".oyyyyo..oyyydo.", ".oyyyyooooyyydo.", ".oyyyyyyyyyyddo.", ".oyyyyyyyyyyddo.", "..oyyyyyyyyddo..", "...ooyyyyddoo...", ".....oooooo....."], {"o": "#7a4a10", "y": "#f2c14e", "h": "#fff0a8", "d": "#c98a1e"}], "🍠": [["................", "................", "..ooooo.........", "..osshhhoo......", ".ossssshhho.....", ".osssssshhho....", "..osssssshsso...", "..osssssssssso..", "...ossssssssyo..", "....osssssssyyo.", ".....osssssyyyo.", "......oossyyyo..", ".........ooooo..", "................"], {"o": "#5a2034", "s": "#b8476e", "h": "#e07a9a", "y": "#ffd36a"}]}[n]; if (!D) return ''; try { const c = document.createElement('canvas'); c.width = 16; c.height = 14; const g = c.getContext('2d'); D[0].forEach((row, y) => [...row].forEach((ch, x) => { if (D[1][ch]) { g.fillStyle = D[1][ch]; g.fillRect(x, y, 1, 1); } })); return PXI[n] = c.toDataURL(); } catch (e) { return PXI[n] = ''; } };
+  const ICX = n => pxIcon(n) || (n === '🎒' ? ((document.querySelector('#bInv img') || {}).src || '') : n === '🪪' ? (ICX.h || (ICX.h = hopae())) : '');
   const item = (icon, name, lines) => { const src = A[icon] || ICX(icon); return `<section class="sh-item"><span class="sh-ic">${src ? `<img src="${src}" alt="">` : `<b>${icon}</b>`}</span><div><h3>${name}</h3>${lines.map(t => `<p>${t}</p>`).join('')}</div></section>`; };
   const k = t => `<em>${t}</em>`;
   function guide() {
@@ -110,7 +112,7 @@ window.SnowHelp = (() => {
       + item('zoom', '미니맵', ['오른쪽 위의 작은 지도예요.', `${k('+')} 크게 보기, ${k('−')} 작게 보기`])
       + item('game', '게임 하는 법', [`${k('1')} 바닥의 빛나는 포탈로 걸어가요`, `${k('2')} 포탈 위에 서면 게임 시작!`])
       + item('📜', '심부름', ['왼쪽 위 심부름 칸을 누르면', '오늘의 심부름을 고를 수 있어요.'])
-      + item('❗', '느낌표 친구', ['머리 위에 느낌표가 뜬 친구는', '부탁이 있어요. 말을 걸어 봐요!'])
+      + item('❗', '느낌표', ['머리 위에 느낌표가 뜬 친구는', '부탁이 있어요. 말을 걸어 봐요!'])
       + item('🪙', '엽전 · 눈송이', ['심부름과 게임으로 모아서', '저잣거리 상점에서 써요.'])
       + item('🍠', '간식', [`행낭에서 간식을 ${k('두 번')} 누르면 먹어요.`, '잠깐 발걸음이 빨라져요!']);
   }
@@ -197,8 +199,8 @@ window.SnowHelp = (() => {
     const nopg = gd.querySelector('.sh-nopg'); /* 상점처럼 자체 스크롤이 있는 화면은 넘기기 안 함 */
     const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
     /* 안쪽 상자가 스스로 잘라 버리는 경우도 있어, 보이는 요소의 아래 끝이 창 아래를 넘는지로 판단 */
-    const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
-    if (!root.classList.contains('sh-web') && (!nopg || fit)) {
+    const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; if (e.parentElement && e.parentElement.closest('.sp-grid')) continue; /* 스스로 스크롤되는 상품 목록 안쪽은 제외 */ const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
+    if ((!root.classList.contains('sh-web') || (root.classList.contains('sh-tt') && !nopg)) && (!nopg || fit)) {
       /* .sh-fit: 넘기지 않고 글자 크기를 줄여서 한 화면에 맞춤(호패처럼 한 덩어리인 화면) */
       if (fit) { for (let s = .96; s > .5 && over(); s -= .04) fit.style.zoom = s.toFixed(2); }
       else if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
