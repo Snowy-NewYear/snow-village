@@ -278,3 +278,16 @@ body .sp-shop .sp-ac #spoff{background:#fffaf0!important;color:#8a4a34!important
 body .sh-back:not(.sh-web) .sh-guide:has(.pp.kd){display:flex!important;flex-direction:column;justify-content:center;height:100%;width:100%}
 body .sh-back:not(.sh-web) .ppw:has(.pp.kd){margin:auto 0}body .sh-back:not(.sh-web) .pp.kd{height:auto!important;min-height:0!important}
 body .sh-back .pp-portal .ppt-tx b.ppt-nm{font-size:1.7em!important;line-height:1.35!important}
+/* 폰 행낭: 아래로 스크롤 · 넘기기/엽전 줄 빼고 설명 칸 넓게 */
+body .si-back:not(.si-web) .si-grid{display:block!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-snap-type:none!important;touch-action:pan-y}
+body .si-back:not(.si-web) .si-page{margin-bottom:6px}
+body .si-back:not(.si-web) .si-pager,body .si-back:not(.si-web) .si-wallet{display:none!important}
+body .si-back:not(.si-web) .si-info{height:auto!important;min-height:64px;padding:8px 10px!important;margin-top:6px!important}
+body .si-back:not(.si-web) .si-info h4{font-size:13px!important;line-height:18px!important}
+body .si-back:not(.si-web) .si-info p{font-size:11.5px!important;line-height:16px!important}
+body .si-back:not(.si-web) .si-info>div{min-width:0;flex:1}
+/* 지도 칸 가운데 */
+body .sh-back .sh-guide>.sh-mob{margin-left:auto!important;margin-right:auto!important}
+/* 순위 호패 이름표 칸 안쪽 여백(두루마리 기본 여백 0 덮어씀) */
+body .sh-back .rkh-pp .rkh-tb{padding:.6em .75em!important}
+body .sh-back .rkh-pp .rkh-tb span{padding:.3em .55em!important}
