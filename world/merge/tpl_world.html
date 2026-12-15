@@ -504,7 +504,7 @@ function kamaDraw(cx,Y,b){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.ro
 window.__WEAR_NOW=()=>WEAR;window.__pPos=()=>({x:p.x,y:p.y});
 function sprR(x,y,dir,walk,t){const _C=window.__ME_CH||RAB,im=walk?_C.w:_C.i;if(!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);
  window.__shoeFx&&window.__shoeFx(g,x,y,dir,walk,t);
- /* 주막 음식 효과: 커짐(발 기준)·통통 뛰기·빨개짐 */const FX=window.__fx||{},_n=performance.now(),_S=FX.big>_n?Math.min(2.2,1+.2*(FX.bigN||1)):1,_hop=FX.hop>_n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,_tf=_S!==1||_hop;
+ /* 주막 음식 효과: 커짐(발 기준)·통통 뛰기·빨개짐 */const FX=window.__fx||{},_n=performance.now(),_S=FX.small>_n?.6:FX.big>_n?Math.min(2.2,1+.2*(FX.bigN||1)):1,_hop=FX.hop>_n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,_tf=_S!==1||_hop;
  if(_tf){g.save();g.translate(x,y);g.scale(_S,_S);g.translate(-x,-y-_hop/_S)}
  const by=Math.round(y-30-(window.BLIFT||0)-(window.__shoeLift?window.__shoeLift(t):0)+(walk?0:(Math.sin(t/430)>.4?-1:0)));
  const _fx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][dir]*32,_fy=walk?dir*32:0;

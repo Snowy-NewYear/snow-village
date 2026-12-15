@@ -1160,8 +1160,8 @@ window.tigerUI=function(){
 (function(){const FX=window.__fx={};const D=30000;
  window.__eatFx=function(id,n){switch(id){
   case 'f_ttokbokki':FX.red=n+D;return '맵다 매워! 30초 동안 얼굴이 빨개져요 🌶';
-  case 'soup':FX.bigN=FX.big>n?Math.min(6,(FX.bigN||1)+1):1;FX.big=n+D;return '떡국 먹고 쑥쑥! 30초 동안 몸이 커져요'+(FX.bigN>1?' (×'+FX.bigN+')':'');
-  case 'f_galbi':if(!(FX.big>n))FX.bigN=1;FX.big=n+D;return '든든해서 30초 동안 몸이 커졌어요!';
+  case 'soup':FX.small=0;FX.bigN=FX.big>n?Math.min(6,(FX.bigN||1)+1):1;FX.big=n+D;return '떡국 먹고 쑥쑥! 30초 동안 몸이 커져요'+(FX.bigN>1?' (×'+FX.bigN+')':'');
+  case 'f_galbi':FX.small=0;if(!(FX.big>n))FX.bigN=1;FX.big=n+D;return '든든해서 30초 동안 몸이 커졌어요!';
   case 'f_makgeolli':FX.slowM=FX.slow>n?Math.min(FX.slowM||1,.6):.6;FX.slow=n+D;return '알딸딸~ 30초 동안 걸음이 느려져요';
   case 'f_soju':FX.slowM=.38;FX.slow=n+D;return '어질어질… 30초 동안 아주 느려져요';
   case 'f_sujeong':case 'sikhye':window.__boost=n+D;return '소화가 잘 돼요! 30초 동안 빨라져요 💨';

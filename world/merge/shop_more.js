@@ -111,6 +111,7 @@ window.__shoeFx=function(g,x,y,dir,walk,t){const k=KIND[WEAR.feet];const n=perfo
  for(let i=WP.length-1;i>=0;i--){const q=WP[i],u=(n-q.t0)/LIFE[q.k];if(u>=1){WP.splice(i,1);continue}g.save();g.globalAlpha=1-u;FXD[q.k](g,Math.round(q.x-ox),Math.round(q.y-oy),u,q.r);g.restore()}};
 
 /* ---------- 5. 캐릭터 훅: 날개(뒤)·효과·날개신 ---------- */
+window.__drawTmpAura=(g,x,by,k,t,front)=>{if(TA[k])drawAura(g,x,by+18,TA[k],k,t,front)};
 const tmpAura=()=>{const F=window.__fx||{};return F.au&&F.au.t>performance.now()?F.au:null};
 window.__sprPre=function(g,x,by,dir,walk,t){
  if(WEAR.aura&&AC[WEAR.aura])drawAura(g,x,by+18,AC[WEAR.aura].cv,AC[WEAR.aura].k,t,false);
@@ -158,27 +159,32 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return 
 const M=window.__PXM,K='#3a2418';
 [['f_potato','구운 감자','포슬포슬 김이 나요. 먹으면 30초 동안 든든하게 몸이 커져요.',30,'round',{c:'#c8945a',h:'#e8c088',d:'#8a5a2a',g:'#c8945a'}],
  ['f_mandu','만두','속이 꽉 찬 찐만두예요. 먹으면 30초 동안 콧노래 음표가 흘러나와요.',35,'round',{c:'#f8f2e2',h:'#ffffff',d:'#d8c8a8',g:'#f8f2e2'}]].forEach(([id,nm,d,pr,m,pal])=>{if(!cat(id))CAT.push({id,nm,d,cat:'food',price:pr,icon:__pxi(M[m],Object.assign({k:K},pal))})});
-{const ch=cat('gift_cheese');if(ch){ch.cat='food';ch.nm='치즈';ch.d='쥐가 아주 좋아하는 고소한 치즈예요. 먹으면 30초 동안 치즈가 둥실둥실 따라와요.'}}
-const SND={gogu:'호호 불어 먹는 달콤한 군고구마예요. 먹으면 30초 동안 힘이 나서 빨라져요.',hotteok:'꿀이 주르륵 흐르는 호떡이에요. 먹으면 30초 동안 하트가 퐁퐁 솟아요.',gotgam:'호랑이도 무서워한 곶감이에요. 먹으면 30초 동안 기운이 펄펄 통통 뛰어요.',gunbam:'톡톡 터지는 군밤이에요. 먹으면 30초 동안 복엽전이 데구르르 따라와요.',
- f_bungeo:'팥이 꽉 찬 붕어빵이에요. 먹으면 30초 동안 보글보글 물방울이 올라와요.',f_hoppang:'호호 불어 먹는 찐빵이에요. 먹으면 30초 동안 머리 위로 김이 모락모락.',f_gyul:'새콤달콤 겨울 귤이에요. 먹으면 30초 동안 빨라지고 귤이 둥실 떠요.',f_yeot:'쫀득쫀득 착 붙는 엿이에요. 먹으면 30초 동안 행운의 별이 반짝여요.',f_gangjeong:'깨가 고소한 쌀강정이에요. 먹으면 30초 동안 바삭바삭 통통 뛰어요.'};
+{const ch=cat('gift_cheese');if(ch){ch.cat='food';ch.nm='치즈';ch.d='쥐가 아주 좋아하는 고소한 치즈예요. 먹으면 10초 동안 치즈가 둥실둥실 따라와요.'}}
+if(!cat('f_mint'))CAT.push({id:'f_mint',nm:'박하사탕',d:'화한 박하 맛 사탕이에요. 먹으면 10초 동안 몸이 콩알만 해져요.',cat:'food',price:10,icon:__pxi(M.round,{k:K,c:'#f4fbf6',h:'#ffffff',d:'#4aa880',g:'#bfead6'})});
+const SND={gogu:'호호 불어 먹는 달콤한 군고구마예요. 먹으면 10초 동안 힘이 나서 빨라져요.',hotteok:'꿀이 주르륵 흐르는 호떡이에요. 먹으면 10초 동안 하트가 퐁퐁 솟아요.',gotgam:'호랑이도 무서워한 곶감이에요. 먹으면 10초 동안 기운이 펄펄 통통 뛰어요.',gunbam:'톡톡 터지는 군밤이에요. 먹으면 10초 동안 복엽전이 데구르르 따라와요.',
+ f_bungeo:'팥이 꽉 찬 붕어빵이에요. 먹으면 10초 동안 보글보글 물방울이 올라와요.',f_hoppang:'호호 불어 먹는 찐빵이에요. 먹으면 10초 동안 머리 위로 김이 모락모락.',f_gyul:'새콤달콤 겨울 귤이에요. 먹으면 10초 동안 빨라지고 귤이 둥실 떠요.',f_yeot:'쫀득쫀득 착 붙는 엿이에요. 먹으면 10초 동안 행운의 별이 반짝여요.',f_gangjeong:'깨가 고소한 쌀강정이에요. 먹으면 10초 동안 바삭바삭 통통 뛰어요.'};
 for(const k in SND){const c=cat(k);if(c)c.d=SND[k]}
 const SHD={shoes:'붉은 매화를 수놓았어요. 걸으면 매화 꽃잎이 날려요.',sh_pink:'겨울에 피는 동백을 수놓았어요. 걸으면 동백꽃이 피어나요.',sh_fur:'발목에 작은 날개가 달렸어요. 신으면 살짝 떠서 걸어요.',sh_wood:'숲속 나무로 깎은 신이에요. 걸으면 나뭇잎이 흩날려요.',sh_silk:'보랏빛 비단으로 지었어요. 걸을 때마다 보랏빛이 반짝여요.',jipsin:'볏짚을 꼬아 만든 신이에요. 걸으면 지푸라기가 폴폴 날려요.',sh_snow:'첫눈을 모아 지은 신이에요. 걸으면 눈꽃이 흩날려요.',sh_fire:'도깨비불을 담았대요. 걸으면 발밑에 불꽃이 일어요.',sh_cloud:'구름 위를 걷듯 폭신해요. 걸으면 구름이 몽글몽글.'};
 for(const k in SHD){const c=cat(k);if(c)c.d=SHD[k]}{const c=cat('shoes');if(c)c.nm='매화신';const f=cat('sh_fur');if(f)f.nm='날개신';const pk=cat('sh_pink');if(pk)pk.nm='동백신'}
-SHOPD['간식'].items=['gogu','f_potato','hotteok','gotgam','gunbam','f_bungeo','f_hoppang','f_mandu','f_gyul','f_yeot','f_gangjeong','gift_cheese'].filter(cat);
-{const o=window.__eatFx,D=30000;window.__eatFx=function(id,n){const F=window.__fx=window.__fx||{},au=(k,m)=>{F.au={k,t:n+D};return m};
+SHOPD['간식'].items=['gogu','f_potato','hotteok','gotgam','gunbam','f_bungeo','f_hoppang','f_mandu','f_gyul','f_yeot','f_gangjeong','gift_cheese','f_mint'].filter(cat);
+/* 간식은 10초짜리라 싸게, 주막(호랑이) 음식은 30초라 비싸게 */
+{const SP={gogu:12,f_potato:15,hotteok:15,gotgam:12,gunbam:12,f_bungeo:12,f_hoppang:15,f_mandu:15,f_gyul:8,f_yeot:10,f_gangjeong:15,gift_cheese:12,f_mint:10};for(const k in SP){const c=cat(k);if(c)c.price=SP[k]}
+ const SN=new Set(SHOPD['간식'].items);for(const k of SHOPD['호랑이'].items){const c=cat(k);if(c&&!SN.has(k)&&c.price)c.price=Math.round(c.price*1.8/10)*10}}
+{const o=window.__eatFx,D=10000;window.__eatFx=function(id,n){const F=window.__fx=window.__fx||{},au=(k,m)=>{F.au={k,t:n+D};return m};
  switch(id){
-  case 'gogu':window.__boost=n+D;return au('steam','군고구마 먹고 힘이 불끈! 30초 동안 빨라져요 🍠');
-  case 'f_potato':if(!(F.big>n))F.bigN=1;F.big=n+D;return au('steam','포슬포슬 든든해서 30초 동안 몸이 커져요 🥔');
-  case 'hotteok':return au('heart','달콤해서 30초 동안 하트가 퐁퐁 솟아요 💕');
-  case 'gotgam':F.hop=n+D;return '곶감 먹고 기운 펄펄! 30초 동안 통통 뛰어요';
-  case 'gunbam':return au('coin','톡톡! 30초 동안 복엽전이 따라와요 🌰');
-  case 'f_bungeo':return au('bubble','보글보글~ 30초 동안 물방울이 올라와요 🐟');
-  case 'f_hoppang':return au('steam','호호~ 30초 동안 김이 모락모락 나요');
-  case 'f_mandu':return au('note','배불러서 30초 동안 콧노래가 절로 ♪');
-  case 'f_gyul':window.__boost=n+D;return au('gyul','새콤달콤! 30초 동안 빨라지고 귤이 둥실 🍊');
-  case 'f_yeot':return au('star','착 붙는 행운! 30초 동안 별이 반짝여요 ✨');
-  case 'f_gangjeong':F.hop=n+D;return '바삭바삭! 30초 동안 통통 뛰어요';
-  case 'gift_cheese':return au('cheese','고소해라~ 30초 동안 치즈가 둥실둥실 🧀');
+  case 'gogu':window.__boost=n+D;return au('steam','군고구마 먹고 힘이 불끈! 10초 동안 빨라져요 🍠');
+  case 'f_potato':if(!(F.big>n))F.bigN=1;F.big=n+D;F.small=0;return au('steam','포슬포슬 든든해서 10초 동안 몸이 커져요 🥔');
+  case 'hotteok':return au('heart','달콤해서 10초 동안 하트가 퐁퐁 솟아요 💕');
+  case 'gotgam':F.hop=n+D;return '곶감 먹고 기운 펄펄! 10초 동안 통통 뛰어요';
+  case 'gunbam':return au('coin','톡톡! 10초 동안 복엽전이 따라와요 🌰');
+  case 'f_bungeo':return au('bubble','보글보글~ 10초 동안 물방울이 올라와요 🐟');
+  case 'f_hoppang':return au('steam','호호~ 10초 동안 김이 모락모락 나요');
+  case 'f_mandu':return au('note','배불러서 10초 동안 콧노래가 절로 ♪');
+  case 'f_gyul':window.__boost=n+D;return au('gyul','새콤달콤! 10초 동안 빨라지고 귤이 둥실 🍊');
+  case 'f_yeot':return au('star','착 붙는 행운! 10초 동안 별이 반짝여요 ✨');
+  case 'f_gangjeong':F.hop=n+D;return '바삭바삭! 10초 동안 통통 뛰어요';
+  case 'gift_cheese':return au('cheese','고소해라~ 10초 동안 치즈가 둥실둥실 🧀');
+  case 'f_mint':F.small=n+D;F.big=0;return au('star','화~하다! 10초 동안 몸이 콩알만 해져요 🍬');
   default:return o?o(id,n):null}}}
 
 /* ---------- 8. 교환소 이름표 이야기 + 효과 ---------- */
