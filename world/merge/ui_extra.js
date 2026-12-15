@@ -241,12 +241,45 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
   const others=L.rows.filter(r=>!uid||r.user_id!==uid);
   return{rank:others.filter(r=>cmp(g)(r,me)<0).length+1,total:others.length+1,saved,loggedIn:!!uid}}
  return{submit,list,cmp}})();
+// ---- 승률 랭킹 (윷놀이·썰매): Supabase 함수 sv_winrate — 윷놀이 저장소 supabase/ranking.sql, docs/온라인_설정.md '3-3'
+// 승/패는 게임 서버가 game_results 표에 적고, 게시판은 이 함수로 닉네임·승·판 수·내 줄인지(me)만 받아 온다.
+// 받아 오는 줄은 이미 승률 높은 순 → 판 수 많은 순 → 닉네임 순으로 정렬되어 있다.
+window.SV_WINRATE=(()=>{const MIN=5;// 이 판 수 이상 한 사람만 순위 번호를 받는다
+ // 게임('yut' | 'pond')의 승률 목록. 실패하면 null
+ async function list(g){const c=window.__sb;if(!c)return null;
+  try{const {data,error}=await c.rpc('sv_winrate',{p_game:g});if(error)throw error;
+   return (data||[]).map(r=>({nick:String(r.nick||'마을 친구'),wins:r.wins|0,plays:r.plays|0,me:!!r.me}))}
+  catch(e){console.warn('[눈꽃마을] 승률 랭킹 불러오기 실패',e);return null}}
+ // 순위 매기기: min판 이상인 줄만 1부터 번호를 붙인다. 내 줄(me)은 mine으로 따로 (min판 미만이면 rank는 null)
+ function view(rows,min=MIN){const pct=r=>Math.round(r.wins/r.plays*100);const ranked=[];let mine=null;
+  for(const r of rows){if(r.plays>=min)ranked.push({rank:ranked.length+1,nick:r.nick,pct:pct(r),plays:r.plays,me:r.me});
+   if(r.me)mine={rank:r.plays>=min?ranked.length:null,pct:pct(r),plays:r.plays}}
+  return{ranked,mine}}
+ // 지금 로그인해 있는지 (손님이면 false)
+ async function loggedIn(){const c=window.__sb;if(!c)return false;try{const {data}=await c.auth.getSession();return !!(data&&data.session)}catch(e){return false}}
+ return{list,view,loggedIn,MIN}})();
 const fmtKite=r=>{if(r.clear_ms>0){const s=r.clear_ms/1000,m=Math.floor(s/60);return '🌕 '+(m?m+'분 ':'')+(s-m*60).toFixed(1)+'초'}return r.score+'m'};
 window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀이','점'],['jeon','전 먹기','점'],['pond','썰매타기','점']];let cur=0;
  const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',62],['호박전',55],['동그랑땡',48],['육전왕',41],['김치전',36],['꼬치전',30],['녹두',24],['배추전',18],['고추전',12],['깻잎전',7]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
  if(!ppOpen('실시간 랭킹','<div class="ppw"><div class="pp"></div></div>'))return;
  // 연날리기 전체 랭킹은 서버(sv_rank)에서 — 받아 오면 다시 그린다
  let KR=null;window.SV_RANK.list('kite').then(r=>{KR=r;if(GS[cur][0]==='kite'&&document.querySelector('.rk-list'))draw()});
+ // 윷놀이·썰매 승률 순위도 게시판을 열 때마다 새로 받아 온다. WR[게임]: undefined=불러오는 중, null=실패, {rows,login}
+ // 받아 왔을 때 그 탭이 열려 있을 때만 다시 그린다 (다른 탭 화면을 덮어쓰지 않게)
+ const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&document.querySelector('.rk-list'))draw()}));
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // 승률 탭(윷놀이·썰매)의 말풍선 한마디·순위 줄·안내 줄
+ function winPart(k){const note='승률 순 · 같으면 많이 한 순 · 5판 이상부터',W=WR[k];
+  if(W===undefined)return{say:'기록을 불러오는 중이에요…',rows:'',note};
+  if(W===null)return{say:'랭킹을 불러오지 못했어요',rows:'',note};
+  const {ranked,mine}=window.SV_WINRATE.view(W.rows),MIN=window.SV_WINRATE.MIN;
+  if(!ranked.length&&!mine)return{say:k==='pond'?'온라인 썰매가 열리면 기록이 쌓여요':'아직 기록이 없어요. 한 판 해 봐요!',rows:'',note};
+  const line=(rk,nm,val,me)=>`<div class="rk-r ${me?'me':''}"><b>${rk}</b><span>${esc(nm)}</span><em>${val}</em></div>`,fmt=r=>r.pct+'% · '+r.plays+'판';
+  let rows=ranked.slice(0,10).map(r=>line(r.rank,r.me?myName:r.nick,fmt(r),r.me)).join('');
+  if(mine&&mine.rank>10)rows+=line(mine.rank,myName,fmt(mine),1);// 10등 밖이면 맨 아래에 내 줄
+  if(W.login&&!(mine&&mine.rank))rows+=line('-',myName,(mine?mine.plays:0)+'/'+MIN+'판',1);// 아직 5판 미만
+  const say=!W.login?'로그인하면 랭킹에 올라요!':mine&&mine.rank?'내 순위는 '+mine.rank+'위! 더 올라가 보자~':'5판을 채우면 순위에 올라요!';
+  return{say,rows,note}}
  const me=()=>{const r=LS('sv_rank')||{};return{kite:r.kite||0,yut:r.yut||0,jeon:r.jeon||0,pond:r.pond||0,dragon:r.dragon||0,flake:flakes}};
  const myName='나 ('+(typeof NICK!=='undefined'?NICK:'눈토끼')+')';
  function kiteList(){const local=(LS('sv_rank')||{}).kite_row;
@@ -255,13 +288,19 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
    return{L,server:true,has:!!(local||L.some(x=>x[2]))}}
   const mine=local||{score:me().kite,clear_ms:null};const L=SAMPLE.kite.map(x=>[x[0],x[1]+'m',0,{score:x[1],clear_ms:null}]);
   L.push([myName,fmtKite(mine),1,mine]);L.sort((a,b)=>window.SV_RANK.cmp('kite')(a[3],b[3]));return{L,server:false,has:mine.score>0}}
- function draw(){const[k,nm,u]=GS[cur];let L,my,mv,has,server;
+ function draw(){const[k,nm,u]=GS[cur];let L,my,mv,has,server,P;
+  if(k==='yut'||k==='pond')P=winPart(k);// 윷놀이·썰매: 서버 승률 순위
+  else{
   if(k==='kite'){const R=kiteList();L=R.L;server=R.server;has=R.has;my=L.findIndex(x=>x[2])+1;mv=my?L[my-1][1]:''}
   else{mv=me()[k];L=((window.RANKDATA&&window.RANKDATA[k])||SAMPLE[k].slice()).map(x=>[x[0],x[1]+' '+u,0,x[1]]);L.push([myName,mv+' '+u,1,mv]);L.sort((a,b)=>b[3]-a[3]);my=L.findIndex(x=>x[2])+1;has=mv>0;server=!!window.RANKDATA;mv=mv+' '+u}
-  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 게임에 도전해 봐요!'}</div></div>
+  // 말풍선 한마디는 휴대폰에서도 한 줄에 들어가게 짧게
+  P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 도전해 봐요!',
+   rows:L.slice(0,10).map((x,i)=>`<div class="rk-r ${x[2]?'me':''}"><b>${i+1}</b><span>${x[0]}</span><em>${x[1]}</em></div>`).join('')+(my>10?`<div class="rk-r me"><b>${my}</b><span>나</span><em>${mv}</em></div>`:''),
+   note:server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
+  $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
-  <div class="rk-list">${L.slice(0,10).map((x,i)=>`<div class="rk-r ${x[2]?'me':''}"><b>${i+1}</b><span>${x[0]}</span><em>${x[1]}</em></div>`).join('')}${my>10?`<div class="rk-r me"><b>${my}</b><span>나</span><em>${mv}</em></div>`:''}</div>
-  <p class="rk-note">${server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}</p></div></div>`;
+  <div class="rk-list">${P.rows}</div>
+  <p class="rk-note">${P.note}</p></div></div>`;
   drawAv($('#rkav'),'sp_dog');setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.rk-tabs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()})}
  draw()};
