@@ -77,7 +77,10 @@ function hlOne(E,n,k,near){
  if(dx>cv.width||dy>cv.height||dx+dw<0||dy+dh<0)return;
  const C=E.filter(e=>!e.noHl&&!e.hlO&&Math.abs(e.sy-b.fy)<=3&&Math.abs(e.sy-p.y)>.01);if(!C.length)return;
  if(!POOL[k]){const c=document.createElement('canvas');POOL[k]={c,x:c.getContext('2d',{willReadFrequently:true})}}
- const SP=POOL[k].c,sx=POOL[k].x;
+ const P=POOL[k],SP=P.c,sx=P.x,key=n.id+'|'+b.x0+'|'+b.y0+'|'+b.y1+'|'+Zs+'|'+dw+'|'+dh+'|'+C.length,now=performance.now();
+ /* 렉 방지: 테두리 모양은 저장해 두고 재사용(가까운 것만 0.15초, 나머지는 1초마다 / 한 프레임에 새로 뜨는 건 2개까지) */
+ if(P.ui&&(P.key===key&&now-P.t<(near?150:1000)||HLB<=0)){if(!P.ui.length)return;const used=P.ui.map(i=>C[i]).filter(Boolean);if(!used.length)return;drawHl(E,used,SP,dx,dy,near,Zs);return}
+ if(HLB--<=0)return;P.key=key;P.t=now;P.ui=[];
  if(BG.width!==dw||BG.height!==dh){BG.width=TM.width=dw;BG.height=TM.height=dh}
  if(SP.width!==dw||SP.height!==dh){SP.width=dw;SP.height=dh}
  bx.clearRect(0,0,dw,dh);bx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);sx.clearRect(0,0,dw,dh);
@@ -85,13 +88,15 @@ function hlOne(E,n,k,near){
  /* 하나씩 그려 보고, 칸을 거의 다 덮는 것(가게 건물 등)은 빼고 사람(동물)만 남김 */
  for(const e of C){g.save();g.beginPath();g.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.clip();g.clearRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{e.d()}catch(_){}g.restore();
   tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let q=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)q++;q*=4;
-  if(q>A*.012&&q<A*.5){sx.drawImage(TM,0,0);used.push(e)}}
+  if(q>A*.012&&q<A*(n.kind==='board'?.99:.5)){sx.drawImage(TM,0,0);used.push(e);P.ui.push(C.indexOf(e))}}
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore();
  if(!used.length)return;
  const id=sx.getImageData(0,0,dw,dh),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>160){d[i]=255;d[i+1]=214;d[i+2]=64;d[i+3]=255}else d[i+3]=0}sx.putImageData(id,0,0);
+ drawHl(E,used,SP,dx,dy,near,Zs)}
+function drawHl(E,used,SP,dx,dy,near,Zs){
  const al=near?.7+.3*Math.sin(performance.now()/220):.6,u=Math.max(1,Math.round(Zs));
  E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);if(near){g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u)}g.restore()}})}
-window.__hlPre=function(E){if(window.__talk)return;const N=window.__nearT&&window.__nearT();let k=0;
+let HLB=2;window.__hlPre=function(E){if(window.__talk)return;HLB=2;const N=window.__nearT&&window.__nearT();let k=0;
  for(const n of (window.__talkList?window.__talkList():[])){try{hlOne(E,n,k++,N&&(N===n||N.id===n.id&&N.x===n.x&&N.y===n.y))}catch(_){}}
  if(N&&!(window.__talkList?window.__talkList():[]).some(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y)){try{hlOne(E,N,k++,true)}catch(_){}}};
 

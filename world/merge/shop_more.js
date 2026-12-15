@@ -111,6 +111,7 @@ window.__shoeFx=function(g,x,y,dir,walk,t){const k=KIND[WEAR.feet];const n=perfo
  for(let i=WP.length-1;i>=0;i--){const q=WP[i],u=(n-q.t0)/LIFE[q.k];if(u>=1){WP.splice(i,1);continue}g.save();g.globalAlpha=1-u;FXD[q.k](g,Math.round(q.x-ox),Math.round(q.y-oy),u,q.r);g.restore()}};
 
 /* ---------- 5. 캐릭터 훅: 날개(뒤)·효과·날개신 ---------- */
+window.__drawTmpAura=(g,x,by,k,t,front)=>{if(TA[k])drawAura(g,x,by+18,TA[k],k,t,front)};
 const tmpAura=()=>{const F=window.__fx||{};return F.au&&F.au.t>performance.now()?F.au:null};
 window.__sprPre=function(g,x,by,dir,walk,t){
  if(WEAR.aura&&AC[WEAR.aura])drawAura(g,x,by+18,AC[WEAR.aura].cv,AC[WEAR.aura].k,t,false);
@@ -158,27 +159,33 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return 
 const M=window.__PXM,K='#3a2418';
 [['f_potato','구운 감자','포슬포슬 김이 나요. 먹으면 30초 동안 든든하게 몸이 커져요.',30,'round',{c:'#c8945a',h:'#e8c088',d:'#8a5a2a',g:'#c8945a'}],
  ['f_mandu','만두','속이 꽉 찬 찐만두예요. 먹으면 30초 동안 콧노래 음표가 흘러나와요.',35,'round',{c:'#f8f2e2',h:'#ffffff',d:'#d8c8a8',g:'#f8f2e2'}]].forEach(([id,nm,d,pr,m,pal])=>{if(!cat(id))CAT.push({id,nm,d,cat:'food',price:pr,icon:__pxi(M[m],Object.assign({k:K},pal))})});
-{const ch=cat('gift_cheese');if(ch){ch.cat='food';ch.nm='치즈';ch.d='쥐가 아주 좋아하는 고소한 치즈예요. 먹으면 30초 동안 치즈가 둥실둥실 따라와요.'}}
-const SND={gogu:'호호 불어 먹는 달콤한 군고구마예요. 먹으면 30초 동안 힘이 나서 빨라져요.',hotteok:'꿀이 주르륵 흐르는 호떡이에요. 먹으면 30초 동안 하트가 퐁퐁 솟아요.',gotgam:'호랑이도 무서워한 곶감이에요. 먹으면 30초 동안 기운이 펄펄 통통 뛰어요.',gunbam:'톡톡 터지는 군밤이에요. 먹으면 30초 동안 복엽전이 데구르르 따라와요.',
- f_bungeo:'팥이 꽉 찬 붕어빵이에요. 먹으면 30초 동안 보글보글 물방울이 올라와요.',f_hoppang:'호호 불어 먹는 찐빵이에요. 먹으면 30초 동안 머리 위로 김이 모락모락.',f_gyul:'새콤달콤 겨울 귤이에요. 먹으면 30초 동안 빨라지고 귤이 둥실 떠요.',f_yeot:'쫀득쫀득 착 붙는 엿이에요. 먹으면 30초 동안 행운의 별이 반짝여요.',f_gangjeong:'깨가 고소한 쌀강정이에요. 먹으면 30초 동안 바삭바삭 통통 뛰어요.'};
+{const ch=cat('gift_cheese');if(ch){ch.cat='food';ch.nm='치즈';ch.d='쥐가 아주 좋아하는 고소한 치즈예요. 먹으면 10초 동안 치즈가 둥실둥실 따라와요.'}}
+if(!cat('f_mint'))CAT.push({id:'f_mint',nm:'박하사탕',d:'화한 박하 맛 사탕이에요. 먹으면 10초 동안 몸이 콩알만 해져요.',cat:'food',price:10,icon:__pxi(M.round,{k:K,c:'#f4fbf6',h:'#ffffff',d:'#4aa880',g:'#bfead6'})});
+const SND={gogu:'호호 불어 먹는 달콤한 군고구마예요. 먹으면 10초 동안 힘이 나서 빨라져요.',hotteok:'꿀이 주르륵 흐르는 호떡이에요. 먹으면 10초 동안 하트가 퐁퐁 솟아요.',gotgam:'호랑이도 무서워한 곶감이에요. 먹으면 10초 동안 기운이 펄펄 통통 뛰어요.',gunbam:'톡톡 터지는 군밤이에요. 먹으면 10초 동안 복엽전이 데구르르 따라와요.',
+ f_bungeo:'팥이 꽉 찬 붕어빵이에요. 먹으면 10초 동안 보글보글 물방울이 올라와요.',f_hoppang:'호호 불어 먹는 찐빵이에요. 먹으면 10초 동안 머리 위로 김이 모락모락.',f_gyul:'새콤달콤 겨울 귤이에요. 먹으면 10초 동안 빨라지고 귤이 둥실 떠요.',f_yeot:'쫀득쫀득 착 붙는 엿이에요. 먹으면 10초 동안 행운의 별이 반짝여요.',f_gangjeong:'깨가 고소한 쌀강정이에요. 먹으면 10초 동안 바삭바삭 통통 뛰어요.'};
 for(const k in SND){const c=cat(k);if(c)c.d=SND[k]}
 const SHD={shoes:'붉은 매화를 수놓았어요. 걸으면 매화 꽃잎이 날려요.',sh_pink:'겨울에 피는 동백을 수놓았어요. 걸으면 동백꽃이 피어나요.',sh_fur:'발목에 작은 날개가 달렸어요. 신으면 살짝 떠서 걸어요.',sh_wood:'숲속 나무로 깎은 신이에요. 걸으면 나뭇잎이 흩날려요.',sh_silk:'보랏빛 비단으로 지었어요. 걸을 때마다 보랏빛이 반짝여요.',jipsin:'볏짚을 꼬아 만든 신이에요. 걸으면 지푸라기가 폴폴 날려요.',sh_snow:'첫눈을 모아 지은 신이에요. 걸으면 눈꽃이 흩날려요.',sh_fire:'도깨비불을 담았대요. 걸으면 발밑에 불꽃이 일어요.',sh_cloud:'구름 위를 걷듯 폭신해요. 걸으면 구름이 몽글몽글.'};
 for(const k in SHD){const c=cat(k);if(c)c.d=SHD[k]}{const c=cat('shoes');if(c)c.nm='매화신';const f=cat('sh_fur');if(f)f.nm='날개신';const pk=cat('sh_pink');if(pk)pk.nm='동백신'}
-SHOPD['간식'].items=['gogu','f_potato','hotteok','gotgam','gunbam','f_bungeo','f_hoppang','f_mandu','f_gyul','f_yeot','f_gangjeong','gift_cheese'].filter(cat);
-{const o=window.__eatFx,D=30000;window.__eatFx=function(id,n){const F=window.__fx=window.__fx||{},au=(k,m)=>{F.au={k,t:n+D};return m};
+SHOPD['간식'].items=['gogu','f_potato','hotteok','gotgam','gunbam','f_bungeo','f_hoppang','f_mandu','f_gyul','f_yeot','f_gangjeong','gift_cheese','f_mint'].filter(cat);
+/* 간식은 10초짜리라 싸게, 주막(호랑이) 음식은 30초라 비싸게 */
+{const w=cat('sh_white');if(w)w.price=900}
+{const SP={gogu:12,f_potato:15,hotteok:15,gotgam:12,gunbam:12,f_bungeo:12,f_hoppang:15,f_mandu:15,f_gyul:8,f_yeot:10,f_gangjeong:15,gift_cheese:12,f_mint:10};for(const k in SP){const c=cat(k);if(c)c.price=SP[k]}
+ const SN=new Set(SHOPD['간식'].items);for(const k of SHOPD['호랑이'].items){const c=cat(k);if(c&&!SN.has(k)&&c.price)c.price=Math.round(c.price*1.8/10)*10}}
+{const o=window.__eatFx,D=10000;window.__eatFx=function(id,n){const F=window.__fx=window.__fx||{},au=(k,m)=>{F.au={k,t:n+D};return m};
  switch(id){
-  case 'gogu':window.__boost=n+D;return au('steam','군고구마 먹고 힘이 불끈! 30초 동안 빨라져요 🍠');
-  case 'f_potato':if(!(F.big>n))F.bigN=1;F.big=n+D;return au('steam','포슬포슬 든든해서 30초 동안 몸이 커져요 🥔');
-  case 'hotteok':return au('heart','달콤해서 30초 동안 하트가 퐁퐁 솟아요 💕');
-  case 'gotgam':F.hop=n+D;return '곶감 먹고 기운 펄펄! 30초 동안 통통 뛰어요';
-  case 'gunbam':return au('coin','톡톡! 30초 동안 복엽전이 따라와요 🌰');
-  case 'f_bungeo':return au('bubble','보글보글~ 30초 동안 물방울이 올라와요 🐟');
-  case 'f_hoppang':return au('steam','호호~ 30초 동안 김이 모락모락 나요');
-  case 'f_mandu':return au('note','배불러서 30초 동안 콧노래가 절로 ♪');
-  case 'f_gyul':window.__boost=n+D;return au('gyul','새콤달콤! 30초 동안 빨라지고 귤이 둥실 🍊');
-  case 'f_yeot':return au('star','착 붙는 행운! 30초 동안 별이 반짝여요 ✨');
-  case 'f_gangjeong':F.hop=n+D;return '바삭바삭! 30초 동안 통통 뛰어요';
-  case 'gift_cheese':return au('cheese','고소해라~ 30초 동안 치즈가 둥실둥실 🧀');
+  case 'gogu':window.__boost=n+D;return au('steam','군고구마 먹고 힘이 불끈! 10초 동안 빨라져요 🍠');
+  case 'f_potato':if(!(F.big>n))F.bigN=1;F.big=n+D;F.small=0;return au('steam','포슬포슬 든든해서 10초 동안 몸이 커져요 🥔');
+  case 'hotteok':return au('heart','달콤해서 10초 동안 하트가 퐁퐁 솟아요 💕');
+  case 'gotgam':F.hop=n+D;return '곶감 먹고 기운 펄펄! 10초 동안 통통 뛰어요';
+  case 'gunbam':return au('coin','톡톡! 10초 동안 복엽전이 따라와요 🌰');
+  case 'f_bungeo':return au('bubble','보글보글~ 10초 동안 물방울이 올라와요 🐟');
+  case 'f_hoppang':return au('steam','호호~ 10초 동안 김이 모락모락 나요');
+  case 'f_mandu':return au('note','배불러서 10초 동안 콧노래가 절로 ♪');
+  case 'f_gyul':window.__boost=n+D;return au('gyul','새콤달콤! 10초 동안 빨라지고 귤이 둥실 🍊');
+  case 'f_yeot':return au('star','착 붙는 행운! 10초 동안 별이 반짝여요 ✨');
+  case 'f_gangjeong':F.hop=n+D;return '바삭바삭! 10초 동안 통통 뛰어요';
+  case 'gift_cheese':return au('cheese','고소해라~ 10초 동안 치즈가 둥실둥실 🧀');
+  case 'f_mint':F.small=n+D;F.big=0;return au('star','화~하다! 10초 동안 몸이 콩알만 해져요 🍬');
   default:return o?o(id,n):null}}}
 
 /* ---------- 8. 교환소 이름표 이야기 + 효과 ---------- */
@@ -248,23 +255,37 @@ if(!window.SV_KITE_API)(function(){
 if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,[rows,pal]])=>{const c=(window.__CAT||[]).find(x=>x.id===id);if(c)c.icon=__pxi(rows,pal)});
 /* 상품 이름 뒤 색 이름(금빛·청록 등) 빼기 */(window.__CAT||[]).forEach(c=>{if(c&&typeof c.nm==='string'&&/\s\([^)]*\)$/.test(c.nm))c.nm=c.nm.replace(/\s+\([^)]*\)$/,'')});
 
-/* 모자는 모든 동물 머리에 붙게 아래로(후드·고리는 그대로), 신발은 그 동물의 두 발바닥 자리에만(꼬리·배는 빼고) */
-(function(){const HD=4,OUT={},SRC={};let FM=null,FMk=null;
+/* 모자는 모든 동물 머리에 붙게 아래로(후드·고리는 그대로).
+   신발은 동물마다 따로: 그 동물의 두 발바닥 자리(맨 아래 두 줄, 가운데 쪽 발)만 칠함. 꼬리·배·다리는 안 칠함.
+   다른 사람(동물이 다름)도 __shoeFor(id, 그 동물 그림)으로 자기 발에 맞는 신발을 받음 */
+(function(){const HD=4,SRC={},OUT={},BYC=new WeakMap();
  const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const q=o.getContext('2d');q.drawImage(src,sx,sy,32,32,0,0,32,32);return q.getImageData(0,0,32,32).data};
- function mask(){const C=window.__ME_CH||RAB,I=C&&C.i,W=C&&C.w;if(!I||!W||!I.complete||!W.complete||!I.naturalWidth)return null;if(FMk===I+'|'+I.src)return FM;
-  const M=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(W,(col-1)*32,d*32):cell(I,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,m=new Uint8Array(32*44);
+ const ok=C=>C&&C.i&&C.w&&C.i.complete&&C.w.complete&&C.i.naturalWidth&&C.w.naturalWidth;
+ function feet(C){let r=BYC.get(C.i);if(r&&r.F)return r.F;if(!r){r={S:{}};BYC.set(C.i,r)}
+  const F=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(C.w,(col-1)*32,d*32):cell(C.i,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,P=[];
    let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}
-   if(yb>=0){const cols=[];let r=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&r<0)r=x;if(!on&&r>=0){const L=x-r,c=(r+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++){cols.push(r+i,x-1-i)}}else for(let i=r;i<x;i++)cols.push(i)}r=-1}}
-    for(const x of cols)for(let y=yb-1;y<=yb+1;y++)if(y+12<44)m[(y+12)*32+x]=1}
-   M[d*5+col]=m}
-  FMk=I+'|'+I.src;FM=M;for(const k in OUT)delete OUT[k];return M}
- function fix(){const M=mask();
+   if(yb>=0){const cols=[];let st=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&st<0)st=x;if(!on&&st>=0){const L=x-st,c=(st+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++)cols.push(st+i,x-1-i)}else for(let i=st;i<x;i++)cols.push(i)}st=-1}}
+    for(const x of new Set(cols))for(let y=yb-1;y<=yb;y++)if(A(x,y)){const i=(y*32+x)*4;P.push([x,y,y===yb||D[i]*.3+D[i+1]*.59+D[i+2]*.11<95])}}
+   let yt=-1;for(let y=0;y<32&&yt<0;y++)for(let x=11;x<21;x++)if(A(x,y)){yt=y;break}P.yt=yt;
+   F[d*5+col]=P}
+  r.F=F;return F}
+ function pal(src){const c=document.createElement('canvas');c.width=src.naturalWidth||src.width;c.height=src.naturalHeight||src.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
+  const d=q.getImageData(0,0,c.width,c.height).data,N={};for(let i=0;i<d.length;i+=4)if(d[i+3]>40){const k=d[i]<<16|d[i+1]<<8|d[i+2];N[k]=(N[k]||0)+1}
+  const L=k=>((k>>16)&255)*.3+((k>>8)&255)*.59+(k&255)*.11,ks=Object.keys(N).map(Number);if(!ks.length)return null;
+  ks.sort((a,b)=>N[b]-N[a]);const main=ks[0],dk=ks.filter(k=>N[k]>=3).sort((a,b)=>L(a)-L(b))[0];
+  const hx=k=>'#'+k.toString(16).padStart(6,'0');return {c:hx(main),d:hx(L(dk)<L(main)-30?dk:main),W:c.width,H:c.height,data:d}}
+ function shoeFor(id,C,an){const src=SRC[id];if(!src||!ok(C))return null;const r=BYC.get(C.i)||(BYC.set(C.i,{S:{}}),BYC.get(C.i));const ck=id+(an==='snake'?'@s':'');if(r.S[ck]&&r.S[ck].src===src)return r.S[ck];
+  const P=src.__pal||(src.__pal=pal(src));if(!P)return null;const F=feet(C),cv=document.createElement('canvas');cv.width=P.W;cv.height=P.H;const q=cv.getContext('2d');
+  if(an==='snake'){/* 뱀은 발이 없어서 머리 위에 신 한 켤레를 얹음 */const SH=['.ddd.','dcccd','ddddd'];
+   for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L||L.yt<0)continue;const by=cy*44+12+L.yt-2;
+    for(const sx of [10,17])SH.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;q.fillStyle=ch==='d'?P.d:P.c;q.fillRect(cx*32+sx+i,by+j,1,1)}))}}
+  else for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L)continue;for(const [x,y,edge] of L){const X=cx*32+x,Y=cy*44+y+12,i=(Y*P.W+X)*4;
+    if(!edge&&P.data[i+3]>40){q.fillStyle='rgb('+P.data[i]+','+P.data[i+1]+','+P.data[i+2]+')'}else q.fillStyle=edge?P.d:P.c;q.fillRect(X,Y,1,1)}}
+  cv.complete=true;cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;cv.__out=1;cv.src=src;r.S[ck]=cv;return cv}
+ window.__shoeFor=(id,C,an)=>{if(!SRC[id]&&WL[id]&&!WL[id].__out&&WL[id].complete&&WL[id].naturalWidth)SRC[id]=WL[id];return shoeFor(id,C,an)};
+ function fix(){const ME=window.__ME_CH||RAB,an=(window.svChar&&window.svChar().animal)||'rabbit';
   for(const k in WL){const s=WL[k];if(!s)continue;
-   if(/^feet_/.test(k)){if(!M)continue;if(s===OUT[k])continue;if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s}if(!SRC[k])continue;
-    const src=SRC[k],c=document.createElement('canvas');c.width=src.naturalWidth||src.width;c.height=src.naturalHeight||src.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
-    const id=q.getImageData(0,0,c.width,c.height),d=id.data,Wd=c.width;
-    for(let cy=0;cy*44<c.height;cy++)for(let cx=0;cx*32<Wd;cx++){const m=M[(cy%4)*5+(cx%5)];for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(!m[y*32+x])d[((cy*44+y)*Wd+cx*32+x)*4+3]=0}
-    q.putImageData(id,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__out=1;OUT[k]=c;WL[k]=c;continue}
+   if(/^feet_/.test(k)){if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s;delete s.__pal}const o=ok(ME)?shoeFor(k,ME,an):null;if(o&&WL[k]!==o){WL[k]=o;OUT[k]=o}continue}
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
     for(let r=0;r*44<c.height;r++)q.drawImage(s,0,r*44,c.width,44-HD,0,r*44+HD,c.width,44-HD);

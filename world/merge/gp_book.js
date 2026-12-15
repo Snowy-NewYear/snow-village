@@ -54,8 +54,8 @@ const PGS=[];im.addEventListener('load',()=>{R.r.forEach((r,i)=>{try{const c=doc
 const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3a2a4a,#160f20);font-family:"Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none}
 #gpBook.on{display:flex}
 #gpBook .bk{position:relative;width:300px;aspect-ratio:6/7;perspective:1800px}
-#gpBook .lf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.05,.2,1),opacity .3s .7s}
-#gpBook .lf.tn{transform:rotateY(-176deg);opacity:0}
+#gpBook .lf{position:absolute;inset:0}
+#gpBook .lf.tn{visibility:hidden}
 #gpBook .fc,#gpBook .bc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 #gpBook .fc{background:#fffaf5}#gpBook .fc:after{content:"";position:absolute;inset:0 auto 0 0;width:16px;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent);pointer-events:none}
 #gpBook .bc{transform:rotateY(180deg);background:linear-gradient(90deg,#efe6dc,#fffaf5)}
@@ -67,7 +67,7 @@ const CSS=`#gpBook{position:fixed;inset:0;z-index:9996;display:none;flex-directi
 #gpBook .tr{background:repeating-linear-gradient(45deg,#efe8ee 0 8px,#f6f1f5 8px 16px)!important;clip-path:polygon(0 0,100% 0,100% 18%,94% 23%,99% 31%,91% 38%,97% 47%,90% 55%,96% 63%,89% 71%,95% 80%,90% 88%,96% 94%,100% 100%,0 100%)}
 #gpBook .tr b{position:absolute;left:0;right:12%;top:44%;text-align:center;font:900 46px Georgia,serif;color:#d6c8d4}
 #gpBook .nv{display:flex;align-items:center;gap:14px;color:#f4eaff;font:700 13px sans-serif}
-#gpBook .nv button{font:700 15px "Noto Sans KR",sans-serif;background:#fffaf0;color:#733d2f;border:2px solid #733d2f;border-radius:10px;padding:7px 14px}
+#gpBook .nv button{-webkit-appearance:none;appearance:none;font:700 15px "Noto Sans KR",sans-serif;background:#fffaf0!important;background-image:none!important;color:#733d2f;border:2px solid #733d2f;border-radius:10px;padding:7px 14px;box-shadow:none;filter:none;opacity:1;text-shadow:none}
 #gpBook .nv button:disabled{opacity:.35}
 #gpBook .cm{display:none;position:relative;width:min(88vw,420px);box-sizing:border-box;margin:4px 0 10px;background:#fff8e6;border:3px solid #c88a4a;border-radius:14px;padding:16px 14px 10px;font:700 15px/1.5 SnowText,"Noto Sans KR",sans-serif;color:#4a2f20;white-space:pre-wrap;word-break:keep-all;text-align:center;min-height:3em}#gpBook.with .cm{display:block}#gpBook .cm b{position:absolute;left:12px;top:-13px;background:#ffe8b8;border:2px solid #c88a4a;border-radius:9px;padding:1px 10px;font-size:12px;color:#8a3a1a}#gpBook.with .hint{display:none}
 #gpBook .hint{color:#cdbfe0;font-size:11px;margin-top:-6px}`;

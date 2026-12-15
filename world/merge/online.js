@@ -26,7 +26,8 @@
  function recv(m){if(!m||m.id===myId)return;if(m.k==='bye'){delete OT[m.id];return}
   let o=OT[m.id];if(!o){o=OT[m.id]={x:m.x||0,y:m.y||0,tx:m.x||0,ty:m.y||0,d:0,m:false,bub:null};if(m.k!=='hi')hello(true);else setTimeout(()=>hello(true),150+Math.random()*400)}
   o.last=performance.now();
-  if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';o.w=m.w&&typeof m.w==='object'?m.w:{}}
+  if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';o.w=m.w&&typeof m.w==='object'?m.w:{};
+   {const f=m.f&&typeof m.f==='object'?m.f:{},T=performance.now(),ms=v=>T+Math.max(0,Math.min(60000,+v||0));o.f={b:+f.b>=1&&+f.b<=2.2?+f.b:0,bt:ms(f.bt),s:ms(f.s),h:ms(f.h),r:ms(f.r),a:typeof f.a==='string'&&/^[a-z]{1,12}$/.test(f.a)?f.a:'',at:ms(f.at)}}}
   if(typeof m.x==='number'){o.tx=m.x;o.ty=m.y;o.d=m.d|0;o.m=!!m.m;if(Math.hypot(o.tx-o.x,o.ty-o.y)>200){o.x=o.tx;o.y=o.ty}}
   if(CHAT&&m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}}
  async function connect(){
@@ -36,7 +37,10 @@
     await new Promise((ok,no)=>{ch.subscribe(s=>{if(s==='SUBSCRIBED')ok();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')no(new Error(s))})});
     send=m=>{ch.send({type:'broadcast',event:'m',payload:m})};mode='online';badge();hello(true);return}catch(e){console.warn('[눈꽃마을] 온라인 연결 실패 → 로컬 모드',e)}}
   if('BroadcastChannel' in window){const bc=new BroadcastChannel('sv-village');bc.onmessage=e=>recv(e.data);send=m=>{try{bc.postMessage(m)}catch(e){}};mode='local';badge();hello(true)}}
- const info=()=>{const c=myChar;return{n:NICK,a:c.animal,w:typeof WEAR==='object'?WEAR:{}}};
+ /* 먹은 음식 효과(커짐·작아짐·통통·빨개짐·잠깐 뜨는 효과)도 같이 보냄: 남은 시간(ms)으로 */
+ const fxOut=()=>{const F=window.__fx||{},n=performance.now(),r=v=>v>n?Math.min(60000,Math.round(v-n)):0;return{b:F.big>n?Math.min(2.2,1+.2*(F.bigN||1)):0,bt:r(F.big),s:r(F.small),h:r(F.hop),r:r(F.red),a:F.au&&F.au.t>n?F.au.k:'',at:F.au?r(F.au.t):0}};
+ const fxSig=()=>{const f=fxOut();return [f.b,f.s>0,f.h>0,f.r>0,f.a].join('|')};let lastFx='';
+ const info=()=>{const c=myChar;lastFx=fxSig();return{n:NICK,a:c.animal,w:typeof WEAR==='object'?WEAR:{},f:fxOut()}};
  let lastHi=0,lx=-1,ly=-1,ld=-1,lm=null,lastMv=0;
  // 미니게임 창(#mgov)이 열려 있으면 마을에서 잠깐 사라진다 (포탈 앞에 사람이 몰려 보이지 않게)
  const away=()=>!!document.getElementById('mgov');let wasAway=false;
@@ -46,6 +50,7 @@
   if(away()){if(!wasAway){wasAway=true;send({k:'bye',id:myId})}for(const id in OT)if(T-OT[id].last>12000)delete OT[id];return}
   // 게임에서 나오면 다시 인사해서 나타난다 (위치도 새로 보내게 기억을 지운다)
   if(wasAway){wasAway=false;lx=-1;hello(true)}
+  /* 음식 효과가 생기거나 끝나면 바로 알림 */if(fxSig()!==lastFx)hello(true);
   if(Math.round(p.x)!==lx||Math.round(p.y)!==ly||p.dir!==ld||p.mv!==lm){if(T-lastMv>=160){lastMv=T;lx=Math.round(p.x);ly=Math.round(p.y);ld=p.dir;lm=p.mv;send({k:'mv',id:myId,x:lx,y:ly,d:ld,m:lm})}}
   hello(false);for(const id in OT)if(T-OT[id].last>12000)delete OT[id]},80);
  addEventListener('pagehide',()=>send({k:'bye',id:myId}));
@@ -55,8 +60,14 @@
  const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
  function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,im=walk?ch.w:ch.i;if(!im||!im.complete)return;
   const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);const by=y-30+(walk?0:(Math.sin(t/430+x)>.4?-1:0));
-  if(walk)g.drawImage(im,(Math.floor(t/110)%4)*32,o.d*32,32,32,x-16,by,32,32);else g.drawImage(im,[0,2,3,1][o.d]*32,0,32,32,x-16,by,32,32);
-  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}}
+  const f=o.f||{},n=performance.now(),S=f.s>n?.6:(f.bt>n&&f.b?f.b:1),hop=f.h>n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,tf=S!==1||hop,au=f.a&&f.at>n&&window.__drawTmpAura?f.a:'';
+  if(tf){g.save();g.translate(x,y);g.scale(S,S);g.translate(-x,-y-hop/S)}
+  if(au)window.__drawTmpAura(g,x,by,au,t,false);
+  const sx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][o.d]*32,sy=walk?o.d*32:0;g.drawImage(im,sx,sy,32,32,x-16,by,32,32);
+  if(f.r>n){const rc=drawOther.rc||(drawOther.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,sx,sy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,x-16,by)}
+  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):WL[id];if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
+  if(au)window.__drawTmpAura(g,x,by,au,t,true);
+  if(tf)g.restore()}
  function tagOther(o){const nm=o.n||'친구';g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?54:44));
   g.fillStyle='#2f6f8f';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#fff';g.fillText(nm,o.x,y+h/2+.5);g.restore()}
  window.__svDrawOthers=function(E,t,vis){const T=performance.now();for(const id in OT){const o=OT[id];if(!o.n)continue;const k=Math.min(1,.18*(window.DTF||1));o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;
