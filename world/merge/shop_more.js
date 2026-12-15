@@ -214,3 +214,31 @@ const KD=window.__KITE_ART={
   o.getContext('2d').drawImage(c,x0,y0,bw,bh,(S-bw)>>1,(S-bh)>>1,bw,bh);TC[k]=o.toDataURL();TC[TC[k]]=TC[k];im.src=TC[k]};
  const run=()=>document.querySelectorAll('.sp-it img:not([data-tr])').forEach(im=>{im.dataset.tr=1;if(im.complete)trim(im);else im.addEventListener('load',()=>trim(im),{once:true})});
  new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true})})();
+
+/* ---------- 연 구경하기 저장소: 서버(sv_kite 테이블, 실시간) / 없으면 이 기기 + 같은 기기 다른 창 ----------
+   테이블 만드는 법은 docs/온라인_설정.md '연 구경하기' */
+if(!window.SV_KITE_API)(function(){
+ const KT=()=>(window.SV_ONLINE&&SV_ONLINE.kiteTable)||'sv_kite';
+ const Lg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},Ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const ok=p=>Array.isArray(p)&&p.length===320&&p.every(v=>Number.isInteger(v)&&v>=-1&&v<16);
+ const enc=p=>p.map(v=>v<0?'.':v.toString(16)).join(''),dec=s=>typeof s==='string'&&s.length===320?[...s].map(c=>c==='.'?-1:parseInt(c,16)):null;
+ const bc=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('sv_kite'):null;const subs=new Set();let rt=null;
+ const emit=k=>subs.forEach(f=>{try{f(k)}catch(e){}});
+ if(bc)bc.onmessage=e=>e.data&&emit(Object.assign({},e.data,{mine:0}));
+ const sb=()=>window.__sb||null;
+ window.SV_KITE_API={
+  live:()=>!!sb(),
+  mine:()=>(Lg('sv_kpub')||[]).filter(k=>k&&ok(k.px)),
+  list:async()=>{const c=sb();if(!c)return [];const {data,error}=await c.from(KT()).select('id,nick,px,created_at').order('created_at',{ascending:false}).limit(60);if(error)throw error;
+   return (data||[]).map(r=>({id:'r'+r.id,name:r.nick,px:dec(r.px)})).filter(k=>ok(k.px))},
+  add:async({name,px})=>{if(!ok(px))return;const k={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(name||'익명').slice(0,10),px:px.slice()};
+   const c=sb();if(c){try{const {data,error}=await c.from(KT()).insert({nick:k.name,px:enc(px)}).select('id');if(!error&&data&&data[0])k.id='r'+data[0].id}catch(e){}}
+   const M=(Lg('sv_kpub')||[]);M.unshift(k);Ls('sv_kpub',M.slice(0,24));
+   if(bc)bc.postMessage(k);emit(Object.assign({},k,{mine:1}))},
+  subscribe:f=>{subs.add(f);const c=sb();
+   if(c&&!rt&&c.channel){try{rt=c.channel('sv_kite_rt').on('postgres_changes',{event:'INSERT',schema:'public',table:KT()},p=>{const r=p&&p.new;if(!r)return;const M=Lg('sv_kpub')||[];const id='r'+r.id;if(M.some(k=>k.id===id))return;emit({id,name:r.nick,px:dec(r.px)})}).subscribe()}catch(e){rt=null}}
+   return ()=>{subs.delete(f);if(!subs.size&&rt){try{c.removeChannel(rt)}catch(e){}rt=null}}}
+ }})();
+
+/* ---------- 간식 가게 아이콘: 같은 화풍으로 다시 그린 16x16 (gen_snack_icons.py) ---------- */
+if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,[rows,pal]])=>{const c=(window.__CAT||[]).find(x=>x.id===id);if(c)c.icon=__pxi(rows,pal)});
