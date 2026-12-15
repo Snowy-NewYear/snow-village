@@ -721,7 +721,7 @@ window.tigerUI=function(){
    if(Math.hypot(p.x-TG.x,p.y-TG.y)>260){await black(()=>{p.x=HOME.x+150;p.y=HOME.y;p.dir=0;TG.x=HOME.x;TG.y=HOME.y})}
    p.dir=0;await sleep(500);await tgHop(p.x-40,p.y);p.dir=0;await sleep(250);
    await talk(['어서 오게나~ 설날을 맞은 눈꽃마을에 잘 왔네!','이곳은 눈송이를 모으고, 게임도 하고, 친구들과 어울려 노는 마을이라네.']);
-   await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 둥근 조이스틱을 쓰거나, 가고 싶은 곳을 톡 누르면 된다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리나 음악을 조절한다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','bSet','quest',null,null]);
+   await talk(['먼저 움직이는 법이라네. 컴퓨터는 방향키나 W A S D 키로 움직이게.','휴대폰은 가고 싶은 곳을 톡 누르면 걸어간다네.\n조이스틱은 설정에서 켜고 끌 수 있지.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리·음악·조이스틱을 켜고 끈다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad',null,'bHelp','bMap','bInv','bProf','bSet','quest',null,null]);
    const narrow=(typeof vw!=='undefined'&&typeof Z!=='undefined')?(vw/Z)<270:false;
    await black(()=>{p.x=narrow?604:660;p.y=432;p.dir=3;TG.x=p.x-40;TG.y=432});
    await talk(['저기 게시판이 보이는가?\n이쪽은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.','왼쪽 동물 자랑 게시판엔\n내 동물 사진을 자랑할 수 있지!'],[null,null,null],[RB,RB,PB]);
@@ -748,7 +748,7 @@ window.tigerUI=function(){
   sk.onclick=e=>{e.stopPropagation();if(!window.__tourRun)return;window.__skip=true;clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;if(window.npcTalkClose&&window.__talk)npcTalkClose();if(window.__tourRej)window.__tourRej('skip')}}
  window.tgMenu=async function(){
   if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');
-  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 마을 전체와 내 위치를 볼 수 있다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리나 음악을 조절한다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bInv','bProf','bSet','quest',null])}catch(e){console.error(e)}
+  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','행낭 : 모은 물건과 옷을 입어 볼 수 있지.','호패 : 나를 소개하는 호패를 꾸밀 수 있다네.','설정 : 소리·음악·조이스틱을 켜고 끈다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bInv','bProf','bSet','quest',null])}catch(e){console.error(e)}
   finally{hl(null);window.__tourRun=false;window.__tour=false;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  const ALWAYS=false;/* 테스트용: 재접속해도 항상 튜토리얼 */
