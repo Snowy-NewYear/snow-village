@@ -257,3 +257,27 @@ body .sh-back:not(.sh-web) .rk-tabs button{height:30px!important;font-size:12px!
 /* 연 만들기: 위로 쏠리지 않게 세로 가운데 */
 body .sh-back:not(.sh-web) .pp.kd{justify-content:center!important}
 body .sh-back:not(.sh-web) .sp-shop:has(.sp-sub) .sp-grid{max-height:13.4em!important}
+
+/* ===== 폰 2차 (실기기 피드백): 상품 3칸×2줄 크게 · 설명 글씨 키움 ===== */
+body .sh-back:not(.sh-web) .sp-shop .sp-grid,body .sh-back:not(.sh-web) .sp-shop:has(.sp-sub) .sp-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:96px!important;gap:7px!important;max-height:206px!important;padding:2px 3px 4px 1px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it{height:96px!important;gap:2px!important;justify-content:center!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it img{width:40px!important;height:40px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it b{font-size:14px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-it small{font-size:12px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-tx h3{font-size:19px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-hd .sp-pr{font-size:16px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-tx p{font-size:13.5px!important}
+/* 상점 공통 구매 줄: 수량은 왼쪽, 버튼은 오른쪽, 모두 같은 높이·글씨 */
+body .sp-shop .sp-ac,body .sh-web .sp-shop .sp-ac{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:100%!important;margin:.35em 0 0!important}
+body .sp-shop .sp-ac .sp-q{margin-right:auto!important}
+body .sp-shop .sp-ac .pp-b,body .sp-shop .sp-ac .sp-q{height:30px!important;min-height:0!important;font-size:12px!important;font-weight:700!important;line-height:1!important;box-sizing:border-box!important}
+body .sp-shop .sp-ac .pp-b{padding:0 1.1em!important;min-width:0!important;white-space:nowrap}
+body .sp-shop .sp-ac .sp-q button{width:22px!important;height:22px!important;font-size:12px!important}
+body .sp-shop .sp-ac .sp-q b{font-size:13px!important;min-width:2ch;text-align:center}
+body .sp-shop .sp-ac #spoff{background:#fffaf0!important;color:#8a4a34!important;border-color:#d9b873!important}
+/* 폰 상점: 두루마리를 세로로 더 길게 → 줄이지 않고 원래 크기로 */
+@media (orientation:portrait){body .sh-back:not(.sh-web) .sh-scroll:has(.sp-shop){height:580px!important}}
+body .sh-back:not(.sh-web) .sp-shop .sp-pv{flex-basis:7.5em!important;width:7.5em!important;height:7.5em!important}
+/* 폰 연 만들기: 두루마리 안 세로 가운데 */
+body .sh-back:not(.sh-web) .sh-guide:has(.pp.kd){display:flex!important;flex-direction:column;justify-content:center;height:100%;width:100%}
+body .sh-back:not(.sh-web) .ppw:has(.pp.kd){margin:auto 0}

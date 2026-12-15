@@ -246,3 +246,4 @@ if(!window.SV_KITE_API)(function(){
 
 /* ---------- 간식 가게 아이콘: 같은 화풍으로 다시 그린 16x16 (gen_snack_icons.py) ---------- */
 if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,[rows,pal]])=>{const c=(window.__CAT||[]).find(x=>x.id===id);if(c)c.icon=__pxi(rows,pal)});
+/* 상품 이름 뒤 색 이름(금빛·청록 등) 빼기 */(window.__CAT||[]).forEach(c=>{if(c&&typeof c.nm==='string'&&/\s\([^)]*\)$/.test(c.nm))c.nm=c.nm.replace(/\s+\([^)]*\)$/,'')});

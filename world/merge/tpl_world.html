@@ -413,8 +413,8 @@ document.getElementById('mmp').onclick=()=>zStep(1);document.getElementById('mmm
  const de=document.documentElement,rq=de.requestFullscreen||de.webkitRequestFullscreen;
  if(rq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){const go=()=>{removeEventListener('touchend',go,true);if(!(document.fullscreenElement||document.webkitFullscreenElement)){try{const p=rq.call(de,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}}setTimeout(rs,300)};addEventListener('touchend',go,true);return}
  if(!/iPhone|iPod|iPad|Macintosh/.test(navigator.userAgent))return;try{if(localStorage.getItem('sv_fshint'))return;localStorage.setItem('sv_fshint','1')}catch(e){return}
- const h=document.createElement('div');h.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;max-width:92vw;background:#fff8e6;border:3px solid #c88a4a;border-radius:14px;padding:10px 14px;font:700 14px/1.45 "Noto Sans KR",system-ui,sans-serif;color:#4a2f20;box-shadow:0 3px 12px rgba(40,24,70,.35);text-align:center;word-break:keep-all';
- h.innerHTML='주소창 없이 꽉 찬 화면으로 하려면<br>공유 버튼 → <b>홈 화면에 추가</b> 후 그 아이콘으로 열어 줘요';h.onclick=()=>h.remove();setTimeout(()=>{document.body.appendChild(h);setTimeout(()=>h.remove(),9000)},1500)})();
+ const h=document.createElement('div');h.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:90;max-width:92vw;background:#fff8e6;border:3px solid #c88a4a;border-radius:14px;padding:10px 14px;font:700 14px/1.45 "Noto Sans KR",system-ui,sans-serif;color:#4a2f20;box-shadow:0 3px 12px rgba(40,24,70,.35);text-align:center;word-break:keep-all;white-space:nowrap';
+ h.innerHTML='꽉 찬 화면으로 하려면<br>공유 버튼 → <b>홈 화면에 추가</b><br>추가된 아이콘으로 열기!';h.onclick=()=>h.remove();setTimeout(()=>{document.body.appendChild(h);setTimeout(()=>h.remove(),9000)},1500)})();
 const MT={kite:['연날리기','#d3e6f8'],lantern:['궁','#f6e2b0'],wish:['소원','#d3e6f8'],jeon:['전','#fbdcb8'],plaza:['윷놀이','#f6cfd8'],market:['장터','#f8cdae'],pond:['연못','#c3e3f3'],gate:['정문','#e0d3bb'],tteok:['떡국','#f5e6b4']};
 const R=(x,y,w,h,c)=>{mg.fillStyle=c;mg.fillRect(Math.round(x),Math.round(y),w,h)};
 const ICON={
