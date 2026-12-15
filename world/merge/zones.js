@@ -54,7 +54,7 @@ function ents(t){BUB.length=0;const E=[];
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]==='sheep')window.__shp={x:q.x,y:r[1]+96,t:performance.now()};if(r[7]&&(Math.floor(t/3500)%2===(r[0]==='mouse'?0:1)))say(q.x,r[1]-34,r[7],0,95);E.push({sy:r[1],d:()=>spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x)})});
  KITEFX(E,t);
  /* 노점 간판(말풍선이 위에 그려짐) */E.push({sy:1e5,d:()=>{if(window.__svSign)[['간식 가게',95,40,'tile','#f0c040'],['연 가게',185,40,'tile','#7cc8e8'],['연 만들기',278,40,'tile','#f4a6c0']].forEach(q=>window.__svSign(g,...q))}});
- OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
+ OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
 let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
@@ -116,7 +116,7 @@ function ents(t){BUB.length=0;const E=[];
   for(let i=0;i<5;i++){const a=Math.sin(t/420+i*1.9);if(a>.3){g.fillStyle='rgba(255,255,255,'+(a)+')';g.fillRect(280+((i*29+Math.floor(t/1300)*13)%130),70+((i*13)%60),2,1)}}
  }});
  E.push({sy:400,d:()=>{LAN.forEach((q,i)=>{const a=.10+.06*Math.sin(t/380+i*1.7);[16,11,6].forEach((r,j)=>{g.fillStyle='rgba(255,176,72,'+(a*(j+1)*.7)+')';g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill()})})}});
- OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
+ OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
 let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
@@ -177,7 +177,7 @@ function ents(t){BUB.length=0;const E=[];
  E.push({sy:231,d:()=>{coinFx(t)}});
  E.push({sy:1e5,d:()=>{SIGN.forEach(q=>window.__svSign(g,...q))}});
  E.push({sy:230,d:()=>{g.fillStyle='#733d2f';g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';g.textAlign='center';g.textBaseline='middle';[['명패',185,6],['훈장',199,6],['교환',259,6]].forEach(q=>{g.fillText(q[0][0],q[1],182+q[2]+8);g.fillText(q[0][1],q[1],182+q[2]+16)})}});
- OBJ.forEach(o=>E.push({sy:o.sy,d:()=>{if(o.name.startsWith('rib')){const im=L[o.name],h=im.height;for(let x=0;x<im.width;x+=2){const dy=Math.round(1.3*Math.sin(t/1000-(o.x+x)/16));g.drawImage(im,x,0,2,h,o.x+x,o.y+dy,2,h)}}else g.drawImage(L[o.name],o.x,o.y)}}));
+ OBJ.forEach(o=>E.push({sy:o.sy,d:()=>{if(o.name.startsWith('rib')){const im=L[o.name],h=im.height;for(let x=0;x<im.width;x+=2){const dy=Math.round(1.3*Math.sin(t/1000-(o.x+x)/16));g.drawImage(im,x,0,2,h,o.x+x,o.y+dy,2,h)}}else (window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
 let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
@@ -236,7 +236,7 @@ function ents(t){BUB.length=0;const E=[];
  VEN.forEach(v=>{const c=(t+15000-v[4])%15000;{const ph=t%10000,sl=v[8]|0;if(v[3]&&ph>=sl*5000&&ph<sl*5000+4600)say(v[1],v[2]-37,v[3],v[7]?1:0,v[7]?150:125,v[7])}});
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]=='cat')say(Math.round(q.x),r[1]-32,'꺼져라냥',0,50);E.push({sy:r[1],d:()=>{spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x);if(r[0]=='snake'){const bb=q.m?Math.round(Math.sin(t/110)):0;g.drawImage(L['sk0'],Math.round(q.x-15),Math.round(r[1]-36+bb))}}})});
  JFX(E,t);
- OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
+ OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
 let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
@@ -283,7 +283,7 @@ function ents(t){BUB.length=0;const E=[];
   E.push({sy:186,d:()=>spr('rabB',426,186,1,false,t,hop(1200),426)});
   say(344,150,'얼른 떡 만들자!',0,70)}
  E.push({sy:169,d:()=>{fire(t,231,149,.9);bigsteam(t,226,134)}});E.push({sy:172,d:()=>{bigsteam(t,322,108,1.25)}});E.push({sy:221,d:()=>{fire(t,230,215,1.3)}});E.push({sy:226,d:()=>{bigsteam(t,230,172)}});
- OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
+ OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
 let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
@@ -351,7 +351,7 @@ function ents(t){BUB.length=0;const E=[];
    g.fillStyle='#8fc8f0';g.fillRect(ox+9,oy+17,1,2);g.fillRect(ox+22,oy+17,1,2);g.fillRect(ox+27,oy+8,2,3);g.fillRect(ox+28,oy+7,1,1)}}});
 
  [['duckA0','duckA1',372,26,0,0],['duckB0','duckB1',396,32,1.7,1]].forEach(d=>{const c=(t+d[4]*900)%2800,pk=(c>=240&&c<660)?1:0;if(d[0]=='duckA0'&&((t+3000)%12000)<3800)say(d[2]+8,d[3]-8,'닭 팔자가 상팔자지');E.push({sy:d[3]+9,d:()=>{g.drawImage(L[pk?d[1]:d[0]],d[2]-(d[5]?16:14),d[3]-8);if(c>=240&&c<900){const u=(c-240)/660;ring(d[5]?d[2]-12:d[2]+12,d[3]+11,2+u*8,1+u*2.6,.85*(1-u))}}})});
- const ob=onBridge();OBJ.forEach(o=>{if(o.name=='bridge_rail')return;let sy=o.sy;if(o.name=='bridge_back')sy=ob?-1:79;if(o.name=='bridge_front')sy=ob?p.y+.5:81;if(o.name=='pavilion'&&ob){sy=30}E.push({sy,d:()=>g.drawImage(L[o.name],o.x,o.y)})});
+ const ob=onBridge();OBJ.forEach(o=>{if(o.name=='bridge_rail')return;let sy=o.sy;if(o.name=='bridge_back')sy=ob?-1:79;if(o.name=='bridge_front')sy=ob?p.y+.5:81;if(o.name=='pavilion'&&ob){sy=30}E.push({sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))})});
  E.push({sy:p.y,d:()=>{const ice=onIce(),px=Math.round(p.x),py=Math.round(p.y);if(ice){g.fillStyle='rgba(90,120,170,.25)';g.fillRect(px-15,py+7,30,2);g.drawImage(L.sled_e,px-17,py-8)}spr('__me',p.x,p.y,p.dir,p.mv&&!ice,t,0,0);if(ice){g.fillStyle='#733d2f';for(let k=0;k<=14;k++){const u=k/14;g.fillRect(Math.round(px-7-8*u),Math.round(py-8+12*u),1,1);g.fillRect(Math.round(px+7+8*u),Math.round(py-8+12*u),1,1)}}}});return E.sort((a,b)=>a.sy-b.sy)}
 
 BL.push([180,79,190,106],[190,99,300,106]);
