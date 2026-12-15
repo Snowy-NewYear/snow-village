@@ -241,3 +241,19 @@ body .sp-shop .sp-ac .sp-q b{font-size:1em!important}
 /* HUD: 이름은 볼드, 숫자는 미디엄 */
 #hud .hp span{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important}
 #hud .hp b{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
+
+/* ===== 폰 정리 (2026-12): 상품 목록 세로 스크롤 · 버튼 크기 통일 ===== */
+body .sh-back:not(.sh-web) .sp-shop .sp-grid{grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-columns:auto!important;grid-auto-rows:auto!important;overflow-x:hidden!important;overflow-y:auto!important;max-height:15em!important;overscroll-behavior:contain}
+body .sh-back:not(.sh-web) .sp-shop .hs-ar,body .sh-back:not(.sh-web) .hs-tip{display:none!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-tabs button{white-space:nowrap!important;min-width:0!important}
+/* 상점 버튼: 사기/팔기·분류·구매 줄 모두 같은 높이 */
+body .sh-back:not(.sh-web) .sp-shop .sp-tabs:not(.sp-sub) button{height:26px!important;font-size:12px!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-tabs.sp-sub button{height:22px!important;font-size:11px!important;padding:0 .6em!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-ac .pp-b,body .sh-back:not(.sh-web) .sp-shop .sp-ac .sp-q{height:26px!important;min-height:0!important;font-size:11px!important;line-height:1!important}
+body .sh-back:not(.sh-web) .sp-shop .sp-ac .pp-b{padding:0 1em!important;min-width:0!important}
+/* 게시판·팝업 버튼: 모두 같은 높이·글씨 */
+body .sh-back:not(.sh-web) .sh-guide .pp:not(.sp-shop) .pp-b{height:30px!important;min-height:0!important;font-size:12px!important;font-weight:700!important;line-height:1!important;padding:0 1.2em!important}
+body .sh-back:not(.sh-web) .rk-tabs button{height:30px!important;font-size:12px!important;font-weight:700!important}
+/* 연 만들기: 위로 쏠리지 않게 세로 가운데 */
+body .sh-back:not(.sh-web) .pp.kd{justify-content:center!important}
+body .sh-back:not(.sh-web) .sp-shop:has(.sp-sub) .sp-grid{max-height:13.4em!important}

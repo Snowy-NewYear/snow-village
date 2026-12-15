@@ -199,7 +199,7 @@ window.SnowHelp = (() => {
     const nopg = gd.querySelector('.sh-nopg'); /* 상점처럼 자체 스크롤이 있는 화면은 넘기기 안 함 */
     const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
     /* 안쪽 상자가 스스로 잘라 버리는 경우도 있어, 보이는 요소의 아래 끝이 창 아래를 넘는지로 판단 */
-    const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
+    const over = () => { if (body.scrollHeight > body.clientHeight + 1) return true; const lim = body.getBoundingClientRect().bottom - 2; for (const e of gd.querySelectorAll('*')) { if (e.closest('[data-pgh]')) continue; if (e.parentElement && e.parentElement.closest('.sp-grid')) continue; /* 스스로 스크롤되는 상품 목록 안쪽은 제외 */ const r = e.getBoundingClientRect(); if (r.height && r.bottom > lim) return true; } return false; };
     if ((!root.classList.contains('sh-web') || (root.classList.contains('sh-tt') && !nopg)) && (!nopg || fit)) {
       /* .sh-fit: 넘기지 않고 글자 크기를 줄여서 한 화면에 맞춤(호패처럼 한 덩어리인 화면) */
       if (fit) { for (let s = .96; s > .5 && over(); s -= .04) fit.style.zoom = s.toFixed(2); }
