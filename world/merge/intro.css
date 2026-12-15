@@ -215,7 +215,7 @@ body .sp-shop .sp-q{gap:0!important;border:2px solid #e0c890;border-radius:2em;b
 body .sp-shop .sp-q button{width:1.9em!important;height:1.9em!important;border:0!important;background:#f6ecd8!important;display:flex;align-items:center;justify-content:center;padding:0!important;line-height:1}
 body .sp-shop .sp-q b{width:2.4em;min-width:0!important;text-align:center;font-size:1.05em!important;line-height:1}
 /* 값(냥)은 을지로체, 주막은 설명 두 줄 높이로 고정(눌러도 칸 크기 그대로) */
-body .sp-shop .sp-it small,body .sp-shop .sp-hd .sp-pr{font-family:'SVTitle','SnowText',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+body .sp-shop .sp-hd .sp-pr{font-family:'SVTitle','SnowText',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
 body .sp-shop.sp-jm .sp-tx p{min-height:2.8em}
 body .sh-back:not(.sh-web) .sp-shop.sp-jm .sp-det{height:13em!important;box-sizing:border-box}
 
@@ -224,3 +224,7 @@ p.mh{font-size:18px!important}.sh-web p.mh{font-size:30px!important;margin-top:1
 
 /* 교환소 이름표 그림만 크게(칸 크기는 그대로) */
 body .sp-shop .sp-it img.nt{transform:scale(2.1);image-rendering:pixelated;margin:.35em 0}
+
+/* 상품 목록: 이름은 을지로체, 값(냥)은 본문 글꼴 */
+body .sp-shop .sp-it b{font-family:'SVTitle','SnowText',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+body .sp-shop .sp-it small{font-family:'SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
