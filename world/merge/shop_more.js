@@ -134,20 +134,24 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return 
  const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;
  if(c.eq==='wing'&&c.wid&&c.wid!==WEAR.wing)window.__wingFlap();
  const P=[];let pl=0;const walk=c.eq==='feet'&&!!KIND[W2.feet];
- const frame=()=>{if(cv.__tok!==tok||!document.body.contains(cv))return;const n=performance.now(),t=n;q.clearRect(0,0,128,150);
-  const big=!!(W2.aura||W2.wing),sc=big?2.5:3.35,ox=64-16*sc,oy=big?150-52*sc:150-44*sc-2;
-  if(c.eq==='reel'){const r=RC[W2.reel];if(r)q.drawImage(r,64-r.width*3.5,75-r.height*3.5,r.width*7,r.height*7);return}
-  q.fillStyle='rgba(120,100,150,.25)';q.beginPath();q.ellipse(64,oy+43*sc,26*sc/3.35,5,0,0,7);q.fill();
-  q.save();q.translate(ox,oy);q.scale(sc,sc);
-  const lift=W2.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0,wc=walk?1+Math.floor(t/110)%4:0,by=12-lift;
+ /* 캐릭터(+입은 것·날개·효과)를 먼저 1배로 그려 둘레를 재고, 미리보기 칸을 꽉 채우게 확대 */
+ const body=(q,t,n,fx)=>{const lift=W2.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0,wc=walk?1+Math.floor(t/110)%4:0,by=12-lift;
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,false);
   if(W2.wing)drawWings(q,16,by+23,0,W2.wing,t);
   const I=walk?RAB.w:RAB.i;if(I&&I.complete)q.drawImage(I,walk?(wc-1)*32:0,0,32,32,0,by,32,32);
   for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,wc*32,0,32,44,0,by-12+(sl==='feet'||!walk||typeof WOF!=='function'?0:WOF(0,wc))+(sl==='face'?(window.__faceDY||0):0),32,44)}
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,true);
-  const k=KIND[W2.feet];if(k&&walk&&n-pl>120){pl=n;P.push({x:16+(Math.random()*10-5),y:43-lift+(Math.random()*2-1),t0:n,k,r:Math.random()})}
-  for(let i=P.length-1;i>=0;i--){const p=P[i],u=(n-p.t0)/LIFE[p.k];if(u>=1){P.splice(i,1);continue}q.save();q.globalAlpha=1-u;FXD[p.k](q,Math.round(p.x),Math.round(p.y),u,p.r);q.restore()}
-  q.restore();requestAnimationFrame(frame)};
+  if(!fx)return;const k=KIND[W2.feet];if(k&&walk&&n-pl>120){pl=n;P.push({x:16+(Math.random()*10-5),y:43-lift+(Math.random()*2-1),t0:n,k,r:Math.random()})}
+  for(let i=P.length-1;i>=0;i--){const p=P[i],u=(n-p.t0)/LIFE[p.k];if(u>=1){P.splice(i,1);continue}q.save();q.globalAlpha=1-u;FXD[p.k](q,Math.round(p.x),Math.round(p.y),u,p.r);q.restore()}};
+ let fit=null;const measure=()=>{const m=document.createElement('canvas');m.width=m.height=112;const g=m.getContext('2d');let x0=112,y0=112,x1=-1,y1=-1;
+  for(const tt of [0,700,1400,2100]){g.clearRect(0,0,112,112);g.save();g.translate(40,34);body(g,tt,0,false);g.restore();const d=g.getImageData(0,0,112,112).data;
+   for(let y=0;y<112;y++)for(let x=0;x<112;x++)if(d[(y*112+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return null;x0-=40;x1-=40;y0-=34;y1-=34;const bw=x1-x0+3,bh=y1-y0+5,sc=Math.min(120/bw,118/bh);return {sc,ox:64-(x0+x1+1)/2*sc,oy:124-(y1+2)*sc,fy:y1}};
+ const frame=()=>{if(cv.__tok!==tok||!document.body.contains(cv))return;const n=performance.now(),t=n;q.clearRect(0,0,cv.width,cv.height);
+  if(c.eq==='reel'){const r=RC[W2.reel];if(r)q.drawImage(r,64-r.width*3.5,64-r.height*3.5,r.width*7,r.height*7);return}
+  const I=walk?RAB.w:RAB.i;if(!fit&&I&&I.complete)fit=measure();const F=fit||{sc:3,ox:16,oy:-6,fy:44},sc=F.sc;
+  q.fillStyle='rgba(120,100,150,.22)';q.beginPath();q.ellipse(64,F.oy+(F.fy+.5)*sc,30,4.5,0,0,7);q.fill();
+  q.save();q.translate(F.ox,F.oy);q.scale(sc,sc);body(q,t,n,true);q.restore();requestAnimationFrame(frame)};
  frame();if(!RAB.i.complete)setTimeout(()=>{if(cv.__tok===tok)frame()},400)};
 
 /* ---------- 7. 간식 12종 + 먹은 효과 ---------- */
