@@ -49,7 +49,7 @@ const css=`
 .dg-chips{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}.dg-chips button{min-width:4.4em;height:2.6em;border-radius:1.3em;border:2px solid #d9b873;background:#f6ecd8;font:700 1em 'SnowText','Noto Sans KR',system-ui,sans-serif;color:#4a2f20;cursor:pointer}.dg-chips button.on{background:#f2c14e;border-color:#a8741a}
 .dg-cvw{display:flex;justify-content:center}.dg-cv{width:8.4em;height:9.5em;image-rendering:pixelated}.dg-mini{width:1.6em;height:1.6em;image-rendering:pixelated;margin-right:.4em;vertical-align:middle}
 .dg-lad{display:flex;gap:.5em;justify-content:center}.dg-lad div{display:flex;flex-direction:column;align-items:center;min-width:3em;padding:.3em .2em;border-radius:.6em;border:2px solid #d9b873;background:#f6ecd8;color:#8a6a3a;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.dg-lad i{width:.9em;height:.9em;background:#e6d3b0;border:2px solid #c9b48a;border-radius:50%;margin-bottom:.15em}.dg-lad .done{background:#fbe7a6;color:#7a4a10}.dg-lad .done i{background:#f2c14e;border-color:#a8741a}.dg-lad .now{border-color:#c0503c;background:#fff;color:#a8442f;transform:translateY(-2px)}
-.rk-tabs{flex-wrap:wrap}.rk-list{display:flex;flex-direction:column;gap:.3em;width:100%}.rk-r{display:flex;align-items:center;gap:.7em;padding:.35em .9em;border-radius:.8em;background:#f6ecd8;border:2px solid #e6d3b0;color:#4a2f20;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.rk-r b{width:1.6em;text-align:center;color:#a8442f}.rk-r span{flex:1;text-align:left}.rk-r em{font-style:normal;color:#8a6a3a}.rk-r.me{background:#fbe7a6;border-color:#d8b86a}.rk-r:nth-child(-n+3) b{color:#d8892a}.rk-note{font-size:.85em;opacity:.7;margin:0}
+.rk-tabs{flex-wrap:nowrap}.rk-tabs button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:.4em;padding-right:.4em;font-size:.9em;letter-spacing:-.03em}.rk-list{display:flex;flex-direction:column;gap:.3em;width:100%}.rk-r{display:flex;align-items:center;gap:.7em;padding:.35em .9em;border-radius:.8em;background:#f6ecd8;border:2px solid #e6d3b0;color:#4a2f20;font:700 1em 'SnowText','Noto Sans KR',sans-serif}.rk-r b{width:1.6em;text-align:center;color:#a8442f}.rk-r span{flex:1;text-align:left}.rk-r em{font-style:normal;color:#8a6a3a}.rk-r.me{background:#fbe7a6;border-color:#d8b86a}.rk-r:nth-child(-n+3) b{color:#d8892a}.rk-note{font-size:.85em;opacity:.7;margin:0}
 .dg-pot{font-size:1.3em;font-weight:700;color:#a8442f}
 @media (orientation:landscape) and (max-height:520px){.pp{gap:.45em}.pp h2{font-size:1.5em}}
 `;
@@ -259,8 +259,8 @@ window.SV_WINRATE=(()=>{const MIN=3;// 이 판 수 이상 한 사람만 순위 �
  async function loggedIn(){const c=window.__sb;if(!c)return false;try{const {data}=await c.auth.getSession();return !!(data&&data.session)}catch(e){return false}}
  return{list,view,loggedIn,MIN}})();
 const fmtKite=r=>{if(r.clear_ms>0){const s=r.clear_ms/1000,m=Math.floor(s/60);return '🌕 '+(m?m+'분 ':'')+(s-m*60).toFixed(1)+'초'}return r.score+'m'};
-window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀이','점'],['jeon','전 먹기','점'],['pond','썰매타기','점']];let cur=0;
- const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',62],['호박전',55],['동그랑땡',48],['육전왕',41],['김치전',36],['꼬치전',30],['녹두',24],['배추전',18],['고추전',12],['깻잎전',7]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
+window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀이','점'],['jeon','전 훔쳐먹기','점'],['pond','썰매타기','점']];let cur=0;
+ const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',2480],['호박전',2210],['동그랑땡',1960],['육전왕',1720],['꼬치전',1490],['표고전',1270],['감자전',1030],['동태전',820],['배추전',560],['깻잎전',310]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
  if(!ppOpen('실시간 랭킹','<div class="ppw"><div class="pp"></div></div>'))return;
  // 연날리기 전체 랭킹은 서버(sv_rank)에서 — 받아 오면 다시 그린다
  // 게시판을 열 때마다 새 번호. 늦게 도착한 결과는 "지금 열려 있는 이 게시판"일 때만 다시 그린다
@@ -268,6 +268,8 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  const gen=window.__rkGen=(window.__rkGen||0)+1;
  const live=()=>{const l=document.querySelector('.rk-list');return SnowHelp.isOpen&&!!l&&l.dataset.rk==gen};
  let KR=null;window.SV_RANK.list('kite').then(r=>{KR=r;if(GS[cur][0]==='kite'&&live())draw()});
+ // 전 훔쳐먹기도 서버(sv_rank, game='jeon', 점수 높은 순)에서
+ let JR=null;window.SV_RANK.list('jeon').then(r=>{JR=r;if(GS[cur][0]==='jeon'&&live())draw()});
  // 윷놀이·썰매 승률 순위도 게시판을 열 때마다 새로 받아 온다. WR[게임]: undefined=불러오는 중, null=실패, {rows,login}
  // 받아 왔을 때 그 탭이 열려 있을 때만 다시 그린다 (다른 탭 화면을 덮어쓰지 않게)
  const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&live())draw()}));
@@ -292,10 +294,15 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
    return{L,server:true,has:!!(local||L.some(x=>x[2]))}}
   const mine=local||{score:me().kite,clear_ms:null};const L=SAMPLE.kite.map(x=>[x[0],x[1]+'m',0,{score:x[1],clear_ms:null}]);
   L.push([myName,fmtKite(mine),1,mine]);L.sort((a,b)=>window.SV_RANK.cmp('kite')(a[3],b[3]));return{L,server:false,has:mine.score>0}}
+ function jeonList(){const best=me().jeon;
+  const L=JR.rows.map(r=>[JR.uid&&r.user_id===JR.uid?myName:esc(r.nick||'마을 친구'),r.score+' 점',JR.uid&&r.user_id===JR.uid?1:0,r.score]);
+  if(!L.some(x=>x[2])&&best>0){const i=JR.rows.filter(r=>r.score>best).length;L.splice(i,0,[myName,best+' 점',1,best])}
+  return{L,has:L.some(x=>x[2])}}
  function draw(){const[k,nm,u]=GS[cur];let L,my,mv,has,server,P;
   if(k==='yut'||k==='pond')P=winPart(k);// 윷놀이·썰매: 서버 승률 순위
   else{
   if(k==='kite'){const R=kiteList();L=R.L;server=R.server;has=R.has;my=L.findIndex(x=>x[2])+1;mv=my?L[my-1][1]:''}
+  else if(k==='jeon'&&JR){const R=jeonList();L=R.L;server=true;has=R.has;my=L.findIndex(x=>x[2])+1;mv=my?L[my-1][1]:''}
   else{mv=me()[k];L=((window.RANKDATA&&window.RANKDATA[k])||SAMPLE[k].slice()).map(x=>[x[0],x[1]+' '+u,0,x[1]]);L.push([myName,mv+' '+u,1,mv]);L.sort((a,b)=>b[3]-a[3]);my=L.findIndex(x=>x[2])+1;has=mv>0;server=!!window.RANKDATA;mv=mv+' '+u}
   // 말풍선 한마디는 휴대폰에서도 한 줄에 들어가게 짧게
   P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 도전해 봐요!',
@@ -637,7 +644,7 @@ window.monkeyUIold=function(){
  const draw=(msg)=>{const freed=!!LS('sv_mk'),oil=inv['sesame_oil']||0;
   const say=msg||(freed?'덕분에 살았어! 정말 고마워~ 이 은혜는 잊지 않을게!':'으악 살려줘!!! 이 상자가 머리에 끼어서 안 빠져! 그냥 잡아당기는 걸론 안 되나 봐... 미끈미끈한 참기름만 있으면 될 텐데! 전 부치기 하는 집에서 구할 수 있을 거야!');
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="mkav" width="32" height="32"></canvas><div class="pp-say">${say}</div></div>
-  ${freed?'<div class="pp-box">🎉 심부름 완료!</div>':`<div class="pp-box" style="text-align:center">🧴 참기름 ${oil}개 보유<br><small style="color:#8a6a4e">참기름은 전 부치기 하는 집('전 몰래 먹기')에 처음 도전하면 받을 수 있어요.</small></div>
+  ${freed?'<div class="pp-box">🎉 심부름 완료!</div>':`<div class="pp-box" style="text-align:center">🧴 참기름 ${oil}개 보유<br><small style="color:#8a6a4e">참기름은 전 부치기 하는 집('전 훔쳐먹기')에 처음 도전하면 받을 수 있어요.</small></div>
   <div class="pp-bt"><button class="pp-b big" id="mkpull">잡아당기기</button><button class="pp-b go big" id="mkoil" ${oil?'':'disabled'}>참기름 바르기</button></div>`}
   <div class="pp-bt"><button class="pp-b big" id="mkno">닫기</button></div>${wal()}</div></div>`;
   try{const c=$('#mkav'),q=c.getContext('2d');q.imageSmoothingEnabled=false;const im=CHI.v_monkey;if(im&&im.complete)q.drawImage(im,0,0,32,40,0,-4,32,40)}catch(e){}
@@ -683,7 +690,7 @@ window.tigerUI=function(){
  const root=()=>{
   if(LS('sv_mk'))return {say:'덕분에 전 실컷 먹었어~ 엄마한텐 비밀이야, 쉿!',ch:[{t:'쉿!',go:()=>null}]};
   if(LS('sv_oil')||(inv['sesame_oil']||0)>0)return {say:'참기름은 잘 챙겼지? 원숭이한테 갖다 줘~',ch:[{t:'응, 고마워!',go:()=>null}]};
-  if(LS('sv_tgacc'))return {say:['참기름은 포탈에서 게임을 시작하면 찬장에서 꺼내 줄게!','"전 몰래 먹기" 포탈에서 게임 시작을 눌러 줘.']};
+  if(LS('sv_tgacc'))return {say:['참기름은 포탈에서 게임을 시작하면 찬장에서 꺼내 줄게!','"전 훔쳐먹기" 포탈에서 게임 시작을 눌러 줘.']};
   const expl=pre=>({say:[...pre,'바닥에 반짝반짝 빛나는 포탈이 보이지?\n저기로 가면 게임이 시작 돼!','게임을 하면 점수가 순위에 오르고, 가끔 보상도 받을 수 있어!'],onPage:i=>{window.__glowR=(i===pre.length)?[222,596,272,620]:null}});
   const acc=pre=>()=>{LS('sv_tgacc',1);if(window.toast)toast('심부름 진행: 호랑이 도와주기');return expl(pre)};
   if(LS('sv_mka')||LS('sv_mkh'))return {say:['참기름? 아... 지금 엄마 몰래 전 먹고 있어서...','혹시 도와줄 수 있어? 그럼 참기름 꺼내줄게!'],ch:[{t:'응',go:acc([])},{t:'아니',go:acc(['이건 튜토리얼이라 무조건 해야 돼!'])}]};
@@ -969,7 +976,7 @@ window.tigerUI=function(){
 /* ===== 미니게임 연결 API (친구들 게임 붙이는 곳) =====
    window.SnowVillage : 월드 쪽 기능 (재화/알림/보상)
    window.MINIGAMES   : 포탈 id → 게임 등록표 (minigames/games.js 에서 채움)
-   포탈 id: jeon(전 몰래 먹기) kite(연날리기) wish(소원나무) pond(눈썰매) yut(윷놀이) lamp(풍등) tteok(떡국) */
+   포탈 id: jeon(전 훔쳐먹기) kite(연날리기) wish(소원나무) pond(눈썰매) yut(윷놀이) lamp(풍등) tteok(떡국) */
 (function(){
  if(window.SnowVillage)return;
  let ov=null,cur=null,onMsg=null,ownBgm=false;
