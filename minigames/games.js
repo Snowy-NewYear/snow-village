@@ -1,5 +1,5 @@
 /* 미니게임 등록 파일 — 친구들은 이 파일만 고치면 돼요 (빌드 필요 없음).
-   포탈 id: jeon(전 몰래 먹기) kite(연날리기) wish(소원나무) pond(눈썰매) yut(윷놀이) lamp(풍등) tteok(떡국 만들기)
+   포탈 id: jeon(전 훔쳐먹기) kite(연날리기) wish(소원나무) pond(눈썰매) yut(윷놀이) lamp(풍등) tteok(떡국 만들기)
 
    방법 1) iframe: 게임이 독립 HTML 이면 주소만 적기
      MINIGAMES.yut = 'minigames/yut/index.html';
@@ -13,7 +13,7 @@
 */
 // 이 파일은 맵 본체(ui_extra.js)보다 먼저 실행된다. 등록표가 아직 없으면 여기서 만든다 (맵은 있던 표를 그대로 쓴다)
 window.MINIGAMES = window.MINIGAMES || {};
-MINIGAMES.jeon = 'https://snowy-newyear.github.io/jesa-game/';   // 제사상 훔쳐 먹기 (게임 안 '한옥마을로 돌아가기'로 돌아온다)
+MINIGAMES.jeon = 'https://snowy-newyear.github.io/jesa-game/';   // 전 훔쳐먹기 (오른쪽 위 톱니바퀴 설정의 '마을로 돌아가기', 결과 화면의 '마을로'로 돌아온다)
 
 /* ── 만들어진 연 공유(선택) ──
    서버(예: Supabase, Firebase)에 연을 모으면 '만들어진 연 보기'에 모든 유저 연이 떠요.

@@ -1,4 +1,4 @@
-# 전 집어먹기 담장 재제작: 큰 기와 캡 + 세로 기와 담 + 동백나무
+# 전 훔쳐먹기 담장 재제작: 큰 기와 캡 + 세로 기와 담 + 동백나무
 import numpy as np, shutil
 from PIL import Image
 JX,JY=org('jeon')

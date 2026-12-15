@@ -302,7 +302,7 @@ for _k,(_y0,_y1) in enumerate(((50,98),)):
     reg(f'mvf{_k}',_s6,_mx+4,_my+_y0,_my+_y1,None);_o=OBJ[-1];_o['sy']=_my+_y1;_o['fix']=1;PHO.append(_o)
     PHBLW.append([_mx+4,_my+_y0+6,_mx+18,_my+_y1])
 
-# 허수아비 밑 밭 (전 몰래 먹기의 채소 밭)
+# 허수아비 밑 밭 (전 훔쳐먹기의 채소 밭)
 _fw,_fh=88,30;_fs=S(_fw,_fh);_fs.a=_n.array(_I2.open('/home/claude/merge/scfield_new.png').convert('RGBA'))
 _sx,_sy=org('tteok')[0]+30,org('tteok')[1]+86
 reg('scfield',_fs,_sx,_sy,_sy+_fh,None);_o=OBJ[-1];_o['sy']=_sy+4;_o['fix']=1;PHO.append(_o)

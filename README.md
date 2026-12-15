@@ -15,7 +15,7 @@
 > 월드 수정 후에는 `./build.sh`로 `index.html`을 다시 만들어요 (python3 + Pillow 필요).
 
 ## 미니게임 연결 방법
-포탈 id: `jeon`(전 몰래 먹기) `kite`(연날리기) `wish`(소원나무) `pond`(눈썰매) `yut`(윷놀이) `lamp`(풍등) `tteok`(떡국 만들기)
+포탈 id: `jeon`(전 훔쳐먹기) `kite`(연날리기) `wish`(소원나무) `pond`(눈썰매) `yut`(윷놀이) `lamp`(풍등) `tteok`(떡국 만들기)
 
 **방법 1 — iframe (독립 HTML 게임, 추천)**
 ```js
