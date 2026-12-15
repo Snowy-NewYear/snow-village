@@ -2480,16 +2480,18 @@ window.reportScore=function(g,v){if(g==='dragon'&&v>0)window.qTick('dragon');con
 // 연날리기(kite-game)가 끝날 때 같은 주소의 iframe에서 window.parent.SV_RANK.submit('kite',{score,clear_ms})를 부른다.
 // 로그인한 사람은 계정마다 가장 좋은 기록 한 줄이 서버에 남고, 손님은 저장 없이 '이 기록이면 몇 등'만 받는다.
 window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank';
- // 연날리기: 1000m 도달자가 먼저(빠른 순), 나머지는 높이 순 / 그 밖의 게임: 점수 높은 순
+ // 연날리기: 1000m에 도달한 기록만 순위에 든다(도달 시간이 빠른 순). 못 닿은 판은 기록하지 않는다 / 그 밖의 게임: 점수 높은 순
+ const CLEAR_ONLY={kite:1};
+ const counts=(g,r)=>!CLEAR_ONLY[g]||r.clear_ms>0;
  const CMP={kite:(a,b)=>{const ac=a.clear_ms>0,bc=b.clear_ms>0;if(ac&&bc)return a.clear_ms-b.clear_ms;if(ac!==bc)return ac?-1:1;return b.score-a.score}};
  const cmp=g=>CMP[g]||((a,b)=>b.score-a.score);
  const clean=r=>({user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
  async function sess(){const c=window.__sb;if(!c)return{c:null,uid:null};try{const {data}=await c.auth.getSession();return{c,uid:data&&data.session?data.session.user.id:null}}catch(e){return{c,uid:null}}}
  async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('user_id,nick,score,clear_ms').eq('game',g).limit(3000);if(error)throw error;
-  return{rows:(data||[]).map(clean).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
+  return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
  // 이 기기의 내 최고 기록 (게시판의 '나' 줄, 서버가 없을 때도 보인다)
  function keepLocal(g,row){try{const r=LS('sv_rank')||{},k=g+'_row';if(!r[k]||cmp(g)(row,r[k])<0)r[k]=row;if(!(row.score<=(r[g]||0)))r[g]=row.score;LS('sv_rank',r)}catch(e){}}
- async function submit(g,raw){const row=clean(raw);keepLocal(g,row);
+ async function submit(g,raw){const row=clean(raw);if(!counts(g,row))return null;keepLocal(g,row);
   const L=await list(g);if(!L)return null;const uid=L.uid;let me=row,saved=false;
   if(uid){const mine=L.rows.find(r=>r.user_id===uid);
    if(mine&&cmp(g)(mine,row)<=0){me=mine;saved=true}
@@ -2518,7 +2520,7 @@ window.SV_WINRATE=(()=>{const MIN=3;// 이 판 수 이상 한 사람만 순위 �
  return{list,view,loggedIn,MIN}})();
 const fmtKite=r=>{if(r.clear_ms>0){const s=r.clear_ms/1000,m=Math.floor(s/60);return '🌕 '+(m?m+'분 ':'')+(s-m*60).toFixed(1)+'초'}return r.score+'m'};
 window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀이','점'],['jeon','전 훔쳐먹기','점'],['pond','썰매타기','점']];let cur=0;
- const SAMPLE={kite:[['눈송이냥',980],['호랑이연',870],['달토끼',760],['바람개비',640],['구름이',520],['얼레왕',430],['꼬리연',350],['아기양',260],['솜사탕',180],['뚜벅이',90]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',2480],['호박전',2210],['동그랑땡',1960],['육전왕',1720],['꼬치전',1490],['표고전',1270],['감자전',1030],['동태전',820],['배추전',560],['깻잎전',310]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
+ const SAMPLE={kite:[['눈송이냥',88400],['호랑이연',94100],['달토끼',99800],['바람개비',104300],['구름이',111700],['얼레왕',118200],['꼬리연',126500],['아기양',134900],['솜사탕',148300],['뚜벅이',163000]],yut:[['윷왕',34],['모도장',28],['도개걸',24],['백도',19],['낙장',15],['빽도',12],['개굴',9],['걸이',7],['윷돌',5],['말판',3]],dragon:[['용사냥꾼',8],['대박이',7],['꿀단지',6],['금전수',5],['엽전이',4],['복돌이',3],['한냥',3],['반냥',2],['동전팔',2],['쭈뼛이',1]],jeon:[['전도둑',2480],['호박전',2210],['동그랑땡',1960],['육전왕',1720],['꼬치전',1490],['표고전',1270],['감자전',1030],['동태전',820],['배추전',560],['깻잎전',310]],pond:[['쌩쌩이',88],['얼음왕',79],['눈썰매',71],['미끄럼',63],['씽씽',54],['펭귄',46],['스키어',38],['꽁꽁',29],['얼음꽃',21],['살얼음',13]],flake:[['눈꽃수집가',13],['흰토끼',12],['설경',11],['눈사람',10],['한겨울',9],['솜눈',8],['서리',7],['고드름',6],['첫눈',5],['싸락눈',4]]};
  if(!ppOpen('실시간 랭킹','<div class="ppw"><div class="pp"></div></div>'))return;
  // 연날리기 전체 랭킹은 서버(sv_rank)에서 — 받아 오면 다시 그린다
  // 게시판을 열 때마다 새 번호. 늦게 도착한 결과는 "지금 열려 있는 이 게시판"일 때만 다시 그린다
@@ -2546,12 +2548,12 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   return{say,rows,note}}
  const me=()=>{const r=LS('sv_rank')||{};return{kite:r.kite||0,yut:r.yut||0,jeon:r.jeon||0,pond:r.pond||0,dragon:r.dragon||0,flake:flakes}};
  const myName='나 ('+(typeof NICK!=='undefined'?NICK:'눈토끼')+')';
- function kiteList(){const local=(LS('sv_rank')||{}).kite_row;
+ function kiteList(){const lr=(LS('sv_rank')||{}).kite_row,local=lr&&lr.clear_ms>0?lr:null;/* 1000m 도달 기록만 */
   if(KR){const L=KR.rows.map(r=>[KR.uid&&r.user_id===KR.uid?myName:(r.nick||'마을 친구'),fmtKite(r),KR.uid&&r.user_id===KR.uid?1:0,r]);
    if(!L.some(x=>x[2])&&local){const i=KR.rows.filter(r=>window.SV_RANK.cmp('kite')(r,local)<0).length;L.splice(i,0,[myName,fmtKite(local),1,local])}
    return{L,server:true,has:!!(local||L.some(x=>x[2]))}}
-  const mine=local||{score:me().kite,clear_ms:null};const L=SAMPLE.kite.map(x=>[x[0],x[1]+'m',0,{score:x[1],clear_ms:null}]);
-  L.push([myName,fmtKite(mine),1,mine]);L.sort((a,b)=>window.SV_RANK.cmp('kite')(a[3],b[3]));return{L,server:false,has:mine.score>0}}
+  const L=SAMPLE.kite.map(x=>[x[0],fmtKite({score:1000,clear_ms:x[1]}),0,{score:1000,clear_ms:x[1]}]);
+  if(local)L.push([myName,fmtKite(local),1,local]);L.sort((a,b)=>window.SV_RANK.cmp('kite')(a[3],b[3]));return{L,server:false,has:!!local}}
  function jeonList(){const best=me().jeon;
   const L=JR.rows.map(r=>[JR.uid&&r.user_id===JR.uid?myName:esc(r.nick||'마을 친구'),r.score+' 점',JR.uid&&r.user_id===JR.uid?1:0,r.score]);
   if(!L.some(x=>x[2])&&best>0){const i=JR.rows.filter(r=>r.score>best).length;L.splice(i,0,[myName,best+' 점',1,best])}
@@ -2563,9 +2565,9 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   else if(k==='jeon'&&JR){const R=jeonList();L=R.L;server=true;has=R.has;my=L.findIndex(x=>x[2])+1;mv=my?L[my-1][1]:''}
   else{mv=me()[k];L=((window.RANKDATA&&window.RANKDATA[k])||SAMPLE[k].slice()).map(x=>[x[0],x[1]+' '+u,0,x[1]]);L.push([myName,mv+' '+u,1,mv]);L.sort((a,b)=>b[3]-a[3]);my=L.findIndex(x=>x[2])+1;has=mv>0;server=!!window.RANKDATA;mv=mv+' '+u}
   // 말풍선 한마디는 휴대폰에서도 한 줄에 들어가게 짧게
-  P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':'아직 기록이 없어요. 도전해 봐요!',
+  P={say:has&&my?'내 순위는 '+my+'위! 더 올라가 보자~':(k==='kite'?'1000m에 닿으면 랭킹에 올라가요!':'아직 기록이 없어요. 도전해 봐요!'),
    rows:L.slice(0,10).map((x,i)=>`<div class="rk-r ${x[2]?'me':''}"><b>${i+1}</b><span>${x[0]}</span><em>${x[1]}</em></div>`).join('')+(my>10?`<div class="rk-r me"><b>${my}</b><span>나</span><em>${mv}</em></div>`:''),
-   note:server?(k==='kite'?'전체 기록 · 1000m 도달은 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
+   note:server?(k==='kite'?'1000m에 도달한 기록만 · 빠른 순':'서버 기록'):'지금은 예시 기록이에요. 서버가 연결되면 실시간으로 바뀌어요.'}}
   $('.sh-guide').innerHTML=`<div class="ppw"><div class="pp"><div class="pp-top"><canvas class="pp-av" id="rkav" width="32" height="32"></canvas><div class="pp-say">${P.say}</div></div>
   <div class="sp-tabs rk-tabs">${GS.map((g,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${g[1].replace(' 최고 연승','').replace(' 수집','')}</button>`).join('')}</div>
   <div class="rk-list" data-rk="${gen}">${P.rows}</div>
