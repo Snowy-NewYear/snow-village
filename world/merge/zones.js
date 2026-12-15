@@ -48,12 +48,12 @@ function KITEFX(E,t){
   for(let i=0;i<22;i++){const ph=((t/5200+i*.173)%1),x=Math.round(-10+ph*480+Math.sin(i*3+t/600)*3),y=Math.round(20+((i*41)%190)+Math.sin(ph*14+i)*6);g.globalAlpha=.85;g.fillStyle='#fffaf0';g.fillRect(x,y,1,1);if(i%3==0)g.fillRect(x+1,y,1,1);g.globalAlpha=1}
  }})}
 
-/* 상점 간판: 가게 모양을 닮게(기와집=나무판+기와 지붕, 초가=볏짚 처마, 교환소=남색, 용=빨강). 말풍선(drawBub)은 나중에 그려져서 간판을 가림 */
 function ents(t){BUB.length=0;const E=[];
  VEN.forEach(v=>E.push({sy:v[5]||v[2],d:()=>{const c=(t+15000-v[4])%15000,k=c%3200,hop=v[6]?Math.round(5*Math.abs(Math.sin(t/170+v[1]))):(c<4800&&k<640)?Math.round(3*Math.abs(Math.sin(Math.PI*k/320))):0,b=Math.sin(t/430+v[1])>.4?-1:0;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(v[1]-8,v[2]-1,16,2);if(v[0]==='dog'||v[0]==='cow'){g.save();g.beginPath();g.rect(0,0,W,82);g.clip();g.drawImage(L['v_'+v[0]],v[1]-16,v[2]-38+b);g.restore()}else g.drawImage(L['v_'+v[0]],v[1]-16,v[2]-38+b-hop);if(['tiger','dragon','rabbit'].includes(v[0]))g.drawImage(L.reel,v[1]+4,v[2]-15+b-hop)}}));
  VEN.forEach(v=>{const c=(t+15000-v[4])%15000;if(c<4800)say(v[1],v[2]-37,v[3],0,110)});
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]==='sheep')window.__shp={x:q.x,y:r[1]+96,t:performance.now()};if(r[7]&&(Math.floor(t/3500)%2===(r[0]==='mouse'?0:1)))say(q.x,r[1]-34,r[7],0,95);E.push({sy:r[1],d:()=>spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x)})});
  KITEFX(E,t);
+ /* 노점 간판(말풍선이 위에 그려짐) */E.push({sy:1e5,d:()=>{if(window.__svSign)[['간식 가게',75,45,'tile','#f0c040'],['연 가게',185,45,'tile','#7cc8e8'],['공방',278,45,'tile','#f4a6c0']].forEach(q=>window.__svSign(g,...q))}});
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>g.drawImage(L[o.name],o.x,o.y)}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
@@ -159,7 +159,7 @@ function coinFx(t){ // 용 도박장: 동전 던지기(앞/뒤)
  if(u>.9||u<.06){const k=u>.5?(u-.9)/.1:0;g.fillStyle='#fff6c8';for(let i=0;i<4;i++){const a=i*1.57+k*3;g.fillRect(Math.round(335+Math.cos(a)*(4+k*7)),Math.round(212+Math.sin(a)*(3+k*4)),1,1)}}}
 try{document.fonts&&document.fonts.load('8px SVTitle')}catch(_){}
 const SIGN=[['옷 가게',66,25,'tile','#f4a6c0'],['장신구 상점',220,28,'straw'],['신발 가게',356,25,'tile','#7cc8a0'],['주막',68,166,'straw'],['교환소',220,166,'navy'],['동전 내기',384,166,'red']];
-function drawSign(nm,cx,y,st,ac){g.save();g.font='8px SVTitle,SnowText,sans-serif';const tw=Math.ceil(g.measureText(nm).width),w=tw+12,h=13,x=Math.round(cx-w/2);
+window.__svSign=function(g,nm,cx,y,st,ac){g.save();g.font='8px SVTitle,SnowText,sans-serif';const tw=Math.ceil(g.measureText(nm).width),w=tw+12,h=13,x=Math.round(cx-w/2);
  const P={tile:['#7b4429','#a8683a','#2e170c','#ffe9b0','#3a1e10'],straw:['#6e4020','#a8703a','#2a1408','#fff2c8','#2a1408'],navy:['#2e3a6a','#4a5a9a','#141a38','#ffe9b0','#141a38'],red:['#9a2e2a','#c8504a','#3a0e0c','#ffe9b0','#4a1410']}[st];
  g.fillStyle='#3a2a20';g.fillRect(x+5,y-4,1,4);g.fillRect(x+w-6,y-4,1,4);
  g.fillStyle=P[2];g.fillRect(x,y,w,h);g.fillStyle=P[1];g.fillRect(x+1,y+1,w-2,h-2);g.fillStyle=P[0];g.fillRect(x+2,y+2,w-4,h-4);
@@ -175,7 +175,7 @@ function ents(t){BUB.length=0;const E=[];
  VEN.forEach(v=>{if(v[0]==='horse'&&window.__wqHush&&window.__wqHush())return;const c=(t+15000-v[4])%15000;if(c<9500)say(v[1],v[2]-37,v[3],0,125)});
  ROAM.forEach(r=>{const q=roamPos(r,t);if(r[0]=='dog')say(Math.round(q.x),r[1]-34,'조선의 쫀득한 다과 팔아요~',0,70);E.push({sy:r[1],d:()=>{spr(r[0],q.x,r[1],q.d,q.m,t,0,q.x);if(r[0]=='dog'){const bx=Math.round(q.x)+(q.d==1?-15:15);for(let i=0;i<2;i++){const ph=((t/1900)+i*.5)%1,nx=bx+Math.round(Math.sin(ph*6.283+i*2)*2),ny=Math.round(r[1]-30-ph*13),al=Math.min(1,ph*5)*Math.min(1,(1-ph)*3);g.globalAlpha=al;g.fillStyle=i?'#d86b8c':'#e9a13a';g.fillRect(nx,ny+4,3,2);g.fillRect(nx+2,ny,1,5);g.fillRect(nx+3,ny,2,1);g.fillRect(nx+4,ny+1,1,2);g.globalAlpha=1}}}})});
  E.push({sy:231,d:()=>{coinFx(t)}});
- E.push({sy:1e5,d:()=>{SIGN.forEach(q=>drawSign(...q))}});
+ E.push({sy:1e5,d:()=>{SIGN.forEach(q=>window.__svSign(g,...q))}});
  E.push({sy:230,d:()=>{g.fillStyle='#733d2f';g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';g.textAlign='center';g.textBaseline='middle';[['명패',185,6],['훈장',199,6],['교환',259,6]].forEach(q=>{g.fillText(q[0][0],q[1],182+q[2]+8);g.fillText(q[0][1],q[1],182+q[2]+16)})}});
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>{if(o.name.startsWith('rib')){const im=L[o.name],h=im.height;for(let x=0;x<im.width;x+=2){const dy=Math.round(1.3*Math.sin(t/1000-(o.x+x)/16));g.drawImage(im,x,0,2,h,o.x+x,o.y+dy,2,h)}}else g.drawImage(L[o.name],o.x,o.y)}}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
