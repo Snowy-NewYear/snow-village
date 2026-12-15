@@ -81,7 +81,7 @@ const portNow=k=>{const c=document.querySelector('#npct canvas');if(!c)return;co
 const K={mode:null,x:0,y:0,alt:0,flip:false,t0:0,sx:0,sy:0,sa:0,bub:null,bubT:0};
 let gmHide=0,kiteS=null,busy=false,idleT=NOW(),lastMv=0;
 const say=(t,ms)=>{K.bub=t;K.bubT=NOW()+(ms||2200)};
-function bubbleAt(x,y,t){const g0=g;g0.save();g0.font='700 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';const ls=t.split('\n'),w=Math.max(...ls.map(l=>g0.measureText(l).width))+8,h=ls.length*9+5,bx=Math.round(x-w/2),by=Math.round(y-h);
+function bubbleAt(x,y,t){const g0=g;g0.save();g0.font='500 7px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';const ls=t.split('\n'),w=Math.max(...ls.map(l=>g0.measureText(l).width))+8,h=ls.length*9+5,bx=Math.round(x-w/2),by=Math.round(y-h);
  g0.fillStyle='#fffaf0';g0.strokeStyle='#6e4638';g0.lineWidth=1;g0.beginPath();g0.roundRect(bx+.5,by+.5,w,h,3);g0.fill();g0.stroke();g0.fillStyle='#fffaf0';g0.fillRect(Math.round(x)-1,by+h,3,2);
  g0.fillStyle='#3a2a3f';g0.textAlign='center';g0.textBaseline='top';ls.forEach((l,i)=>g0.fillText(l,x,by+3+i*9));g0.restore()}
 function kiteDraw(x,y,s){const g0=g,now=NOW();g0.save();

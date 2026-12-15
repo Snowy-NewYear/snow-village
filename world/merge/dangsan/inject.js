@@ -94,8 +94,12 @@ let fa=1,fp=1;
 function lanternPx(x,y,a){g.globalAlpha=a*.35;g.fillStyle='#ffc46a';g.fillRect(x-4,y-3,9,11);g.globalAlpha=a;
  g.fillStyle='#4a3040';g.fillRect(x-2,y-1,5,1);g.fillRect(x-3,y,7,6);g.fillStyle='#ffe2a0';g.fillRect(x-2,y,5,5);g.fillStyle='#fff6d8';g.fillRect(x-1,y+1,2,3);g.fillStyle='#ff9a3c';g.fillRect(x,y+5,1,2);g.globalAlpha=1}
 function draw(E,t,vis){
- {const F=window.__tapFx;if(F){const age=t-F.t;if(age>900)window.__tapFx=null;else E.push({keep:1,sy:1e6+5,noHl:1,d:()=>{const u=age/900,x=Math.round(F.x),y=Math.round(F.y);g.save();g.globalAlpha=(1-u)*.95;g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,4+u*9,2+u*4.5,0,0,7);g.stroke();g.strokeStyle='#ff8fb5';g.lineWidth=1.2;g.stroke();g.fillStyle='#fff';g.fillRect(x-1,y-1,2,2);g.restore()}})}
-  const T=window.__mvT;if(T&&!T.n)E.push({keep:1,sy:-8990,noHl:1,d:()=>{const x=Math.round(T.x),y=Math.round(T.y);g.save();g.globalAlpha=.55;g.fillStyle='#ff8fb5';g.beginPath();g.ellipse(x,y,3,1.5,0,0,7);g.fill();g.restore()}})}
+ {/* 누른 자리 표시(픽셀): 네 모서리 꺾쇠가 모이며 사라짐 + 걷는 동안 목표 위에 노란 화살표가 통통 */
+  const arrow=(x,y)=>{const O='#8a4f10',Y='#ffd84a';for(let i=0;i<4;i++){g.fillStyle=O;g.fillRect(x-4+i,y+i-1,9-2*i,1)}g.fillStyle=O;g.fillRect(x-1,y+3,3,1);for(let i=0;i<3;i++){g.fillStyle=Y;g.fillRect(x-3+i,y+i,7-2*i,1)}g.fillStyle='#fff6c0';g.fillRect(x-3,y,2,1)};
+  const F=window.__tapFx;if(F){const age=t-F.t;if(age>700)window.__tapFx=null;else E.push({keep:1,sy:1e6+5,noHl:1,d:()=>{const u=Math.min(1,age/320),x=Math.round(F.x),y=Math.round(F.y),dd=Math.round(9-u*5),L=3;g.save();g.globalAlpha=age<450?1:Math.max(0,1-(age-450)/250);
+   for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const cx=x+sx*dd,cy=y+Math.round(sy*dd*.6);for(const [col,o] of [['#733d2f',1],['#fff',0]]){g.fillStyle=col;g.fillRect(sx<0?cx+o:cx-L+1+o,cy+o,L,1);g.fillRect(cx+o,sy<0?cy+o:cy-L+1+o,1,L)}}
+   g.fillStyle='#ff8fb5';g.fillRect(x-1,y-1,2,2);g.restore()}})}
+  const T=window.__mvT;if(T&&!T.n)E.push({keep:1,sy:1e6+4,noHl:1,d:()=>{const x=Math.round(T.x),y=Math.round(T.y),b=Math.round(Math.abs(Math.sin(t/180))*3);g.save();g.fillStyle='rgba(60,40,80,.28)';g.fillRect(x-2,y,5,1);g.fillRect(x-1,y-1,3,1);arrow(x,y-8-b);g.restore()}})}
  if(vis(TL.x,TL.y,PV.x+PV.w,TB.y+30)){
   E.push({sy:-9000,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.16)';g.beginPath();g.ellipse(TB.x,TB.y-2,70,14,0,0,7);g.fill()}});
   const beh=p.x>TL.x+10&&p.x<TL.x+TL.w-10&&p.y>TL.y+14&&p.y<TB.y-18;fa+=((beh?.45:1)-fa)*.18;

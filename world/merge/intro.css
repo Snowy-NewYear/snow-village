@@ -174,4 +174,14 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:500!important}
 /* 굵게(프리텐다드 Bold): 엽전·눈송이, 심부름 칸 제목, 하단 메뉴 */
 #hud .hp span,#hud .hp b,#qtrk h6>span:first-child,#btns .tb span,#btns .tb b{font-weight:700!important}
 /* 구역 이름 두루마리: 배민 을지로체 */
+/* 사용법 창: 창 제목·항목 제목 을지로체, 제목 크게·설명과 간격 좁게 */
+.sh-mt,.sh-back .sh-item h3{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
+.sh-back .sh-item h3{font-size:21px!important;line-height:24px!important;margin-bottom:0!important}
+.sh-back.sh-web .sh-item h3{font-size:34px!important;line-height:38px!important;margin-bottom:4px!important}
+/* 지도 칸 이름표: 프리텐다드 Bold */
+.sh-mpw .ml{font-weight:700!important}
+/* 행낭: 제목=을지로체 / 닉네임·엽전·눈송이 글자·탭·부위·물건 이름=Bold / 숫자·설명=Medium */
+body .si-back .si-mt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
+body .si-back .si-nick,body .si-back .si-money,body .si-back .si-tab,body .si-back .si-part,body .si-back .si-info h4{font-weight:700!important}
+body .si-back .si-money b,body .si-back .si-info p,body .si-back .si-info.none{font-weight:500!important}
 #zbt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
