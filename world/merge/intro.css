@@ -164,11 +164,14 @@
 .svi-logo .t,.svi-card h2,#svi-go,.svi-b.main,#wqAnim .cd h2,#wqAnim .ln,#npct .nn,#svb .hd h3,.hin h4,.sh-item h3,.sp-tx h3,#mcard h3{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
 #wqPaper .wqpp,#wqPaper .wqpp *{font-family:'SVLetter','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important}
 #wqPaper .wqln.wqb{font-weight:400!important;font-size:1.2em!important}
-@font-face{font-family:'SVBody';font-weight:100 900;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}@font-face{font-family:'SnowText';font-weight:100 900;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:'SVBody';font-weight:100 600;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}@font-face{font-family:'SVBody';font-weight:700 900;font-display:swap;src:url(assets/fonts/Pretendard-Bold.subset.woff2) format('woff2')}@font-face{font-family:'SnowText';font-weight:100 600;font-display:swap;src:url(assets/fonts/Pretendard-Medium.subset.woff2) format('woff2')}@font-face{font-family:'SnowText';font-weight:700 900;font-display:swap;src:url(assets/fonts/Pretendard-Bold.subset.woff2) format('woff2')}
 
 #svi-tap{font-family:'SVBody','SnowText','Noto Sans KR',sans-serif!important;font-weight:700!important;letter-spacing:0}
 
-/* ---- 본문 글꼴 통일 (2026-12): 제목(SVTitle)·편지(SVLetter) 말고는 전부 프리텐다드 Medium 한 굵기.
-   SnowText/SVBody는 Medium 파일 하나로 100~900을 다 덮어서 굵게(700 등)를 줘도 Medium으로 보임 ---- */
+/* ---- 본문 글꼴 (2026-12): 기본은 프리텐다드 Medium, 아래 굵게 목록만 Bold, 제목(SVTitle)·편지(SVLetter)는 따로 ---- */
 body,body *{font-family:'SVBody','SnowText','Noto Sans KR',sans-serif!important;font-weight:500!important}
 b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:500!important}
+/* 굵게(프리텐다드 Bold): 엽전·눈송이, 심부름 칸 제목, 하단 메뉴 */
+#hud .hp span,#hud .hp b,#qtrk h6>span:first-child,#btns .tb span,#btns .tb b{font-weight:700!important}
+/* 구역 이름 두루마리: 배민 을지로체 */
+#zbt{font-family:'SVTitle','SVBody',sans-serif!important;font-weight:400!important}
