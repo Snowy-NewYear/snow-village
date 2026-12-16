@@ -4118,7 +4118,8 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     if(an!=='dragon'){const mid=t0+((t1-t0)>>1);let lo=-1;for(let fy=t0;fy<=mid;fy++){const q0=runAt(A,fy,gc);if(!q0)continue;let l=q0[0],r=q0[1];while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;for(let x=l;x<=r;x++)if(isDk(A,x,fy)){lo=fy;break}}if(lo>=0)t0=lo+1}
     if(t1>t0){fillReg(t0,t1,true);continue}}
    let fr=y0+1,fb=-1;if(ext)for(let y=y0+1;y<=y1;y++){let n=0;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20)n++;if(n>fb){fb=n;fr=y}}
-   for(let ty=y0+dy-ext;ty<=y1+dy;ty++){if(ty<0||ty>43)continue;const y=ty-dy<y0?(ty===y0+dy-ext?y0:fr):ty-dy===y0&&ext?fr:ty-dy;const arm=d===0?armCols(A,ty-12,gc):[];
+   /* 치마(몸통 있는 동물): 윗단을 3줄 아래로 — 치마 줄들을 아래쪽으로 눌러 담음(허리띠는 유지) */const sk=kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?3:0;
+   for(let ty=y0+dy-ext+sk;ty<=y1+dy;ty++){if(ty<0||ty>43)continue;const y=sk?y0+Math.round((ty-dy-y0-sk)*(y1-y0)/(y1-y0-sk)):ty-dy<y0?(ty===y0+dy-ext?y0:fr):ty-dy===y0&&ext?fr:ty-dy;const arm=d===0?armCols(A,ty-12,gc):[];
     const gf=ext&&ty<y0+dy+1||d===3&&kind==='b'&&/^bottom_/.test(id);/* 뒷모습 바지는 갈라진 틈을 메움 */let rl=99,rr=-1;if(gf)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){if(x<rl)rl=x;if(x>rr)rr=x}
     for(let x=0;x<32;x++){if(arm.includes(x))continue;let sx=x<gc-h?x+h:x>=gc+h?x-h:x;if(gf&&sx>=rl&&sx<=rr&&!(SD[((Y+y)*W+X+sx)*4+3]>20))for(let k=1;k<32;k++){if(sx-k>=rl&&SD[((Y+y)*W+X+sx-k)*4+3]>20){sx-=k;break}if(sx+k<=rr&&SD[((Y+y)*W+X+sx+k)*4+3]>20){sx+=k;break}}put(sx,y,x,ty,X,Y)}
     if(gf){const oa=x=>OD[((Y+ty)*W+X+x)*4+3]>20;let l=-1,r=-1;for(let x=0;x<32;x++)if(oa(x)){if(l<0)l=x;r=x}for(let x=l+1;x<r;x++)if(!oa(x)){const a=((Y+ty)*W+X+x-1)*4,o=((Y+ty)*W+X+x)*4;for(let k=0;k<4;k++)OD[o+k]=OD[a+k]}}}}
