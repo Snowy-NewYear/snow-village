@@ -348,7 +348,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     if(an!=='dragon'){const mid=t0+((t1-t0)>>1);let lo=-1;for(let fy=t0;fy<=mid;fy++){const q0=runAt(A,fy,gc);if(!q0)continue;let l=q0[0],r=q0[1];while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;for(let x=l;x<=r;x++)if(isDk(A,x,fy)){lo=fy;break}}if(lo>=0)t0=lo+1}
     /* 치마 높이·퍼짐(동물별): 양·닭은 위로(닭 옆·뒷모습은 6줄, 양 옆모습은 4줄 위로), 용은 아래로 / 닭·용은 밑단이 더 퍼지게 */
     if(/^skirt_/.test(id))t0=Math.max(0,Math.min(t1-2,t0+(an==='chicken'&&d!==0?-6:an==='sheep'&&(d===1||d===2)?-4:({sheep:-2,chicken:-2,dragon:2})[an]||0)));
-    if(t1>t0){if(/^skirt_/.test(id))fillSk(t0,t1,true,an==='chicken'&&(d===1||d===2)?2:an==='sheep'&&(d===1||d===2)?5:({dragon:3})[an]||1,an==='chicken'&&(d===1||d===2)?1:({sheep:1,chicken:.9})[an]||0);else fillReg(t0,t1,true);continue}}
+    if(t1>t0){if(/^skirt_/.test(id))fillSk(t0,t1,true,an==='chicken'&&(d===1||d===2)?2:an==='sheep'&&(d===1||d===2)?2:({dragon:3})[an]||1,an==='chicken'&&(d===1||d===2)?1:({sheep:1,chicken:.9})[an]||0);else fillReg(t0,t1,true);continue}}
    let fr=y0+1,fb=-1;if(ext)for(let y=y0+1;y<=y1;y++){let n=0;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20)n++;if(n>fb){fb=n;fr=y}}
    AMK=amk(y0+dy-ext+(kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0)-12);/* 치마(몸통 있는 동물): 윗단을 2줄 아래로 — 치마 줄들을 아래쪽으로 눌러 담음(허리띠는 유지) */const sk=kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0,sh=sk?1:0;/* 밑단도 1줄 짧게 */
    for(let ty=y0+dy-ext+sk;ty<=y1+dy-sh;ty++){if(ty<0||ty>43)continue;const y=sk?y0+Math.round((ty-dy-y0-sk)*(y1-y0)/(y1-y0-sk-sh)):ty-dy<y0?(ty===y0+dy-ext?y0:fr):ty-dy===y0&&ext?fr:ty-dy;const arm=d===0?armCols(A,ty-12,gc):[];
