@@ -308,7 +308,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    const R=frm(REF,d,col),A=frm(C,d,col);let x0=99,x1=-1,y0=99,y1=-1;
    /* 팔·손 보호: 테두리로 둘러싸인 작은 칸(30칸 이하) 중 옷 윗선 위에서 내려오고 몸 맨 아래까지는 안 닿는 것 = 팔/손 → 옷이 그 칸과 테두리를 덮지 않음 */
    const CS=[];{const L=new Int8Array(1024);for(let i=0;i<1024;i++){const x=i&31,y=i>>5;if(L[i]||!isOp(A,x,y)||isDk(A,x,y))continue;const st=[i],p=[];L[i]=1;let ya=y,yb=y;while(st.length){const k=st.pop(),kx=k&31,ky=k>>5;p.push(k);if(ky<ya)ya=ky;if(ky>yb)yb=ky;for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=kx+ex,ny=ky+ey,n=ny*32+nx;if(nx<0||nx>31||ny<0||ny>31||L[n]||!isOp(A,nx,ny)||isDk(A,nx,ny))continue;L[n]=1;st.push(n)}}CS.push({p,ya,yb})}}
-   const BBm=bodyBot(A,15);const amk=yt=>{const m=new Set();for(const c of CS)if(c.p.length<=30&&c.ya<yt&&c.yb>=yt&&c.yb<=BBm-2)for(const k of c.p){m.add(k);const kx=k&31,ky=k>>5;for(let ey=-1;ey<=1;ey++)for(let ex=-1;ex<=1;ex++){const nx=kx+ex,ny=ky+ey;if(isDk(A,nx,ny))m.add(ny*32+nx)}}return m};let AMK=new Set();
+   const BBm=bodyBot(A,15);const amk=yt=>{const m=new Set();for(const c of CS)if(c.p.length<=30&&(c.ya<yt||an==='chicken'&&(d===1||d===2))&&c.yb>=yt&&c.yb<=BBm-2)for(const k of c.p){m.add(k);const kx=k&31,ky=k>>5;for(let ey=-1;ey<=1;ey++)for(let ex=-1;ex<=1;ex++){const nx=kx+ex,ny=ky+ey;if(isDk(A,nx,ny))m.add(ny*32+nx)}}return m};let AMK=new Set();
    for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
    if(x1<0)continue;const gc=Math.round((x0+x1+1)/2);
    const sym=(D,y)=>{const qq=runAt(D,y,gc);if(!qq)return null;const h=Math.min(gc-qq[0],qq[1]+1-gc);return {w:2*h,l:gc-h,r:gc+h-1}};
@@ -320,7 +320,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
      for(let x=l;x<=r;x++){if(arm.includes(x)||AMK.has(fy*32+x))continue;let sx=sl+(mw>1?Math.round((x-l)*(n-1)/(mw-1)):0);if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
    /* 둥근 몸 치마: 허리(위)는 몸 안쪽 폭, 아래로 갈수록 퍼져서 몸 윤곽선에서 가로로 가장 긴 폭까지(꼬리는 잘라냄) — 치마 모양 유지 */
    /* 둥근 몸 치마: 허리(위)는 몸 안쪽 폭, 줄마다 몸 폭을 따라가되 허리보다 좁아지지 않고 밑단에서만 양옆 1칸씩 살짝 퍼짐(꼬리는 잘라냄) */
-   const fillSk=(t0,t1,arms,fl=1,tp=0)=>{AMK=arms?amk(t0):new Set();const inner=fy=>{const q0=runAt(A,fy,gc);if(!q0)return null;let l=q0[0],r=q0[1];if(r-gc>gc-l+4)r=gc+(gc-l)-1;if(gc-l>r-gc+4)l=gc-(r-gc)+1;while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;return [l,r]};
+   const fillSk=(t0,t1,arms,fl=1,tp=0)=>{AMK=arms?amk(t0):new Set();/* 닭 옆모습은 꼬리까지 치마로 덮음(꼬리 안 자름) */const ct=!(an==='chicken'&&(d===1||d===2));const inner=fy=>{const q0=runAt(A,fy,gc);if(!q0)return null;let l=q0[0],r=q0[1];if(ct&&r-gc>gc-l+4)r=gc+(gc-l)-1;if(ct&&gc-l>r-gc+4)l=gc-(r-gc)+1;while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;return [l,r]};
      const q0=inner(t0)||[gc-8,gc+7];const wt=q0[1]-q0[0]+1,cm=(q0[0]+q0[1])/2;let WB=0;for(let fy=t0;fy<=t1;fy++){const q=inner(fy);if(q)WB=Math.max(WB,q[1]-q[0]+1)}WB+=2*fl;/* tp: 허리 폭 비율(양은 허리=몸 폭, 닭은 90%, 어느 줄도 몸 폭보다 좁지 않게(살 안 삐져나오게), 밑단은 양옆 1칸 퍼짐 — 살짝만 사다리꼴) */
      for(let fy=t0;fy<=t1;fy++){const f=(fy-t0)/Math.max(1,t1-t0),q=inner(fy),bw=q?q[1]-q[0]+1:wt,w=tp?Math.max(bw,Math.round(wt*tp+(WB-wt*tp)*f)):Math.max(bw,wt)+2*Math.round(f*fl);const l=Math.max(0,Math.round(cm-(w-1)/2)),r=Math.min(31,l+w-1);
       const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
@@ -343,8 +343,8 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     /* 양·닭: 손(날개)이 가려지지 않게 — 위쪽 절반에서 몸 안쪽 테두리(손 윤곽)가 있는 가장 낮은 줄 아래부터 입힘 */
     if(an!=='dragon'){const mid=t0+((t1-t0)>>1);let lo=-1;for(let fy=t0;fy<=mid;fy++){const q0=runAt(A,fy,gc);if(!q0)continue;let l=q0[0],r=q0[1];while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;for(let x=l;x<=r;x++)if(isDk(A,x,fy)){lo=fy;break}}if(lo>=0)t0=lo+1}
     /* 치마 높이·퍼짐(동물별): 양·닭은 위로(닭 옆모습은 날개 아래부터), 용은 아래로 / 닭·용은 밑단이 더 퍼지게 */
-    if(/^skirt_/.test(id))t0=Math.max(0,Math.min(t1-2,t0+(an==='chicken'&&(d===1||d===2)?-2:({sheep:-2,chicken:-2,dragon:2})[an]||0)));
-    if(t1>t0){if(/^skirt_/.test(id))fillSk(t0,t1,true,({dragon:3})[an]||1,({sheep:1,chicken:.9})[an]||0);else fillReg(t0,t1,true);continue}}
+    if(/^skirt_/.test(id))t0=Math.max(0,Math.min(t1-2,t0+(an==='chicken'&&(d===1||d===2)?-6:({sheep:-2,chicken:-2,dragon:2})[an]||0)));
+    if(t1>t0){if(/^skirt_/.test(id))fillSk(t0,t1,true,an==='chicken'&&(d===1||d===2)?2:({dragon:3})[an]||1,({sheep:1,chicken:.9})[an]||0);else fillReg(t0,t1,true);continue}}
    let fr=y0+1,fb=-1;if(ext)for(let y=y0+1;y<=y1;y++){let n=0;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20)n++;if(n>fb){fb=n;fr=y}}
    AMK=amk(y0+dy-ext+(kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0)-12);/* 치마(몸통 있는 동물): 윗단을 2줄 아래로 — 치마 줄들을 아래쪽으로 눌러 담음(허리띠는 유지) */const sk=kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0,sh=sk?1:0;/* 밑단도 1줄 짧게 */
    for(let ty=y0+dy-ext+sk;ty<=y1+dy-sh;ty++){if(ty<0||ty>43)continue;const y=sk?y0+Math.round((ty-dy-y0-sk)*(y1-y0)/(y1-y0-sk-sh)):ty-dy<y0?(ty===y0+dy-ext?y0:fr):ty-dy===y0&&ext?fr:ty-dy;const arm=d===0?armCols(A,ty-12,gc):[];
