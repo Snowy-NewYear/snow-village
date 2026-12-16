@@ -4225,7 +4225,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
          11:[['   o   ','  obo  ',' obibo ','obiiibo','obiiibo'],sd?[cx0-3]:[Math.round(hcx-ha*.45)-3,Math.round(hcx+ha*.45)-3]],10:[[' o   o ',' ob ob ','  obo  ','  obo  ','  obo  '],[cx0-3]],12:[['   o   ','  obo  ',' obbbo ','obbbbbo'],[cx0-3]],13:[[' ggggg ','   g   ','   g   '],[cx0-3]]}[HB];
        if(TOPS){const [ear,xs]=TOPS,ew=7;for(const ex0 of xs){const base=HB<=9?Math.max(topY(ex0+1),topY(ex0+5))+2:topY(ex0+3)+1;for(let i=0;i<ear.length;i++){const y=base-ear.length+i;for(let j=0;j<ew;j++){const ch=ear[i][j];if(ch===' ')continue;const x=ex0+j;if(inB(x,y))continue;pH(x,y,ch==='o'?P.ol:ch==='g'?[96,150,76]:ch==='i'&&d!==3?IN:j===ew-2?P.sh:P.b)}}}}
        const inH=(x,y)=>inB(x,y)&&!H.has(y*32+x);
-       if(HB===14||HB===23){/* 원숭이: 머리 옆에 동그란 귀(옆모습은 뒤쪽 하나) */const ye=B-8;let lx=99,rx2=-1;for(let x=0;x<32;x++)if(inB(x,ye)){lx=Math.min(lx,x);rx2=Math.max(rx2,x)}const EP=[' ooo','obii','obii',' ooo'];for(const s2 of d===0||d===3?[-1,1]:[d===1?1:-1]){for(let i=0;i<4;i++)for(let j=0;j<4;j++){const ch=EP[i][j];if(ch===' ')continue;const x=s2<0?Math.max(0,lx-1)+j:Math.min(31,rx2+1)-j,y=ye-1+i;pH(x,y,ch==='o'?P.ol:ch==='i'&&d!==3?IN:P.b)}}}
+       if(HB===14){/* 원숭이: 머리 옆에 동그란 귀(옆모습은 뒤쪽 하나) */const ye=B-8;let lx=99,rx2=-1;for(let x=0;x<32;x++)if(inB(x,ye)){lx=Math.min(lx,x);rx2=Math.max(rx2,x)}const EP=[' ooo','obii','obii',' ooo'];for(const s2 of d===0||d===3?[-1,1]:[d===1?1:-1]){for(let i=0;i<4;i++)for(let j=0;j<4;j++){const ch=EP[i][j];if(ch===' ')continue;const x=s2<0?Math.max(0,lx-1)+j:Math.min(31,rx2+1)-j,y=ye-1+i;pH(x,y,ch==='o'?P.ol:ch==='i'&&d!==3?IN:P.b)}}}
        if(HB===11&&!sd){/* 고양이: 이마 줄무늬 */for(const dx of [-3,0,3])for(let y=T+2;y<=T+4;y++)if(inH(cx0+dx,y)&&!(dx&&y===T+4))pH(cx0+dx,y,P.sh)}
        if(HB===10&&HP){/* 병아리: 이마에 오리 얼굴(동그란 눈 + 넓적한 주황 부리) */const ht=Math.floor(HP.cy-HP.ry),OR=[245,140,48],OD=[214,100,34],EY=[58,40,32];const P2=(x,y,c)=>{if(inH(x,y))pH(x,y,c)};
          if(d===0){const ey=ht-9;for(const ex of [cx0-8,cx0+7]){P2(ex,ey,EY);P2(ex,ey+1,EY)}const by=ht-5;for(let dx=-5;dx<=4;dx++){const w=Math.abs(dx+.5);P2(cx0+dx,by-1,w<4.5?P.ol:P.b);P2(cx0+dx,by,w<5?OR:P.b);P2(cx0+dx,by+1,w<4?OD:w<5?P.ol:P.b);if(w<4)P2(cx0+dx,by+2,P.ol)}P2(cx0-5,by,P.ol);P2(cx0+4,by,P.ol)}
@@ -4243,7 +4243,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
          const TOP=(pt,x0,emb,fl)=>{const w=pt[0].length,base=emb?Math.round((topY(x0+1)+topY(x0+w-2))/2)+2:topY(x0+(w>>1))+1;DT(pt,x0,base-pt.length,fl)};
          const PAIR=(pt,f,emb,mir)=>{const w=pt[0].length,h=w>>1;if(sd)TOP(pt,cx0-h-fs*2,emb,mir&&d===2);else{TOP(pt,Math.round(hcx-ha*f)-h,emb,false);TOP(pt,Math.round(hcx+ha*f)-h,emb,!!mir)}};
          const inn=(x,y)=>inH(x,y)&&inH(x-1,y)&&inH(x+1,y)&&inH(x,y-1)&&inH(x,y+1);
-         const SIDES=(pt,y0,mir)=>{const ye=y0;let lx=99,rx2=-1;for(let x=0;x<32;x++)if(inB(x,ye)){lx=Math.min(lx,x);rx2=Math.max(rx2,x)}const w=pt[0].length;for(const s2 of d===0||d===3?[-1,1]:[d===1?1:-1])DT(pt,s2<0?lx-2:rx2+3-w,ye,mir&&s2>0,true)};
+         const SIDES=(pt,y0,mir,ox=0)=>{const ye=y0;let lx=99,rx2=-1;for(let x=0;x<32;x++)if(inB(x,ye)){lx=Math.min(lx,x);rx2=Math.max(rx2,x)}const w=pt[0].length;for(const s2 of d===0||d===3?[-1,1]:[d===1?1:-1])DT(pt,s2<0?lx-2-ox:rx2+3-w+ox,ye,mir&&s2>0,true)};
          /* 위·옆에 붙는 것 */
          if(zk==='mouse')PAIR(['  oooo  ',' obbbbo ','obbiibbo','obiiiibo','obiiiibo','obiiiibo','obbiibbo',' obbbbo '],.6,true);
          if(zk==='ox')PAIR(['oo     ','oho    ',' oho   ',' ohhoo ','  ohhho','   ohho'],.6,true,true);
@@ -4252,6 +4252,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
          if(zk==='dragon'){PAIR(['  o  ',' oho ',' oho ',' oho ','ohhho','ohhho'],.46,true);const sp=[' o ','oko','oko'];if(sd){TOP(sp,cx0-1-fs*3,false);TOP(sp,cx0-1-fs*8,false)}else TOP(sp,cx0-1,false)}
          if(zk==='horse'){PAIR(['  o  ',' obo ',' obo ','obibo','obibo','obibo'],.46,true);TOP([' o o ','omomo','ommmo'],sd?cx0-2-fs*2:cx0-2,false)}
          if(zk==='sheep'){TOP(['  o o  ',' owowo ','owwowwo','owwwwwo'],sd?cx0-3-fs*2:cx0-3,false);SIDES([' oooo ','ohhhho','ohoooh','ohohhh','ohooo ',' ohhho','  ooo '],B-13,true)}
+         if(zk==='monkey')SIDES([' oooo ','obbbbo','obiiio','obiiio','obiiio','obbbbo',' oooo '],B-13,true,2);
          if(zk==='rooster')TOP([' o o o ','orororo','orrrrro',' orrro '],sd?cx0-3-fs*2:cx0-3,false);
          if(zk==='pig')PAIR(['oo    ','obo   ','obioo ','obiibo','obiibo','obbbbo'],.52,true,true);
          if(zk==='dog')SIDES(['oooo','ommo','ommo','ommo','ommo','ommo',' oo '],T+5,false);
