@@ -297,9 +297,14 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
  const armCols=(D,y,gc)=>{const out=[];if(isDk(D,gc,y)||!isOp(D,gc,y))return out;for(const st of [-1,1]){let a=gc;while(a>=0&&a<32&&isOp(D,a,y)&&!isDk(D,a,y))a+=st;if(!isDk(D,a,y))continue;
    let b=a+st,fill=0;while(Math.abs(b-a)<=5&&isOp(D,b,y)&&!isDk(D,b,y)){fill++;b+=st}if(fill>=1&&isDk(D,b,y)&&Math.abs(b-a)<=5)for(let x=Math.min(a,b);x<=Math.max(a,b);x++)out.push(x)}return out};
  const SRCK={};
+ /* 한복 색: 원래 그림에서 가장 많은 색=바탕, 바탕과 많이 다른 색=포인트. 테두리는 바탕을 어둡게 */
+ const HBP={},HBT={};const hbPal=SD=>{if(HBP[SD.length+':'+SD[0]]&&0)return;const m=new Map();for(let i=0;i<SD.length;i+=4)if(SD[i+3]>200){const k=SD[i]<<16|SD[i+1]<<8|SD[i+2];m.set(k,(m.get(k)||0)+1)}
+   const L=[...m].sort((a,b)=>b[1]-a[1]).map(e=>[e[0]>>16&255,e[0]>>8&255,e[0]&255]);const b=L[0]||[200,180,150],dist=(u,v)=>Math.abs(u[0]-v[0])+Math.abs(u[1]-v[1])+Math.abs(u[2]-v[2]),sat=u=>Math.max(...u)-Math.min(...u);
+   const ac=L.find(c=>dist(c,b)>120&&sat(c)>60)||L.find(c=>dist(c,b)>90)||[200,60,60];const mix=(u,v,t)=>u.map((x,i)=>Math.round(x+(v[i]-x)*t));const lu=u=>u[0]*.3+u[1]*.59+u[2]*.11;
+   return {b,hi:mix(b,[255,255,255],lu(b)>200?.5:.22),sh:mix(b,[0,0,0],lu(b)>200?.14:.22),ol:lu(b)>200?mix(b,[60,30,20],.62):mix(b,[0,0,0],.55),ac,acd:mix(ac,[0,0,0],.25),wh:[250,248,240]}};
  function conform(id,an,C,kind){const src=SRCK[id]||(WL[id]&&!WL[id].__wd&&WL[id].complete&&WL[id].naturalWidth?(SRCK[id]=WL[id]):null);if(!src)return WL[id];
   C=C||window.__ME_CH||RAB;an=an||(window.svChar&&window.svChar().animal)||'rabbit';const REF=window.__aniRef&&window.__aniRef('rabbit');const ok2=c=>c&&c.i&&c.w&&(c.i.naturalWidth||c.i.width)&&(c.w.naturalWidth||c.w.width)&&c.i.complete!==false&&c.w.complete!==false;
-  if(!REF||kind==='t'&&an!=='snake')return src;if(an==='rabbit')C=REF;if(!ok2(C))return src;
+  const HB=kind==='t'&&/^top_(jeogori|durumagi)_/.test(id)?(/durumagi/.test(id)?2:1):0;if(!REF||kind==='t'&&an!=='snake'&&!HB)return src;if(an==='rabbit')C=REF;if(!ok2(C))return src;
   const r=BYC.get(C.i)||(BYC.set(C.i,{S:{}}),BYC.get(C.i));const ck=kind+':'+id+':'+an;if(r.S[ck]&&r.S[ck].src===src)return r.S[ck];
   const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d',{willReadFrequently:true});q.drawImage(src,0,0);
   const SD=q.getImageData(0,0,W,H).data,O=q.createImageData(W,H),OD=O.data;
@@ -330,6 +335,28 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
       const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
       const n=sr-sl+1,mw=r-l+1,op=x=>SD[((Y+sy)*W+X+x)*4+3]>20,arm=arms&&d===0?armCols(A,fy,gc):[];
       /* 주름 살리기: 양 끝은 치마 끝, 안쪽은 늘이지 않고 가운데 기준 1:1로, 넘치면 원래 주름 간격대로 되풀이(줄마다 주름이 세로로 맞음) */for(let x=l;x<=r;x++){if(arm.includes(x)||AMK.has(fy*32+x))continue;let sx=sl;if(x===r)sx=sr;else if(x!==l&&n>2){const P=n-2;let v=Math.round((sl+sr)/2+(x-cm))-(sl+1);v=((v%P)+P)%P;sx=sl+1+v}if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
+   /* 한복 상의(저고리·두루마기)를 몸에 맞춰 새로 그림: 진한 테두리·밝은/그늘 한 칸·흰 동정·고름. 두루마기는 발 위까지 A자로 길게(망토처럼) */
+   const hbDraw=(t0,t1,tb=t1)=>{const P=hbPal(SD);AMK=amk(t0);const jl=HB===1;const fl=jl?0:d===3?3:2;
+     const inner=fy=>{const q0=runAt(A,fy,gc);if(!q0)return null;let l=q0[0],r=q0[1];if(r-gc>gc-l+4)r=gc+(gc-l)-1;if(gc-l>r-gc+4)l=gc-(r-gc)+1;while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;return [l,r]};
+     /* 윗단이 머리 아래 테두리에 걸리면(폭이 좁으면) 몸통이 시작되는 줄까지 내림 */{const qb=inner(tb);const wb=qb?qb[1]-qb[0]+1:10;while(t0<t1-2){const q=inner(t0);if(q&&q[1]-q[0]+1>=wb*.5)break;t0++}}
+     const q0=inner(t0)||[gc-5,gc+4];const wt=q0[1]-q0[0]+1;let cm=(q0[0]+q0[1])/2;
+     /* 폭: 팔·날개까지 붙은 줄 폭 말고 몸 아래쪽(몸통) 폭 기준 → 위는 좁게, 아래로 A자. 두루마기는 밑단이 양옆 fl칸 더 퍼짐 */
+     const lw=[];for(let fy=Math.max(t0,tb-3);fy<=tb;fy++){const q=inner(fy);if(q)lw.push([q[1]-q[0]+1,(q[0]+q[1])/2])}lw.sort((a,b)=>a[0]-b[0]);const Wb=lw.length?Math.min(lw[lw.length>>1][0],({snake:1,sheep:1,chicken:1,dragon:1})[an]?99:wt+5):wt,Cb=lw.length?lw[lw.length>>1][1]:cm;
+     const Wt=Math.min(wt,Wb),Ct=d===0||d===3?(Cb+cm)/2:cm;cm=Ct;const Cb2=d===0||d===3?Ct:Ct+Math.max(-1,Math.min(1,Cb-Ct));
+     const sp=fy=>{const f=(fy-t0)/Math.max(1,t1-t0),q=inner(fy),bw=q?q[1]-q[0]+1:Wt;let w=Math.round(Wt+(Wb-Wt)*f)+2*Math.round(f*fl);if(jl)w=Math.min(w,bw);const c=Ct+(Cb2-Ct)*f;let l=Math.round(c-(w-1)/2),r=l+w-1;if(!jl&&(d===1||d===2)&&f>.4){if(d===1)r++;else l--}return [l,r,f]};
+     const set=(x,fy,c)=>{if(x<0||x>31||fy<0||fy>31||AMK.has(fy*32+x))return;const oi=((Y+fy+12)*W+X+x)*4;OD[oi]=c[0];OD[oi+1]=c[1];OD[oi+2]=c[2];OD[oi+3]=255};
+     const fx=d===1?-1:1;/* 옆모습 앞쪽 방향 */
+     for(let fy=t0;fy<=t1;fy++){const [l,r]=sp(fy);const arm=d===0?armCols(A,fy,gc):[];const bq=inner(fy);/* 저고리는 몸 밖으로 안 나감 */const xa=jl&&bq?Math.max(l-1,bq[0]-1):l-1,xb=jl&&bq?Math.min(r+1,bq[1]+1):r+1;
+      for(let x=xa;x<=xb;x++){if(arm.includes(x))continue;let c=x<l||x>r||x===xa||x===xb||fy===t1?P.ol:x===l?P.hi:x===r||fy===t1-1?P.sh:P.b;if(fy===t0&&(x<l||x>r))continue;set(x,fy,c)}}
+     const c0=Math.round(cm);
+     if(d===0){/* 앞: 흰 동정 + 포인트색 깃(V로 여밈), 오른쪽 고름 */set(c0-2,t0,P.wh);set(c0-1,t0,P.wh);set(c0,t0,P.wh);set(c0+1,t0,P.wh);set(c0-2,t0+1,P.ac);set(c0-1,t0+1,P.ac);set(c0,t0+1,P.ol);set(c0+1,t0+1,P.ac);set(c0-1,t0+2,P.ac);set(c0,t0+2,P.ac);
+       set(c0+1,t0+2,P.ac);set(c0+2,t0+2,P.ac);for(let k=3;k<=(jl?Math.min(4,t1-t0-1):5);k++){if(t0+k<t1){set(c0+1,t0+k,P.ac);if(k<5)set(c0+2,t0+k,P.acd)}}
+       if(!jl)for(let fy=t0+3;fy<t1;fy++)set(c0,fy,P.sh)}
+     else if(d===3){/* 뒤: 깃 뒷부분, 두루마기는 등솔기 */set(c0-1,t0,P.wh);set(c0,t0,P.wh);if(!jl)for(let fy=t0+3;fy<t1;fy++)set(c0-1+(fy&1?0:0),fy,P.sh)}
+     else{const [l,r]=sp(t0+1);const fe=d===1?l:r;/* 옆: 앞쪽에 동정·고름 */set(fe,t0,P.wh);set(fe-fx,t0,P.wh);set(fe-fx,t0+1,P.wh);set(fe-2*fx,t0+2,P.ac);set(fe-fx,t0+2,P.ac);set(fe-fx,t0+3,P.ac);if(!jl)set(fe-fx,t0+4,P.acd)}};
+   if(HB){let t0,t1;if(an==='snake'){const bb=bodyBot(A,gc);let ya=-1,yt=-1;for(let y=bb-1;y>8;y--)if(isDk(A,gc,y)&&isOp(A,gc,y)){ya=y;break}if(ya>0)for(let y=ya-2;y>4;y--)if(isDk(A,gc,y)){yt=y;break}if(yt<0)continue;t0=yt;t1=HB===2?bb:ya}
+     else{const bR=bodyBot(R,gc),bA=bodyBot(A,gc),dy=bA-bR;t0=Math.max(0,y0+dy-12+(an in HBT?HBT[an]:-1));t1=HB===2?bA-1:Math.min(bA-1,t0+Math.max(3,Math.round((bA-t0)*.6)))}
+     if(t1>t0)hbDraw(t0,t1,an==='snake'?t1:bodyBot(A,gc)-1);continue}
    if(an==='snake'){
     /* 뱀: 똬리 맨 아래 칸 = 하의, 그 위 칸 = 상의. 가운데 세로줄에서 테두리(어두운 줄)로 칸을 나눔 */
     const bb=bodyBot(A,gc);let ya=-1,yt=-1;for(let y=bb-1;y>8;y--)if(isDk(A,gc,y)&&isOp(A,gc,y)){ya=y;break}
