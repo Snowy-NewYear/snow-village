@@ -3803,6 +3803,7 @@ SUITS.forEach(([id,nm,d,sd])=>{if(!WL[id]&&WL.top_bearsuit)WL[id]=WL.top_bearsui
   const w=x1-x0+1,h=y1-y0+1,sc=Math.max(1,Math.floor(22/Math.max(w,h))),ic=document.createElement('canvas');ic.width=ic.height=24;const q=ic.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(t,x0,y0,w,h,Math.round((24-w*sc)/2),Math.round((24-h*sc)/2),w*sc,h*sc);c.icon=ic.toDataURL()});if(!ok)setTimeout(nuvIcon,400)})();
 /* 인형탈 모자(머리만): 곰·토끼는 기존 칸, 오리·메론·밤은 새로 */
 const HOODS=[['head_chickhood','오리 인형탈 모자','이마에 부리 달린 노란 오리 모자예요.','꽥꽥 오리 모자\n이마엔 부리, 머리엔 깃털'],['head_melonhood','메론 인형탈 모자','그물 무늬에 꼭지 달린 메론 모자예요.','달콤달콤 메론 모자\n꼭지가 쏙'],['head_chestnuthood','알밤 인형탈 모자','뾰족 꼭지 달린 알밤 모자예요.','토실토실 알밤 모자\n뾰족 꼭지가 포인트']];
+{/* 목 전통 매듭은 뺌 */for(const s2 in SHOPD){const it=SHOPD[s2]&&SHOPD[s2].items;if(Array.isArray(it)&&it.includes('ow_neck_knot'))it.splice(it.indexOf('ow_neck_knot'),1)}try{if(typeof WEAR!=='undefined'&&WEAR.neck==='neck_knot'){delete WEAR.neck;localStorage.setItem('sv_wear2',JSON.stringify(WEAR))}}catch(e){}}
 HOODS.forEach(([id,nm,d,sd])=>{if(!WL[id]){const c=document.createElement('canvas');c.width=160;c.height=176;c.complete=false;c.naturalWidth=0;WL[id]=c}if(!cat('hh_'+id))CAT.push({id:'hh_'+id,nm,d,cat:'deco',icon:'',price:320,own:1,eq:'head',wid:id});if(window.__SD)window.__SD['hh_'+id]=sd});
 (function hoodIcon(){const R=window.__aniRef&&window.__aniRef('rabbit');if(!R||!window.__headFor){setTimeout(hoodIcon,500);return}let ok=true;
  [['hh_head_chickhood','head_chickhood'],['hh_head_melonhood','head_melonhood'],['hh_head_chestnuthood','head_chestnuthood'],['s2_head_bearhood','head_bearhood'],['s2_head_bunnyhood','head_bunnyhood'],...['mouse','ox','tiger','rabbit','dragon','snake','horse','sheep','monkey','rooster','dog','pig'].map(k=>['s2_hood_'+k,'hood_'+k])].forEach(([cid,id])=>{const c=cat(cid);if(!c||c.__hi)return;const li=window.__headFor(id,'rabbit',R);if(!li||!li.__src){ok=false;return}
@@ -4365,9 +4366,9 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   rabbit:{head_fur:[1.25,'s'],head_nubi:[1.3,'s'],head_jeonmo:[1.25,'s'],head_gat:[.8,'s'],head_bokgeon:[.8,'s'],head_joba:[.8,'s'],head_ikseon:[.8,'s'],head_feather:[.8,'s'],head_binyeo:[.8,'s']}};
  /* 옆모습이 정면보다 작게 그려진 모자는 정면 그림을 옆에도 씀(오른쪽은 좌우 뒤집기) */
  const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
- window.__hoodSuit=k=>HOOD[k]||null;
+ window.__hoodSuit=k=>HOOD[k]||(/^hair_(perm|gachae)/.test(k||'')?'top_zsnakesuit':null);
  const HC=new Map();
- const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
+ const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_(perm|gachae)/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
   if(HOOD[k]){const t=topFor(HOOD[k],an,C);if(!t||!t.__hby)return null;if(m[ck]&&m[ck].__src===t)return m[ck];
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
    c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
@@ -4444,6 +4445,36 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     for(let y=0;y<44;y++){let a=99,z=-1;for(let x=0;x<32;x++)if(E[((Y+y)*W+X+x)*4+3]>20){a=Math.min(a,x);z=Math.max(z,x)}if(z<0)continue;const by=y-12;if(by<0||by>31)continue;let L=99,Rr=-1;for(let x=0;x<32;x++)if(bd[(by*32+x)*4+3]>40){L=Math.min(L,x);Rr=Math.max(Rr,x)}if(Rr<0)continue;
      const per=4;for(let x=a-1;x>L;x--){const s2=((Y+y)*W+X+x+per)*4,t=((Y+y)*W+X+x)*4;for(let j=0;j<4;j++)E[t+j]=E[s2+j]}for(let x=z+1;x<Rr;x++){const s2=((Y+y)*W+X+x-per)*4,t=((Y+y)*W+X+x)*4;for(let j=0;j<4;j++)E[t+j]=E[s2+j]}}}}q.putImageData(O2,0,0)}}
   c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__src=b;return m[ck]=c};
+
+ /* 뽀글 머리·가채: 인형탈과 같은 둥근 틀(뱀 탈 모양)에 곱슬 무늬를 채워 얼굴을 둘러쌈. 노리개·향낭·말방울: 작게 다시 그려 동물마다 바지 윗선에 매닮 */
+ const HRC=new Map(),HAIRP={hair_perm_brown:{b:[150,98,58],l:[196,142,92],d:[104,64,36],o:[70,40,24]},hair_perm_black:{b:[62,52,62],l:[110,98,112],d:[40,32,42],o:[22,16,24]},hair_gachae:{b:[48,40,56],l:[92,82,108],d:[30,24,36],o:[16,12,20],g:1},hair_gachae_flower:{b:[48,40,56],l:[92,82,108],d:[30,24,36],o:[16,12,20],g:2}};
+ const hairFor=(k,an,C)=>{const HP=HAIRP[k];if(!HP)return null;const t=headFor('hood_snake',an,C);if(!t)return null;let m=HRC.get(t);if(!m){m={};HRC.set(t,m)}if(m[k])return m[k];
+  const W=160,H=176,q0=document.createElement('canvas');q0.width=W;q0.height=H;const g0=q0.getContext('2d',{willReadFrequently:true});g0.drawImage(t,0,0);const SD=g0.getImageData(0,0,W,H).data;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');const O=q.createImageData(W,H),OD=O.data;
+  for(let d=0;d<4;d++)for(let col=0;col<5;col++){const X=col*32,Y=d*44,in0=(x,y)=>x>=0&&x<32&&y>=0&&y<44&&SD[((Y+y)*W+X+x)*4+3]>20;
+   const M=new Uint8Array(32*44);let any=false;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(in0(x,y)){M[y*32+x]=1;any=true}if(!any)continue;
+   /* 바깥(셀 가장자리에서 이어진 빈칸) vs 얼굴 구멍 */const OU=new Uint8Array(32*44),st=[];for(let x=0;x<32;x++)for(const y of [0,43])if(!M[y*32+x]){OU[y*32+x]=1;st.push(y*32+x)}for(let y=0;y<44;y++)for(const x of [0,31])if(!M[y*32+x]&&!OU[y*32+x]){OU[y*32+x]=1;st.push(y*32+x)}
+   while(st.length){const k2=st.pop(),kx=k2&31,ky=k2>>5;for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=kx+ex,ny=ky+ey;if(nx<0||nx>31||ny<0||ny>43)continue;const n=ny*32+nx;if(M[n]||OU[n])continue;OU[n]=1;st.push(n)}}
+   let T=99,Bt=-1,L=99,R=-1;for(let i=0;i<M.length;i++)if(M[i]){const x=i&31,y=i>>5;T=Math.min(T,y);Bt=Math.max(Bt,y);L=Math.min(L,x);R=Math.max(R,x)}const cx=(L+R)/2;
+   const N=M.slice();/* 바깥 테두리를 동글동글 곱슬하게 */for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!M[y*32+x])continue;let ob=false;for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ex,ny=y+ey;if(nx>=0&&nx<32&&ny>=0&&ny<44&&OU[ny*32+nx])ob=true}if(!ob||(x+y)%3)continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=x+dx,ny=y+dy;if(nx<0||nx>31||ny<0||ny>43||dx*dx+dy*dy>2.6)continue;if(OU[ny*32+nx])N[ny*32+nx]=1}}
+   const sd=d===1||d===2;if(HP.g){/* 가채: 머리 위 큰 둥근 다발 */const rx=sd?7.5:9.5,ry=5,cy=T-3;for(let y=Math.max(0,Math.floor(cy-ry));y<=cy+ry;y++)for(let x=0;x<32;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)N[y*32+x]=1;
+     for(const s2 of sd?[]:[-1,1]){const bx=cx+s2*(rx+1.5),by=T+3;for(let y=by-3;y<=by+3;y++)for(let x=Math.floor(bx-3);x<=bx+3;x++)if(x>=0&&x<32&&y>=0&&((x-bx)/3.2)**2+((y-by)/3.2)**2<=1)N[y*32+x]=1}}
+   const inN=(x,y)=>x>=0&&x<32&&y>=0&&y<44&&N[y*32+x],put=(x,y,cl)=>{if(x<0||x>31||y<0||y>43)return;const o=((Y+y)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255};
+   let Tn=99;for(let i=0;i<N.length;i++)if(N[i])Tn=Math.min(Tn,i>>5);
+   for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!inN(x,y))continue;const e=!inN(x-1,y)||!inN(x+1,y)||!inN(x,y-1)||!inN(x,y+1);put(x,y,e?HP.o:HP.b)}
+   /* 곱슬 무늬: 작은 동그라미를 다닥다닥(왼쪽 위 밝게, 오른쪽 아래 그림자) */const okc=(a,b)=>inN(a,b)&&inN(a-1,b)&&inN(a+1,b)&&inN(a,b-1)&&inN(a,b+1);for(let y=Tn+2;y<43;y+=4)for(let x=1;x<31;x++){const r=Math.floor((y-Tn-2)/4);if(((x+(r&1?2:0))%4+4)%4)continue;if(!okc(x,y))continue;for(const [a,b2] of [[-1,-1],[0,-1],[-1,0]])if(okc(x+a,y+b2)||inN(x+a,y+b2)&&inN(x+a-1,y+b2)&&inN(x+a,y+b2-1))put(x+a,y+b2,HP.l);for(const [a,b2] of [[1,0],[0,1],[1,1]])if(inN(x+a,y+b2)&&inN(x+a+1,y+b2)&&inN(x+a,y+b2+1))put(x+a,y+b2,HP.d)}
+   if(HP.g){const GD=[242,193,78],GO=[150,100,30],cy=T-3,rx=sd?7.5:9.5;/* 다발 아래 테두리(머리와 구분) */for(let x=0;x<32;x++){const u=(x-cx)/rx;if(Math.abs(u)>=1)continue;const yb=Math.round(cy+5*Math.sqrt(1-u*u));if(inN(x,yb)&&inN(x,yb+1))put(x,yb,HP.o)}const by=Math.round(cy+1);for(let x=Math.round(cx-rx-3);x<=Math.round(cx+rx+3);x++){put(x,by,GD);if(!inN(x,by-1))put(x,by-1,GO);if(!inN(x,by+1))put(x,by+1,GO)}put(Math.round(cx-rx-4),by,GO);put(Math.round(cx+rx+4),by,GO);put(Math.round(cx+rx+4),by-1,GD);put(Math.round(cx+rx+4),by+1,GD);
+     const FL=HP.g===2?[[cx-5,cy-3,[255,154,184]],[cx+1,cy-4,[255,154,184]],[cx+6,cy-2,[255,200,90]]]:[[cx+4,cy-3,[224,74,90]]];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])put(fx+a,fy+b2,pc);put(fx,fy,[255,230,110])}}}
+  q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;c.__src=t;return m[k]=c};
+ const WAC=new Map(),WART={waist_norigae:{px:[' r ','rgr',' b ','rrr','r r'],at:'R',dy:-1},waist_hyangnang:{px:[' rr ','obbo','obyo',' oo '],at:'L',dy:-1},waist_bells:{px:['rrrrrrr','g g g g'],at:'C',dy:0}},WCL={r:[214,58,64],g:[242,193,78],b:[70,110,200],y:[250,220,110],o:[120,72,30]};
+ const waistFor=(k,an,C)=>{const A=WART[k];if(!A)return null;C=C&&C.__raw||C;if(!C)return null;const bid=['bottom_musa','bottom_pajama','bottom_pirate'].find(i=>WL[i]);if(!bid)return null;const b=botFor(bid,an,C);if(!b||!(b.naturalWidth||b.width))return null;
+  let m=WAC.get(b);if(!m){m={};WAC.set(b,m)}if(m[k])return m[k];const W=160,H=176,q0=document.createElement('canvas');q0.width=W;q0.height=H;const g0=q0.getContext('2d',{willReadFrequently:true});g0.drawImage(b,0,0);const SD=g0.getImageData(0,0,W,H).data;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
+  for(let d=0;d<4;d++)for(let col=0;col<5;col++){const X=col*32,Y=d*44;let wy=-1,l=99,r=-1;for(let y=0;y<44&&wy<0;y++){let n=0,a=99,z=-1;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){n++;a=Math.min(a,x);z=Math.max(z,x)}if(n>=4){wy=y;l=a;r=z}}if(wy<0)continue;
+   const cx=(l+r)/2,hw=(r-l)/2,px=A.px,w=px[0].length;if(d===3&&A.at!=='C')continue;let x0;
+   if(A.at==='C')x0=Math.round(cx-w/2+.5);else if(d===0)x0=A.at==='R'?Math.round(cx+hw*.45-w/2):Math.round(cx-hw*.45-w/2);else x0=Math.round(cx-w/2+(d===1?-1:1)*hw*.15);
+   const y0=Math.min(wy+A.dy,44-px.length);for(let i=0;i<px.length;i++)for(let j=0;j<w;j++){const ch=px[i][j];if(ch===' ')continue;q.fillStyle='rgb('+WCL[ch].join(',')+')';q.fillRect(X+x0+j,Y+y0+i,1,1)}}
+  c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;c.__src=b;return m[k]=c};
  window.__headFor=(k,an,C)=>headFor(k,an||(window.svChar&&window.svChar().animal)||'rabbit',C)||WL[k];
  /* 몸 그림에서 모자에 가려질 부분 지우기(닭 벼슬·소 뿔) */
  const HM=new WeakMap();window.__headHide=(C,headId,an)=>{if(!C||!headId||!HHIDE[an]||!HHIDE[an].test(headId))return C;let m=HM.get(C.i);if(!m){m={};HM.set(C.i,m)}const key=an+headId;if(m[key])return m[key];if(!ok(C))return C;
@@ -4460,6 +4491,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    if(isTop(k)){const o=topFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(/^feet_/.test(k)){if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s;delete s.__pal}const o=ok(ME)?shoeFor(k,ME,an):null;if(o&&WL[k]!==o){WL[k]=o;OUT[k]=o}continue}
    if(/^(head|hood)_/.test(k)&&(HSRC[k]||HOOD[k])){const o=headFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
+   if(/^hair_(perm|gachae)|^waist_(norigae|hyangnang|bells)$/.test(k)){const o=headFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(/^(face_blush|band)_/.test(k)){if(!HSRC[k]){if(!s.complete||!s.naturalWidth)continue;HSRC[k]=s}const o=accFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
@@ -4468,7 +4500,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     /* 악마 링: 뿔 없앰(링만) */if(k==='head_devil')for(let r=0;r*44<c.height;r++)q.clearRect(0,r*44+15+HD,c.width,44-15-HD);
     c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;HSRC[k]=c;WL[k]=headFor(k,an,ME)||c}
    else s.__fx=1}}
- /* 내 캐릭터: 인형탈이면 지운 몸 그림으로 */const _bfx=fix;fix=function(){_bfx();try{const raw=(window.__ME_CH&&window.__ME_CH.__raw)||window.__ME_CH;if(!raw)return;const tp=typeof WEAR!=='undefined'&&WEAR.top,an=(window.svChar&&window.svChar().animal)||'rabbit';const hd=typeof WEAR!=='undefined'&&WEAR.head;let nb=window.__bodyFor(raw,(!tp||!/suit$/.test(tp))&&HOOD[hd]?HOOD[hd]:tp,an);nb=window.__headHide(nb,hd,an);nb=window.__faceHide(nb,typeof WEAR!=='undefined'&&WEAR.face,an);if(nb!==window.__ME_CH)window.__ME_CH=nb}catch(e){}};
+ /* 내 캐릭터: 인형탈이면 지운 몸 그림으로 */const _bfx=fix;fix=function(){_bfx();try{const raw=(window.__ME_CH&&window.__ME_CH.__raw)||window.__ME_CH;if(!raw)return;const tp=typeof WEAR!=='undefined'&&WEAR.top,an=(window.svChar&&window.svChar().animal)||'rabbit';const hd=typeof WEAR!=='undefined'&&WEAR.head;let nb=window.__bodyFor(raw,(!tp||!/suit$/.test(tp))&&(window.__hoodSuit(hd)||window.__hoodSuit(typeof WEAR!=='undefined'&&WEAR.hair))?(window.__hoodSuit(hd)||window.__hoodSuit(WEAR.hair)):tp,an);nb=window.__headHide(nb,hd,an);nb=window.__faceHide(nb,typeof WEAR!=='undefined'&&WEAR.face,an);if(nb!==window.__ME_CH)window.__ME_CH=nb}catch(e){}};
  window.__wlFix=fix;fix();setInterval(fix,400)})();
 </script><script type="text/x-boot">// ---- 함께 하기(멀티플레이) · 내 캐릭터(동물/직업) · 클라우드 저장
 // 전송: online/config.js 에 Supabase 가 설정돼 있으면 Supabase Realtime(broadcast),
@@ -4530,14 +4562,14 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
 
  // ---------- 다른 친구들 그리기 ----------
  const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
- function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,_bd=(()=>{let r=ch;if(!o.w)return r;const tp=o.w.top,hs=window.__hoodSuit&&window.__hoodSuit(o.w.head);if(window.__bodyFor)r=window.__bodyFor(ch,(!tp||!/suit$/.test(tp))&&hs?hs:tp,o.a);if(window.__headHide)r=window.__headHide(r,o.w.head,o.a);if(window.__faceHide)r=window.__faceHide(r,o.w.face,o.a);return r})(),im=walk?_bd.w:_bd.i;if(!im||!im.complete)return;
+ function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,_bd=(()=>{let r=ch;if(!o.w)return r;const tp=o.w.top,hs=window.__hoodSuit&&(window.__hoodSuit(o.w.head)||window.__hoodSuit(o.w.hair));if(window.__bodyFor)r=window.__bodyFor(ch,(!tp||!/suit$/.test(tp))&&hs?hs:tp,o.a);if(window.__headHide)r=window.__headHide(r,o.w.head,o.a);if(window.__faceHide)r=window.__faceHide(r,o.w.face,o.a);return r})(),im=walk?_bd.w:_bd.i;if(!im||!im.complete)return;
   const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);const by=y-30+(walk?0:(Math.sin(t/430+x)>.4?-1:0));
   const f=o.f||{},n=performance.now(),S=f.s>n?.6:(f.bt>n&&f.b?f.b:1),hop=f.h>n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,tf=S!==1||hop,au=f.a&&f.at>n&&window.__drawTmpAura?f.a:'';
   if(tf){g.save();g.translate(x,y);g.scale(S,S);g.translate(-x,-y-hop/S)}
   if(au)window.__drawTmpAura(g,x,by,au,t,false);
   const sx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][o.d]*32,sy=walk?o.d*32:0;g.drawImage(im,sx,sy,32,32,x-16,by,32,32);
   if(f.r>n){const rc=drawOther.rc||(drawOther.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,sx,sy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,x-16,by)}
-  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):(sl==='head'||sl==='band'||sl==='face')&&window.__headFor?window.__headFor(id,o.a,ch):WL[id];if(sl==='bottom'&&o.w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
+  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):(sl==='head'||sl==='band'||sl==='face'||sl==='hair'||sl==='waist')&&window.__headFor?window.__headFor(id,o.a,ch):WL[id];if(sl==='bottom'&&o.w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
  function tagOther(o){const nm=o.n||'친구';g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?54:44));
