@@ -4308,23 +4308,31 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   head_pirate:{all:[0,1,1],sheep:[0,-2]},head_nightcap:{horse:[-1,-2],monkey:[-1,-2],dog:[-1,-2],snake:[-1,-2],sheep:[0,-3],chicken:[0,-1]},
   head_crown:{sheep:[0,-3],snake:[0,-1]},head_hwangjini:{sheep:[0,-3]}};
  /* 모자 쓰면 가려지는 몸 부분: 닭 벼슬, 소 뿔 */
- const HHIDE={chicken:/^head_(satgat|nightcap|hwangjini)$/,cow:/^head_hwangjini$/};
+ const HHIDE={chicken:/^head_(satgat|nightcap|hwangjini|gat|bokgeon|joba|ikseon|gachae|yeoja_gachae|jeonmo|nubi|fur|hogeon|gwanmo|pirate)$/,cow:/^head_hwangjini$/};
+ /* 옆모습(왼·오른쪽) 동물별 보정: 양은 털이 높아 위로, 쥐는 큰 귀를 피해 얼굴 쪽으로 */
+ const HSIDE={sheep:[0,-4],mouse:[-2,0]};
  window.__hoodSuit=k=>HOOD[k]||null;
  const HC=new Map();
  const headFor=(k,an,C)=>{C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
   if(HOOD[k]){const t=topFor(HOOD[k],an,C);if(!t||!t.__hby)return null;if(m[ck]&&m[ck].__src===t)return m[ck];
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
    c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
-  const b=HSRC[k];if(!b)return null;const A=HADJ[k]||{},v=A[an]||(an!=='sheep'||!A.sheep?A.all:null);if(!v)return b;if(m[ck]&&m[ck].__src===b)return m[ck];
-  const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const q=c.getContext('2d');const [dx,dy,tr]=v;
-  for(let d=0;d*44<c.height;d++)for(let col=0;col*32<c.width;col++){const X=col*32,Y=d*44;q.save();q.beginPath();q.rect(X,Y,32,44);q.clip();
+  const b=HSRC[k];if(!b)return null;const A=HADJ[k]||{},v0=A[an]||(an!=='sheep'||!A.sheep?A.all:null)||[0,0,0],sd=HSIDE[an];
+  const V=d=>{if(d!==1&&d!==2)return v0;if(!sd)return [0,v0[1],v0[2]];const dx=sd[0],dy=an==='sheep'?Math.min(v0[1],sd[1]):v0[1]+sd[1];return [d===2?-dx:dx,dy,v0[2]]};
+  if(!v0[0]&&!v0[1]&&!v0[2]&&!sd)return b;if(m[ck]&&m[ck].__src===b)return m[ck];
+  const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const q=c.getContext('2d');
+  for(let d=0;d*44<c.height;d++)for(let col=0;col*32<c.width;col++){const [dx,dy,tr]=V(d);const X=col*32,Y=d*44;q.save();q.beginPath();q.rect(X,Y,32,44);q.clip();
    if(tr){q.drawImage(b,X,Y,16,44,X+dx+1,Y+dy,16,44);q.drawImage(b,X+16,Y,16,44,X+16+dx-1,Y+dy,16,44)}else q.drawImage(b,X,Y,32,44,X+dx,Y+dy,32,44);q.restore()}
   c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;c.__src=b;return m[ck]=c};
  window.__headFor=(k,an,C)=>headFor(k,an||(window.svChar&&window.svChar().animal)||'rabbit',C)||WL[k];
  /* 몸 그림에서 모자에 가려질 부분 지우기(닭 벼슬·소 뿔) */
  const HM=new WeakMap();window.__headHide=(C,headId,an)=>{if(!C||!headId||!HHIDE[an]||!HHIDE[an].test(headId))return C;let m=HM.get(C.i);if(!m){m={};HM.set(C.i,m)}const key=an+headId;if(m[key])return m[key];if(!ok(C))return C;
   const mk=im=>{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const q=c.getContext('2d');q.drawImage(im,0,0);const D=q.getImageData(0,0,c.width,c.height),P=D.data,W=c.width;
-   for(let y=0;y<c.height;y++){const fy=y%32;for(let x=0;x<W;x++){const i=(y*W+x)*4;if(P[i+3]<20)continue;if(an==='chicken'?fy<12&&P[i]>170&&P[i+1]<120&&P[i+2]<120:fy<5)P[i+3]=0}}q.putImageData(D,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return c};
+   const H=c.height,RM=new Uint8Array(W*H);for(let y=0;y<H;y++){const fy=y%32;for(let x=0;x<W;x++){const i=(y*W+x)*4;if(P[i+3]<20)continue;if(an==='chicken'?fy<12&&P[i]>170&&P[i+1]<120&&P[i+2]<120:fy<5){P[i+3]=0;RM[y*W+x]=1}}}
+   /* 닭: 벼슬 테두리까지 지우고, 드러난 머리 윗면에 테두리 다시 그림 */if(an==='chicken'){const dk=i=>P[i+3]>20&&P[i]+P[i+1]+P[i+2]<400;
+    for(let y=0;y<H;y++){if(y%32>8)continue;for(let x=0;x<W;x++){const i=(y*W+x)*4;if(!dk(i))continue;let nb=0;for(let a=-1;a<=1;a++)for(let b2=-1;b2<=1;b2++){const xx=x+a,yy=y+b2;if(xx>=0&&yy>=0&&xx<W&&yy<H&&RM[yy*W+xx])nb=1}if(nb&&!(y%32===8&&y+1<H&&P[((y+1)*W+x)*4+3]>20&&!dk(((y+1)*W+x)*4)))P[i+3]=0}}
+    for(let y=1;y<H;y++){if(y%32>10||y%32<1)continue;for(let x=0;x<W;x++){const i=(y*W+x)*4,u=((y-1)*W+x)*4;if(P[i+3]>20&&!dk(i)&&P[u+3]<20){P[u]=110;P[u+1]=70;P[u+2]=56;P[u+3]=255}}}}
+   q.putImageData(D,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return c};
   return m[key]=Object.assign({},C,{i:mk(C.i),w:mk(C.w),__raw:C.__raw||C})};
  function fix(){for(const k of ['top_chicksuit','top_catsuit','top_chestnutsuit','top_melonsuit','top_monkeysuit'])if(!WL[k]&&WL.top_bearsuit)WL[k]=WL.top_bearsuit;const ME=(window.__ME_CH&&window.__ME_CH.__raw)||window.__ME_CH||RAB,an=(window.svChar&&window.svChar().animal)||'rabbit';
   for(const k in WL){const s=WL[k];if(!s)continue;
