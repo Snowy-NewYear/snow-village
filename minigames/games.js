@@ -28,5 +28,5 @@ MINIGAMES.yut = 'https://snowy-newyear.github.io/yut-game/';   // 윷놀이 (맵
 MINIGAMES.kite = 'https://snowy-newyear.github.io/kite-game/?v=d98760c';   // 설맞이 연날리기 (끝 화면의 '마을로 돌아가기'로 돌아온다)
 MINIGAMES.tteok = 'https://snowy-newyear.github.io/tteokguk/';   // 설날 떡국 만들기 (시작 화면과 끝 화면의 '마을로'로 돌아온다)
 // ?v= 는 풍등 만들기를 새로 배포할 때마다 그 커밋으로 바꿔 준다
-MINIGAMES.lamp = 'https://snowy-newyear.github.io/lantern-game/?v=9c184de';   // 소원 풍등 만들기 (시작 화면 왼쪽 위 ⌂, 밤하늘의 '마을로 돌아가기'로 돌아온다)
+MINIGAMES.lamp = 'https://snowy-newyear.github.io/lantern-game/?v=0efce13';   // 소원 풍등 만들기 (시작 화면 왼쪽 위 ⌂, 밤하늘의 '마을로 돌아가기'로 돌아온다)
 MINIGAMES.pond = 'https://snowy-newyear.github.io/ice-sled/';   // 얼음 썰매 (시작 화면의 '마을로 돌아가기'로 돌아온다)
