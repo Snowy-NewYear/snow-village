@@ -4368,7 +4368,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
  const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
  window.__hoodSuit=k=>HOOD[k]||null;
  const HC=new Map();
- const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_(perm|gachae)/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
+ const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_perm/.test(k))return buddhaFor(k,an,C);if(/^hair_gachae/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
   if(HOOD[k]){const t=topFor(HOOD[k],an,C);if(!t||!t.__hby)return null;if(m[ck]&&m[ck].__src===t)return m[ck];
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
    c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
@@ -4475,6 +4475,24 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
      const FL=HP.g===2?[[cx-4,cy-2,'p'],[cx+1,cy-3,'p'],[cx+5,cy-1,'y']]:[[cx+3,cy-2,'r']];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])if(fy+b2>=0)G[(fy+b2)*32+fx+a]=pc;if(fy>=0)G[fy*32+fx]='y'}}
    const CL=Object.assign({o:[150,100,30],g:[242,193,78],p:[255,154,184],y:[255,224,110],r:[224,74,90]},HP);
    for(let y=0;y<44;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=CL[ch];const o=((Y+y)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
+  q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
+
+ /* 부처님 머리: 동글동글 곱슬 알갱이(나발)가 줄지어 박힌 둥근 모자 모양 + 정수리 볼록(육계), 이마 선은 일자 */
+ const buddhaFor=(k,an,C)=>{const HP=HAIRP[k];C=C&&C.__raw||C;if(!HP||!C||!ok(C))return null;let m=HRC.get(C.i);if(!m){m={};HRC.set(C.i,m)}if(m[k])return m[k];
+  const W=160,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');const O=q.createImageData(W,H),OD=O.data;
+  for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cellPx(C.w,(col-1)*32,d*32):cellPx(C.i,[0,2,3,1][d]*32,0),X=col*32,Y=d*44;
+   const op=(x,y)=>x>=0&&x<32&&y>=0&&y<32&&D[(y*32+x)*4+3]>40;let ey=d===3?-1:eyeRow(D);if(ey<0){const D0=col?cellPx(C.w,(col-1)*32,0):cellPx(C.i,0,0);ey=eyeRow(D0);if(ey<0)ey=14}
+   let L=99,R=-1;for(let x=0;x<32;x++)if(op(x,ey)){L=Math.min(L,x);R=Math.max(R,x)}if(R<0)continue;
+   const sd=d===1||d===2,fs=d===1?-1:1,cx=(L+R)/2,a=(R-L)/2+1.5,b=a*.8,cy=ey+12+1,hl=ey+12-3;
+   const inC=(x,y)=>{const e=((x-cx)/a)**2+((y-cy)/b)**2;if(e>1)return false;let lim=hl;if(d===3)lim=ey+12+1;else if(sd){const f=fs<0?(R+1-x)/(2*a):(x-L+1)/(2*a);lim=f>.55?hl:ey+12+1}return y<=lim};
+   const ux=cx,uy=cy-b-1,ua=Math.max(3.5,a*.33),ub=3.2;/* 육계 */const inU=(x,y)=>((x-ux)/ua)**2+((y-uy)/ub)**2<=1;
+   const N=new Uint8Array(44*32);for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(inC(x+.5-.5,y)||inU(x,y))N[y*32+x]=1;
+   /* 알갱이: 3칸마다 동그란 곱슬, 줄마다 엇갈림 */const G=new Array(44*32).fill('.');const P=3;
+   for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!N[y*32+x])continue;const r=Math.floor(y/P),i=((x+(r&1?1:0))%P+P)%P,j=y%P;G[y*32+x]=i===1&&j===1?'b':i===0&&j===0?'d':(i===1&&j===0)||(i===0&&j===1)?'c':(i===2&&j===2)?'a':'d'}
+   /* 바깥 테두리: 알갱이 따라 동글동글 */const isN=(x,y)=>x>=0&&x<32&&y>=0&&y<44&&N[y*32+x];
+   for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!N[y*32+x])continue;if(!isN(x-1,y)||!isN(x+1,y)||!isN(x,y-1)||!isN(x,y+1))G[y*32+x]='a'}
+   for(let y=1;y<43;y++)for(let x=1;x<31;x++){if(N[y*32+x])continue;const r=Math.floor(y/P),i=((x+(r&1?1:0))%P+P)%P,j=y%P;if(i===1&&j===1){let nb=0;for(const [ex,ey2] of [[1,0],[-1,0],[0,1],[0,-1]])if(isN(x+ex,y+ey2))nb++;if(nb>=1&&y<hl+1)G[y*32+x]='a'}}
+   for(let y=0;y<44;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=HP[ch];const o=((Y+y)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
   q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
  const WAC=new Map(),WART={waist_norigae:{px:[' r ','rgr',' b ','rrr','r r'],at:'R',dy:-1},waist_hyangnang:{px:[' rr ','obbo','obyo',' oo '],at:'L',dy:-1},waist_bells:{px:['rrrrrrr','g g g g'],at:'C',dy:0}},WCL={r:[214,58,64],g:[242,193,78],b:[70,110,200],y:[250,220,110],o:[120,72,30]};
  const waistFor=(k,an,C)=>{const A=WART[k];if(!A)return null;C=C&&C.__raw||C;if(!C)return null;const bid=['bottom_musa','bottom_pajama','bottom_pirate'].find(i=>WL[i]);if(!bid)return null;const b=botFor(bid,an,C);if(!b||!(b.naturalWidth||b.width))return null;
