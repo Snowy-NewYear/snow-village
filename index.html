@@ -3824,15 +3824,18 @@ const ids=f=>META.filter(f).map(m=>S2(m.id));
 const WSH={/* 날개 도안(덜 뾰족·더 크게): x=0이 몸 쪽, 위로 솟아 바깥으로 둥글게 / 아랫단은 동글동글한 깃털 */
  F:["...........oooo..", ".........ooHHHHo.", ".......ooHHHHHHHo", "......oHHHHMMMHHo", ".....oHHHMMMMMMHo", "....oHHMMMMMMMMMo", "...oHHMMMMMMMMMMo", "..oHHMMMMMMMMMMo.", ".oHMMMMMMMMMMMMo.", "oHMMMMMDDDDDDDo..", "oMMMMDDDDDDDDDo..", "oMMDDDDDoDDDDo...", "oMDDDDDoDDDDDo...", "oDDDDoooDDDoo....", "oDDDDo..oooo.....", ".oDDo............", "..oo............."],
  B:["..............oo.", "............ooMo.", "..........ooMMMo.", "........ooMMMMMMo", "......ooMMMHMMMMo", "....ooMMMMHMMMMMo", "...oMMMMMHMMMMHMo", "..oMMMMMHMMMMHMMo", ".oMMMMMHMMMMHMMMo", "oMMMMDHMMMDHMMMDo", "oMMDDDMMDDDMMDDDo", "oDDDDoDDDDoDDDDo.", ".oDDo.oDDo.oDDo..", "..oo...oo...oo..."],
- I:["...........ooo..", ".........ooHHHo.", ".......ooHHMMHo.", "......oHHMMMMHo.", ".....oHMMMMMMMo.", "....oHMMMHMMMo..", "...oHMMMHMMMo...", "..oHMMMHMMoo....", ".oHMMMHMoo......", "oHMMMooo........", "oMMDDo..........", "oDDHDDo.........", "oDDDHDDo........", ".oDDDHDDo.......", ".oDDDDHDo.......", "..oDDDDo........", "...oooo........."]};
-const WA={F:11,B:10,I:10};
+ I:["...........ooo..", ".........ooHHHo.", ".......ooHHMMHo.", "......oHHMMMMHo.", ".....oHMMMMMMMo.", "....oHMMMHMMMo..", "...oHMMMHMMMo...", "..oHMMMHMMoo....", ".oHMMMHMoo......", "oHMMMooo........", "oMMDDo..........", "oDDHDDo.........", "oDDDHDDo........", ".oDDDHDDo.......", ".oDDDDHDo.......", "..oDDDDo........", "...oooo........."],
+ P:["..............o..", ".............oHo.", "..........o.oHHo.", ".........oHooHMo.", "........oHHoHMMo.", ".......oHHMHMMDo.", "......oHHMMMMMDo.", ".....oHHMMMMMDo..", "....oHMMMMMMDDo..", "...oHMMMMMDDDo...", "..oHMMMMDDDDo....", ".oHMMMDDDDDo.....", "oHMMDDDDDDDDo....", "oMMDDDoDDDDDDo...", "oMDDDo.oDDDDDDo..", "oDDo....ooDDDDDo.", ".oo.......oooooo."],
+ X:["....ooo..........", "...oMMMoo........", "..oMMMMMMoo......", ".oMMMHMMMMMoo....", "oMMMMHMMMMMMMoo..", "oMMMMMHMMMMMMMMo.", "oMMDMMMHMMMMDMMMo", "oMDDDMMMHMMDDDMMo", "oDDDDDMMMDDDDDDo.", "oDDoDDDDDDDoDDDo.", ".oDooDDDDoo.oDo..", ".oo..oDDo....o...", "......oDo........", ".......o........."],
+ Z:["........oooo.....", "......ooHHHHoo...", ".....oHHMMMMHHo..", "....oHMMMooMMMHo.", "...oHMMMoHHoMMMo.", "..oHMMMMoHHoMMMo.", ".oHMMMMMMooMMMo..", "oHMMMMMMMMMMMo...", "oMMMMMMMMMMoo....", "oMMMooooooo......", "oDDDDDDoo........", "oDDDDDDDDo.......", ".oDDHHDDDDo......", "..oDDHHDDDo......", "...oDDDDDo.......", "....ooooo........"]};
+const WA={F:11,B:10,I:10,P:12,X:3,Z:8};
 const WINGS=[
- ['wing_jujak','주작 날개','남쪽 하늘을 지키는 붉은 새 주작의 날개예요. 불꽃처럼 타오르며 펄럭여요.',520,'F',{o:'#b8361a',H:'#ffe680',M:'#ff9a3a',D:'#e8482a'},'#ffb03a'],
+ ['wing_jujak','주작 날개','남쪽 하늘을 지키는 붉은 새 주작의 날개예요. 불꽃처럼 타오르며 펄럭여요.',520,'P',{o:'#b8361a',H:'#ffe680',M:'#ff9a3a',D:'#e8482a'},'#ffb03a'],
  ['wing_angel','천사 날개','구름 위에서 떨어진 깃털을 모아 지었대요. 새하얀 날개가 포근해요.',480,'F',{o:'#a8b6d4',H:'#ffffff',M:'#f4f7ff',D:'#d4ddf2'},'#ffffff'],
  ['wing_devil','악마 날개','장난꾸러기 꼬마 악마가 두고 간 날개예요. 박쥐처럼 뾰족해요.',480,'B',{o:'#3a0e1c',H:'#c8486a',M:'#8a2238',D:'#5a1428'},null],
  ['wing_fairy','요정 날개','달빛 연못에 사는 요정의 날개예요. 투명하게 반짝여요.',500,'I',{o:'#86c4e8',H:'#ffffff',M:'#d4f0ff',D:'#ffd4f0'},'#bfe8ff'],
- ['wing_fallen','타락 날개','어둠에 물든 깃털이 보랏빛으로 일렁여요. 아는 사람만 아는 전설이에요.',540,'F',{o:'#2a1a3c',H:'#a87af0',M:'#4a3466',D:'#2e2042'},'#8a4ae0'],
- ['wing_fantasy','환상 날개','꿈속에서만 볼 수 있다는 무지갯빛 날개예요. 분홍빛으로 은은히 빛나요.',560,'F',{o:'#b08ad8',H:'#ffffff',M:'#ffcaf0',D:'#a8deff'},'#ff9ae0']];
+ ['wing_fallen','타락 날개','어둠에 물든 깃털이 보랏빛으로 일렁여요. 아는 사람만 아는 전설이에요.',540,'X',{o:'#2a1a3c',H:'#a87af0',M:'#4a3466',D:'#2e2042'},'#8a4ae0'],
+ ['wing_fantasy','환상 날개','꿈속에서만 볼 수 있다는 무지갯빛 날개예요. 분홍빛으로 은은히 빛나요.',560,'Z',{o:'#b08ad8',H:'#ffffff',M:'#ffcaf0',D:'#a8deff'},'#ff9ae0']];
 const WC={};WINGS.forEach(([id,nm,d,pr,sh,pal,glow])=>{WC[id]={cv:pxc(WSH[sh],pal),a:WA[sh],glow,sh};
  CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'wing',wid:id,icon:icon24(g=>{const c=WC[id].cv;g.save();g.translate(12,15);g.drawImage(c,0,-WA[sh],c.width*.72,c.height*.72);g.scale(-1,1);g.drawImage(c,0,-WA[sh],c.width*.72,c.height*.72);g.restore()})})});
 window.__drawWings=(...a)=>drawWings(...a);let flap0=-1e9;window.__wingFlap=()=>{flap0=performance.now()};
