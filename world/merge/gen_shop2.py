@@ -422,12 +422,16 @@ def glasses(sun=False):
     for x in range(12, 22): L[28, x] = o
     return face(F, L)
 def eyepatch():
-    F, L = V(), V(); k = hx('#24202a'); s = hx('#4a4050')
-    put(F, 18, 27, ['.kkkk.', 'kkskkk', 'kkkkkk', '.kkkk.'], {'k': k, 's': s})
-    for x in range(3, 18): F[27 if x > 10 else 26 if x > 6 else 25, x] = k
-    for x in range(24, 29): F[27, x] = k
-    put(L, 6, 27, ['.kkkk.', 'kkskkk', 'kkkkkk', '.kkkk.'], {'k': k, 's': s})
-    for x in range(12, 24): L[27, x] = k
+    # 해적 안대: 한쪽 눈만 덮고, 끈은 이마 위로 비스듬히 (안경처럼 가로줄 X)
+    F, L = V(), V(); k = hx('#24202a'); s = hx('#5a5064')
+    pt = ['.kkkk.', 'kkskkk', 'kskkkk', 'kkkkkk', '.kkkk.']
+    put(F, 18, 26, pt, {'k': k, 's': s})
+    for i in range(12):  # 패치 왼쪽 위 → 이마 위로 비스듬히
+        F[26 - (i * 5) // 11, 18 - i] = k
+    for x in range(24, 28): F[27 - (x - 24) // 2, x] = k  # 오른쪽 짧은 끈
+    put(L, 5, 26, pt, {'k': k, 's': s})
+    for i in range(12):  # 옆: 패치 → 뒤통수 쪽 위로
+        L[27 - (i * 5) // 11, 11 + i] = k
     return face(F, L)
 def bandaid():
     F, L = V(), V(); b = hx('#f2c89a'); d = hx('#c8905a'); p = hx('#ffe6cc')
