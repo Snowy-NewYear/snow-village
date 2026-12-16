@@ -4127,8 +4127,8 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    if(kind==='b'&&/^(bottom|skirt)_/.test(id)&&({sheep:1,dragon:1,chicken:1})[an]){let t0=Math.max(0,y0+dy-ext-12);const t1=bA;
     /* 양·닭: 손(날개)이 가려지지 않게 — 위쪽 절반에서 몸 안쪽 테두리(손 윤곽)가 있는 가장 낮은 줄 아래부터 입힘 */
     if(an!=='dragon'){const mid=t0+((t1-t0)>>1);let lo=-1;for(let fy=t0;fy<=mid;fy++){const q0=runAt(A,fy,gc);if(!q0)continue;let l=q0[0],r=q0[1];while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;for(let x=l;x<=r;x++)if(isDk(A,x,fy)){lo=fy;break}}if(lo>=0)t0=lo+1}
-    /* 치마 높이·퍼짐(동물별): 양·닭은 위로, 용은 아래로 / 닭·용은 밑단이 더 퍼지게 */
-    if(/^skirt_/.test(id))t0=Math.max(0,Math.min(t1-2,t0+(({sheep:-2,chicken:-2,dragon:2})[an]||0)));
+    /* 치마 높이·퍼짐(동물별): 양·닭은 위로(닭 옆모습은 날개 아래부터), 용은 아래로 / 닭·용은 밑단이 더 퍼지게 */
+    if(/^skirt_/.test(id))t0=Math.max(0,Math.min(t1-2,t0+(an==='chicken'&&(d===1||d===2)?0:({sheep:-2,chicken:-2,dragon:2})[an]||0)));
     if(t1>t0){if(/^skirt_/.test(id))fillSk(t0,t1,true,({dragon:3})[an]||1,({sheep:1,chicken:.9})[an]||0);else fillReg(t0,t1,true);continue}}
    let fr=y0+1,fb=-1;if(ext)for(let y=y0+1;y<=y1;y++){let n=0;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20)n++;if(n>fb){fb=n;fr=y}}
    AMK=amk(y0+dy-ext+(kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0)-12);/* 치마(몸통 있는 동물): 윗단을 2줄 아래로 — 치마 줄들을 아래쪽으로 눌러 담음(허리띠는 유지) */const sk=kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0,sh=sk?1:0;/* 밑단도 1줄 짧게 */
