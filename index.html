@@ -4368,7 +4368,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
  const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
  window.__hoodSuit=k=>HOOD[k]||null;
  const HC=new Map();
- const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_perm/.test(k))return buddhaFor(k,an,C);if(/^hair_gachae/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
+ const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_perm/.test(k))return buddhaFor(k,an,C);if(/^hair_gachae/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);if(/^hand_/.test(k))return handFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
   if(HOOD[k]){const t=topFor(HOOD[k],an,C);if(!t||!t.__hby)return null;if(m[ck]&&m[ck].__src===t)return m[ck];
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
    c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
@@ -4504,6 +4504,19 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     for(let fy=0;fy<32;fy++)for(let x=0;x<32;x++){const y=fy+12,i=((fr*32+fy)*W+fc*32+x)*4;if(P[i+3]<20||hp(x,y))continue;if(yb[x]>=0?y<yb[x]:y<hl)P[i+3]=0}}
    q.putImageData(D,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return c};
   return m[key]=Object.assign({},C,{i:mk(C.i,false),w:mk(C.w,true),__raw:R0})};
+
+ /* 손에 드는 물건: 토끼 기준 그림을 동물마다 손 위치(몸 너비·발끝 기준)로 옮기고 크기 조절 */
+ const HDC=new Map(),HSC={hand_ohsaek:.5,hand_sword:1.5,hand_cutlass:1.5};
+ const handFor=(k,an,C)=>{const src=HSRC[k];C=C&&C.__raw||C;const REF=window.__aniRef&&window.__aniRef('rabbit');const ok3=c=>c&&c.i&&c.w&&(c.i.naturalWidth||c.i.width)&&(c.w.naturalWidth||c.w.width)&&c.i.complete!==false&&c.w.complete!==false;if(!src||!C||!ok3(C)||!ok3(REF))return null;let m=HDC.get(C.i);if(!m){m={};HDC.set(C.i,m)}const ck=k;if(m[ck])return m[ck];
+  const W=160,H=176,sc=document.createElement('canvas');sc.width=W;sc.height=H;const sg=sc.getContext('2d',{willReadFrequently:true});sg.drawImage(src,0,0);const SD=sg.getImageData(0,0,W,H).data;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');const O=q.createImageData(W,H),OD=O.data;const f=HSC[k]||.8;
+  const ext=(D,y)=>{const yy=Math.max(0,Math.min(31,y));const r=runAt(D,yy,16);if(r)return r;let a=99,b=-1;for(let x=0;x<32;x++)if(D[(yy*32+x)*4+3]>40){a=Math.min(a,x);b=Math.max(b,x)}return b<0?[8,23]:[a,b]};
+  const bot=D=>{for(let y=31;y>=0;y--)for(let x=0;x<32;x++)if(D[(y*32+x)*4+3]>40)return y;return 31};
+  for(let d=0;d<4;d++)for(let col=0;col<5;col++){const X=col*32,Y=d*44;let l=99,r=-1,t=99,b=-1;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}if(r<0)continue;
+   const ax=(l+r)/2,ay=(t+b)/2,RD=frm(REF,d,col),TD=frm(C,d,col),rb=bot(RD),tb=bot(TD),by=Math.round(ay-12),re=ext(RD,by),u=(ax-(re[0]+re[1])/2)/Math.max(1,(re[1]-re[0])/2),v=rb-by;
+   const ty=tb-v,te=ext(TD,ty);let tx=(te[0]+te[1])/2+u*Math.max(1,(te[1]-te[0])/2),tY=ty+12;
+   const hw=(r-l+1)*f/2,hh=(b-t+1)*f/2;tx=Math.max(hw-.5,Math.min(31.5-hw,tx));tY=Math.max(hh-.5,Math.min(43.5-hh,tY));for(let y=Math.floor(tY-hh);y<=Math.ceil(tY+hh);y++)for(let x=Math.floor(tx-hw);x<=Math.ceil(tx+hw);x++){if(x<0||x>31||y<0||y>43)continue;const sx=Math.floor(ax+(x+.5-tx)/f),sy=Math.floor(ay+(y+.5-tY)/f);if(sx<l||sx>r||sy<t||sy>b)continue;const si=((Y+sy)*W+X+sx)*4;if(SD[si+3]<=20)continue;const o=((Y+y)*W+X+x)*4;OD[o]=SD[si];OD[o+1]=SD[si+1];OD[o+2]=SD[si+2];OD[o+3]=255}}
+  q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[ck]=c};
  const WAC=new Map(),WART={waist_norigae:{px:[' r ','rgr',' b ','rrr','r r'],at:'R',dy:-1},waist_hyangnang:{px:[' rr ','obbo','obyo',' oo '],at:'L',dy:-1},waist_bells:{px:['rrrrrrr','g g g g'],at:'C',dy:0}},WCL={r:[214,58,64],g:[242,193,78],b:[70,110,200],y:[250,220,110],o:[120,72,30]};
  const waistFor=(k,an,C)=>{const A=WART[k];if(!A)return null;C=C&&C.__raw||C;if(!C)return null;const bid=['bottom_musa','bottom_pajama','bottom_pirate'].find(i=>WL[i]);if(!bid)return null;const b=botFor(bid,an,C);if(!b||!(b.naturalWidth||b.width))return null;
   let m=WAC.get(b);if(!m){m={};WAC.set(b,m)}if(m[k])return m[k];const W=160,H=176,q0=document.createElement('canvas');q0.width=W;q0.height=H;const g0=q0.getContext('2d',{willReadFrequently:true});g0.drawImage(b,0,0);const SD=g0.getImageData(0,0,W,H).data;
@@ -4530,6 +4543,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    if(/^feet_/.test(k)){if(!s.__out){if(!s.complete||!s.naturalWidth)continue;SRC[k]=s;delete s.__pal}const o=ok(ME)?shoeFor(k,ME,an):null;if(o&&WL[k]!==o){WL[k]=o;OUT[k]=o}continue}
    if(/^(head|hood)_/.test(k)&&(HSRC[k]||HOOD[k])){const o=headFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(/^hair_(perm|gachae)|^waist_(norigae|hyangnang|bells)$/.test(k)){const o=headFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
+   if(/^hand_/.test(k)){if(!HSRC[k]){if(s.__fx||!s.complete||!s.naturalWidth)continue;HSRC[k]=s}const o=handFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(/^(face_blush|band)_/.test(k)){if(!HSRC[k]){if(!s.complete||!s.naturalWidth)continue;HSRC[k]=s}const o=accFor(k,an,ME);if(o&&WL[k]!==o)WL[k]=o;continue}
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
@@ -4607,7 +4621,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   if(au)window.__drawTmpAura(g,x,by,au,t,false);
   const sx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][o.d]*32,sy=walk?o.d*32:0;g.drawImage(im,sx,sy,32,32,x-16,by,32,32);
   if(f.r>n){const rc=drawOther.rc||(drawOther.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,sx,sy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,x-16,by)}
-  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):(sl==='head'||sl==='band'||sl==='face'||sl==='hair'||sl==='waist')&&window.__headFor?window.__headFor(id,o.a,ch):WL[id];if(sl==='bottom'&&o.w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
+  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):(sl==='head'||sl==='band'||sl==='face'||sl==='hair'||sl==='waist'||sl==='hand')&&window.__headFor?window.__headFor(id,o.a,ch):WL[id];if(sl==='bottom'&&o.w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
  function tagOther(o){const nm=o.n||'친구';g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?54:44));
