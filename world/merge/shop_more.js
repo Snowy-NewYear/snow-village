@@ -6,6 +6,13 @@
 (function(){
 const CAT=window.__CAT,SHOPD=window.__SHOPD;if(!CAT||!SHOPD)return;
 const cat=id=>CAT.find(c=>c.id===id);
+/* 무늬 누비 3종 등록(돼지 옷가게) — 그림은 분홍 누비 시트를 빌리고 색·무늬는 입힐 때 그림 */
+const NUV=[['top_nubi_dot_red','땡땡이 누비 저고리','빨강 바탕에 크림색 땡땡이가 콕콕 박힌 누비 저고리.','동글동글 땡땡이 누비\n빨강 바탕에 크림 물방울'],['top_nubi_heart_pink','하트 누비 저고리','가슴 한가운데 빨간 하트가 들어간 분홍 누비 저고리.','두근두근 하트 누비\n가슴 가운데 빨간 하트'],['top_nubi_flower_lavender','꽃무늬 누비 저고리','연보라 바탕에 작은 꽃이 송송 핀 누비 저고리.','송송 꽃무늬 누비\n연보라 바탕에 작은 꽃']];
+NUV.forEach(([id,nm,d,sd])=>{if(!WL[id]&&WL.top_nubi_pink_beige)WL[id]=WL.top_nubi_pink_beige;if(!cat('ow_'+id))CAT.push({id:'ow_'+id,nm,d,cat:'deco',icon:'',price:240,own:1,eq:'top',wid:id});const it=SHOPD['돼지']&&SHOPD['돼지'].items;if(it&&!it.includes('ow_'+id)){const k=it.lastIndexOf('ow_top_nubi_pink_beige');it.splice(k<0?it.length:k+1+NUV.findIndex(n=>n[0]===id),0,'ow_'+id)}if(window.__SD)window.__SD['ow_'+id]=sd.replace('\\n','\n')});
+/* 아이콘: 토끼에게 입힌 앞모습을 잘라 24칸에 */
+(function nuvIcon(){const R=window.__aniRef&&window.__aniRef('rabbit');if(!R||!window.__topFor){setTimeout(nuvIcon,400);return}let ok=true;NUV.forEach(([id])=>{const c=cat('ow_'+id);if(!c||c.icon)return;const li=window.__topFor(id,'rabbit',R);if(!li||!li.__wd){ok=false;return}
+  const t=document.createElement('canvas');t.width=32;t.height=44;const g=t.getContext('2d');g.drawImage(li,0,0,32,44,0,0,32,44);const D=g.getImageData(0,0,32,44).data;let x0=99,y0=99,x1=-1,y1=-1;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(D[(y*32+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1<0){ok=false;return}
+  const w=x1-x0+1,h=y1-y0+1,sc=Math.max(1,Math.floor(22/Math.max(w,h))),ic=document.createElement('canvas');ic.width=ic.height=24;const q=ic.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(t,x0,y0,w,h,Math.round((24-w*sc)/2),Math.round((24-h*sc)/2),w*sc,h*sc);c.icon=ic.toDataURL()});if(!ok)setTimeout(nuvIcon,400)})();
 const META=@SHOP2META@;
 if(!WORDER.includes('hair'))WORDER.splice(WORDER.indexOf('head'),0,'hair');if(!WORDER.includes('face'))WORDER.splice(WORDER.indexOf('hair'),0,'face');
 /* 얼굴 장신구는 토끼 눈 높이(16줄)로 그려 둠 → 지금 동물의 앞모습에서 눈을 찾아 위아래로 옮김 */
@@ -298,10 +305,14 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    let b=a+st,fill=0;while(Math.abs(b-a)<=mx&&isOp(D,b,y)&&!isDk(D,b,y)){fill++;b+=st}if(fill>=1&&isDk(D,b,y)&&Math.abs(b-a)<=mx)for(let x=Math.min(a,b);x<=Math.max(a,b);x++)out.push(x)}return out};
  const SRCK={};
  /* 한복 색: 원래 그림에서 가장 많은 색=바탕, 바탕과 많이 다른 색=포인트. 테두리는 바탕을 어둡게 */
- const HBP={},HBT={};let TOPD=false;const hbPal=SD=>{if(HBP[SD.length+':'+SD[0]]&&0)return;const m=new Map();for(let i=0;i<SD.length;i+=4)if(SD[i+3]>200){const k=SD[i]<<16|SD[i+1]<<8|SD[i+2];m.set(k,(m.get(k)||0)+1)}
+ const HBP={},HBT={};let TOPD=false;
+ /* 무늬 누비 3종: 그림 없이 기존 누비 시트를 빌려 쓰고, 색·무늬는 여기서 정함 */
+ const NUP={top_nubi_dot_red:{v:'dot',b:[205,70,78],ac:[236,186,72],x1:[255,242,218]},top_nubi_heart_pink:{v:'heart',b:[242,168,192],ac:[214,52,74],x1:[214,52,74]},top_nubi_flower_lavender:{v:'flower',b:[186,166,224],ac:[110,196,168],x1:[255,218,232],x2:[250,212,90]}};
+ const mkP=(b,ac)=>{const mix=(u,v,t)=>u.map((x,i)=>Math.round(x+(v[i]-x)*t));const lu=u=>u[0]*.3+u[1]*.59+u[2]*.11;return {b,hi:mix(b,[255,255,255],lu(b)>200?.5:.22),sh:mix(b,[0,0,0],lu(b)>200?.14:.22),ol:lu(b)>200?mix(b,[60,30,20],.62):mix(b,[0,0,0],.55),ac,acd:mix(ac,[0,0,0],.25),wh:[250,248,240]}};
+ const hbPal=SD=>{if(HBP[SD.length+':'+SD[0]]&&0)return;const m=new Map();for(let i=0;i<SD.length;i+=4)if(SD[i+3]>200){const k=SD[i]<<16|SD[i+1]<<8|SD[i+2];m.set(k,(m.get(k)||0)+1)}
    const L=[...m].sort((a,b)=>b[1]-a[1]).map(e=>[e[0]>>16&255,e[0]>>8&255,e[0]&255]);const b=L[0]||[200,180,150],dist=(u,v)=>Math.abs(u[0]-v[0])+Math.abs(u[1]-v[1])+Math.abs(u[2]-v[2]),sat=u=>Math.max(...u)-Math.min(...u);
    const ac=L.find(c=>dist(c,b)>120&&sat(c)>60)||L.find(c=>dist(c,b)>90)||[200,60,60];const mix=(u,v,t)=>u.map((x,i)=>Math.round(x+(v[i]-x)*t));const lu=u=>u[0]*.3+u[1]*.59+u[2]*.11;
-   return {b,hi:mix(b,[255,255,255],lu(b)>200?.5:.22),sh:mix(b,[0,0,0],lu(b)>200?.14:.22),ol:lu(b)>200?mix(b,[60,30,20],.62):mix(b,[0,0,0],.55),ac,acd:mix(ac,[0,0,0],.25),wh:[250,248,240]}};
+   return mkP(b,ac)};
  function conform(id,an,C,kind){const src=SRCK[id]||(WL[id]&&!WL[id].__wd&&WL[id].complete&&WL[id].naturalWidth?(SRCK[id]=WL[id]):null);if(!src)return WL[id];
   C=C||window.__ME_CH||RAB;an=an||(window.svChar&&window.svChar().animal)||'rabbit';const REF=window.__aniRef&&window.__aniRef('rabbit');const ok2=c=>c&&c.i&&c.w&&(c.i.naturalWidth||c.i.width)&&(c.w.naturalWidth||c.w.width)&&c.i.complete!==false&&c.w.complete!==false;
   const HB=kind==='t'&&/^top_(jeogori|durumagi|nubi|baeja)_/.test(id)?(/durumagi/.test(id)?2:/nubi/.test(id)?3:/baeja/.test(id)?4:1):0;/* 1저고리 2두루마기 3누비 4배자 */if(!REF||kind==='t'&&an!=='snake'&&!HB)return src;if(an==='rabbit')C=REF;if(!ok2(C))return src;
@@ -336,7 +347,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
       const n=sr-sl+1,mw=r-l+1,op=x=>SD[((Y+sy)*W+X+x)*4+3]>20,arm=arms&&d===0?armCols(A,fy,gc):[];
       /* 주름 살리기: 양 끝은 치마 끝, 안쪽은 늘이지 않고 가운데 기준 1:1로, 넘치면 원래 주름 간격대로 되풀이(줄마다 주름이 세로로 맞음) */for(let x=l;x<=r;x++){if(arm.includes(x)||AMK.has(fy*32+x))continue;let sx=sl;if(x===r)sx=sr;else if(x!==l&&n>2){const P=n-2;let v=Math.round((sl+sr)/2+(x-cm))-(sl+1);v=((v%P)+P)%P;sx=sl+1+v}if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
    /* 한복 상의(저고리·두루마기)를 몸에 맞춰 새로 그림: 진한 테두리·밝은/그늘 한 칸·흰 동정·고름. 두루마기는 발 위까지 A자로 길게(망토처럼) */
-   const hbDraw=(t0,t1,tb=t1,Cn=null)=>{const P=hbPal(SD);AMK=amk(t0);const jl=HB!==2;const T7=({rabbit:1,tiger:1,monkey:1,dog:1,pig:1,mouse:1,cow:1})[an];const fl=jl?0:d===3?2:1;/* 두루마기: 원피스처럼 퍼지지 않게 거의 곧게 */
+   const hbDraw=(t0,t1,tb=t1,Cn=null)=>{const NV=NUP[id]&&NUP[id].v;const P=NUP[id]?Object.assign(mkP(NUP[id].b,NUP[id].ac),{x1:NUP[id].x1,x2:NUP[id].x2}):hbPal(SD);AMK=amk(t0);const jl=HB!==2;const T7=({rabbit:1,tiger:1,monkey:1,dog:1,pig:1,mouse:1,cow:1})[an];const fl=jl?0:d===3?2:1;/* 두루마기: 원피스처럼 퍼지지 않게 거의 곧게 */
      const inner=fy=>{const q0=runAt(A,fy,gc);if(!q0)return null;let l=q0[0],r=q0[1];if(r-gc>gc-l+4)r=gc+(gc-l)-1;if(gc-l>r-gc+4)l=gc-(r-gc)+1;while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;return [l,r]};
      /* 윗단이 머리 아래 테두리에 걸리면(폭이 좁으면) 몸통이 시작되는 줄까지 내림 */if(Cn===null){const qb=inner(tb);const wb=qb?qb[1]-qb[0]+1:10;while(t0<t1-2){const q=inner(t0);if(q&&q[1]-q[0]+1>=wb*.5)break;t0++}}
      const q0=inner(t0)||[gc-5,gc+4];const wt=q0[1]-q0[0]+1;let cm=(q0[0]+q0[1])/2;
@@ -344,7 +355,10 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
      const lw=[];for(let fy=Math.max(t0,tb-3);fy<=tb;fy++){const q=inner(fy);if(q)lw.push([q[1]-q[0]+1,(q[0]+q[1])/2])}lw.sort((a,b)=>a[0]-b[0]);const Wb=lw.length?Math.min(lw[lw.length>>1][0],({snake:1,sheep:1,chicken:1,dragon:1})[an]?99:wt+5):wt,Cb=lw.length?lw[lw.length>>1][1]:cm;
      const Wt=Math.min(wt,Wb),Ct=d===0||d===3?(Cb+cm)/2:cm;cm=Ct;const Cb2=d===0||d===3?Ct:Ct+Math.max(-1,Math.min(1,Cb-Ct));
      const sp=fy=>{const f=(fy-t0)/Math.max(1,t1-t0),q=inner(fy),bw=q?q[1]-q[0]+1:Wt;/* 뱀·닭 두루마기: 삼각형 말고 몸 윤곽을 따라감, 밑단 두 줄만 한 칸씩 퍼짐 */if(!jl&&(an==='snake'||an==='chicken')&&q){const e=an==='chicken'?Math.round(f*2):fy>=t1-1?1:0;return [q[0]-e,q[1]+e,f]}let w=Math.round(Wt+(Wb-Wt)*f)+2*Math.round(f*fl);if(jl)w=Math.min(w,bw);const c=Ct+(Cb2-Ct)*f;let l=Math.round(c-(w-1)/2),r=l+w-1;if(!jl&&(d===1||d===2)&&f>.4){if(d===1)r++;else l--}return [l,r,f]};
-     const set=(x,fy,c)=>{if(x<0||x>31||fy<0||fy>31||AMK.has(fy*32+x)||!isOp(A,x,fy))return;/* 누비: 바탕 칸에 세로 누빔선(3칸마다 그늘색) */if(HB===3&&c===P.b&&((x-Math.round(cm||15))%3+3)%3===1)c=P.sh;/* 몸 그림이 있는 칸에만 칠함(몸 밖으로 안 나감) */const oi=((Y+fy+12)*W+X+x)*4;OD[oi]=c[0];OD[oi+1]=c[1];OD[oi+2]=c[2];OD[oi+3]=255};
+     const set=(x,fy,c)=>{if(x<0||x>31||fy<0||fy>31||AMK.has(fy*32+x)||!isOp(A,x,fy))return;/* 누비: 바탕 칸에 무늬 — 기본·하트는 세로 누빔선, 땡땡이는 엇갈린 물방울, 꽃은 십자 꽃(노란 꽃술) */if(HB===3&&c===P.b){const ox=Math.round(cm||15),ry=fy-t0,m4=v=>((v%4)+4)%4;
+       if(NV==='dot'){if(ry%2===1&&m4(x-ox+((ry>>1)&1)*2)===0)c=P.x1}
+       else if(NV==='flower'){const isC=(xx,yy)=>{const r=yy-t0;return r>=0&&r%3===2&&m4(xx-ox+(Math.floor(r/3)&1)*2)===0};if(isC(x,fy))c=P.x2;else if(isC(x-1,fy)||isC(x+1,fy)||isC(x,fy-1)||isC(x,fy+1))c=P.x1}
+       else if(((x-ox)%3+3)%3===1)c=P.sh}/* 몸 그림이 있는 칸에만 칠함(몸 밖으로 안 나감) */const oi=((Y+fy+12)*W+X+x)*4;OD[oi]=c[0];OD[oi+1]=c[1];OD[oi+2]=c[2];OD[oi+3]=255};
      const fx=d===1?-1:1;/* 옆모습 앞쪽 방향 */
      /* 뱀: 몸 그림을 그대로 색칠 — 테두리는 옷 테두리색, 밝은 칸/중간/어두운 칸은 옷 밝은색/바탕/그늘 */
      /* 몸통 동물: 줄마다 몸 그림 그대로(꼬리 쪽은 잘라냄) 칠함 — 몸 밖으로도, 몸보다 위·아래로도 안 나감 */
@@ -365,6 +379,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
        if(d===0){const V=[[c0-2,c0+1],[c0-1,c0],[c0-1,c0]];V.forEach(([a,b],k)=>{for(let x=a;x<=b;x++)clr(x,t0+k);set(a-1,t0+k,P.ac);set(b+1,t0+k,P.ac)});for(let fy=t0+3;fy<t1-1;fy++)set(c0,fy,P.ac);set(c0-1,t0+3,P.acd)}
        else if(d===3){set(c0-1,t0,P.ac);set(c0,t0,P.ac)}
        else{const q=runAt(A,t0+1,c0);if(q){const fe=d===1?q[0]+1:q[1]-1;for(let fy=t0;fy<t1;fy++)set(fe,fy,P.ac)}}}
+     else if(NV==='heart'&&(d===0||d===3)){/* 하트 누비: 가슴(뒤는 등) 가운데 하트 */for(let x=c0-2;x<=c0+1;x++)set(x,t0,d===0?P.wh:P.b);const H=[[-1,1],[-1,0,1],[0]];H.forEach((xs,k)=>xs.forEach(dx=>set(c0+dx,t0+1+k,P.x1)));if(d===0){set(c0-1,t0+1,P.x1);set(c0+1,t0+1,P.x1)}}
      else if(d===0){/* 앞: 흰 동정 + 포인트색 깃(V로 여밈), 오른쪽 고름 */set(c0-2,t0,P.wh);set(c0-1,t0,P.wh);set(c0,t0,P.wh);set(c0+1,t0,P.wh);set(c0-2,t0+1,P.ac);set(c0-1,t0+1,P.ac);set(c0,t0+1,P.ol);set(c0+1,t0+1,P.ac);set(c0-1,t0+2,P.ac);set(c0,t0+2,P.ac);
        set(c0+1,t0+2,P.ac);set(c0+2,t0+2,P.ac);const gl=jl?Math.min(4,t1-t0-1):Math.min(t1-t0-1,Math.max(5,Math.round((t1-t0)*.7)));for(let k=3;k<=gl;k++){if(t0+k<t1){set(c0+1,t0+k,P.ac);if(k<gl-1)set(c0+2,t0+k,P.acd)}}
        /* 두루마기 앞: 오른쪽 섶이 겹쳐 내려가는 여밈선(아래로 갈수록 살짝 오른쪽) + 겹친 섶 가장자리 밝게, 밑단 양옆 트임 */if(!jl){for(let fy=t0+3;fy<t1;fy++){const x=c0+Math.round((fy-t0-3)*1.5/Math.max(1,t1-t0-3));set(x,fy,P.ol);set(x-1,fy,P.hi)}const [hl,hr]=sp(t1-1);set(hl+1,t1-1,P.ol);set(hr-1,t1-1,P.ol)}}
