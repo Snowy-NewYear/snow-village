@@ -4215,12 +4215,12 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
          if(d===0){const ey=ht-9;for(const ex of [cx0-8,cx0+7]){P2(ex,ey,EY);P2(ex,ey+1,EY)}const by=ht-5;for(let dx=-5;dx<=4;dx++){const w=Math.abs(dx+.5);P2(cx0+dx,by-1,w<4.5?P.ol:P.b);P2(cx0+dx,by,w<5?OR:P.b);P2(cx0+dx,by+1,w<4?OD:w<5?P.ol:P.b);if(w<4)P2(cx0+dx,by+2,P.ol)}P2(cx0-5,by,P.ol);P2(cx0+4,by,P.ol)}
          else if(d!==3){const fs=d===1?-1:1,ey=ht-9;let fx=fs<0?99:-1;for(let x=0;x<32;x++)if(inB(x,ey+3))fx=fs<0?Math.min(fx,x):Math.max(fx,x);const ex=fx-fs*4;P2(ex,ey,EY);P2(ex,ey+1,EY);const by=ey+3;for(let k=0;k<5;k++){const x=fx-fs*2+fs*k;pH(x,by-1,P.ol);pH(x,by,OR);pH(x,by+1,OD);pH(x,by+2,P.ol)}pH(fx-fs*2+fs*5,by,P.ol);pH(fx-fs*2+fs*5,by+1,P.ol)}}
        if((HB===8||HB===9)&&HP){/* 곰·토끼: 이마에 귀여운 얼굴(반짝 눈·볼터치·작은 코·ㅅ입) */const ht=Math.floor(HP.cy-HP.ry),EY=[58,40,32],WH=[255,255,255],NS=HB===9?[236,120,150]:EY,BL=HB===9?[246,150,170]:[236,140,140],MZ=[250,232,204];const P2=(x,y,c)=>{if(inH(x,y))pH(x,y,c)};
-         if(d===0){const ey=ht-7;if(HB===8){for(let y=ht-4;y<=ht-1;y++)for(let x=cx0-5;x<=cx0+4;x++){if(((x-cx0+.5)/3.9)**2+((y-(ht-2.3))/1.9)**2<=1)P2(x,y,MZ)}}
-           for(const ex of [cx0-6,cx0+4]){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]])P2(ex+a,ey+b,EY);P2(ex+(ex<cx0?1:1),ey,WH)}
-           for(const bx of [cx0-9,cx0-8,cx0+7,cx0+8])P2(bx,ey+3,BL);
-           const ny=ht-3;P2(cx0-1,ny,NS);P2(cx0,ny,NS);P2(cx0-2,ny+1,EY);P2(cx0+1,ny+1,EY)}
-         else if(d!==3){const fs=d===1?-1:1,ey=ht-7;let fx=fs<0?99:-1;for(let x=0;x<32;x++)if(inB(x,ey+3))fx=fs<0?Math.min(fx,x):Math.max(fx,x);const ex=fx-fs*4;for(const [a,b] of [[0,0],[-fs,0],[0,1],[-fs,1],[0,2],[-fs,2]])P2(ex+a,ey+b,EY);P2(ex,ey,WH);P2(ex-fs*2,ey+3,BL);P2(ex-fs*3,ey+3,BL);
-           if(HB===8){for(let y=ey+3;y<=ey+5;y++)for(let k=0;k<3;k++)P2(fx-fs*k,y,MZ)}P2(fx,ey+4,NS);P2(fx-fs,ey+4,NS);P2(fx-fs,ey+5,EY)}}
+         if(d===0){const ey=ht-7;if(HB===8){for(let y=ht-5;y<=ht-1;y++)for(let x=cx0-5;x<=cx0+4;x++){if(((x-cx0+.5)/3.9)**2+((y-(ht-3))/2)**2<=1)P2(x,y,MZ)}}
+           for(const ex of [cx0-7,cx0+5]){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])P2(ex+a,ey+b,EY);P2(ex+(ex<cx0?1:1),ey,WH)}
+           for(const bx of [cx0-9,cx0-8,cx0+7,cx0+8])P2(bx,ey+2,BL);
+           const ny=ht-4;P2(cx0-1,ny,NS);P2(cx0,ny,NS);P2(cx0-2,ny+1,EY);P2(cx0+1,ny+1,EY)}
+         else if(d!==3){const fs=d===1?-1:1,ey=ht-7;let fx=fs<0?99:-1;for(let x=0;x<32;x++)if(inB(x,ey+3))fx=fs<0?Math.min(fx,x):Math.max(fx,x);const ex=fx-fs*4;for(const [a,b] of [[0,0],[-fs,0],[0,1],[-fs,1]])P2(ex+a,ey+b,EY);P2(ex,ey,WH);P2(ex-fs*2,ey+2,BL);P2(ex-fs*3,ey+2,BL);
+           if(HB===8){for(let y=ey+2;y<=ey+4;y++)for(let k=0;k<3;k++)P2(fx-fs*k,y,MZ)}P2(fx,ey+3,NS);P2(fx-fs,ey+3,NS);P2(fx-fs,ey+4,EY)}}
        if(HB===12){/* 밤: 아래 연한 갈색에 점무늬 */const DT=[190,140,90];for(let y=B-6;y<B;y++)for(let x=L;x<=R;x++){if(!inH(x,y)||!inH(x-1,y)||!inH(x+1,y)||!inH(x,y+1)||y<B-6+Math.round(Math.abs(x-hcx)/ha*2.5)+1)continue;if(((x*3+y*5)%7+7)%7===0)pH(x,y,DT)}}
        if(HB===12){/* 밤: 반짝 하이라이트 */for(let k=0;k<3;k++)if(inH(Math.round(hcx-ha*.45)+k,T+4+k))pH(Math.round(hcx-ha*.45)+k,T+4+k,P.wh)}
        if(HB===13){/* 메론: 그물 무늬(대각선 두 방향) */for(let y=T+1;y<B;y++)for(let x=L;x<=R;x++){if(!inH(x,y)||!inH(x-1,y)||!inH(x+1,y)||!inH(x,y-1)||!inH(x,y+1))continue;const u=((x+y)%6+6)%6,v=((x-y)%6+6)%6;if(u===0||v===0)pH(x,y,P.ac)}}}};
