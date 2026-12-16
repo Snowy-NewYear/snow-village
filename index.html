@@ -3821,11 +3821,11 @@ const S2=id=>'s2_'+id,has2=id=>META.some(m=>m.id===id);
 const ids=f=>META.filter(f).map(m=>S2(m.id));
 
 /* ---------- 2. 날개 6종 ---------- */
-const WSH={
- F:["..............oo","...........ooHHo",".........ooHHHo.",".......ooHHHHHo.",".....ooHHHMMMo..","...ooHHHMMMMMo..","..oHHHMMMMMMo...",".oHHMMMMDDDDo...","oHMMMMDDDDDDDo..","oHMMDDDoDDDoDDo.","oMMDDo.oDDo.oDo.",".oDo...oDo...o..","..o.....o......."],
- B:["...............o",".............ooM","...........ooMMo","........oooMMMMo",".....oooMMMMMMMo","..ooMMMHMMMMMMMo",".oMMMMHMMMMHMMMo","oMMMDHMMMDHMMMMo","oMMDDMMMDDMMMDMo","oMDDooMDDooMDDDo","oDo...oDo...oDDo",".o.....o.....oo."],
- I:["......ooooo...","....ooHHHHHo..","...oHHMMMMHo..","..oHMMMMMMMo..",".oHMMMMMMMo...","oHMMMMMMMo....","oMMMMMMoo.....","oMMMoo........","oDDDDo........","oDDDDDo.......",".oDDDDDo......","..oDDDDo......","...oooo......."]};
-const WA={F:8,B:7,I:7};
+const WSH={/* 날개 도안(덜 뾰족·더 크게): x=0이 몸 쪽, 위로 솟아 바깥으로 둥글게 / 아랫단은 동글동글한 깃털 */
+ F:["...........oooo..", ".........ooHHHHo.", ".......ooHHHHHHHo", "......oHHHHMMMHHo", ".....oHHHMMMMMMHo", "....oHHMMMMMMMMMo", "...oHHMMMMMMMMMMo", "..oHHMMMMMMMMMMo.", ".oHMMMMMMMMMMMMo.", "oHMMMMMDDDDDDDo..", "oMMMMDDDDDDDDDo..", "oMMDDDDDoDDDDo...", "oMDDDDDoDDDDDo...", "oDDDDoooDDDoo....", "oDDDDo..oooo.....", ".oDDo............", "..oo............."],
+ B:["..............oo.", "............ooMo.", "..........ooMMMo.", "........ooMMMMMMo", "......ooMMMHMMMMo", "....ooMMMMHMMMMMo", "...oMMMMMHMMMMHMo", "..oMMMMMHMMMMHMMo", ".oMMMMMHMMMMHMMMo", "oMMMMDHMMMDHMMMDo", "oMMDDDMMDDDMMDDDo", "oDDDDoDDDDoDDDDo.", ".oDDo.oDDo.oDDo..", "..oo...oo...oo..."],
+ I:[".......ooo......", "....oooMMMooo...", "...oHMMMMMMMMo..", "..oHHMMMMMMMMMo.", ".oHHMMMMMMMMMMMo", ".oHHHMMMMMMMMMHo", ".oHHHMMMMMMMMMHo", ".oHHHHHMMMMMHHHo", "..oDDDDHHHHHHHo.", "..oDDDDDHHHHHo..", ".oDDDDDDDHooo...", ".oDDDDDDDo......", "oDDDDDDDDo......", "oDDDDDDDDo......", ".oDDDDDDo.......", ".oDDDDDDo.......", "..oDDDDo........", "...oooo........."]};
+const WA={F:11,B:10,I:8};
 const WINGS=[
  ['wing_jujak','주작 날개','남쪽 하늘을 지키는 붉은 새 주작의 날개예요. 불꽃처럼 타오르며 펄럭여요.',520,'F',{o:'#b8361a',H:'#ffe680',M:'#ff9a3a',D:'#e8482a'},'#ffb03a'],
  ['wing_angel','천사 날개','구름 위에서 떨어진 깃털을 모아 지었대요. 새하얀 날개가 포근해요.',480,'F',{o:'#a8b6d4',H:'#ffffff',M:'#f4f7ff',D:'#d4ddf2'},'#ffffff'],
@@ -3835,13 +3835,17 @@ const WINGS=[
  ['wing_fantasy','환상 날개','꿈속에서만 볼 수 있다는 무지갯빛 날개예요. 분홍빛으로 은은히 빛나요.',560,'F',{o:'#b08ad8',H:'#ffffff',M:'#ffcaf0',D:'#a8deff'},'#ff9ae0']];
 const WC={};WINGS.forEach(([id,nm,d,pr,sh,pal,glow])=>{WC[id]={cv:pxc(WSH[sh],pal),a:WA[sh],glow,sh};
  CAT.push({id,nm,d,cat:'deco',price:pr,own:1,eq:'wing',wid:id,icon:icon24(g=>{const c=WC[id].cv;g.save();g.translate(12,15);g.drawImage(c,0,-WA[sh],c.width*.72,c.height*.72);g.scale(-1,1);g.drawImage(c,0,-WA[sh],c.width*.72,c.height*.72);g.restore()})})});
-let flap0=-1e9;window.__wingFlap=()=>{flap0=performance.now()};
+window.__drawWings=(...a)=>drawWings(...a);let flap0=-1e9;window.__wingFlap=()=>{flap0=performance.now()};
 const flapAng=n=>{/* 30초마다 펄럭(1.4초), 그 사이엔 살랑 */const u=((n-flap0)<1400)?(n-flap0)/1400:((n%30000)<1400?(n%30000)/1400:-1);return u>=0?Math.sin(u*Math.PI*4)*.55*(1-u*.4):0};
+/* 날개 붙는 자리: 지금 동물 몸의 옆 끝(가운데에서 몇 칸)을 재서 몸 폭에 맞춰 붙임 — 앞은 양 옆 끝 안쪽, 옆은 등 끝 안쪽 */
+const WE=new WeakMap();function wEdge(dir){const C=window.__ME_CH||RAB,I=C&&C.i;if(!I||!(I.naturalWidth||I.width))return null;let m=WE.get(I);if(!m){m={};WE.set(I,m)}if(m[dir])return m[dir];
+ try{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');q.drawImage(I,[0,2,3,1][dir]*32,0,32,32,0,0,32,32);const D=q.getImageData(0,0,32,32).data;let l=99,r=-1;for(let y=16;y<=24;y++)for(let x=0;x<32;x++)if(D[(y*32+x)*4+3]>40){l=Math.min(l,x);r=Math.max(r,x)}
+ if(r<0)return null;return m[dir]={l:16-l,r:r-15}}catch(_){return null}}
 function drawWings(g,cx,cy,dir,id,t,still){const w=WC[id];if(!w)return;const n=performance.now();
  const ang=-.12+(still?0:Math.sin(t/650)*.05+flapAng(n));
  const sides=dir===0||dir===3?[-1,1]:[dir===1?1:-1];
  g.save();g.imageSmoothingEnabled=false;if(w.glow){g.shadowColor=w.glow;g.shadowBlur=4}
- for(const s of sides){g.save();g.translate(cx+s*(dir===0||dir===3?3:2),cy-1);g.scale(s,1);g.rotate(ang);g.drawImage(w.cv,0,-w.a);g.restore()}
+ const E=wEdge(dir);for(const s of sides){const off=dir===3?3:E?Math.max(dir===0?3:2,(s<0?E.l:E.r)-(dir===0?5:6)):(dir===0?3:2);g.save();g.translate(cx+s*off,cy-1);g.scale(s,1);g.rotate(ang);g.drawImage(w.cv,0,-w.a);g.restore()}
  g.restore()}
 
 /* ---------- 3. 효과(아우라) 12종 + 간식 잠깐 효과 ---------- */
@@ -4257,6 +4261,14 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     const gf=ext&&ty<y0+dy+1||d===3&&kind==='b'&&/^bottom_/.test(id);/* 뒷모습 바지는 갈라진 틈을 메움 */let rl=99,rr=-1;if(gf)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){if(x<rl)rl=x;if(x>rr)rr=x}
     for(let x=0;x<32;x++){if(arm.includes(x)||AMK.has((ty-12)*32+x))continue;let sx=x<gc-h?x+h:x>=gc+h?x-h:x;if(gf&&sx>=rl&&sx<=rr&&!(SD[((Y+y)*W+X+sx)*4+3]>20))for(let k=1;k<32;k++){if(sx-k>=rl&&SD[((Y+y)*W+X+sx-k)*4+3]>20){sx-=k;break}if(sx+k<=rr&&SD[((Y+y)*W+X+sx+k)*4+3]>20){sx+=k;break}}put(sx,y,x,ty,X,Y)}
     if(gf){const oa=x=>OD[((Y+ty)*W+X+x)*4+3]>20;let l=-1,r=-1;for(let x=0;x<32;x++)if(oa(x)){if(l<0)l=x;r=x}for(let x=l+1;x<r;x++)if(!oa(x)){const a=((Y+ty)*W+X+x-1)*4,o=((Y+ty)*W+X+x)*4;for(let k=0;k<4;k++)OD[o+k]=OD[a+k]}}}}
+  /* 치마 옆모습(몸통 동물): 치마 줄보다 몸이 넓어 살이 삐져나오면, 몸 테두리 바로 안쪽까지 치마를 넓혀 가림(꼬리는 테두리 밖이라 그대로) */
+  if(kind==='b'&&/^skirt_/.test(id)&&C&&!({sheep:1,chicken:1,dragon:1,snake:1})[an])for(const d of [1,2])for(let col=0;col<5;col++){const gc0=16,D=col?cell(C.w,(col-1)*32,d*32):cell(C.i,[0,2,3,1][d]*32,0),X=col*32,Y=d*44;
+   /* 꼬리 안 먹게: 치마 바로 위 몸통 줄(3줄)의 몸 폭 +2칸까지만 넓힘 */let yt=-1;for(let y=12;y<44&&yt<0;y++)for(let x=0;x<32;x++)if(OD[((Y+y)*W+X+x)*4+3]>20){yt=y;break}if(yt<0)continue;let cl=99,cr=-1;
+   for(let fy=yt-15;fy<yt-12;fy++){if(fy<0)continue;let s0=-1;for(let k=0;k<6&&s0<0;k++){if(isOp(D,gc0-k,fy)&&!isDk(D,gc0-k,fy))s0=gc0-k;else if(isOp(D,gc0+k,fy)&&!isDk(D,gc0+k,fy))s0=gc0+k}if(s0<0)continue;let l=s0,r=s0;while(l>0&&isOp(D,l-1,fy)&&!isDk(D,l-1,fy))l--;while(r<31&&isOp(D,r+1,fy)&&!isDk(D,r+1,fy))r++;cl=Math.min(cl,l);cr=Math.max(cr,r)}if(cr<0){cl=0;cr=31}
+   for(let y=12;y<44;y++){const fy=y-12,oa=x=>OD[((Y+y)*W+X+x)*4+3]>20;let sl=-1,sr=-1;for(let x=0;x<32;x++)if(oa(x)){if(sl<0)sl=x;sr=x}if(sl<0||sr-sl<4)continue;
+    const c0=(sl+sr)>>1;if(!isOp(D,c0,fy))continue;/* 몸 안쪽 가는 선(팔·다리 금)은 넘고, 테두리(바깥이 비었거나 꼬리 테두리와 겹친 곳)에서 멈춤 */const walk=st=>{let x=c0,last=c0;for(;;){const n=x+st;if(n<0||n>31||!isOp(D,n,fy))break;if(isDk(D,n,fy)){const m=n+st;if(m<0||m>31||!isOp(D,m,fy)||isDk(D,m,fy))break}else last=n;x=n}return last};const bl=Math.max(walk(-1),cl-2),br=Math.min(walk(1),cr+2);
+    const cp=(fx,tx)=>{const a=((Y+y)*W+X+fx)*4,o=((Y+y)*W+X+tx)*4;for(let k=0;k<4;k++)OD[o+k]=OD[a+k]};
+    const ok=x=>isOp(D,x,fy);for(let x=sl-1;x>=Math.min(bl,cl-1)&&x>=0;x--){if(x<bl&&(!ok(x)||isDk(D,x,fy)&&!isOp(D,x-1,fy)))break;cp(x+1,x);cp(sl+1,x+1)}for(let x=sr+1;x<=Math.max(br,cr+1)&&x<32;x++){if(x>br&&(!ok(x)||isDk(D,x,fy)&&!isOp(D,x+1,fy)))break;cp(x-1,x);cp(sr-1,x-1)}}}
   q.putImageData(O,0,0);cv.complete=true;cv.naturalWidth=W;cv.naturalHeight=H;cv.__wd=1;cv.__fx=1;cv.__nw=1;cv.src=src;if(HB>=8)cv.__er=ER;r.S[ck]=cv;return cv}
  const botFor=(id,an,C)=>conform(id,an,C,'b'),topFor=(id,an,C)=>conform(id,an,C,'t');
  let TOPK=null;const isTop=k=>{if(!TOPK&&window.__CAT){TOPK=new Set(window.__CAT.filter(c=>c.eq==='top').map(c=>c.wid))}return TOPK&&TOPK.has(k)};
