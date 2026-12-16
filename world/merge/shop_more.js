@@ -322,10 +322,11 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    /* 둥근 몸 치마: 허리(위)는 몸 안쪽 폭, 줄마다 몸 폭을 따라가되 허리보다 좁아지지 않고 밑단에서만 양옆 1칸씩 살짝 퍼짐(꼬리는 잘라냄) */
    const fillSk=(t0,t1,arms,fl=1,tp=0)=>{AMK=arms?amk(t0):new Set();/* 닭 옆모습은 꼬리까지 치마로 덮음(꼬리 안 자름) */const ct=!(an==='chicken'&&(d===1||d===2));const inner=fy=>{const q0=runAt(A,fy,gc);if(!q0)return null;let l=q0[0],r=q0[1];if(ct&&r-gc>gc-l+4)r=gc+(gc-l)-1;if(ct&&gc-l>r-gc+4)l=gc-(r-gc)+1;while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;return [l,r]};
      const q0=inner(t0)||[gc-8,gc+7];const wt=q0[1]-q0[0]+1,cm=(q0[0]+q0[1])/2;let WB=0;for(let fy=t0;fy<=t1;fy++){const q=inner(fy);if(q)WB=Math.max(WB,q[1]-q[0]+1)}WB+=2*fl;/* tp: 허리 폭 비율(양은 허리=몸 폭, 닭은 90%, 어느 줄도 몸 폭보다 좁지 않게(살 안 삐져나오게), 밑단은 양옆 1칸 퍼짐 — 살짝만 사다리꼴) */
-     for(let fy=t0;fy<=t1;fy++){const f=(fy-t0)/Math.max(1,t1-t0),q=inner(fy),bw=q?q[1]-q[0]+1:wt,w=tp?Math.max(bw,Math.round(wt*tp+(WB-wt*tp)*f)):Math.max(bw,wt)+2*Math.round(f*fl);const l=Math.max(0,Math.round(cm-(w-1)/2)),r=Math.min(31,l+w-1);
+     const SP=fy=>{const f=(fy-t0)/Math.max(1,t1-t0),q=inner(fy),bw=q?q[1]-q[0]+1:wt,w=tp?Math.max(bw,Math.round(wt*tp+(WB-wt*tp)*f)):Math.max(bw,wt)+2*Math.round(f*fl);const l=Math.max(0,Math.round(cm-(w-1)/2));return [l,Math.min(31,l+w-1),f]};const S0=SP(t0),S1=SP(t1);
+     for(let fy=t0;fy<=t1;fy++){let [l,r,f]=SP(fy);/* 닭 옆모습: 꼬리 쪽(등쪽)은 봉긋하지 않게 위·아래를 곧게 이음 */if(!ct){if(d===1)r=Math.round(S0[1]+(S1[1]-S0[1])*f);else l=Math.round(S0[0]+(S1[0]-S0[0])*f)}
       const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
       const n=sr-sl+1,mw=r-l+1,op=x=>SD[((Y+sy)*W+X+x)*4+3]>20,arm=arms&&d===0?armCols(A,fy,gc):[];
-      for(let x=l;x<=r;x++){if(arm.includes(x)||AMK.has(fy*32+x))continue;let sx=sl+(mw>1?Math.round((x-l)*(n-1)/(mw-1)):0);if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
+      /* 주름 살리기: 양 끝은 치마 끝, 안쪽은 늘이지 않고 가운데 기준 1:1로, 넘치면 원래 주름 간격대로 되풀이(줄마다 주름이 세로로 맞음) */for(let x=l;x<=r;x++){if(arm.includes(x)||AMK.has(fy*32+x))continue;let sx=sl;if(x===r)sx=sr;else if(x!==l&&n>2){const P=n-2;let v=Math.round((sl+sr)/2+(x-cm))-(sl+1);v=((v%P)+P)%P;sx=sl+1+v}if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
    if(an==='snake'){
     /* 뱀: 똬리 맨 아래 칸 = 하의, 그 위 칸 = 상의. 가운데 세로줄에서 테두리(어두운 줄)로 칸을 나눔 */
     const bb=bodyBot(A,gc);let ya=-1,yt=-1;for(let y=bb-1;y>8;y--)if(isDk(A,gc,y)&&isOp(A,gc,y)){ya=y;break}
