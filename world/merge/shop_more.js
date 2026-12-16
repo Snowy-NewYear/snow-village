@@ -315,12 +315,20 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
      const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
      const n=sr-sl+1,mw=r-l+1,op=x=>SD[((Y+sy)*W+X+x)*4+3]>20,arm=arms&&d===0?armCols(A,fy,gc):[];
      for(let x=l;x<=r;x++){if(arm.includes(x))continue;let sx=sl+(mw>1?Math.round((x-l)*(n-1)/(mw-1)):0);if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
+   /* 둥근 몸 치마: 허리(위)는 몸 안쪽 폭, 아래로 갈수록 퍼져서 몸 윤곽선에서 가로로 가장 긴 폭까지(꼬리는 잘라냄) — 치마 모양 유지 */
+   const fillSk=(t0,t1,arms)=>{const clip=fy=>{const q0=runAt(A,fy,gc);if(!q0)return null;let l=q0[0],r=q0[1];if(r-gc>gc-l+4)r=gc+(gc-l)-1;if(gc-l>r-gc+4)l=gc-(r-gc)+1;return [l,r]};
+     let Wm=0,cm=gc;for(let fy=t0;fy<=t1;fy++){const q=clip(fy);if(q&&q[1]-q[0]+1>Wm){Wm=q[1]-q[0]+1;cm=(q[0]+q[1])/2}}
+     let wt=Wm;{const q=clip(t0);if(q){let l=q[0],r=q[1];while(l<r&&isDk(A,l,t0))l++;while(r>l&&isDk(A,r,t0))r--;wt=r-l+1}}
+     for(let fy=t0;fy<=t1;fy++){const f=Math.min(1,(fy-t0)/Math.max(1,t1-t0)*1.5),w=Math.round(wt+(Wm-wt)*f);const l=Math.max(0,Math.round(cm-(w-1)/2)),r=Math.min(31,l+w-1);
+      const sy=y0+Math.round((fy-t0)*(y1-y0)/Math.max(1,t1-t0));let sl=99,sr=-1;for(let x=0;x<32;x++)if(SD[((Y+sy)*W+X+x)*4+3]>20){if(x<sl)sl=x;if(x>sr)sr=x}if(sr<0)continue;
+      const n=sr-sl+1,mw=r-l+1,op=x=>SD[((Y+sy)*W+X+x)*4+3]>20,arm=arms&&d===0?armCols(A,fy,gc):[];
+      for(let x=l;x<=r;x++){if(arm.includes(x))continue;let sx=sl+(mw>1?Math.round((x-l)*(n-1)/(mw-1)):0);if(!op(sx))for(let k=1;k<32;k++){if(sx-k>=sl&&op(sx-k)){sx-=k;break}if(sx+k<=sr&&op(sx+k)){sx+=k;break}}put(sx,sy,x,fy+12,X,Y)}}};
    if(an==='snake'){
     /* 뱀: 똬리 맨 아래 칸 = 하의, 그 위 칸 = 상의. 가운데 세로줄에서 테두리(어두운 줄)로 칸을 나눔 */
     const bb=bodyBot(A,gc);let ya=-1,yt=-1;for(let y=bb-1;y>8;y--)if(isDk(A,gc,y)&&isOp(A,gc,y)){ya=y;break}
     if(ya>0)for(let y=ya-2;y>4;y--)if(isDk(A,gc,y)){yt=y;break}
     const t0=kind==='b'?ya+1:yt,t1=kind==='b'?bb:ya;if(t0<0||t1<=t0)continue;
-    fillReg(t0,t1,false);
+    if(/^skirt_/.test(id))fillSk(t0,t1,false);else fillReg(t0,t1,false);
     continue}
    const bR=bodyBot(R,gc),bA=bodyBot(A,gc),dy=bA-bR;
    const ws=(D,off)=>{const a=[];for(let y=y0;y<=Math.min(y0+2,y1);y++){const m=sym(D,y-12+off);if(m)a.push(m)}a.sort((u,v)=>u.w-v.w);return a.length?a[a.length>>1]:null};
@@ -331,9 +339,9 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    if(kind==='b'&&/^(bottom|skirt)_/.test(id)&&({sheep:1,dragon:1,chicken:1})[an]){let t0=Math.max(0,y0+dy-ext-12);const t1=bA;
     /* 양·닭: 손(날개)이 가려지지 않게 — 위쪽 절반에서 몸 안쪽 테두리(손 윤곽)가 있는 가장 낮은 줄 아래부터 입힘 */
     if(an!=='dragon'){const mid=t0+((t1-t0)>>1);let lo=-1;for(let fy=t0;fy<=mid;fy++){const q0=runAt(A,fy,gc);if(!q0)continue;let l=q0[0],r=q0[1];while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;for(let x=l;x<=r;x++)if(isDk(A,x,fy)){lo=fy;break}}if(lo>=0)t0=lo+1}
-    if(t1>t0){fillReg(t0,t1,true);continue}}
+    if(t1>t0){if(/^skirt_/.test(id))fillSk(t0,t1,true);else fillReg(t0,t1,true);continue}}
    let fr=y0+1,fb=-1;if(ext)for(let y=y0+1;y<=y1;y++){let n=0;for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20)n++;if(n>fb){fb=n;fr=y}}
-   /* 치마(몸통 있는 동물): 윗단을 3줄 아래로 — 치마 줄들을 아래쪽으로 눌러 담음(허리띠는 유지) */const sk=kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?3:0;
+   /* 치마(몸통 있는 동물): 윗단을 2줄 아래로 — 치마 줄들을 아래쪽으로 눌러 담음(허리띠는 유지) */const sk=kind==='b'&&/^skirt_/.test(id)&&y1-y0>5?2:0;
    for(let ty=y0+dy-ext+sk;ty<=y1+dy;ty++){if(ty<0||ty>43)continue;const y=sk?y0+Math.round((ty-dy-y0-sk)*(y1-y0)/(y1-y0-sk)):ty-dy<y0?(ty===y0+dy-ext?y0:fr):ty-dy===y0&&ext?fr:ty-dy;const arm=d===0?armCols(A,ty-12,gc):[];
     const gf=ext&&ty<y0+dy+1||d===3&&kind==='b'&&/^bottom_/.test(id);/* 뒷모습 바지는 갈라진 틈을 메움 */let rl=99,rr=-1;if(gf)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){if(x<rl)rl=x;if(x>rr)rr=x}
     for(let x=0;x<32;x++){if(arm.includes(x))continue;let sx=x<gc-h?x+h:x>=gc+h?x-h:x;if(gf&&sx>=rl&&sx<=rr&&!(SD[((Y+y)*W+X+sx)*4+3]>20))for(let k=1;k<32;k++){if(sx-k>=rl&&SD[((Y+y)*W+X+sx-k)*4+3]>20){sx-=k;break}if(sx+k<=rr&&SD[((Y+y)*W+X+sx+k)*4+3]>20){sx+=k;break}}put(sx,y,x,ty,X,Y)}
