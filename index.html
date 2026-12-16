@@ -4311,6 +4311,10 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
  const HHIDE={chicken:/^head_(satgat|nightcap|hwangjini|gat|bokgeon|joba|ikseon|gachae|yeoja_gachae|jeonmo|nubi|fur|hogeon|gwanmo|pirate)$/,cow:/^head_hwangjini$/};
  /* 옆모습(왼·오른쪽) 동물별 보정: 양은 털이 높아 위로, 쥐는 큰 귀를 피해 얼굴 쪽으로 */
  const HSIDE={sheep:[0,-4],mouse:[-2,0]};
+ /* 옆모습 모자별: 얼굴 쪽으로(왼쪽 볼 땐 왼쪽, 오른쪽 볼 땐 오른쪽) 옮겨 귀가 덜 가려지게 */
+ const HSIDEI={pig:{head_ikseon:-2,head_feather:-2,head_gat:-2,head_bokgeon:-2},rabbit:{head_feather:-2,head_bokgeon:-2,head_joba:-2,head_gat:-2}};
+ /* 옆모습이 정면보다 작게 그려진 모자는 정면 그림을 옆에도 씀(오른쪽은 좌우 뒤집기) */
+ const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
  window.__hoodSuit=k=>HOOD[k]||null;
  const HC=new Map();
  const headFor=(k,an,C)=>{C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
@@ -4318,8 +4322,9 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
    c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
   const b=HSRC[k];if(!b)return null;const A=HADJ[k]||{},v0=A[an]||(an!=='sheep'||!A.sheep?A.all:null)||[0,0,0],sd=HSIDE[an];
-  const V=d=>{if(d!==1&&d!==2)return v0;if(!sd)return [0,v0[1],v0[2]];const dx=sd[0],dy=an==='sheep'?Math.min(v0[1],sd[1]):v0[1]+sd[1];return [d===2?-dx:dx,dy,v0[2]]};
-  if(!v0[0]&&!v0[1]&&!v0[2]&&!sd)return b;if(m[ck]&&m[ck].__src===b)return m[ck];
+  const ix=(HSIDEI[an]||{})[k]||0;
+  const V=d=>{if(d!==1&&d!==2)return v0;const dx=(sd?sd[0]:0)+ix,dy=!sd?v0[1]:an==='sheep'?Math.min(v0[1],sd[1]):v0[1]+sd[1];return [d===2?-dx:dx,dy,v0[2]]};
+  if(!v0[0]&&!v0[1]&&!v0[2]&&!sd&&!ix)return b;if(m[ck]&&m[ck].__src===b)return m[ck];
   const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const q=c.getContext('2d');
   for(let d=0;d*44<c.height;d++)for(let col=0;col*32<c.width;col++){const [dx,dy,tr]=V(d);const X=col*32,Y=d*44;q.save();q.beginPath();q.rect(X,Y,32,44);q.clip();
    if(tr){q.drawImage(b,X,Y,16,44,X+dx+1,Y+dy,16,44);q.drawImage(b,X+16,Y,16,44,X+16+dx-1,Y+dy,16,44)}else q.drawImage(b,X,Y,32,44,X+dx,Y+dy,32,44);q.restore()}
@@ -4343,6 +4348,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    if(s.__fx||!s.complete||!s.naturalWidth)continue;
    if(/^head_/.test(k)&&!/hood|halo/.test(k)){const c=document.createElement('canvas');c.width=s.naturalWidth||s.width;c.height=s.naturalHeight||s.height;const q=c.getContext('2d');
     for(let r=0;r*44<c.height;r++)q.drawImage(s,0,r*44,c.width,44-HD,0,r*44+HD,c.width,44-HD);
+    if(HFRONT.test(k)&&c.height>=176){const F=document.createElement('canvas');F.width=c.width;F.height=44;F.getContext('2d').drawImage(c,0,0,c.width,44,0,0,c.width,44);q.clearRect(0,44,c.width,88);q.drawImage(F,0,44);for(let col=0;col*32<c.width;col++){q.save();q.translate(col*32*2+32,0);q.scale(-1,1);q.drawImage(F,col*32,0,32,44,col*32,88,32,44);q.restore()}}
     /* 악마 링: 뿔 없앰(링만) */if(k==='head_devil')for(let r=0;r*44<c.height;r++)q.clearRect(0,r*44+15+HD,c.width,44-15-HD);
     c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;HSRC[k]=c;WL[k]=headFor(k,an,ME)||c}
    else s.__fx=1}}
