@@ -58,14 +58,14 @@
 
  // ---------- 다른 친구들 그리기 ----------
  const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
- function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,_bd=o.w&&o.w.top&&window.__bodyFor?window.__bodyFor(ch,o.w.top,o.a):ch,im=walk?_bd.w:_bd.i;if(!im||!im.complete)return;
+ function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,_bd=(()=>{let r=ch;if(!o.w)return r;const tp=o.w.top,hs=window.__hoodSuit&&window.__hoodSuit(o.w.head);if(window.__bodyFor)r=window.__bodyFor(ch,(!tp||!/suit$/.test(tp))&&hs?hs:tp,o.a);if(window.__headHide)r=window.__headHide(r,o.w.head,o.a);return r})(),im=walk?_bd.w:_bd.i;if(!im||!im.complete)return;
   const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);const by=y-30+(walk?0:(Math.sin(t/430+x)>.4?-1:0));
   const f=o.f||{},n=performance.now(),S=f.s>n?.6:(f.bt>n&&f.b?f.b:1),hop=f.h>n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,tf=S!==1||hop,au=f.a&&f.at>n&&window.__drawTmpAura?f.a:'';
   if(tf){g.save();g.translate(x,y);g.scale(S,S);g.translate(-x,-y-hop/S)}
   if(au)window.__drawTmpAura(g,x,by,au,t,false);
   const sx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][o.d]*32,sy=walk?o.d*32:0;g.drawImage(im,sx,sy,32,32,x-16,by,32,32);
   if(f.r>n){const rc=drawOther.rc||(drawOther.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,sx,sy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,x-16,by)}
-  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):WL[id];if(sl==='bottom'&&o.w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
+  const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag')continue;const li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):sl==='head'&&window.__headFor?window.__headFor(id,o.a,ch):WL[id];if(sl==='bottom'&&o.w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12,32,44)}
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
  function tagOther(o){const nm=o.n||'친구';g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?54:44));
