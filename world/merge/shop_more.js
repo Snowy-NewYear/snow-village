@@ -265,6 +265,9 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   const F=[];for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cell(C.w,(col-1)*32,d*32):cell(C.i,[0,2,3,1][d]*32,0),A=(x,y)=>D[(y*32+x)*4+3]>40,P=[];
    let yb=-1;for(let y=31;y>=0&&yb<0;y--)for(let x=0;x<32;x++)if(A(x,y)){yb=y;break}
    if(yb>=0){const cols=[];let st=-1;for(let x=0;x<=32;x++){const on=x<32&&A(x,yb);if(on&&st<0)st=x;if(!on&&st>=0){const L=x-st,c=(st+x-1)/2;if(Math.abs(c-15.5)<=6){if(L>7){for(let i=0;i<4;i++)cols.push(st+i,x-1-i)}else for(let i=st;i<x;i++)cols.push(i)}st=-1}}
+    /* 앞·뒤 모습: 한쪽 발이 꼬리와 붙어 못 찾으면, 찾은 발을 머리 가운데 기준으로 좌우 반전해 반대 발로 씀(꼬리는 안 칠함) */
+    if((d===0||d===3)&&cols.length){let hx0=99,hx1=-1;for(let y=2;y<14;y++)for(let x=0;x<32;x++)if(A(x,y)){if(x<hx0)hx0=x;if(x>hx1)hx1=x}const bc=(hx0+hx1)/2;
+     const lf=cols.some(x=>x<bc),rt=cols.some(x=>x>bc);if(lf!==rt){for(const x of [...cols]){const m=Math.round(2*bc-x);if(m>=0&&m<32)cols.push(m)}}}
     for(const x of new Set(cols))for(let y=yb-1;y<=yb;y++)if(A(x,y)){const i=(y*32+x)*4;P.push([x,y,y===yb||D[i]*.3+D[i+1]*.59+D[i+2]*.11<95])}}
    let yt=-1;for(let y=0;y<32&&yt<0;y++)for(let x=11;x<21;x++)if(A(x,y)){yt=y;break}P.yt=yt;
    F[d*5+col]=P}
@@ -276,9 +279,9 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   const hx=k=>'#'+k.toString(16).padStart(6,'0');return {c:hx(main),d:hx(L(dk)<L(main)-30?dk:main),W:c.width,H:c.height,data:d}}
  function shoeFor(id,C,an){const src=SRC[id];if(!src||!ok(C))return null;const r=BYC.get(C.i)||(BYC.set(C.i,{S:{}}),BYC.get(C.i));const ck=id+(an==='snake'?'@s':'');if(r.S[ck]&&r.S[ck].src===src)return r.S[ck];
   const P=src.__pal||(src.__pal=pal(src));if(!P)return null;const F=feet(C),cv=document.createElement('canvas');cv.width=P.W;cv.height=P.H;const q=cv.getContext('2d');
-  if(an==='snake'){/* 뱀은 발이 없어서 머리 위에 신 한 켤레를 얹음 */const SH=['.ddd.','dcccd','ddddd'];
-   for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L||L.yt<0)continue;const by=cy*44+12+L.yt-2;
-    for(const sx of [10,17])SH.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;q.fillStyle=ch==='d'?P.d:P.c;q.fillRect(cx*32+sx+i,by+j,1,1)}))}}
+  if(an==='snake'){/* 뱀은 발이 없어서 머리 위에 신 한 짝만 조금 크게 얹음 */const SH=['.ddd...','dcccd..','dccccdd','ddddddd'];
+   for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L||L.yt<0)continue;const by=cy*44+12+L.yt-3;
+    for(const sx of [13])SH.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;q.fillStyle=ch==='d'?P.d:P.c;q.fillRect(cx*32+sx+i,by+j,1,1)}))}}
   else for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L)continue;for(const [x,y,edge] of L){const X=cx*32+x,Y=cy*44+y+12,i=(Y*P.W+X)*4;
     if(!edge&&P.data[i+3]>40){q.fillStyle='rgb('+P.data[i]+','+P.data[i+1]+','+P.data[i+2]+')'}else q.fillStyle=edge?P.d:P.c;q.fillRect(X,Y,1,1)}}
   cv.complete=true;cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;cv.__out=1;cv.src=src;r.S[ck]=cv;return cv}
