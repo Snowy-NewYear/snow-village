@@ -4366,7 +4366,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   rabbit:{head_fur:[1.25,'s'],head_nubi:[1.3,'s'],head_jeonmo:[1.25,'s'],head_gat:[.8,'s'],head_bokgeon:[.8,'s'],head_joba:[.8,'s'],head_ikseon:[.8,'s'],head_feather:[.8,'s'],head_binyeo:[.8,'s']}};
  /* 옆모습이 정면보다 작게 그려진 모자는 정면 그림을 옆에도 씀(오른쪽은 좌우 뒤집기) */
  const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
- window.__hoodSuit=k=>HOOD[k]||(/^hair_(perm|gachae)/.test(k||'')?'top_zsnakesuit':null);
+ window.__hoodSuit=k=>HOOD[k]||null;
  const HC=new Map();
  const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_(perm|gachae)/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
   if(HOOD[k]){const t=topFor(HOOD[k],an,C);if(!t||!t.__hby)return null;if(m[ck]&&m[ck].__src===t)return m[ck];
@@ -4447,25 +4447,30 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__src=b;return m[ck]=c};
 
  /* 뽀글 머리·가채: 인형탈과 같은 둥근 틀(뱀 탈 모양)에 곱슬 무늬를 채워 얼굴을 둘러쌈. 노리개·향낭·말방울: 작게 다시 그려 동물마다 바지 윗선에 매닮 */
- const HRC=new Map(),HAIRP={hair_perm_brown:{b:[150,98,58],l:[196,142,92],d:[104,64,36],o:[70,40,24]},hair_perm_black:{b:[62,52,62],l:[110,98,112],d:[40,32,42],o:[22,16,24]},hair_gachae:{b:[48,40,56],l:[92,82,108],d:[30,24,36],o:[16,12,20],g:1},hair_gachae_flower:{b:[48,40,56],l:[92,82,108],d:[30,24,36],o:[16,12,20],g:2}};
- const hairFor=(k,an,C)=>{const HP=HAIRP[k];if(!HP)return null;const t=headFor('hood_snake',an,C);if(!t)return null;let m=HRC.get(t);if(!m){m={};HRC.set(t,m)}if(m[k])return m[k];
-  const W=160,H=176,q0=document.createElement('canvas');q0.width=W;q0.height=H;const g0=q0.getContext('2d',{willReadFrequently:true});g0.drawImage(t,0,0);const SD=g0.getImageData(0,0,W,H).data;
-  const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');const O=q.createImageData(W,H),OD=O.data;
-  for(let d=0;d<4;d++)for(let col=0;col<5;col++){const X=col*32,Y=d*44,in0=(x,y)=>x>=0&&x<32&&y>=0&&y<44&&SD[((Y+y)*W+X+x)*4+3]>20;
-   const M=new Uint8Array(32*44);let any=false;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(in0(x,y)){M[y*32+x]=1;any=true}if(!any)continue;
-   /* 바깥(셀 가장자리에서 이어진 빈칸) vs 얼굴 구멍 */const OU=new Uint8Array(32*44),st=[];for(let x=0;x<32;x++)for(const y of [0,43])if(!M[y*32+x]){OU[y*32+x]=1;st.push(y*32+x)}for(let y=0;y<44;y++)for(const x of [0,31])if(!M[y*32+x]&&!OU[y*32+x]){OU[y*32+x]=1;st.push(y*32+x)}
-   while(st.length){const k2=st.pop(),kx=k2&31,ky=k2>>5;for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=kx+ex,ny=ky+ey;if(nx<0||nx>31||ny<0||ny>43)continue;const n=ny*32+nx;if(M[n]||OU[n])continue;OU[n]=1;st.push(n)}}
-   let T=99,Bt=-1,L=99,R=-1;for(let i=0;i<M.length;i++)if(M[i]){const x=i&31,y=i>>5;T=Math.min(T,y);Bt=Math.max(Bt,y);L=Math.min(L,x);R=Math.max(R,x)}const cx=(L+R)/2;
-   const N=M.slice();/* 바깥 테두리를 동글동글 곱슬하게 */for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!M[y*32+x])continue;let ob=false;for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ex,ny=y+ey;if(nx>=0&&nx<32&&ny>=0&&ny<44&&OU[ny*32+nx])ob=true}if(!ob||(x+y)%3)continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=x+dx,ny=y+dy;if(nx<0||nx>31||ny<0||ny>43||dx*dx+dy*dy>2.6)continue;if(OU[ny*32+nx])N[ny*32+nx]=1}}
-   const sd=d===1||d===2;if(HP.g){/* 가채: 머리 위 큰 둥근 다발 */const rx=sd?7.5:9.5,ry=5,cy=T-3;for(let y=Math.max(0,Math.floor(cy-ry));y<=cy+ry;y++)for(let x=0;x<32;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)N[y*32+x]=1;
-     for(const s2 of sd?[]:[-1,1]){const bx=cx+s2*(rx+1.5),by=T+3;for(let y=by-3;y<=by+3;y++)for(let x=Math.floor(bx-3);x<=bx+3;x++)if(x>=0&&x<32&&y>=0&&((x-bx)/3.2)**2+((y-by)/3.2)**2<=1)N[y*32+x]=1}}
-   const inN=(x,y)=>x>=0&&x<32&&y>=0&&y<44&&N[y*32+x],put=(x,y,cl)=>{if(x<0||x>31||y<0||y>43)return;const o=((Y+y)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255};
-   let Tn=99;for(let i=0;i<N.length;i++)if(N[i])Tn=Math.min(Tn,i>>5);
-   for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!inN(x,y))continue;const e=!inN(x-1,y)||!inN(x+1,y)||!inN(x,y-1)||!inN(x,y+1);put(x,y,e?HP.o:HP.b)}
-   /* 곱슬 무늬: 작은 동그라미를 다닥다닥(왼쪽 위 밝게, 오른쪽 아래 그림자) */const okc=(a,b)=>inN(a,b)&&inN(a-1,b)&&inN(a+1,b)&&inN(a,b-1)&&inN(a,b+1);for(let y=Tn+2;y<43;y+=4)for(let x=1;x<31;x++){const r=Math.floor((y-Tn-2)/4);if(((x+(r&1?2:0))%4+4)%4)continue;if(!okc(x,y))continue;for(const [a,b2] of [[-1,-1],[0,-1],[-1,0]])if(okc(x+a,y+b2)||inN(x+a,y+b2)&&inN(x+a-1,y+b2)&&inN(x+a,y+b2-1))put(x+a,y+b2,HP.l);for(const [a,b2] of [[1,0],[0,1],[1,1]])if(inN(x+a,y+b2)&&inN(x+a+1,y+b2)&&inN(x+a,y+b2+1))put(x+a,y+b2,HP.d)}
-   if(HP.g){const GD=[242,193,78],GO=[150,100,30],cy=T-3,rx=sd?7.5:9.5;/* 다발 아래 테두리(머리와 구분) */for(let x=0;x<32;x++){const u=(x-cx)/rx;if(Math.abs(u)>=1)continue;const yb=Math.round(cy+5*Math.sqrt(1-u*u));if(inN(x,yb)&&inN(x,yb+1))put(x,yb,HP.o)}const by=Math.round(cy+1);for(let x=Math.round(cx-rx-3);x<=Math.round(cx+rx+3);x++){put(x,by,GD);if(!inN(x,by-1))put(x,by-1,GO);if(!inN(x,by+1))put(x,by+1,GO)}put(Math.round(cx-rx-4),by,GO);put(Math.round(cx+rx+4),by,GO);put(Math.round(cx+rx+4),by-1,GD);put(Math.round(cx+rx+4),by+1,GD);
-     const FL=HP.g===2?[[cx-5,cy-3,[255,154,184]],[cx+1,cy-4,[255,154,184]],[cx+6,cy-2,[255,200,90]]]:[[cx+4,cy-3,[224,74,90]]];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])put(fx+a,fy+b2,pc);put(fx,fy,[255,230,110])}}}
-  q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;c.__src=t;return m[k]=c};
+ const HRC=new Map(),MOMH=['..............aaa..............', '............aabbbca............', '...........acbbbbbaa...........', '.......aaaaabbbbbddaaaca.......', '......abcbbbbbbbdddbbbbba......', '.....abbbbbbbbbcddbbcbbdda.....', '.....abbbbdbbbddddbbbbddda.....', '....aabbbdbbbbddbbbbdddddac....', '..aabbbbddbddbddbddbddbdbbbaa..', '..abbbbbdbddbddbddbddbdbbbbda..', '.abbbbbbbddbddbddbddbddbbdddda.', '.abbbbbbdddddddadddddbbbddddda.', '.abbbbbddddadaa.aadabbbdddddda.', '..addbdddda.a.....a.abdddddda..', '.abbbddddda.........adddddbbba.', 'abbbddadaa...........aadabbbdda', 'abbdddaa...............aabbddda', 'abdddda.................abdddda', '.addda...................addda.', '..aaa.....................aaa..'];/* 돼지 엄마(전 장면) 뽀글 머리 그대로: 옆은 눈 밑까지, 가운데 앞머리는 눈 위까지 */
+ const HAIRP={hair_perm_brown:{a:[70,44,40],b:[150,98,72],c:[196,140,104],d:[116,72,56]},hair_perm_black:{a:[22,16,24],b:[62,52,62],c:[112,100,116],d:[40,32,42]},hair_gachae:{a:[16,12,20],b:[52,44,60],c:[96,86,112],d:[32,26,40],g:1},hair_gachae_flower:{a:[16,12,20],b:[52,44,60],c:[96,86,112],d:[32,26,40],g:2}};
+ const hairFor=(k,an,C)=>{const HP=HAIRP[k];C=C&&C.__raw||C;if(!HP||!C||!ok(C))return null;let m=HRC.get(C.i);if(!m){m={};HRC.set(C.i,m)}if(m[k])return m[k];
+  const W=160,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');const O=q.createImageData(W,H),OD=O.data;const MW=MOMH[0].length,MH=MOMH.length;
+  for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cellPx(C.w,(col-1)*32,d*32):cellPx(C.i,[0,2,3,1][d]*32,0),X=col*32,Y=d*44;
+   const op=(x,y)=>x>=0&&x<32&&y>=0&&y<32&&D[(y*32+x)*4+3]>40;let ey=d===3?-1:eyeRow(D);
+   if(ey<0){/* 뒷모습 등 눈이 없으면 같은 방향 앞모습 눈 높이 */const D0=col?cellPx(C.w,(col-1)*32,0):cellPx(C.i,0,0);ey=eyeRow(D0);if(ey<0)ey=14}
+   let L=99,R=-1;for(let x=0;x<32;x++)if(op(x,ey)){L=Math.min(L,x);R=Math.max(R,x)}if(R<0)continue;
+   const x0=L-1,x1=R+1,tw=x1-x0+1,th=Math.max(12,Math.round(MH*tw/MW)),yb=ey+1+12,yt=yb-th+1,sd=d===1||d===2;
+   const G=new Array(44*32).fill('.');
+   for(let y=yt;y<=yb;y++)for(let x=x0;x<=x1;x++){if(y<0||y>43||x<0||x>31)continue;const v=(y-yt)/th,u=(x-x0)/tw;let sy=Math.min(MH-1,Math.floor(v*MH)),sx;
+     sx=Math.min(MW-1,Math.floor(u*MW));
+     G[y*32+x]=MOMH[sy][sx]}
+   if(sd){/* 옆: 얼굴 쪽은 눈 위에서 끊기게(앞머리), 뒤쪽은 눈 밑까지 */const fs=d===1?-1:1;for(let x=x0;x<=x1;x++){const f=fs<0?(x1-x)/tw:(x-x0)/tw;/* 0=뒤, 1=얼굴 쪽 */if(f<.45)continue;const cut=Math.round(yb-(f<.6?3:5));for(let y=cut+1;y<=yb;y++)if(y>=0&&y<44)G[y*32+x]='.';if(cut>=0&&cut<44&&G[cut*32+x]!=='.')G[cut*32+x]='a'}
+     for(let x=x0;x<=x1;x++)for(let y=yt;y<=yb;y++){if(y<1||y>42||G[y*32+x]==='.'||G[y*32+x]==='a')continue;if(G[(y+1)*32+x]==='.')G[y*32+x]='a'}}
+   if(d===3){/* 뒤: 아래까지 꽉 채움 */for(let x=x0;x<=x1;x++){let last=-1;for(let y=yt;y<=yb;y++)if(y>=0&&y<44&&G[y*32+x]!=='.')last=y;let top=-1;for(let y=yt;y<=yb;y++)if(y>=0&&G[y*32+x]!=='.'){top=y;break}if(top<0)continue;for(let y=Math.max(last,top+1);y<=yb;y++){if(y<0||y>43)continue;const up=G[(y-6)*32+x];G[y*32+x]=up==='a'||up==='.'?'d':up}}
+     for(let x=x0;x<=x1;x++){if(G[yb*32+x]!=='.')G[yb*32+x]='a';if(G[yb*32+x-32]==='a'&&x>x0+1&&x<x1-1)G[yb*32+x-32]='d'}}
+   if(HP.g){/* 가채: 머리 위 큰 둥근 다발 */let tp=99;for(let i=0;i<G.length;i++)if(G[i]!=='.')tp=Math.min(tp,i>>5);const cx=(x0+x1)/2,rx=sd?6.5:8.5,ry=4.5,cy=tp-1;
+     for(let y=Math.floor(cy-ry);y<=cy+ry+1;y++)for(let x=0;x<32;x++){if(y<0)continue;const e=((x-cx)/rx)**2+((y-cy)/ry)**2;if(e<=1)G[y*32+x]=e>.72?'a':((x*2+y)%5===0?'c':(x+y*3)%7===0?'d':'b')}
+     const by=Math.round(cy+1);for(let x=Math.round(cx-rx-3);x<=Math.round(cx+rx+3);x++)if(x>=0&&x<32)G[by*32+x]=x<Math.round(cx-rx-2)||x>Math.round(cx+rx+2)?'o':'g';
+     const FL=HP.g===2?[[cx-4,cy-2,'p'],[cx+1,cy-3,'p'],[cx+5,cy-1,'y']]:[[cx+3,cy-2,'r']];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])if(fy+b2>=0)G[(fy+b2)*32+fx+a]=pc;if(fy>=0)G[fy*32+fx]='y'}}
+   const CL=Object.assign({o:[150,100,30],g:[242,193,78],p:[255,154,184],y:[255,224,110],r:[224,74,90]},HP);
+   for(let y=0;y<44;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=CL[ch];const o=((Y+y)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
+  q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
  const WAC=new Map(),WART={waist_norigae:{px:[' r ','rgr',' b ','rrr','r r'],at:'R',dy:-1},waist_hyangnang:{px:[' rr ','obbo','obyo',' oo '],at:'L',dy:-1},waist_bells:{px:['rrrrrrr','g g g g'],at:'C',dy:0}},WCL={r:[214,58,64],g:[242,193,78],b:[70,110,200],y:[250,220,110],o:[120,72,30]};
  const waistFor=(k,an,C)=>{const A=WART[k];if(!A)return null;C=C&&C.__raw||C;if(!C)return null;const bid=['bottom_musa','bottom_pajama','bottom_pirate'].find(i=>WL[i]);if(!bid)return null;const b=botFor(bid,an,C);if(!b||!(b.naturalWidth||b.width))return null;
   let m=WAC.get(b);if(!m){m={};WAC.set(b,m)}if(m[k])return m[k];const W=160,H=176,q0=document.createElement('canvas');q0.width=W;q0.height=H;const g0=q0.getContext('2d',{willReadFrequently:true});g0.drawImage(b,0,0);const SD=g0.getImageData(0,0,W,H).data;
