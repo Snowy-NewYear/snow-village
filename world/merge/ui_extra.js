@@ -195,7 +195,7 @@ window.__PXM={
  const ids=Object.keys(SHOE);
  CAT.forEach(c=>{if(SHOE[c.id]){c.eq='feet';c.wid='feet_'+c.id}});
  if(!WORDER.includes('feet'))WORDER.splice(0,0,'feet');/* 신발은 바지 아래(바짓단이 신발 위를 덮음) */
- window.__hideSl=(sl,an,w)=>{if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
+ window.__hideSl=(sl,an,w)=>{if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band||w.hair||w.ear)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
  try{if(typeof WEAR!=='undefined'&&WEAR.hand==='hand_mortar'&&window.setWear)window.setWear('hand',null)}catch(e){}/* 절구떡은 판매 종료: 끼고 있던 건 벗김 */
  let lastI=null,lastW=null;
  const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const g2=o.getContext('2d');g2.drawImage(src,sx,sy,32,32,0,0,32,32);return g2.getImageData(0,0,32,32)};
