@@ -431,7 +431,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
          else if(d!==3){const fs=d===1?-1:1,ey=ht-9;let fx=fs<0?99:-1;for(let x=0;x<32;x++)if(inB(x,ey+3))fx=fs<0?Math.min(fx,x):Math.max(fx,x);const ex=fx-fs*4;P2(ex,ey,EY);P2(ex,ey+1,EY);const by=ey+3;for(let k=0;k<5;k++){const x=fx-fs*2+fs*k;pH(x,by-1,P.ol);pH(x,by,OR);pH(x,by+1,OD);pH(x,by+2,P.ol)}pH(fx-fs*2+fs*5,by,P.ol);pH(fx-fs*2+fs*5,by+1,P.ol)}}
        if((HB===8||HB===9)&&HP){/* 곰·토끼: 이마에 귀여운 얼굴(반짝 눈·볼터치·작은 코·ㅅ입) */const ht=Math.floor(HP.cy-HP.ry),EY=[58,40,32],WH=[255,255,255],NS=HB===9?[236,120,150]:EY,BL=HB===9?[246,150,170]:[236,140,140],MZ=[250,232,204];const P2=(x,y,c)=>{if(inH(x,y))pH(x,y,c)};
          if(d===0){const ey=ht-7;if(HB===8){for(let y=ht-5;y<=ht-1;y++)for(let x=cx0-5;x<=cx0+4;x++){if(((x-cx0+.5)/3.9)**2+((y-(ht-3))/2)**2<=1)P2(x,y,MZ)}}
-           for(const ex of [cx0-7,cx0+5]){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])P2(ex+a,ey+b,EY);P2(ex+(ex<cx0?1:1),ey,WH)}
+           for(const ex of [cx0-6,cx0+4]){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])P2(ex+a,ey+b,EY);P2(ex+(ex<cx0?1:1),ey,WH)}
            for(const bx of [cx0-9,cx0-8,cx0+7,cx0+8])P2(bx,ey+2,BL);
            const ny=ht-4;P2(cx0-1,ny,NS);P2(cx0,ny,NS);P2(cx0-2,ny+1,EY);P2(cx0+1,ny+1,EY)}
          else if(d!==3){const fs=d===1?-1:1,ey=ht-7;let fx=fs<0?99:-1;for(let x=0;x<32;x++)if(inB(x,ey+3))fx=fs<0?Math.min(fx,x):Math.max(fx,x);const ex=fx-fs*4;for(const [a,b] of [[0,0],[-fs,0],[0,1],[-fs,1]])P2(ex+a,ey+b,EY);P2(ex,ey,WH);P2(ex-fs*2,ey+2,BL);P2(ex-fs*3,ey+2,BL);
