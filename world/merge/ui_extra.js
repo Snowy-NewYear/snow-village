@@ -382,7 +382,7 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  const drawOtherAv=(c,a,w)=>{const C=window.__aniRef&&window.__aniRef(a);if(!C||typeof WORDER==='undefined'||typeof WL==='undefined')return false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);x.drawImage(C.i,0,0,32,32,0,12,32,32);
   for(const sl of WORDER){const id=w[sl];if(!id||sl==='nametag')continue;let li=sl==='feet'&&window.__shoeFor?window.__shoeFor(id,C,a):sl==='bottom'&&window.__botFor?window.__botFor(id,a,C):sl==='top'&&window.__topFor?window.__topFor(id,a,C):WL[id];if(!li||!(li.naturalWidth||li.width))continue;
    if(sl==='bottom'&&w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(w.top,a,C):WL[w.top],bm=window.__botMask(li,t0,0,0,0);if(bm){x.drawImage(bm,0,0);continue}}
-   x.drawImage(li,0,0,32,44,0,(sl==='face'?(window.__faceDY||0):0),32,44)}return true};
+   x.drawImage(li,0,0,32,44,0,(sl==='face'&&!li.__fdy?(window.__faceDY||0):0),32,44)}return true};
  const drawCh=(c,a,me,nm)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}{const w=nm&&wearOf(nm);if(a&&w&&Object.keys(w).length&&drawOtherAv(c,a,w))return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
   if(a&&m&&IM&&IM.complete&&IM.naturalWidth)x.drawImage(IM,m[0],m[1],32,32,0,12,32,32);else{x.font='14px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',16,30)}};
  function rkDeco(){$$('.rk-r').forEach(r=>{if(r.querySelector('.rk-av'))return;const nm=(r.querySelector('span')||{}).textContent||'',me=r.classList.contains('me');
