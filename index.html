@@ -4252,7 +4252,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
          if(zk==='dragon'){PAIR(['  o  ',' oho ',' oho ',' oho ','ohhho','ohhho'],.46,true);const sp=[' o ','oko','oko'];if(sd){TOP(sp,cx0-1-fs*3,false);TOP(sp,cx0-1-fs*8,false)}else TOP(sp,cx0-1,false)}
          if(zk==='horse'){PAIR(['  o  ',' obo ',' obo ','obibo','obibo','obibo'],.46,true);TOP([' o o ','omomo','ommmo'],sd?cx0-2-fs*2:cx0-2,false)}
          if(zk==='sheep'){TOP(['  o o  ',' owowo ','owwowwo','owwwwwo'],sd?cx0-3-fs*2:cx0-3,false);SIDES([' oooo ','ohhhho','ohoooh','ohohhh','ohooo ',' ohhho','  ooo '],B-13,true)}
-         if(zk==='monkey'){PAIR(['  oooo  ',' obbbbo ','obbiibbo','obiiiibo','obiiiibo','obiiiibo','obbiibbo',' obbbbo '],.6,true);/* 머리 위 바나나 */TOP(['       kk ','      nyn ','     nyyn ','k   nyyln ','nnnnyyln  ','nyyyyln   ',' nnnnn    '],sd?cx0-5+fs:cx0-5,false,d===2)}
+         if(zk==='monkey'){PAIR(['  oooo  ',' obbbbo ','obbiibbo','obiiiibo','obiiiibo','obiiiibo','obbiibbo',' obbbbo '],.6,true);/* 머리 위 바나나 */{/* 바나나: 탈 위에 살짝 걸쳐서 맨 앞에 그림 */const bn=['         kk ','        nkkn','        nyyn','       nyyln','      nyyln ','n    nyyyln ','knnnnyyyyln ','nyyyyyyyln  ',' nyyyyyln   ','  nnnnnn    '],bx=sd?cx0-6+fs*2:cx0-6;DT(bn,bx,topY(bx+6)+4-bn.length,d===2,true)}}
          if(zk==='rooster')TOP([' o o o ','orororo','orrrrro',' orrro '],sd?cx0-3-fs*2:cx0-3,false);
          if(zk==='pig')PAIR(['oo    ','obo   ','obioo ','obiibo','obiibo','obbbbo'],.52,true,true);
          if(zk==='dog')SIDES(['oooo','ommo','ommo','ommo','ommo','ommo',' oo '],T+5,false);
