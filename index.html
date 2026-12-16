@@ -4514,7 +4514,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   const bot=D=>{for(let y=31;y>=0;y--)for(let x=0;x<32;x++)if(D[(y*32+x)*4+3]>40)return y;return 31};
   for(let d=0;d<4;d++)for(let col=0;col<5;col++){const X=col*32,Y=d*44;let l=99,r=-1,t=99,b=-1;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}if(r<0)continue;
    const ax=(l+r)/2,ay=(t+b)/2,RD=frm(REF,d,col),TD=frm(C,d,col),rb=bot(RD),tb=bot(TD),by=Math.round(ay-12),re=ext(RD,by),u=(ax-(re[0]+re[1])/2)/Math.max(1,(re[1]-re[0])/2),v=rb-by;
-   const ty=tb-v,te=ext(TD,ty);let tx=(te[0]+te[1])/2+u*Math.max(1,(te[1]-te[0])/2),tY=ty+12;
+   const ty=tb-v,te=ext(TD,ty),uu=d===1||d===2?(d===1?-1:1)*.12:u;/* 옆모습: 배 앞이 아니라 몸 가운데 팔 자리 */let tx=(te[0]+te[1])/2+uu*Math.max(1,(te[1]-te[0])/2),tY=ty+12;
    const hw=(r-l+1)*f/2,hh=(b-t+1)*f/2;tx=Math.max(hw-.5,Math.min(31.5-hw,tx));tY=Math.max(hh-.5,Math.min(43.5-hh,tY));for(let y=Math.floor(tY-hh);y<=Math.ceil(tY+hh);y++)for(let x=Math.floor(tx-hw);x<=Math.ceil(tx+hw);x++){if(x<0||x>31||y<0||y>43)continue;const sx=Math.floor(ax+(x+.5-tx)/f),sy=Math.floor(ay+(y+.5-tY)/f);if(sx<l||sx>r||sy<t||sy>b)continue;const si=((Y+sy)*W+X+sx)*4;if(SD[si+3]<=20)continue;const o=((Y+y)*W+X+x)*4;OD[o]=SD[si];OD[o+1]=SD[si+1];OD[o+2]=SD[si+2];OD[o+3]=255}}
   q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[ck]=c};
  const WAC=new Map(),WART={waist_norigae:{px:[' r ','rgr',' b ','rrr','r r'],at:'R',dy:-1},waist_hyangnang:{px:[' rr ','obbo','obyo',' oo '],at:'L',dy:-1},waist_bells:{px:['rrrrrrr','g g g g'],at:'C',dy:0}},WCL={r:[214,58,64],g:[242,193,78],b:[70,110,200],y:[250,220,110],o:[120,72,30]};
