@@ -328,7 +328,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    /* 양·용: 바지를 위로 더 길게(허리띠 줄은 위로 올리고, 그 아래 줄을 되풀이) */
    const ext=kind==='b'&&/^bottom_/.test(id)&&y1-y0>=2?({sheep:3,dragon:3,chicken:2})[an]||0:0;
    /* 몸통이 둥근 동물(양·용·닭)은 바지를 사각형 대신 몸 윤곽선 안쪽에 입힘: 허리줄부터 몸 아래 테두리까지 */
-   if(kind==='b'&&/^bottom_/.test(id)&&({sheep:1,dragon:1,chicken:1})[an]){let t0=Math.max(0,y0+dy-ext-12);const t1=bA;
+   if(kind==='b'&&/^(bottom|skirt)_/.test(id)&&({sheep:1,dragon:1,chicken:1})[an]){let t0=Math.max(0,y0+dy-ext-12);const t1=bA;
     /* 양·닭: 손(날개)이 가려지지 않게 — 위쪽 절반에서 몸 안쪽 테두리(손 윤곽)가 있는 가장 낮은 줄 아래부터 입힘 */
     if(an!=='dragon'){const mid=t0+((t1-t0)>>1);let lo=-1;for(let fy=t0;fy<=mid;fy++){const q0=runAt(A,fy,gc);if(!q0)continue;let l=q0[0],r=q0[1];while(l<r&&isDk(A,l,fy))l++;while(r>l&&isDk(A,r,fy))r--;for(let x=l;x<=r;x++)if(isDk(A,x,fy)){lo=fy;break}}if(lo>=0)t0=lo+1}
     if(t1>t0){fillReg(t0,t1,true);continue}}
