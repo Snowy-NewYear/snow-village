@@ -698,7 +698,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   for(let d=0;d<4;d++)for(let col=0;col<5;col++){const D=col?cellPx(C.w,(col-1)*32,d*32):cellPx(C.i,[0,2,3,1][d]*32,0),X=col*32,Y=d*44;
    const op=(x,y)=>x>=0&&x<32&&y>=0&&y<32&&D[(y*32+x)*4+3]>40;let ey=d===3?-1:eyeRow(D);if(ey<0){const D0=col?cellPx(C.w,(col-1)*32,0):cellPx(C.i,0,0);ey=eyeRow(D0);if(ey<0)ey=14}
    let L=99,R=-1;for(let x=0;x<32;x++)if(op(x,ey)){L=Math.min(L,x);R=Math.max(R,x)}if(R<0)continue;
-   const sd=d===1||d===2,fs=d===1?-1:1,cx=(L+R)/2,a=(R-L)/2+1.5,b=a*.8,cy=ey+12+1,hl=ey+12-3;
+   const sd=d===1||d===2,fs=d===1?-1:1,cx=(L+R)/2,a=(R-L)/2+1.5,b=a*.8,cy=ey+12+1,hl=ey+12-(an==='sheep'?1:3);
    const inC=(x,y)=>{const e=((x-cx)/a)**2+((y-cy)/b)**2;if(e>1)return false;let lim=hl;if(d===3)lim=ey+12+1;else if(sd){const f=fs<0?(R+1-x)/(2*a):(x-L+1)/(2*a);lim=f>.55?hl:ey+12+1}return y<=lim};
    const ux=cx,uy=cy-b-1,ua=Math.max(3.5,a*.33),ub=3.2;/* 육계 */const inU=(x,y)=>((x-ux)/ua)**2+((y-uy)/ub)**2<=1;
    const N=new Uint8Array(44*32);for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(inC(x+.5-.5,y)||inU(x,y))N[y*32+x]=1;
@@ -709,6 +709,16 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    for(let y=1;y<43;y++)for(let x=1;x<31;x++){if(N[y*32+x])continue;const r=Math.floor(y/P),i=((x+(r&1?1:0))%P+P)%P,j=y%P;if(i===1&&j===1){let nb=0;for(const [ex,ey2] of [[1,0],[-1,0],[0,1],[0,-1]])if(isN(x+ex,y+ey2))nb++;if(nb>=1&&y<hl+1)G[y*32+x]='a'}}
    for(let y=0;y<44;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=HP[ch];const o=((Y+y)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
   q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
+
+ /* 부처님 머리: 양·개는 머리 밖으로 삐져나온 털·귀를 몸 그림에서 지움 */const HHM=new WeakMap();window.__hairHide=(C,hairId,an)=>{if(!C||!hairId||!/^hair_perm/.test(hairId)||!({sheep:1,dog:1})[an])return C;const R0=C.__raw||C;if(!ok(C))return C;const h=buddhaFor(hairId,an,R0);if(!h)return C;
+  let m=HHM.get(C.i);if(!m){m={};HHM.set(C.i,m)}const key=an+hairId;if(m[key])return m[key];
+  const hc=document.createElement('canvas');hc.width=160;hc.height=176;const hq=hc.getContext('2d');hq.drawImage(h,0,0);const HD2=hq.getImageData(0,0,160,176).data;
+  const mk=(im,isW)=>{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const q=c.getContext('2d');q.drawImage(im,0,0);const D=q.getImageData(0,0,c.width,c.height),P=D.data,W=c.width;
+   for(let fr=0;fr*32<c.height;fr++)for(let fc=0;fc*32<W;fc++){let d,col;if(isW){d=fr;col=fc+1}else{if(fr)continue;d=[0,3,1,2][fc];col=0}if(d==null||d>3||col>4)continue;const X=col*32,Y=d*44,hp=(x,y)=>y>=0&&y<44&&HD2[((Y+y)*160+X+x)*4+3]>20;
+    let hl=99;const yb=[];for(let x=0;x<32;x++){let b=-1;for(let y=0;y<44;y++)if(hp(x,y))b=y;yb.push(b);if(b>=0)hl=Math.min(hl,b)}if(hl===99)continue;
+    for(let fy=0;fy<32;fy++)for(let x=0;x<32;x++){const y=fy+12,i=((fr*32+fy)*W+fc*32+x)*4;if(P[i+3]<20||hp(x,y))continue;if(yb[x]>=0?y<yb[x]:y<hl)P[i+3]=0}}
+   q.putImageData(D,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return c};
+  return m[key]=Object.assign({},C,{i:mk(C.i,false),w:mk(C.w,true),__raw:R0})};
  const WAC=new Map(),WART={waist_norigae:{px:[' r ','rgr',' b ','rrr','r r'],at:'R',dy:-1},waist_hyangnang:{px:[' rr ','obbo','obyo',' oo '],at:'L',dy:-1},waist_bells:{px:['rrrrrrr','g g g g'],at:'C',dy:0}},WCL={r:[214,58,64],g:[242,193,78],b:[70,110,200],y:[250,220,110],o:[120,72,30]};
  const waistFor=(k,an,C)=>{const A=WART[k];if(!A)return null;C=C&&C.__raw||C;if(!C)return null;const bid=['bottom_musa','bottom_pajama','bottom_pirate'].find(i=>WL[i]);if(!bid)return null;const b=botFor(bid,an,C);if(!b||!(b.naturalWidth||b.width))return null;
   let m=WAC.get(b);if(!m){m={};WAC.set(b,m)}if(m[k])return m[k];const W=160,H=176,q0=document.createElement('canvas');q0.width=W;q0.height=H;const g0=q0.getContext('2d',{willReadFrequently:true});g0.drawImage(b,0,0);const SD=g0.getImageData(0,0,W,H).data;
@@ -743,5 +753,5 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     /* 악마 링: 뿔 없앰(링만) */if(k==='head_devil')for(let r=0;r*44<c.height;r++)q.clearRect(0,r*44+15+HD,c.width,44-15-HD);
     c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;HSRC[k]=c;WL[k]=headFor(k,an,ME)||c}
    else s.__fx=1}}
- /* 내 캐릭터: 인형탈이면 지운 몸 그림으로 */const _bfx=fix;fix=function(){_bfx();try{const raw=(window.__ME_CH&&window.__ME_CH.__raw)||window.__ME_CH;if(!raw)return;const tp=typeof WEAR!=='undefined'&&WEAR.top,an=(window.svChar&&window.svChar().animal)||'rabbit';const hd=typeof WEAR!=='undefined'&&WEAR.head;let nb=window.__bodyFor(raw,(!tp||!/suit$/.test(tp))&&(window.__hoodSuit(hd)||window.__hoodSuit(typeof WEAR!=='undefined'&&WEAR.hair))?(window.__hoodSuit(hd)||window.__hoodSuit(WEAR.hair)):tp,an);nb=window.__headHide(nb,hd,an);nb=window.__faceHide(nb,typeof WEAR!=='undefined'&&WEAR.face,an);if(nb!==window.__ME_CH)window.__ME_CH=nb}catch(e){}};
+ /* 내 캐릭터: 인형탈이면 지운 몸 그림으로 */const _bfx=fix;fix=function(){_bfx();try{const raw=(window.__ME_CH&&window.__ME_CH.__raw)||window.__ME_CH;if(!raw)return;const tp=typeof WEAR!=='undefined'&&WEAR.top,an=(window.svChar&&window.svChar().animal)||'rabbit';const hd=typeof WEAR!=='undefined'&&WEAR.head;let nb=window.__bodyFor(raw,(!tp||!/suit$/.test(tp))&&(window.__hoodSuit(hd)||window.__hoodSuit(typeof WEAR!=='undefined'&&WEAR.hair))?(window.__hoodSuit(hd)||window.__hoodSuit(WEAR.hair)):tp,an);nb=window.__headHide(nb,hd,an);nb=window.__hairHide(nb,typeof WEAR!=='undefined'&&WEAR.hair,an);nb=window.__faceHide(nb,typeof WEAR!=='undefined'&&WEAR.face,an);if(nb!==window.__ME_CH)window.__ME_CH=nb}catch(e){}};
  window.__wlFix=fix;fix();setInterval(fix,400)})();

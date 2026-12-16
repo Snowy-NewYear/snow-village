@@ -58,7 +58,7 @@
 
  // ---------- 다른 친구들 그리기 ----------
  const F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
- function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,_bd=(()=>{let r=ch;if(!o.w)return r;const tp=o.w.top,hs=window.__hoodSuit&&(window.__hoodSuit(o.w.head)||window.__hoodSuit(o.w.hair));if(window.__bodyFor)r=window.__bodyFor(ch,(!tp||!/suit$/.test(tp))&&hs?hs:tp,o.a);if(window.__headHide)r=window.__headHide(r,o.w.head,o.a);if(window.__faceHide)r=window.__faceHide(r,o.w.face,o.a);return r})(),im=walk?_bd.w:_bd.i;if(!im||!im.complete)return;
+ function drawOther(o,t){const ch=chOf(o.a),walk=o.m&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3||o.m,_bd=(()=>{let r=ch;if(!o.w)return r;const tp=o.w.top,hs=window.__hoodSuit&&(window.__hoodSuit(o.w.head)||window.__hoodSuit(o.w.hair));if(window.__bodyFor)r=window.__bodyFor(ch,(!tp||!/suit$/.test(tp))&&hs?hs:tp,o.a);if(window.__headHide)r=window.__headHide(r,o.w.head,o.a);if(window.__hairHide)r=window.__hairHide(r,o.w.hair,o.a);if(window.__faceHide)r=window.__faceHide(r,o.w.face,o.a);return r})(),im=walk?_bd.w:_bd.i;if(!im||!im.complete)return;
   const x=Math.round(o.x),y=Math.round(o.y);g.fillStyle='rgba(120,100,150,.3)';g.fillRect(x-8,y-1,16,2);const by=y-30+(walk?0:(Math.sin(t/430+x)>.4?-1:0));
   const f=o.f||{},n=performance.now(),S=f.s>n?.6:(f.bt>n&&f.b?f.b:1),hop=f.h>n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,tf=S!==1||hop,au=f.a&&f.at>n&&window.__drawTmpAura?f.a:'';
   if(tf){g.save();g.translate(x,y);g.scale(S,S);g.translate(-x,-y-hop/S)}
