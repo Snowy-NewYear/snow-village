@@ -279,9 +279,9 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   const hx=k=>'#'+k.toString(16).padStart(6,'0');return {c:hx(main),d:hx(L(dk)<L(main)-30?dk:main),W:c.width,H:c.height,data:d}}
  function shoeFor(id,C,an){const src=SRC[id];if(!src||!ok(C))return null;const r=BYC.get(C.i)||(BYC.set(C.i,{S:{}}),BYC.get(C.i));const ck=id+(an==='snake'?'@s':'');if(r.S[ck]&&r.S[ck].src===src)return r.S[ck];
   const P=src.__pal||(src.__pal=pal(src));if(!P)return null;const F=feet(C),cv=document.createElement('canvas');cv.width=P.W;cv.height=P.H;const q=cv.getContext('2d');
-  if(an==='snake'){/* 뱀은 발이 없어서 머리 위에 신 한 짝(옆모습 운동화, 흰 밑창)을 얹음 */const SH=['.ddddd....','.dcccd....','dccccdddd.','dcccccccdd','dwwwwwwwwd','.dddddddd.'];
-   for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L||L.yt<0)continue;const by=cy*44+12+L.yt-4;
-    for(const sx of [11])SH.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;q.fillStyle=ch==='d'?P.d:ch==='w'?'#f6f1e7':P.c;q.fillRect(cx*32+sx+i,by+j,1,1)}))}}
+  if(an==='snake'){/* 뱀은 발이 없어서 머리 위에 신 한 짝(옆모습 운동화, 흰 밑창)을 얹음 */const SH=['.dddd.......','.dccd.......','.dccddddd...','.dcccwcwcdd.','dcccccccccdd','dwwwwwwwwwwd','.dddddddddd.'];
+   for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L||L.yt<0)continue;const by=cy*44+12+L.yt-5;
+    for(const sx of [10])SH.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;q.fillStyle=ch==='d'?P.d:ch==='w'?'#f6f1e7':P.c;q.fillRect(cx*32+sx+i,by+j,1,1)}))}}
   else for(let cy=0;cy*44<P.H;cy++)for(let cx=0;cx*32<P.W;cx++){const L=F[(cy%4)*5+(cx%5)];if(!L)continue;for(const [x,y,edge] of L){const X=cx*32+x,Y=cy*44+y+12,i=(Y*P.W+X)*4;
     if(!edge&&P.data[i+3]>40){q.fillStyle='rgb('+P.data[i]+','+P.data[i+1]+','+P.data[i+2]+')'}else q.fillStyle=edge?P.d:P.c;q.fillRect(X,Y,1,1)}}
   cv.complete=true;cv.naturalWidth=cv.width;cv.naturalHeight=cv.height;cv.__out=1;cv.src=src;r.S[ck]=cv;return cv}
