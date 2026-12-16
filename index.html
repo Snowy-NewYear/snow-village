@@ -4327,6 +4327,21 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
     const gf=ext&&ty<y0+dy+1||d===3&&kind==='b'&&/^bottom_/.test(id);/* 뒷모습 바지는 갈라진 틈을 메움 */let rl=99,rr=-1;if(gf)for(let x=0;x<32;x++)if(SD[((Y+y)*W+X+x)*4+3]>20){if(x<rl)rl=x;if(x>rr)rr=x}
     for(let x=0;x<32;x++){if(arm.includes(x)||AMK.has((ty-12)*32+x))continue;let sx=x<gc-h?x+h:x>=gc+h?x-h:x;if(gf&&sx>=rl&&sx<=rr&&!(SD[((Y+y)*W+X+sx)*4+3]>20))for(let k=1;k<32;k++){if(sx-k>=rl&&SD[((Y+y)*W+X+sx-k)*4+3]>20){sx-=k;break}if(sx+k<=rr&&SD[((Y+y)*W+X+sx+k)*4+3]>20){sx+=k;break}}put(sx,y,x,ty,X,Y)}
     if(gf){const oa=x=>OD[((Y+ty)*W+X+x)*4+3]>20;let l=-1,r=-1;for(let x=0;x<32;x++)if(oa(x)){if(l<0)l=x;r=x}for(let x=l+1;x<r;x++)if(!oa(x)){const a=((Y+ty)*W+X+x-1)*4,o=((Y+ty)*W+X+x)*4;for(let k=0;k<4;k++)OD[o+k]=OD[a+k]}}}}
+  /* 옆모습 바지(12종 공통): 서 있는 칸 바지를 기준으로 폭을 고정 → 걷는 칸은 몸통(바지 바로 위)이 움직인 만큼만 옮겨 씀. 폭은 모든 칸에서 배·등이 안 삐져나오게 몸 폭을 다 덮는 만큼(양옆 최대 3칸) */
+  if(kind==='b'&&/^bottom_/.test(id)&&!({snake:1,chicken:1,dragon:1})[an]&&C&&ok2(C)&&W>=160&&H>=176)for(const d of [1,2]){const Y=d*44,I0=frm(C,d,0),px=(x,y)=>((Y+y)*W+x)*4;
+   let py0=99,py1=-1;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(OD[px(x,y)+3]>20){py0=Math.min(py0,y);py1=Math.max(py1,y)}if(py1<0)continue;
+   const SH=[[0,0]],WF=[I0];for(let col=1;col<5;col++){const Wd=frm(C,d,col);WF.push(Wd);let best=[0,0],bs=-1e9;const ya=Math.max(0,py0-12-8),yb=Math.max(0,py0-12);
+    for(let dy=-3;dy<=3;dy++)for(let dx=-2;dx<=2;dx++){let sc=0;for(let y=ya;y<=yb;y++)for(let x=0;x<32;x++){const a1=isOp(I0,x,y),b1=isOp(Wd,x+dx,y+dy);if(a1===b1)sc++}sc-=Math.abs(dx)*3+Math.abs(dy);if(sc>bs){bs=sc;best=[dx,dy]}}SH.push(best)}
+   /* 기준 바지: 줄마다 모든 칸(몸 움직임만큼 되돌린 위치)의 몸 앞끝~뒤끝(꼬리 빼고)을 다 덮는 폭으로 새로 그림. 서 있는 칸보다 양옆 2칸까지만 넓힘 */
+   const P=new Uint8ClampedArray(32*44*4);const TWc=WF.map((F,c)=>{let w=31;const dy=SH[c][1];for(let fy=py0-12-4+dy;fy<py0-12+dy;fy++){if(fy<0)continue;let a2=99,b2=-1;for(let x=0;x<32;x++)if(isOp(F,x,fy)){if(x<a2)a2=x;if(x>b2)b2=x}if(b2-a2>=5)w=Math.min(w,b2-a2+1)}return w});
+   const span=(c,y)=>{const [dx,dy]=SH[c],F=WF[c],fy=y-12+dy;let a2=99,b2=-1;for(let x=0;x<32;x++)if(isOp(F,x,fy)){if(x<a2)a2=x;if(x>b2)b2=x}if(b2<0)return null;if(d===1)b2=Math.min(b2,a2+TWc[c]);else a2=Math.max(a2,b2-TWc[c]);return [a2-dx,b2-dx]};
+   /* 바지 전체 폭(줄마다 다르면 옆선이 들쭉날쭉) → 줄 전체에서 한 번 정하고, 줄마다 원래 바지 모양(허리·밑단 차이)만 살림 */
+   const RW=[];let LG=99,RG=-1,MA=99,MB=-1;for(let y=py0;y<=py1;y++){let a1=99,b1=-1;for(let x=0;x<32;x++)if(OD[px(x,y)+3]>20){if(x<a1)a1=x;if(x>b1)b1=x}if(b1<0){RW.push(null);continue}
+    const s0=span(0,y)||[a1,b1];let L=s0[0],R=s0[1];for(let c=1;c<5;c++){const q=span(c,y);if(q){L=Math.min(L,q[0]);R=Math.max(R,q[1])}}L=Math.max(L,s0[0]-2,0);R=Math.min(R,s0[1]+2,31);RW.push([a1,b1]);LG=Math.min(LG,L);RG=Math.max(RG,R);MA=Math.min(MA,a1);MB=Math.max(MB,b1)}
+   for(let y=py0;y<=py1;y++){const rw=RW[y-py0];if(!rw)continue;const [a1,b1]=rw;const L=Math.min(31,LG+(a1-MA)),R=Math.max(0,RG-(MB-b1));if(R-L<2)continue;
+    const n=b1-a1;for(let x=L;x<=R;x++){let sx=a1+Math.round((x-L)*n/(R-L));if(OD[px(sx,y)+3]<=20)for(let k=1;k<32;k++){if(sx-k>=a1&&OD[px(sx-k,y)+3]>20){sx-=k;break}if(sx+k<=b1&&OD[px(sx+k,y)+3]>20){sx+=k;break}}for(let k=0;k<4;k++)P[(y*32+x)*4+k]=OD[px(sx,y)+k]}}
+   for(let c=0;c<5;c++){const X=c*32,[dx,dy]=SH[c];for(let y=0;y<44;y++)for(let x=0;x<32;x++){const o=((Y+y)*W+X+x)*4;OD[o]=OD[o+1]=OD[o+2]=OD[o+3]=0}
+    for(let y=0;y<44;y++)for(let x=0;x<32;x++){const s0=(y*32+x)*4;if(P[s0+3]<=20)continue;const tx=x+dx,ty=y+dy;if(tx<0||tx>31||ty<0||ty>43)continue;const o=((Y+ty)*W+X+tx)*4;for(let k=0;k<4;k++)OD[o+k]=P[s0+k]}}}
   /* 치마 옆모습(몸통 동물): 치마 줄보다 몸이 넓어 살이 삐져나오면, 몸 테두리 바로 안쪽까지 치마를 넓혀 가림(꼬리는 테두리 밖이라 그대로) */
   if(kind==='b'&&/^skirt_/.test(id)&&C&&!({sheep:1,chicken:1,dragon:1,snake:1})[an])for(const d of [1,2])for(let col=0;col<5;col++){const gc0=16,D=col?cell(C.w,(col-1)*32,d*32):cell(C.i,[0,2,3,1][d]*32,0),X=col*32,Y=d*44;
    /* 꼬리 안 먹게: 치마 바로 위 몸통 줄(3줄)의 몸 폭 +2칸까지만 넓힘 */let yt=-1;for(let y=12;y<44&&yt<0;y++)for(let x=0;x<32;x++)if(OD[((Y+y)*W+X+x)*4+3]>20){yt=y;break}if(yt<0)continue;let cl=99,cr=-1;
