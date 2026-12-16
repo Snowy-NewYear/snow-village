@@ -670,7 +670,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    const op=(x,y)=>x>=0&&x<32&&y>=0&&y<32&&D[(y*32+x)*4+3]>40;let ey=d===3?-1:eyeRow(D);
    if(ey<0){/* 뒷모습 등 눈이 없으면 같은 방향 앞모습 눈 높이 */const D0=col?cellPx(C.w,(col-1)*32,0):cellPx(C.i,0,0);ey=eyeRow(D0);if(ey<0)ey=14}
    let L=99,R=-1;for(let x=0;x<32;x++)if(op(x,ey)){L=Math.min(L,x);R=Math.max(R,x)}if(R<0)continue;
-   const x0=L-1,x1=R+1,tw=x1-x0+1,th=Math.max(12,Math.round(MH*tw/MW)),yb=ey+1+12,yt=yb-th+1,sd=d===1||d===2;
+   const gx=HP.g?2:0,x0=L-1-gx,x1=R+1+gx,tw=x1-x0+1,th=Math.max(12,Math.round(MH*tw/MW))+(HP.g?1:0),yb=ey+1+12,yt=yb-th+1,sd=d===1||d===2;
    const G=new Array(44*32).fill('.');
    for(let y=yt;y<=yb;y++)for(let x=x0;x<=x1;x++){if(y<0||y>43||x<0||x>31)continue;const v=(y-yt)/th,u=(x-x0)/tw;let sy=Math.min(MH-1,Math.floor(v*MH)),sx;
      sx=Math.min(MW-1,Math.floor(u*MW));
@@ -679,8 +679,13 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
      for(let x=x0;x<=x1;x++)for(let y=yt;y<=yb;y++){if(y<1||y>42||G[y*32+x]==='.'||G[y*32+x]==='a')continue;if(G[(y+1)*32+x]==='.')G[y*32+x]='a'}}
    if(d===3){/* 뒤: 아래까지 꽉 채움 */for(let x=x0;x<=x1;x++){let last=-1;for(let y=yt;y<=yb;y++)if(y>=0&&y<44&&G[y*32+x]!=='.')last=y;let top=-1;for(let y=yt;y<=yb;y++)if(y>=0&&G[y*32+x]!=='.'){top=y;break}if(top<0)continue;for(let y=Math.max(last,top+1);y<=yb;y++){if(y<0||y>43)continue;const up=G[(y-6)*32+x];G[y*32+x]=up==='a'||up==='.'?'d':up}}
      for(let x=x0;x<=x1;x++){if(G[yb*32+x]!=='.')G[yb*32+x]='a';if(G[yb*32+x-32]==='a'&&x>x0+1&&x<x1-1)G[yb*32+x-32]='d'}}
-   if(HP.g){/* 가채: 머리 위 큰 둥근 다발 */let tp=99;for(let i=0;i<G.length;i++)if(G[i]!=='.')tp=Math.min(tp,i>>5);const cx=(x0+x1)/2,rx=sd?6.5:8.5,ry=4.5,cy=tp-1;
-     for(let y=Math.floor(cy-ry);y<=cy+ry+1;y++)for(let x=0;x<32;x++){if(y<0)continue;const e=((x-cx)/rx)**2+((y-cy)/ry)**2;if(e<=1)G[y*32+x]=e>.72?'a':((x*2+y)%5===0?'c':(x+y*3)%7===0?'d':'b')}
+{/* 질감: 부처님 머리=자글자글 촘촘한 곱슬, 가채=큼직한 덩어리 */const Z=HP.g?{p:5,r:1.7}:{p:2,r:1};const N=new Uint8Array(44*32);for(let i=0;i<N.length;i++)N[i]=G[i]!=='.'?1:0;const N2=N.slice();
+     for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!N[y*32+x])continue;let ob=false;for(const [ex,ey2] of [[1,0],[-1,0],[0,-1]]){const nx=x+ex,ny=y+ey2;if(nx<0||nx>31||ny<0||!N[ny*32+nx])ob=true}if(!ob||y>=yb-1||(x*3+y*2)%Z.p)continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=x+dx,ny=y+dy;if(nx<0||nx>31||ny<0||ny>yb||dx*dx+dy*dy>Z.r*Z.r+.2)continue;N2[ny*32+nx]=1}}
+     const inn=(x,y)=>x>=0&&x<32&&y>=0&&y<44&&N2[y*32+x];for(let y=0;y<44;y++)for(let x=0;x<32;x++){if(!N2[y*32+x]){G[y*32+x]='.';continue}const e=!inn(x-1,y)||!inn(x+1,y)||!inn(x,y-1)||!inn(x,y+1);if(e){G[y*32+x]='a';continue}
+       if(HP.g){const r=Math.floor(y/4),i=((x+(r&1?2:0))%5+5)%5,j=y%4;G[y*32+x]=(i===4||j===3)?'d':(i+j<=1&&!(i===0&&j===0))?'c':(i===3&&j===2)?'d':'b'}
+       else{const r=Math.floor(y/2),i=(x+(r&1))%2,j=y%2;G[y*32+x]=i===0&&j===0?'c':i===1&&j===1?'d':'b'}}}
+   if(HP.g){/* 가채: 머리 위 큰 둥근 다발 */let tp=99;for(let i=0;i<G.length;i++)if(G[i]!=='.')tp=Math.min(tp,i>>5);const cx=(x0+x1)/2,rx=sd?8:10.5,ry=5,cy=Math.max(ry+4,tp-1);
+     for(let y=Math.floor(cy-ry);y<=cy+ry+1;y++)for(let x=0;x<32;x++){if(y<0)continue;const e=((x-cx)/rx)**2+((y-cy)/ry)**2;if(e<=1){const r2=Math.floor(y/4),i=((x+(r2&1?2:0))%5+5)%5,j=((y%4)+4)%4;G[y*32+x]=e>.76?'a':(i===4||j===3)?'d':(i+j<=1&&!(i===0&&j===0))?'c':'b'}}
      const by=Math.round(cy+1);for(let x=Math.round(cx-rx-3);x<=Math.round(cx+rx+3);x++)if(x>=0&&x<32)G[by*32+x]=x<Math.round(cx-rx-2)||x>Math.round(cx+rx+2)?'o':'g';
      const FL=HP.g===2?[[cx-4,cy-2,'p'],[cx+1,cy-3,'p'],[cx+5,cy-1,'y']]:[[cx+3,cy-2,'r']];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])if(fy+b2>=0)G[(fy+b2)*32+fx+a]=pc;if(fy>=0)G[fy*32+fx]='y'}}
    const CL=Object.assign({o:[150,100,30],g:[242,193,78],p:[255,154,184],y:[255,224,110],r:[224,74,90]},HP);

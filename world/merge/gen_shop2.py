@@ -386,8 +386,8 @@ add('head_halo', 'head', '천사 링', 400, '착한 일을 하면 머리 위에 
 add('head_devil', 'head', '악마 링', 400, '장난기 가득한 꼬마 악마의 뿔과 링이에요.', art(
     ['....oooooooo....', '..ookkkkkkkkoo..', '.okpp......ppko.', '..ookkkkkkkkoo..', '....oooooooo....', '................', '................', '................', '................', '..o..........o..', '.oro........oro.', '.orro......orro.', 'orrro......orrro', 'oooo........oooo'], 8, 5,
     P(o='#2a0e1e', k='#6a2a8a', p='#ff5ac8', r='#e8404e')))
-add('hair_perm_brown', 'hair', '뽀글 머리 (갈색)', 280, '돼지 엄마처럼 뽀글뽀글 볶은 머리예요.', curls('#8a5a34'))
-add('hair_perm_black', 'hair', '뽀글 머리 (검정)', 280, '동네 미용실 최신 유행 뽀글 머리예요.', curls('#3a3038'))
+add('hair_perm_brown', 'hair', '부처님 머리 (갈색)', 280, '자글자글 동글동글, 부처님을 닮은 머리예요.', curls('#8a5a34'))
+add('hair_perm_black', 'hair', '부처님 머리 (검정)', 280, '자글자글 까만 부처님 머리예요.', curls('#3a3038'))
 add('hair_gachae', 'hair', '큰 가채', 340, '머리를 높이 올려 비녀로 꽂은 가채예요.', gachae(False))
 add('hair_gachae_flower', 'hair', '꽃 가채', 380, '꽃 장식을 꽂아 더 화려한 가채예요.', gachae(True))
 
