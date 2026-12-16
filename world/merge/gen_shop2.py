@@ -38,7 +38,9 @@ def body_paint(spec):
     for d in range(4):
         for col in range(5):
             f = frame(d, col); A = f[:, :, 3] > 40
-            ys, xs = np.where(A[36:]); ys = ys+36
+            # 걷기 중 깡충 뛰는 프레임은 몸이 위로 올라가므로, 몸 아래 끝 기준으로 같은 높이를 씀
+            sh = int(np.where(A.any(1))[0].max()) - 43 if A.any() else 0
+            ys, xs = np.where(A[36+sh:]); ys = ys+36+sh
             # 꼬리 빼기(옆모습)
             if d == 1: keep = xs <= 22
             elif d == 2: keep = xs >= 9
@@ -81,7 +83,7 @@ def skirt(main, band):
     """치마: 몸 가슴 아래부터 발끝까지, 아래로 갈수록 한 칸씩 넓게"""
     def f(d, x, y, edge, I, M): return None
     def extra(S, d, col, I, M):
-        t, b = I['top'], 43
+        t, b = I['top'], I['bot']
         cx = I['cx']; w0 = (I['x1']-I['x0'])/2-0.5
         if d in (1, 2): w0 -= .5
         for y in range(t, b+1):
