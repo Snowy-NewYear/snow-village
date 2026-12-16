@@ -523,11 +523,16 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   head_pirate:{all:[0,1,1],sheep:[0,-2]},head_nightcap:{horse:[-1,-2],monkey:[-1,-2],dog:[-1,-2],snake:[-1,-2],sheep:[0,-3],chicken:[0,-1]},
   head_crown:{sheep:[0,-3],snake:[0,-1]},head_hwangjini:{sheep:[0,-3]}};
  /* 모자 쓰면 가려지는 몸 부분: 닭 벼슬, 소 뿔 */
- const HHIDE={chicken:/^head_(satgat|nightcap|hwangjini|gat|bokgeon|joba|ikseon|gachae|yeoja_gachae|jeonmo|nubi|fur|hogeon|gwanmo|pirate)$/,cow:/^head_hwangjini$/};
+ const HHIDE={chicken:/^head_(binyeo|tanggeon|satgat|nightcap|hwangjini|gat|bokgeon|joba|ikseon|gachae|yeoja_gachae|jeonmo|nubi|fur|hogeon|gwanmo|pirate)$/,cow:/^head_hwangjini$/};
  /* 옆모습(왼·오른쪽) 동물별 보정: 양은 털이 높아 위로, 쥐는 큰 귀를 피해 얼굴 쪽으로 */
  const HSIDE={sheep:[0,-4],mouse:[-2,0]};
  /* 옆모습 모자별: 얼굴 쪽으로(왼쪽 볼 땐 왼쪽, 오른쪽 볼 땐 오른쪽) 옮겨 귀가 덜 가려지게 */
- const HSIDEI={pig:{head_ikseon:-2,head_feather:-2,head_gat:-2,head_bokgeon:-2},rabbit:{head_feather:-2,head_bokgeon:-2,head_joba:-2,head_gat:-2}};
+ const HSIDEI={pig:{head_ikseon:-2,head_feather:-2,head_gat:-2,head_bokgeon:-2,head_joba:-2,head_binyeo:-2,head_tanggeon:-2},rabbit:{head_feather:-2,head_bokgeon:-2,head_joba:-2,head_gat:-2},
+  chicken:{head_maedeup:-2},dragon:{head_binyeo:-2,head_feather:-2,head_gat:-2,head_bokgeon:-2},cow:{head_fur:-2,head_tanggeon:-2,head_gwanmo:-2},
+  dog:{head_binyeo:[0,-1]},monkey:{head_binyeo:[0,-1],head_fur:[-2,-1]}};
+ /* 크기 조절 [배율, 's'=옆만 / 'a'=모든 방향] — 아래 가운데 기준 */
+ const HSCALE={chicken:{head_binyeo:[1.3,'a'],head_tanggeon:[1.3,'a']},horse:{head_nubi:[1.3,'s'],head_hwangjini:[1.2,'s']},
+  rabbit:{head_fur:[1.25,'s'],head_nubi:[1.3,'s'],head_jeonmo:[1.25,'s'],head_gat:[.8,'s'],head_bokgeon:[.8,'s'],head_joba:[.8,'s'],head_ikseon:[.8,'s'],head_feather:[.8,'s'],head_binyeo:[.8,'s']}};
  /* 옆모습이 정면보다 작게 그려진 모자는 정면 그림을 옆에도 씀(오른쪽은 좌우 뒤집기) */
  const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
  window.__hoodSuit=k=>HOOD[k]||null;
@@ -537,11 +542,14 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
    c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
   const b=HSRC[k];if(!b)return null;const A=HADJ[k]||{},v0=A[an]||(an!=='sheep'||!A.sheep?A.all:null)||[0,0,0],sd=HSIDE[an];
-  const ix=(HSIDEI[an]||{})[k]||0;
-  const V=d=>{if(d!==1&&d!==2)return v0;const dx=(sd?sd[0]:0)+ix,dy=!sd?v0[1]:an==='sheep'?Math.min(v0[1],sd[1]):v0[1]+sd[1];return [d===2?-dx:dx,dy,v0[2]]};
-  if(!v0[0]&&!v0[1]&&!v0[2]&&!sd&&!ix)return b;if(m[ck]&&m[ck].__src===b)return m[ck];
+  const iv=(HSIDEI[an]||{})[k]||0,ix=typeof iv==='number'?iv:iv[0],iy=typeof iv==='number'?0:iv[1],sc=(HSCALE[an]||{})[k];
+  const V=d=>{if(d!==1&&d!==2)return v0;const dx=(sd?sd[0]:0)+ix,dy=(!sd?v0[1]:an==='sheep'?Math.min(v0[1],sd[1]):v0[1]+sd[1])+iy;return [d===2?-dx:dx,dy,v0[2]]};
+  const SC=d=>sc&&(sc[1]==='a'||d===1||d===2)?sc[0]:1;
+  if(!v0[0]&&!v0[1]&&!v0[2]&&!sd&&!ix&&!iy&&!sc)return b;if(m[ck]&&m[ck].__src===b)return m[ck];
   const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const q=c.getContext('2d');
   for(let d=0;d*44<c.height;d++)for(let col=0;col*32<c.width;col++){const [dx,dy,tr]=V(d);const X=col*32,Y=d*44;q.save();q.beginPath();q.rect(X,Y,32,44);q.clip();
+   const f=SC(d);if(f!==1){const T=document.createElement('canvas');T.width=32;T.height=44;const tq=T.getContext('2d');tq.drawImage(b,X,Y,32,44,0,0,32,44);const TD=tq.getImageData(0,0,32,44).data;let x0=99,x1=-1,y0=99,y1=-1;for(let y=0;y<44;y++)for(let x=0;x<32;x++)if(TD[(y*32+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    if(x1>=0){const w=x1-x0+1,h=y1-y0+1,W2=Math.round(w*f),H2=Math.round(h*f),cx=(x0+x1+1)/2;q.imageSmoothingEnabled=false;q.drawImage(T,x0,y0,w,h,Math.round(X+cx-W2/2+dx),Y+y1+1-H2+dy,W2,H2)}q.restore();continue}
    if(tr){q.drawImage(b,X,Y,16,44,X+dx+1,Y+dy,16,44);q.drawImage(b,X+16,Y,16,44,X+16+dx-1,Y+dy,16,44)}else q.drawImage(b,X,Y,32,44,X+dx,Y+dy,32,44);q.restore()}
   c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;c.__fx=1;c.__src=b;return m[ck]=c};
  window.__headFor=(k,an,C)=>headFor(k,an||(window.svChar&&window.svChar().animal)||'rabbit',C)||WL[k];
