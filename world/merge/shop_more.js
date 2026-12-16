@@ -531,7 +531,10 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
   chicken:{head_maedeup:-2},dragon:{head_binyeo:-2,head_feather:-2,head_gat:-2,head_bokgeon:-2},cow:{head_fur:-2,head_tanggeon:-2,head_gwanmo:-2},
   dog:{head_binyeo:[0,-1]},monkey:{head_binyeo:[0,-1],head_fur:[-2,-1]}};
  /* 크기 조절 [배율, 's'=옆만 / 'a'=모든 방향] — 아래 가운데 기준 */
- const HSCALE={chicken:{head_binyeo:[1.3,'a'],head_tanggeon:[1.3,'a']},horse:{head_nubi:[1.3,'s'],head_hwangjini:[1.2,'s']},
+ const HSCALE={chicken:{head_binyeo:[1.3,'a'],head_tanggeon:[1.3,'a'],head_maedeup:[.85,'s']},
+  dragon:{head_binyeo:[.85,'s'],head_feather:[.85,'s'],head_gat:[.85,'s'],head_bokgeon:[.85,'s']},dog:{head_binyeo:[.85,'s']},
+  pig:{head_joba:[.85,'s'],head_binyeo:[.85,'s'],head_tanggeon:[.85,'s']},cow:{head_fur:[.85,'s'],head_tanggeon:[.85,'s'],head_gwanmo:[.85,'s']},
+  monkey:{head_binyeo:[.85,'s'],head_fur:[.85,'s']},horse:{head_nubi:[1.3,'s'],head_hwangjini:[1.2,'s']},
   rabbit:{head_fur:[1.25,'s'],head_nubi:[1.3,'s'],head_jeonmo:[1.25,'s'],head_gat:[.8,'s'],head_bokgeon:[.8,'s'],head_joba:[.8,'s'],head_ikseon:[.8,'s'],head_feather:[.8,'s'],head_binyeo:[.8,'s']}};
  /* 옆모습이 정면보다 작게 그려진 모자는 정면 그림을 옆에도 씀(오른쪽은 좌우 뒤집기) */
  const HFRONT=/^head_(satgat|pirate|nightcap|hwangjini)$/;
