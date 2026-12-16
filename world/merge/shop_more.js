@@ -586,7 +586,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
  const headFor=(k,an,C)=>{if(/^(face_blush|band)_/.test(k))return accFor(k,an,C);if(/^hair_perm/.test(k))return buddhaFor(k,an,C);if(/^hair_gachae/.test(k))return hairFor(k,an,C);if(/^waist_/.test(k))return waistFor(k,an,C);if(/^hand_/.test(k))return handFor(k,an,C);C=C&&C.__raw||C;if(!C)return null;let m=HC.get(C.i);if(!m){m={};HC.set(C.i,m)}const ck=k+'|'+an;
   if(HOOD[k]){const t=topFor(HOOD[k],an,C);if(!t||!t.__hby)return null;if(m[ck]&&m[ck].__src===t)return m[ck];
    const c=document.createElement('canvas');c.width=160;c.height=176;const q=c.getContext('2d');for(let d=0;d<4;d++)for(let col=0;col<5;col++){const B=t.__hby[d+','+col];if(B==null)continue;const X=col*32,Y=d*44,h=Math.min(44,B+13);q.drawImage(t,X,Y,32,h,X,Y,32,h)}
-   c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__src=t;return m[ck]=c}
+   c.complete=true;c.naturalWidth=160;c.naturalHeight=176;c.__fx=1;c.__nw=t.__nw;/* 탈은 이미 동물 걷기에 맞춰 그린 옷에서 잘라 옴 → 또 옮기면 들썩임 */c.__src=t;return m[ck]=c}
   const b=HSRC[k];if(!b)return null;const A=HADJ[k]||{},v0=A[an]||(an!=='sheep'||!A.sheep?A.all:null)||[0,0,0],sd=HSIDE[an];
   const iv=(HSIDEI[an]||{})[k]||0,ix=typeof iv==='number'?iv:iv[0],iy=typeof iv==='number'?0:iv[1],sc=(HSCALE[an]||{})[k];
   const V=d=>{if(d!==1&&d!==2)return v0;const dx=(sd?sd[0]:0)+ix,dy=(!sd?v0[1]:an==='sheep'?Math.min(v0[1],sd[1]):v0[1]+sd[1])+iy;return [d===2?-dx:dx,dy,v0[2]]};
