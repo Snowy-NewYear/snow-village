@@ -272,6 +272,16 @@ window.reportScore=function(g,v){if(g==='dragon'&&v>0)window.qTick('dragon');con
 // ---- 미니게임 전체 랭킹 (Supabase 표 sv_rank — docs/온라인_설정.md '3-2. 랭킹')
 // 연날리기(kite-game)가 끝날 때 같은 주소의 iframe에서 window.parent.SV_RANK.submit('kite',{score,clear_ms})를 부른다.
 // 로그인한 사람은 계정마다 가장 좋은 기록 한 줄이 서버에 남고, 손님은 저장 없이 '이 기록이면 몇 등'만 받는다.
+/* 순위 초상화: 닉네임 → 동물·옷 (호패와 같은 모습으로 그림) */
+window.__rkPub=rows=>{const AN=window.__rkAni=window.__rkAni||{},WW=window.__rkWear=window.__rkWear||{};let ch=0;
+ (rows||[]).forEach(r=>{const n=r&&r.nick;if(!n)return;if(r.animal&&AN[n]!==r.animal){AN[n]=r.animal;ch=1}if(r.wear&&typeof r.wear==='object'){const j=JSON.stringify(r.wear);if(JSON.stringify(WW[n]||{})!==j){WW[n]=r.wear;ch=1}}});if(ch)window.__rkAniV=(window.__rkAniV||0)+1};
+window.__myPub=()=>{let a='',w={};try{a=(JSON.parse(localStorage.getItem('sv_char'))||{}).animal||''}catch(_){}try{w=JSON.parse(localStorage.getItem('sv_wear2'))||{}}catch(_){}return{animal:String(a).slice(0,12),wear:w}};
+/* 로그인한 사람: 동물·옷이 바뀌면 내 순위 줄·프로필에도 반영(다른 사람 순위판에 지금 모습으로) */
+(function(){let last='';const RT=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank';
+ const tick=async()=>{try{const c=window.__sb;if(!c||window.__svLeaving||!window.__rdy)return;const {data}=await c.auth.getSession();const ss=data&&data.session;if(!ss)return;const uid=ss.user.id,P=window.__myPub(),j=uid+JSON.stringify(P);if(j===last||!P.animal)return;last=j;
+  let r=await c.from('profiles').update({animal:P.animal,wear:P.wear}).eq('id',uid);if(r.error)await c.from('profiles').update({animal:P.animal}).eq('id',uid);
+  r=await c.from(RT()).update({animal:P.animal,wear:P.wear}).eq('user_id',uid);if(r.error)await c.from(RT()).update({animal:P.animal}).eq('user_id',uid)}catch(_){}};
+ setTimeout(tick,6000);setInterval(tick,20000)})();
 window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank';
  // 연날리기: 1000m에 도달한 기록만 순위에 든다(도달 시간이 빠른 순). 못 닿은 판은 기록하지 않는다 / 그 밖의 게임: 점수 높은 순
  const CLEAR_ONLY={kite:1};
@@ -281,7 +291,7 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
  const clean=r=>({animal:typeof r.animal==='string'?r.animal.slice(0,12):'',user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
  async function sess(){const c=window.__sb;if(!c)return{c:null,uid:null};try{const {data}=await c.auth.getSession();return{c,uid:data&&data.session?data.session.user.id:null}}catch(e){return{c,uid:null}}}
  async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('*').eq('game',g).limit(3000);if(error)throw error;
-  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal&&AN[r.nick]!==r.animal){AN[r.nick]=r.animal;window.__rkAniV=(window.__rkAniV||0)+1}});return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
+  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물·옷 */window.__rkPub&&window.__rkPub((data||[]).map(r=>({nick:r.nick,animal:r.animal,wear:r.wear})));return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
  // 이 기기의 내 최고 기록 (게시판의 '나' 줄, 서버가 없을 때도 보인다)
  function keepLocal(g,row){try{const r=LS('sv_rank')||{},k=g+'_row';if(!r[k]||cmp(g)(row,r[k])<0)r[k]=row;if(!(row.score<=(r[g]||0)))r[g]=row.score;LS('sv_rank',r)}catch(e){}}
  async function submit(g,raw){const row=clean(raw);if(!counts(g,row))return null;keepLocal(g,row);
@@ -290,7 +300,7 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
    if(mine&&cmp(g)(mine,row)<=0){me=mine;saved=true}
    else{try{const nick=String((typeof NICK!=='undefined'&&NICK)||localStorage.getItem('nick')||'마을 친구').slice(0,12);
     const base={game:g,user_id:uid,nick,score:row.score,clear_ms:row.clear_ms,updated_at:new Date().toISOString()};let ani='';try{ani=(JSON.parse(localStorage.getItem('sv_char'))||{}).animal||''}catch(_){}
-    let {error}=await L.c.from(T()).upsert(Object.assign({animal:ani},base),{onConflict:'game,user_id'});if(error)({error}=await L.c.from(T()).upsert(base,{onConflict:'game,user_id'}));/* animal 칸이 없는 표면 빼고 다시 */
+    const PB=window.__myPub?window.__myPub():{animal:ani,wear:{}};let {error}=await L.c.from(T()).upsert(Object.assign({animal:PB.animal||ani,wear:PB.wear},base),{onConflict:'game,user_id'});if(error)({error}=await L.c.from(T()).upsert(Object.assign({animal:ani},base),{onConflict:'game,user_id'}));if(error)({error}=await L.c.from(T()).upsert(base,{onConflict:'game,user_id'}));/* animal 칸이 없는 표면 빼고 다시 */
     if(error)throw error;saved=true}catch(e){console.warn('[눈꽃마을] 랭킹 저장 실패',e)}}}
   const others=L.rows.filter(r=>!uid||r.user_id!==uid);
   return{rank:others.filter(r=>cmp(g)(r,me)<0).length+1,total:others.length+1,saved,loggedIn:!!uid}}
@@ -327,7 +337,8 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  // 윷놀이·썰매 승률 순위도 게시판을 열 때마다 새로 받아 온다. WR[게임]: undefined=불러오는 중, null=실패, {rows,login}
  // 받아 왔을 때 그 탭이 열려 있을 때만 다시 그린다 (다른 탭 화면을 덮어쓰지 않게)
  /* 승률 순위는 동물이 안 와서, 모든 게임 기록에서 닉네임→동물을 한 번 받아 둠. 열려 있는 동안 새로 알게 되면 초상화 다시 그림 */
- (async()=>{try{const c=window.__sb;if(!c)return;const {data}=await c.from((window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank').select('nick,animal').limit(5000);const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal&&AN[r.nick]!==r.animal){AN[r.nick]=r.animal;window.__rkAniV=(window.__rkAniV||0)+1}})}catch(_){}})();
+ (async()=>{try{const c=window.__sb;if(!c)return;const RT=(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank';let {data,error}=await c.from(RT).select('nick,animal,wear').limit(5000);if(error)({data}=await c.from(RT).select('nick,animal').limit(5000));window.__rkPub((data||[]).map(r=>({nick:r.nick,animal:r.animal,wear:r.wear})));
+  /* 순위에 동물이 안 오는 사람(윷놀이·썰매)도: 계정 프로필의 동물·옷 */const P=await c.from('profiles').select('nickname,animal,wear').limit(5000);if(!P.error)window.__rkPub((P.data||[]).map(r=>({nick:r.nickname,animal:r.animal,wear:r.wear})))}catch(_){}})();
  {let v0=window.__rkAniV||0;const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}const v=window.__rkAniV||0;if(v!==v0){v0=v;document.querySelectorAll('.rk-r .rk-av').forEach(e=>e.remove());rkDeco()}},1000)}
  const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&live())draw()}));
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
