@@ -18,9 +18,10 @@ def rep(old, new, count=1):
 rep("function wHit(x,y){if(!wHit.f)", open(os.path.join(HERE, 'walls.js'), encoding='utf-8').read() + "\nfunction wHit0(x,y){if(!wHit.f)")
 
 # 2) 나무 반투명: 마을의 모든 나무(소나무·벚나무·동백·아래 담 앞 나무 등)
-TREE = r"/^(tw|bt|tp|tm|kt|hk|hu|hf|jt|tt|wt|ph\d|er|ep|gt[LR]|cam|pine|plum|tree|oak|bigpine|wpine|pn\d|pl[AB]|mnd_(tw|gt|pd_))/"
-rep("if((/pine|plum|tree/i.test(o.name)||/^(ph|wt)\\d/.test(o.name))&&o.h>40)", "if(%s.test(o.name||'')&&o.h>40)" % TREE)
-rep("if(/^(tp|tm|pine|plum|camellia|tree)/.test(o.name||'')&&o.h>40&&q)", "if(%s.test(o.name||'')&&o.h>40&&q)" % TREE)
+TREE = r"/^(tw(?!all)|bt(?!r)|tp|tm|kt|hk|hu|jt(?!ab)|tt|wt|ph\d|ep|gt[LR]|cam|pine|plum|tree|oak|bigpine|wpine|pn\d|pl[AB]|mnd_(tw|gt|pd_))/"
+# 작은 나무(높이 30~40, 아래 벚나무 줄 등)도 캐릭터를 가리면 반투명. 울타리(hf)·바위/눈더미(er,btr)는 장식이라 제외
+rep("if((/pine|plum|tree/i.test(o.name)||/^(ph|wt)\\d/.test(o.name))&&o.h>40)", "if(%s.test(o.name||'')&&o.h>=30)" % TREE)
+rep("if(/^(tp|tm|pine|plum|camellia|tree)/.test(o.name||'')&&o.h>40&&q)", "if(%s.test(o.name||'')&&o.h>=30&&q)" % TREE)
 
 # 3) 화면 아래 남색 빈 곳이 안 보이게: 월드가 화면보다 작으면 아래쪽에 맞춤(남는 건 위 하늘로)
 rep("if(vy>WH)cy=Math.round((WH-vy)/2);", "if(vy>WH)cy=Math.round(vy<=WH+SKYX?WH-vy:-SKYX-(vy-WH-SKYX)/2);")
@@ -51,6 +52,20 @@ rep("if((k==='rabbit'||k==='__me')&&!ME)return;", "if(k==='__me'&&!ME)return;", 
 
 # 작은 문 도우미 호출(매 프레임 이동 뒤)
 rep("stepFx(t);if(window.__rdy)flakeTick(t);", "if(typeof gateAssist==='function')gateAssist();stepFx(t);if(window.__rdy)flakeTick(t);")
+
+# 정자(당산나무 옆)는 구조물: 뒤로 가도 반투명 없이 자연스럽게 가림(나무만 반투명)
+rep("fp+=((bp?.5:1)-fp)*.18;", "fp=1;")
+# 길찾기: 40px 앞 경로점을 노릴 때 직선이 막히면 그 앞 점을 노림(울타리 끝·담 모서리에서 걸려 멈춤 방지)
+rep("for(let i=last.i;i<pts.length;i++){wi=i;if(Math.hypot(pts[i][0]-p.x,pts[i][1]-p.y)>=40)break}", "for(let i=last.i;i<pts.length;i++){if(i>last.i&&window.__losBlk&&window.__losBlk(p.x,p.y,pts[i][0],pts[i][1]))break;wi=i;if(Math.hypot(pts[i][0]-p.x,pts[i][1]-p.y)>=40)break}")
+# 나무 반투명 판정: 사각형 대신 실제 나무 그림 픽셀과 몸이 겹칠 때만(walls.js 의 __treeBehind)
+rep("const beh=q=>q&&q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy;", "const beh=q=>window.__treeBehind?window.__treeBehind(PHL[o.name],o,q):(q&&q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy);")
+rep("const b=q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy", "const b=window.__treeBehind?window.__treeBehind(im,o,q):(q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy)")
+
+# 길찾기 격자 여유 5→4px: 연못 다리 위 좁은 길도 길찾기가 지나가게(실제 걸을 수 있는 곳과 맞춤)
+rep("blk[j*W8+i]=(wHit(x,y)||wHit(x-5,y)||wHit(x+5,y)||wHit(x,y-5)||wHit(x,y+5))?1:0", "blk[j*W8+i]=(wHit(x,y)||wHit(x-4,y)||wHit(x+4,y)||wHit(x,y-4)||wHit(x,y+4))?1:0")
+
+# 못 가는 곳을 누르면 내 쪽 가장 가까운 빈 땅을 목표로(__tapFree)
+rep("{x:w.x,y:w.y,t:performance.now()};mvLast={x:p.x,y:p.y};mvT0=performance.now()}", "Object.assign(window.__tapFree?window.__tapFree(w.x,w.y):{x:w.x,y:w.y},{t:performance.now()});mvLast={x:p.x,y:p.y};mvT0=performance.now()}")
 
 open(OUT, 'w', encoding='utf-8').write(s)
 print('walls OK')

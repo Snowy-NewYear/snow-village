@@ -2276,16 +2276,17 @@ for(const name in ORG){const [ox,oy,col,row]=ORG[name];let z=null;
  if(ZM[name]){z=ZM[name]((x,y)=>wHit(x+ox,y+oy),RMfn(name));const h0=z.hit;Zs.push({name,ox,oy,z});TILE[col][row]={ox,oy,hit:(x,y)=>h0(x,y)}}
  else TILE[col][row]={ox,oy,hit:(x,y)=>phHit(x+ox,y+oy)}}
 const WSOL=[[522,146,558,160],[814,876,842,890],[860,860,880,872],[1001,978,1020,992],[1173,988,1188,998]];
-/* 구역 안 나무(소나무·벚나무·동백 등) 뒤로 지나가면 반투명: 길이 가려지지 않게 */window.__trDraw=function(g,im,o,q){if(!im)return;if(/^(tw|bt|tp|tm|kt|hk|hu|hf|jt|tt|wt|ph\d|er|ep|gt[LR]|cam|pine|plum|tree|oak|bigpine|wpine|pn\d|pl[AB]|mnd_(tw|gt|pd_))/.test(o.name||'')&&o.h>40&&q){const b=q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy,w=b?.4:1;o._fa=o._fa==null?1:o._fa+(w-o._fa)*.18;if(Math.abs(w-o._fa)<.01)o._fa=w;if(o._fa<.999){const pa=g.globalAlpha;g.globalAlpha=o._fa;g.drawImage(im,o.x,o.y);g.globalAlpha=pa;return}}g.drawImage(im,o.x,o.y)};
+/* 구역 안 나무(소나무·벚나무·동백 등) 뒤로 지나가면 반투명: 길이 가려지지 않게 */window.__trDraw=function(g,im,o,q){if(!im)return;if(/^(tw(?!all)|bt(?!r)|tp|tm|kt|hk|hu|jt(?!ab)|tt|wt|ph\d|ep|gt[LR]|cam|pine|plum|tree|oak|bigpine|wpine|pn\d|pl[AB]|mnd_(tw|gt|pd_))/.test(o.name||'')&&o.h>=30&&q){const b=window.__treeBehind?window.__treeBehind(im,o,q):(q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy),w=b?.4:1;o._fa=o._fa==null?1:o._fa+(w-o._fa)*.18;if(Math.abs(w-o._fa)<.01)o._fa=w;if(o._fa<.999){const pa=g.globalAlpha;g.globalAlpha=o._fa;g.drawImage(im,o.x,o.y);g.globalAlpha=pa;return}}g.drawImage(im,o.x,o.y)};
 /* 충돌(walls/apply.py): 담벼락·맵 경계만 막고 나머지 소품은 통과. 건물은 앞면 아래 얇은 띠만 막아서 뒤로 돌아갈 수 있게.
    저잣거리(MKT)는 손대지 않기로 해서 예전 판정(wHit0) 그대로 */
 var WALLS=[
  /* 눈꽃당 앞 돌담(왼쪽·오른쪽 계단만 열림) */[0,298,208,354],[256,298,1124,354],[1180,298,1380,354],
  /* 전 마당 담(오른쪽 위 틈·아래 가운데 문 열림) */[0,404,460,432],[0,404,18,650],[440,404,460,452],[440,504,460,650],[0,616,196,650],[266,616,460,650],
- /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림). 작은 문: 앞쪽(y 925~962)은 문 양옆을 막고 가운데 224~235만 통과, 들어가서(y 897~925)는 지붕 폭(x 193~267) 안에서 좌우 자유. 연못~정문은 담 앞 나무 밑동(y≈958)까지 막아 담 그림 위를 걷지 않게 */[0,897,193,962],[193,925,224,962],[235,925,267,962],[267,897,652,962],[718,897,920,962],[920,897,1380,950],
+ /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림). 작은 문: 앞쪽(y 925~962)은 문 양옆을 막고 가운데 222~236만 통과(길찾기 8칸 격자도 지나가게), 들어가서(y 897~925)는 지붕 폭(x 193~267) 안에서 좌우 자유. 연못~정문은 담 앞 나무 밑동(y≈958)까지 막아 담 그림 위를 걷지 않게 */[0,897,193,962],[193,925,222,962],[236,925,267,962],[267,897,652,962],[718,897,920,962],[920,897,1380,950],
  /* 건물 앞면 띠: 연날리기 가게, 전 집, 당산나무 정자, 떡국 큰 집, 떡국 작은 초가집 */[48,180,314,190],[125,508,335,518],[690,527,818,541],[1062,792,1245,802],[1142,678,1206,688],
- /* 풍등 마당 폭포 연못 물 */[1215,172,1370,232],
- /* 떡국: 가마솥(통과 못 함), 토끼 방아 뒤 울타리 — 예전 판정과 같은 칸 */[1112,824,1192,852],[1218,735,1380,749]];
+ /* 풍등 마당 폭포 연못 물(물만, 오른쪽 나무는 통과) */[1214,160,1316,232],
+ /* 떡국: 가마솥(통과 못 함), 토끼 방아 뒤 울타리 — 예전 판정과 같은 칸 */[1112,824,1192,852],[1218,735,1380,749],
+ /* 구조물 밑동: 떡국 우물 앞 돌 받침, 전 가마솥(아궁이) */[1260,722,1326,734],[364,560,432,582]];
 /* 얇은 선 충돌 [x1,y1,x2,y2,반두께]: 사용자가 표시한 곳만(떡국 짚·나무 울타리) */
 var SEGS=[
  /* 떡국 위 짚 울타리(작은 초가집 왼쪽까지 / 우물 쪽) */[918,637,1160,637,4],[1257,640,1380,640,4],
@@ -2293,8 +2294,8 @@ var SEGS=[
 function segHit(x,y){for(let i=0;i<SEGS.length;i++){const s=SEGS[i],dx=s[2]-s[0],dy=s[3]-s[1],L=dx*dx+dy*dy;let t=L?((x-s[0])*dx+(y-s[1])*dy)/L:0;t=t<0?0:t>1?1:t;const ex=s[0]+dx*t-x,ey=s[1]+dy*t-y;if(ex*ex+ey*ey<=s[4]*s[4])return true}return false}
 var MKT=[920,358,1380,612];
 /* 연못 구역은 사용자 요청으로 예전 충돌(wHit0) 그대로 되돌림 */var PND=[0,652,460,900];
-/* 눈꽃당(게시판·계단 포함)도 사용자 요청으로 예전 충돌 그대로 */var NKD=[460,96,920,392];
-/* 연못에서 충돌 없앤 곳: 오른쪽 아래 돌(낚시터 옆), 왼쪽 물레방아 */var PFREE=[[418,845,462,902],[78,746,134,790]];
+/* 눈꽃당 앞(돌담·게시판·계단)은 사용자 요청으로 예전 충돌 그대로. 그 위 나무·눈사람은 통과 */var NKD=[460,290,920,392];
+/* 연못에서 충돌 없앤 곳: 오른쪽 아래 돌(낚시터 옆), 왼쪽 물레방아 */var PFREE=[[418,845,462,897],[78,746,134,790]];
 function wHit(x,y){if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;
  if(x>=MKT[0]&&x<MKT[2]&&y>=MKT[1]&&y<MKT[3])return wHit0(x,y);
  for(let i=0;i<PFREE.length;i++){const b=PFREE[i];if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3])return false}
@@ -2304,6 +2305,18 @@ function wHit(x,y){if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;
 
 /* 작은 문 도우미: 위아래로 걷는 중 문 근처면 문 가운데(229)로 살짝 끌어 줌 → 비껴 와도 걸리지 않고 쏙 들어감 */
 function gateAssist(){try{if(!p.mv||(p.dir!==0&&p.dir!==3))return;if(p.x<204||p.x>254||p.y<925||p.y>980)return;const d=229.5-p.x;if(Math.abs(d)<.5)return;const nx=p.x+Math.sign(d)*Math.min(Math.abs(d),1.6);if(!wHit(nx,p.y))p.x=nx}catch(e){}}
+
+/* 나무 반투명: 캐릭터 몸이 실제 나무 그림(불투명 픽셀)과 겹치고, 나무 밑동보다 뒤(위)에 있을 때만 */
+window.__treeBehind=function(im,o,q){if(!q||!im||!o)return false;if(!(q.y<o.sy&&q.y>o.y+o.h*.1))return false;if(q.x<o.x-10||q.x>o.x+o.w+10)return false;
+ let M=im.__am;if(M===undefined){M=null;try{const W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;if(W&&H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;M=new Uint8Array(W*H);for(let i=0;i<W*H;i++)M[i]=d[i*4+3]>60?1:0;M.W=W;M.H=H}}catch(e){M=null}im.__am=M}
+ if(!M)return q.x>o.x+4&&q.x<o.x+o.w-4;
+ for(let dy=2;dy<=26;dy+=6)for(let dx=-7;dx<=7;dx+=3.5){const ix=Math.floor(q.x+dx-o.x),iy=Math.floor(q.y-dy-o.y);if(ix>=0&&iy>=0&&ix<M.W&&iy<M.H&&M[iy*M.W+ix])return true}return false};
+
+/* 못 가는 곳(담·물·건물 밑동)을 누르면: 누른 곳에서 내 쪽으로 오면서 처음 나오는 빈 땅을 목표로 → 담 건너편으로 돌아가거나 벽에 계속 부딪히지 않음 */
+window.__tapFree=function(x,y){if(!wHit(x,y))return {x,y};const ok=(X,Y)=>!wHit(X,Y)&&!wHit(X-4,Y)&&!wHit(X+4,Y)&&!wHit(X,Y-4)&&!wHit(X,Y+4);const L=Math.hypot(p.x-x,p.y-y);
+ for(let d=2;d<L;d+=2){const X=x+(p.x-x)*d/L,Y=y+(p.y-y)*d/L;if(ok(X,Y)){const e=Math.min(L-d,4);return {x:X+(p.x-x)*e/L,y:Y+(p.y-y)*e/L}}}return {x:p.x,y:p.y}};
+/* 길찾기 화살표·누른 곳 이동: 다음 목표점까지 직선이 담 모서리를 가로지르면 그 점은 건너뛰지 않음(모서리에 걸려 멈추는 것 방지) */
+window.__losBlk=function(x0,y0,x1,y1){try{const L=Math.hypot(x1-x0,y1-y0),n=Math.ceil(L/3);for(let k=1;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n;if(wHit(x,y)||wHit(x-3,y)||wHit(x+3,y)||wHit(x,y-3)||wHit(x,y+3))return true}return false}catch(e){return false}};
 
 function wHit0(x,y){if(!wHit.f){wHit.f=1;/* 떡국 만들기 위 밭: 장식 충돌 빼서 들어갈 수 있게 */const OFF=['948,684,1016,712','972,652,1016,678'];for(let i=PHBLW.length-1;i>=0;i--)if(OFF.includes(PHBLW[i].slice(0,4).join(',')))PHBLW.splice(i,1)}if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;/* 자꾸 걸리던 곳은 자유롭게: 연못 아래 대문 지붕, 전 마당 동백나무·덤불 옆 */if((x>=170&&x<256&&y>=860&&y<914)||(x>=322&&x<442&&y>=440&&y<506))return false;/* 통과되면 어색한 소품(눈사람·복 등·가로등) 밑동만 막기 */if(WSOL.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;/* 떡국 마을 아래 눈밭: 보이는 길인데 막혀 있던 띠 열기 */if(x>=918&&x<1376&&y>=968&&y<996)return false;if(PHBLW.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;if(x>=562&&x<562+240&&y>=589&&y<589+160){const t=TILE[1][1];return t.hit(x-t.ox,y-t.oy)}if(inC(x,y))return false;if(y>=TOP+TH*3+GP)return phHit(x,y);
  const [col,row]=tileOf(x,y);const t=TILE[col][row];return t.hit(x-t.ox,y-t.oy)}
@@ -2427,7 +2440,7 @@ function tick(t){let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.K
   z.ents(t).forEach(e=>{if(window.__wqHide&&q.name==='wish'&&/255,196,96|255,224,150/.test(e.d.toString()))return;E.push({sy:e.sy+q.oy,d:()=>{g.save();g.translate(q.ox,q.oy);e.d();g.restore()}})})});
 if(!cur)E.push({sy:p.y,d:()=>sprR(p.x,p.y,p.dir,p.mv,t)});if(window.__svDrawOthers)window.__svDrawOthers(E,t,vis);if(window.__svDrawOthers)window.__svDrawOthers(E,t,vis);if(window.__wqDraw)window.__wqDraw(E,t,vis);
  E.push({sy:1e6-5,d:()=>{const nm=NICK;if(!nm)return;const ntd=WEAR.nametag&&NT_DATA[WEAR.nametag],nti=ntd&&NTI[WEAR.nametag];if(ntd&&nti&&nti.complete&&nti.naturalWidth){const sc=.5,ox=p.x-ntd.anchor[0]*sc,oy=p.y-(WEAR.head?43:34)-ntd.anchor[1]*sc;g.save();g.imageSmoothingEnabled=false;g.drawImage(nti,ox,oy,ntd.size[0]*sc,ntd.size[1]*sc);/* 꾸밈 이름표도 기본 이름표와 같은 글자 크기(7px) */g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ntd.color;const bx=ntd.box;g.fillText([...nm].slice(0,5).join(''),ox+(bx[0]+bx[2])/2*sc,oy+(bx[1]+bx[3])/2*sc+.5);g.restore();return}g.save();g.font='700 7px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=p.x-w/2,y=p.y-(WEAR.head?45:36);g.fillStyle='#8a4f6e';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#ffd3e3';g.fillRect(x+2,y+1,w-4,h-2);g.fillRect(x+1,y+2,w-2,h-4);g.fillStyle='#fff0f6';g.fillRect(x+3,y+1,w-6,2);g.fillStyle='#ff8fb5';g.fillRect(x+3,y+h/2-1,2,2);g.fillStyle='#5a3048';g.fillText(nm,p.x+2,y+h/2+.5);g.fillStyle='#8a4f6e';g.fillRect(p.x-1,y+h,3,1);g.restore()}});
- PHO.forEach(o=>{if(vis(o.x,o.y,o.x+o.w,o.y+o.h))E.push({sy:o.sy,d:()=>{if(/^(tw|bt|tp|tm|kt|hk|hu|hf|jt|tt|wt|ph\d|er|ep|gt[LR]|cam|pine|plum|tree|oak|bigpine|wpine|pn\d|pl[AB]|mnd_(tw|gt|pd_))/.test(o.name||'')&&o.h>40){const beh=q=>q&&q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy;const tg=window.__tg;const want=(beh(p)||(tg&&window.__tour&&beh(tg)))?.4:1;o._fa=o._fa==null?1:o._fa+(want-o._fa)*.18;if(Math.abs(want-o._fa)<.01)o._fa=want;if(o._fa<.999){const pa=g.globalAlpha;g.globalAlpha=o._fa;g.drawImage(PHL[o.name],o.x,o.y);g.globalAlpha=pa;return}}g.drawImage(PHL[o.name],o.x,o.y)}})});
+ PHO.forEach(o=>{if(vis(o.x,o.y,o.x+o.w,o.y+o.h))E.push({sy:o.sy,d:()=>{if(/^(tw(?!all)|bt(?!r)|tp|tm|kt|hk|hu|jt(?!ab)|tt|wt|ph\d|ep|gt[LR]|cam|pine|plum|tree|oak|bigpine|wpine|pn\d|pl[AB]|mnd_(tw|gt|pd_))/.test(o.name||'')&&o.h>=30){const beh=q=>window.__treeBehind?window.__treeBehind(PHL[o.name],o,q):(q&&q.x>o.x+4&&q.x<o.x+o.w-4&&q.y>o.y+o.h*.1&&q.y<o.sy);const tg=window.__tg;const want=(beh(p)||(tg&&window.__tour&&beh(tg)))?.4:1;o._fa=o._fa==null?1:o._fa+(want-o._fa)*.18;if(Math.abs(want-o._fa)<.01)o._fa=want;if(o._fa<.999){const pa=g.globalAlpha;g.globalAlpha=o._fa;g.drawImage(PHL[o.name],o.x,o.y);g.globalAlpha=pa;return}}g.drawImage(PHL[o.name],o.x,o.y)}})});
  PHGLOW.forEach(q=>{if(vis(q[0]-30,q[1]-30,q[0]+30,q[1]+30))E.push({sy:q[1]+30,d:()=>{const a=.22+.08*Math.sin(performance.now()/500+q[0]);g.globalAlpha=a;g.fillStyle='#ffd88a';g.beginPath();g.arc(q[0],q[1],q[2]*.6,0,6.3);g.fill();g.globalAlpha=1}})});
 if(vis(560,-30,860,170))E.push({sy:150,d:()=>{const T=performance.now();[['monkey',637,152,0,'#4a8fe0','#bfe0ff',0],['tiger',684,150,1,'#f5c542','#e8962c',2.2],['cow',787,148,0,'#f2679c','#ffd0e2',4.1]].forEach((q,i)=>{if(q[0]==='cow'&&window.__wqHideCow)return;const im=CHI['k_'+q[0]];if(!im||!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(q[1]-8,q[2]-1,16,2);g.drawImage(im,0,0,32,32,q[1]-16,q[2]-30+(Math.sin(T/430+i)>.4?-1:0),32,32);const hx=q[1]+9,hy=q[2]-14,kx=q[1]+10+16*Math.sin(T/2300+q[6])+(i-1)*8,ky=44+16*Math.sin(T/1900+q[6]*1.3)+(i==1?-6:0);drawKite(kx,ky,0.18*Math.sin(T/1300+q[6]*2),q[3],q[4],q[5],T,hx,hy)})}});
 if(vis(540,380,900,470))['rabbit','pig','mouse','dog'].forEach((K,i)=>{const T=performance.now(),u=(((T*.018-i*40)%300)+300)%300,x=580+u,al=Math.min(1,u/25,(300-u)/25),im=CHI['m_'+K];if(!im||!im.complete)return;E.push({sy:440+i*.1,d:()=>{g.globalAlpha=al;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(Math.round(x)-8,439,16,2);g.drawImage(im,(Math.floor(T/150+i)%4)*32,0,32,32,Math.round(x-16),410,32,32);
@@ -2489,7 +2502,7 @@ window.__pf=window.__pf||(function(){const C=8;let blk=null,cst=null,W8=0,H8=0,l
  function build(){if(building)return;building=true;W8=Math.ceil(WW/C);H8=Math.ceil(WH/C);blk=new Uint8Array(W8*H8);cst=new Uint8Array(W8*H8);let j=0;
   const fin=()=>{window.__DECO.forEach(r=>{for(let jj=Math.max(0,Math.floor(r[1]/C));jj<=Math.min(H8-1,Math.floor(r[3]/C));jj++)for(let ii=Math.max(0,Math.floor(r[0]/C));ii<=Math.min(W8-1,Math.floor(r[2]/C));ii++)cst[jj*W8+ii]=2});/* 꾸밈 소품 자리는 조금만 피함(14면 계단 아래 길을 두고 마을을 빙 돌아감) */
    for(let jj=1;jj<H8-1;jj++)for(let ii=1;ii<W8-1;ii++){if(blk[jj*W8+ii])continue;let n=0;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const a=ii+di,b=jj+dj;if(a>=0&&b>=0&&a<W8&&b<H8&&blk[b*W8+a])n=1}if(n&&cst[jj*W8+ii]<3)cst[jj*W8+ii]=3}ready=true};
-  const step=()=>{const t0=performance.now();while(j<H8&&performance.now()-t0<5){for(let i=0;i<W8;i++){const x=i*C+C/2,y=j*C+C/2;blk[j*W8+i]=(wHit(x,y)||wHit(x-5,y)||wHit(x+5,y)||wHit(x,y-5)||wHit(x,y+5))?1:0}j++}if(j<H8)setTimeout(step,12);else setTimeout(fin,12)};step()}
+  const step=()=>{const t0=performance.now();while(j<H8&&performance.now()-t0<5){for(let i=0;i<W8;i++){const x=i*C+C/2,y=j*C+C/2;blk[j*W8+i]=(wHit(x,y)||wHit(x-4,y)||wHit(x+4,y)||wHit(x,y-4)||wHit(x,y+4))?1:0}j++}if(j<H8)setTimeout(step,12);else setTimeout(fin,12)};step()}
  function near(i,j){i=Math.max(0,Math.min(W8-1,i));j=Math.max(0,Math.min(H8-1,j));if(!blk[j*W8+i])return [i,j];for(let r=1;r<24;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<W8&&b<H8&&!blk[b*W8+a])return [a,b]}return [i,j]}
  let _d=null,_p=null;function find(sx,sy,gx,gy){const N=W8*H8;if(!_d||_d.length!==N){_d=new Float32Array(N);_p=new Int32Array(N)}const dist=_d.fill(1e9),prev=_p.fill(-2);const s=sy*W8+sx,e=gy*W8+gx;dist[s]=0;prev[s]=-1;const H=n=>{const dx=Math.abs((n%W8)-gx),dy=Math.abs(((n/W8)|0)-gy);return Math.max(dx,dy)+.41*Math.min(dx,dy)};
   const hp=[[H(s),s]];const push=(d,n)=>{hp.push([d,n]);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p}};
@@ -2501,7 +2514,7 @@ window.__pf=window.__pf||(function(){const C=8;let blk=null,cst=null,W8=0,H8=0,l
  return {dir(p,G,now){const straight=Math.atan2(G.y-p.y,G.x-p.x);try{if(!ready){build();return straight}const gk=Math.floor(G.x/C)+','+Math.floor(G.y/C);
    let pts=last.pts;let off=1e9;if(pts&&last.gk===gk){for(let i=Math.max(0,last.i-2);i<Math.min(pts.length,last.i+30);i++){const d=Math.hypot(pts[i][0]-p.x,pts[i][1]-p.y);if(d<off){off=d;last.i=i}}}
    if(!pts||last.gk!==gk||off>40){const s=near(Math.floor(p.x/C),Math.floor(p.y/C)),g=near(Math.floor(G.x/C),Math.floor(G.y/C));const path=find(s[0],s[1],g[0],g[1]);last={gk,t:now,i:0,pts:path?path.map(c=>[(c%W8)*C+C/2,((c/W8)|0)*C+C/2]):null,a:straight};pts=last.pts}
-   if(!pts||pts.length<2)return straight;let wi=last.i;for(let i=last.i;i<pts.length;i++){wi=i;if(Math.hypot(pts[i][0]-p.x,pts[i][1]-p.y)>=40)break}
+   if(!pts||pts.length<2)return straight;let wi=last.i;for(let i=last.i;i<pts.length;i++){if(i>last.i&&window.__losBlk&&window.__losBlk(p.x,p.y,pts[i][0],pts[i][1]))break;wi=i;if(Math.hypot(pts[i][0]-p.x,pts[i][1]-p.y)>=40)break}
    return Math.atan2(pts[wi][1]-p.y,pts[wi][0]-p.x)}catch(e){window.__pfErr=String(e.stack||e);return straight}}}})();
 if(window.__guideT){const G=(()=>{const n=performance.now();if(!window.__gcT||n-window.__gcT>300){window.__gcT=n;window.__gcV=window.__guideT()}return window.__gcV})();if(G){const dd=Math.hypot(G.x-p.x,G.y-p.y);if(dd>60){const T6=performance.now();E.push({sy:1e6-1,d:()=>{const a=window.__pf?window.__pf.dir(p,G,T6):Math.atan2(G.y-p.y,G.x-p.x),ca=Math.cos(a),sa=Math.sin(a);g.save();g.lineCap='round';g.lineJoin='round';for(let k=0;k<3;k++){const ph=((T6/420-k*.33)%1+1)%1,r=24+k*11+Math.round(Math.sin(T6/200)*1.5),ax=p.x+ca*r,ay=p.y-14+sa*r*.7;g.globalAlpha=.35+.65*Math.sin(Math.PI*ph);g.save();g.translate(Math.round(ax),Math.round(ay));g.rotate(a);const sz=5+k;g.beginPath();g.moveTo(-sz*.6,-sz);g.lineTo(sz*.5,0);g.lineTo(-sz*.6,sz);g.strokeStyle='#ffffff';g.lineWidth=5.5;g.stroke();g.strokeStyle=k===1?'#ff9ab8':'#ffb84a';g.lineWidth=3;g.stroke();g.restore()}g.globalAlpha=1;g.restore()}})}}}
 if(0&&vis(944,180,1044,340)){const T=performance.now();E.push({sy:270,d:()=>{const im=CHI.ref_gpb;if(!im||!im.complete)return;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(978,269,24,2);g.drawImage(im,0,0,32,42,966,207+(Math.sin(T/520)>.45?-1:0),48,63)}})}
@@ -5851,7 +5864,7 @@ function pick(w){const N=window.__nearT&&window.__nearT();if(N&&inBox(boxOf(N),w
 let mvDown=false,mvLast=null,mvT0=0;
 function setGoal(e,first){const w=toWorld(e);const n=first?pick(w):null;
  if(n&&n.in()){window.__mvT=null;mvDown=false;window.__talkGo(n);return}
- window.__tapFx={x:w.x,y:w.y,t:performance.now()};window.__mvT=n?{x:n.x,y:n.y+(n.kind?26:12),n,t:performance.now()}:{x:w.x,y:w.y,t:performance.now()};mvLast={x:p.x,y:p.y};mvT0=performance.now()}
+ window.__tapFx={x:w.x,y:w.y,t:performance.now()};window.__mvT=n?{x:n.x,y:n.y+(n.kind?26:12),n,t:performance.now()}:Object.assign(window.__tapFree?window.__tapFree(w.x,w.y):{x:w.x,y:w.y},{t:performance.now()});mvLast={x:p.x,y:p.y};mvT0=performance.now()}
 cv.addEventListener('touchstart',e=>{if(!blocked())e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(blocked()||e.button>0)return;mvDown=true;setGoal(e,true)});
 addEventListener('pointerup',()=>{mvDown=false});addEventListener('pointercancel',()=>{mvDown=false});
@@ -5916,7 +5929,7 @@ function draw(E,t,vis){
   E.push({sy:-9000,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.16)';g.beginPath();g.ellipse(TB.x,TB.y-2,70,14,0,0,7);g.fill()}});
   const beh=p.x>TL.x+10&&p.x<TL.x+TL.w-10&&p.y>TL.y+14&&p.y<TB.y-18;fa+=((beh?.45:1)-fa)*.18;
   E.push({sy:TB.y,noHl:1,d:()=>{if(!TREE.complete)return;g.globalAlpha=fa;g.drawImage(TREE,TL.x,TL.y);g.globalAlpha=1}});
-  const bp=p.x>PV.x+20&&p.x<PV.x+PV.w-6&&p.y>PV.y+4&&p.y<PV.sy-20;fp+=((bp?.5:1)-fp)*.18;
+  const bp=p.x>PV.x+20&&p.x<PV.x+PV.w-6&&p.y>PV.y+4&&p.y<PV.sy-20;fp=1;
   E.push({sy:-8999,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.14)';g.fillRect(PV.x+10,PV.sy-12,PV.w-20,6)}});
   E.push({sy:PV.sy,noHl:1,d:()=>{if(!PAV.complete)return;g.globalAlpha=fp;g.drawImage(PAV,PV.x,PV.y);g.globalAlpha=1}});
   E.push({sy:PV.sy+.1,d:()=>{if(!HJ.complete)return;const c=t%4200,f=c<700?2:(Math.sin(t/520)>.45?1:0);g.globalAlpha=fp;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(PV.x+70,PV.y+69,16,2);g.drawImage(HJ,f*32,0,32,42,PV.x+62,PV.y+70-41+(Math.sin(t/520)>.45?-1:0),32,42);g.globalAlpha=1}});
