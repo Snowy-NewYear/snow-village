@@ -92,10 +92,12 @@ function hlOne(E,n,k,near){
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore();
  if(!used.length)return;
  const id=sx.getImageData(0,0,dw,dh),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>160){d[i]=255;d[i+1]=214;d[i+2]=64;d[i+3]=255}else d[i+3]=0}sx.putImageData(id,0,0);
+ /* 게시판: 안을 칠하지 않고 바깥 테두리 고리만(모양 = 한 칸 넓힌 것 − 원래 모양) */
+ SP.__ring=n.kind==='board';if(SP.__ring){const u=Math.max(1,Math.round(Zs)),R=P.r||(P.r=document.createElement('canvas')),rx=R.getContext('2d');R.width=dw;R.height=dh;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])rx.drawImage(SP,q[0]*u,q[1]*u);rx.globalCompositeOperation='destination-out';rx.drawImage(SP,0,0);rx.globalCompositeOperation='source-over';sx.clearRect(0,0,dw,dh);sx.drawImage(R,0,0)}
  drawHl(E,used,SP,dx,dy,near,Zs)}
 function drawHl(E,used,SP,dx,dy,near,Zs){
  const al=near?.7+.3*Math.sin(performance.now()/220):.6,u=Math.max(1,Math.round(Zs));
- E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);if(near){g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u)}g.restore()}})}
+ E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;if(SP.__ring){g.drawImage(SP,dx,dy);g.restore();return}for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);if(near){g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u)}g.restore()}})}
 let HLB=2;window.__hlPre=function(E){if(window.__talk)return;HLB=2;const N=window.__nearT&&window.__nearT();let k=0;
  for(const n of (window.__talkList?window.__talkList():[])){try{hlOne(E,n,k++,N&&(N===n||N.id===n.id&&N.x===n.x&&N.y===n.y))}catch(_){}}
  if(N&&!(window.__talkList?window.__talkList():[]).some(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y)){try{hlOne(E,N,k++,true)}catch(_){}}};
