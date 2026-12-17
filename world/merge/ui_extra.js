@@ -170,7 +170,7 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;const q=cv.getContext('2d')
    /* 머리 위 여백을 줄이고 크게(모자·머리띠까지 들어가게) */const sc=3.35,ox=64-16*sc,oy=150-44*sc-2;
    q.fillStyle='rgba(120,100,150,.25)';q.beginPath();q.ellipse(64,150-4,26,5,0,0,7);q.fill();
    if(RAB.i.complete)q.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
-   for(const sl of WORDER){const id=W2[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,W2))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}};
+   for(const sl of WORDER){const id=W2[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,W2))continue;const li=(window.__wlNeed?window.__wlNeed(id):WL[id]);if(li&&li.complete&&li.naturalWidth)q.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}};
   go();setTimeout(()=>{if(document.body.contains(cv))go()},400)};
 /* ---- 상점 물건 채우기(가게마다 12개 이상): 그림은 16×16 글자 지도로 실행 중에 그림(임베드 이미지 늘리지 않음) ---- */
 window.__pxi=function(rows,pal){/* 그림 둘레만 잘라 정사각 캔버스 가운데에(작은 그림도 칸에 꽉 차게) */let x0=16,x1=-1,y0=16,y1=-1;rows.forEach((r,y)=>{for(let x=0;x<16;x++){const k=r[x];if(k&&pal[k]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}});const n=Math.max(x1-x0,y1-y0)+3,ox=Math.floor((n-(x1-x0+1))/2)-x0,oy=Math.floor((n-(y1-y0+1))/2)-y0;const c=document.createElement('canvas');c.width=c.height=n*2;const q=c.getContext('2d');rows.forEach((r,y)=>{for(let x=0;x<16;x++){const k=r[x],col=k&&pal[k];if(col){q.fillStyle=col;q.fillRect((x+ox)*2,(y+oy)*2,2,2)}}});return c.toDataURL()};
@@ -397,7 +397,7 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  /* 다른 사람이 지금 입은 옷·꾸미기(접속 중 받은 것, 전에 본 것은 sv_rkwear) */
  const wearOf=nm=>{let M=window.__rkWear||{};try{M=Object.assign({},JSON.parse(localStorage.getItem('sv_rkwear')||'{}'),M)}catch(_){}return M[nm]||(nm.length>8?M[nm.slice(0,8)]:null)};
  const drawOtherAv=(c,a,w)=>{const C=window.__aniRef&&window.__aniRef(a);if(!C||typeof WORDER==='undefined'||typeof WL==='undefined')return false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);x.drawImage(C.i,0,0,32,32,0,12,32,32);
-  for(const sl of WORDER){const id=w[sl];if(!id||sl==='nametag'||window.__hideSl&&window.__hideSl(sl,a,w))continue;let li=sl==='feet'&&window.__shoeFor?window.__shoeFor(id,C,a):sl==='bottom'&&window.__botFor?window.__botFor(id,a,C):sl==='top'&&window.__topFor?window.__topFor(id,a,C):WL[id];if(!li||!(li.naturalWidth||li.width))continue;
+  for(const sl of WORDER){const id=w[sl];if(!id||sl==='nametag'||window.__hideSl&&window.__hideSl(sl,a,w))continue;let li=sl==='feet'&&window.__shoeFor?window.__shoeFor(id,C,a):sl==='bottom'&&window.__botFor?window.__botFor(id,a,C):sl==='top'&&window.__topFor?window.__topFor(id,a,C):(window.__wlNeed?window.__wlNeed(id):WL[id]);if(!li||!(li.naturalWidth||li.width))continue;
    if(sl==='bottom'&&w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(w.top,a,C):WL[w.top],bm=window.__botMask(li,t0,0,0,0);if(bm){x.drawImage(bm,0,0);continue}}
    x.drawImage(li,0,0,32,44,0,(sl==='face'&&!li.__fdy?(window.__faceDY||0):0),32,44)}return true};
  const drawCh=(c,a,me,nm)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}{const w=nm&&wearOf(nm);if(a&&w&&Object.keys(w).length&&drawOtherAv(c,a,w))return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
@@ -654,7 +654,7 @@ window.kiteDesigner=function(opt){
   c.save();rr(c,bx,by,bw,bh,14);c.clip();c.fillStyle='#fff';for(let i=0;i<16;i++){c.fillRect(bx+(i*37%bw),by+(i*53%150),2,2)}c.fillStyle='#f4f9fd';c.fillRect(bx,by+bh-30,bw,30);c.fillStyle='rgba(120,100,150,.25)';c.beginPath();c.ellipse(bx+bw/2,by+bh-30,34,7,0,0,7);c.fill();
   const sc=4.2,ox=bx+bw/2-16*sc,oy=by+bh-30-44*sc;
   const _MI=(window.__ME_CH||RAB).i;if(_MI.complete)c.drawImage(_MI,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
-  for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}
+  for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=(window.__wlNeed?window.__wlNeed(id):WL[id]);if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}
   c.restore();
   const nm=[...NICK].slice(0,5).join(''),ntd=WEAR.nametag&&NT_DATA[WEAR.nametag],nti=ntd&&NTI[WEAR.nametag];
   if(ntd&&nti&&nti.complete&&nti.naturalWidth){const s2=.85,x0=bx+bw/2-ntd.anchor[0]*s2,y0=by+bh-12-ntd.anchor[1]*s2;c.drawImage(nti,x0,y0,ntd.size[0]*s2,ntd.size[1]*s2);c.font='700 10px '+FONT;c.fillStyle=ntd.color;const q=ntd.box;c.textAlign='center';c.fillText(nm,x0+(q[0]+q[2])/2*s2,y0+(q[1]+q[3])/2*s2+.5)}
@@ -671,7 +671,7 @@ window.kiteDesigner=function(opt){
   else own.slice(0,6).forEach((id,i)=>{const im=icImg(id);if(im.complete&&im.naturalWidth)c.drawImage(im,rx+8+i*30,277,26,26);else im.onload=()=>{try{render(cv,P)}catch(e){}}});
  }
  /* 지금 입은 모습을 32x44 캔버스에 그림(호패·행낭에서 같이 씀) */
- window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
+ window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=(window.__wlNeed?window.__wlNeed(id):WL[id]);if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
 /* 작은 픽셀 아이콘(실행 중에 그림 → 이미지 파일 수 그대로) */
 window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c.width=12;c.height=12;const g=c.getContext('2d');P.forEach((r,y)=>[...r].forEach((ch,x)=>{if(C[ch]){g.fillStyle=C[ch];g.fillRect(x,y,1,1)}}));return c.toDataURL()}catch(e){return ''}};
  return {sound:mk(['............','..oo........','.oooo.......','.oooo...oo..','..oo...oooo.','..o....oooo.','.......oo...','..oo...o....','.oooo.......','.oooo.......','..oo........','............'],{o:'#8a5a3a'}),
