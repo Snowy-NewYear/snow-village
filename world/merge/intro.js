@@ -307,7 +307,7 @@ const ADJ=['포근한','말랑한','반짝','졸린','신난','배고픈','수�
 const rname=()=>ADJ[Math.random()*ADJ.length|0]+NOUN[Math.random()*NOUN.length|0];
 let CH={animal:'rabbit',nick:''};let pvT=0;
 function thumbs(){root.querySelectorAll('.svi-grid canvas').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'i_'+cv.dataset.a,0,0,0,0)})}
-function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;CH.nick=localStorage.getItem('nick')||rname();
+function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;/* 새로 만드는 캐릭터(sv_char 없음)는 예전 닉네임 대신 랜덤 닉네임 */CH.nick=(old.animal&&localStorage.getItem('nick'))||rname();
  $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 나중에 호패에서 언제든 바꿀 수 있어요</span>
  <div class="svi-pv"><canvas id="svi-pvc" width="32" height="32"></canvas><div class="nm"><label class="svi-lb">① 닉네임</label><div class="svi-row"><input id="svi-nick" maxlength="8" value="${esc(CH.nick)}" placeholder="최대 8글자"><button id="svi-dice" title="아무 이름">🎲</button></div><div class="meta" id="svi-meta"></div></div></div>
  <label class="svi-lb">② 동물</label><div class="svi-grid">${ANIMALS.map(a=>`<button data-a="${a[0]}"><canvas width="32" height="32" data-a="${a[0]}"></canvas>${a[1]}</button>`).join('')}</div>
