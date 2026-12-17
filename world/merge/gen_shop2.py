@@ -38,7 +38,9 @@ def body_paint(spec):
     for d in range(4):
         for col in range(5):
             f = frame(d, col); A = f[:, :, 3] > 40
-            ys, xs = np.where(A[36:]); ys = ys+36
+            # 걷기 중 깡충 뛰는 프레임은 몸이 위로 올라가므로, 몸 아래 끝 기준으로 같은 높이를 씀
+            sh = int(np.where(A.any(1))[0].max()) - 43 if A.any() else 0
+            ys, xs = np.where(A[36+sh:]); ys = ys+36+sh
             # 꼬리 빼기(옆모습)
             if d == 1: keep = xs <= 22
             elif d == 2: keep = xs >= 9
@@ -81,7 +83,7 @@ def skirt(main, band):
     """치마: 몸 가슴 아래부터 발끝까지, 아래로 갈수록 한 칸씩 넓게"""
     def f(d, x, y, edge, I, M): return None
     def extra(S, d, col, I, M):
-        t, b = I['top'], 43
+        t, b = I['top'], I['bot']
         cx = I['cx']; w0 = (I['x1']-I['x0'])/2-0.5
         if d in (1, 2): w0 -= .5
         for y in range(t, b+1):
@@ -386,8 +388,8 @@ add('head_halo', 'head', '천사 링', 400, '착한 일을 하면 머리 위에 
 add('head_devil', 'head', '악마 링', 400, '장난기 가득한 꼬마 악마의 뿔과 링이에요.', art(
     ['....oooooooo....', '..ookkkkkkkkoo..', '.okpp......ppko.', '..ookkkkkkkkoo..', '....oooooooo....', '................', '................', '................', '................', '..o..........o..', '.oro........oro.', '.orro......orro.', 'orrro......orrro', 'oooo........oooo'], 8, 5,
     P(o='#2a0e1e', k='#6a2a8a', p='#ff5ac8', r='#e8404e')))
-add('hair_perm_brown', 'hair', '뽀글 머리 (갈색)', 280, '돼지 엄마처럼 뽀글뽀글 볶은 머리예요.', curls('#8a5a34'))
-add('hair_perm_black', 'hair', '뽀글 머리 (검정)', 280, '동네 미용실 최신 유행 뽀글 머리예요.', curls('#3a3038'))
+add('hair_perm_brown', 'hair', '부처님 머리 (갈색)', 280, '자글자글 동글동글, 부처님을 닮은 머리예요.', curls('#8a5a34'))
+add('hair_perm_black', 'hair', '부처님 머리 (검정)', 280, '자글자글 까만 부처님 머리예요.', curls('#3a3038'))
 add('hair_gachae', 'hair', '큰 가채', 340, '머리를 높이 올려 비녀로 꽂은 가채예요.', gachae(False))
 add('hair_gachae_flower', 'hair', '꽃 가채', 380, '꽃 장식을 꽂아 더 화려한 가채예요.', gachae(True))
 
@@ -422,12 +424,16 @@ def glasses(sun=False):
     for x in range(12, 22): L[28, x] = o
     return face(F, L)
 def eyepatch():
-    F, L = V(), V(); k = hx('#24202a'); s = hx('#4a4050')
-    put(F, 18, 27, ['.kkkk.', 'kkskkk', 'kkkkkk', '.kkkk.'], {'k': k, 's': s})
-    for x in range(3, 18): F[27 if x > 10 else 26 if x > 6 else 25, x] = k
-    for x in range(24, 29): F[27, x] = k
-    put(L, 6, 27, ['.kkkk.', 'kkskkk', 'kkkkkk', '.kkkk.'], {'k': k, 's': s})
-    for x in range(12, 24): L[27, x] = k
+    # 해적 안대: 한쪽 눈만 덮고, 끈은 이마 위로 비스듬히 (안경처럼 가로줄 X)
+    F, L = V(), V(); k = hx('#24202a'); s = hx('#5a5064')
+    pt = ['.kkkk.', 'kkskkk', 'kskkkk', 'kkkkkk', '.kkkk.']
+    put(F, 18, 26, pt, {'k': k, 's': s})
+    for i in range(12):  # 패치 왼쪽 위 → 이마 위로 비스듬히
+        F[26 - (i * 5) // 11, 18 - i] = k
+    for x in range(24, 28): F[27 - (x - 24) // 2, x] = k  # 오른쪽 짧은 끈
+    put(L, 5, 26, pt, {'k': k, 's': s})
+    for i in range(12):  # 옆: 패치 → 뒤통수 쪽 위로
+        L[27 - (i * 5) // 11, 11 + i] = k
     return face(F, L)
 def bandaid():
     F, L = V(), V(); b = hx('#f2c89a'); d = hx('#c8905a'); p = hx('#ffe6cc')

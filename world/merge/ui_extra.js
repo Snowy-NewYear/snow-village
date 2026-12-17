@@ -166,7 +166,7 @@ window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;const q=cv.getContext('2d')
    /* 머리 위 여백을 줄이고 크게(모자·머리띠까지 들어가게) */const sc=3.35,ox=64-16*sc,oy=150-44*sc-2;
    q.fillStyle='rgba(120,100,150,.25)';q.beginPath();q.ellipse(64,150-4,26,5,0,0,7);q.fill();
    if(RAB.i.complete)q.drawImage(RAB.i,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
-   for(const sl of WORDER){const id=W2[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}};
+   for(const sl of WORDER){const id=W2[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,W2))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)q.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}};
   go();setTimeout(()=>{if(document.body.contains(cv))go()},400)};
 /* ---- 상점 물건 채우기(가게마다 12개 이상): 그림은 16×16 글자 지도로 실행 중에 그림(임베드 이미지 늘리지 않음) ---- */
 window.__pxi=function(rows,pal){/* 그림 둘레만 잘라 정사각 캔버스 가운데에(작은 그림도 칸에 꽉 차게) */let x0=16,x1=-1,y0=16,y1=-1;rows.forEach((r,y)=>{for(let x=0;x<16;x++){const k=r[x];if(k&&pal[k]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}});const n=Math.max(x1-x0,y1-y0)+3,ox=Math.floor((n-(x1-x0+1))/2)-x0,oy=Math.floor((n-(y1-y0+1))/2)-y0;const c=document.createElement('canvas');c.width=c.height=n*2;const q=c.getContext('2d');rows.forEach((r,y)=>{for(let x=0;x<16;x++){const k=r[x],col=k&&pal[k];if(col){q.fillStyle=col;q.fillRect((x+ox)*2,(y+oy)*2,2,2)}}});return c.toDataURL()};
@@ -194,7 +194,9 @@ window.__PXM={
  /* 소 신발 가게 12켤레로: 색만 다른 신발(입으면 발 색이 바뀜) */[['sh_white','신속신','바람처럼 빠른 전설의 신이에요. 신고 달리면 내 잔상이 남아요.',320,{c:'#2c3670',h:'#5ac8f0',d:'#10142e',a:'#f5d049'}],['sh_black','검정 고무신','튼튼한 검정 고무신.',60,{c:'#3a3640',h:'#5a5662',d:'#15131a'}],['sh_pink','동백신','겨울에 피는 붉은 동백을 수놓았어요. 걸으면 동백꽃이 피어나요.',150,{c:'#f08aa8',h:'#ffb6c9',d:'#8a3a52',a:'#fff3a0'}],['sh_fur','날개신','발목에 작은 날개가 달렸어요. 신으면 살짝 떠서 걸어요.',380,{c:'#f4f1ea',h:'#ffffff',d:'#8aa0c8',a:'#9ad8ff'}],['sh_wood','나막신','숲속 나무로 깎은 신이에요. 걸으면 나뭇잎이 흩날려요.',90,{c:'#b07a40',h:'#d09a58',d:'#5a3a18',s:'#9a6a34'}],['sh_silk','비단신','보랏빛 비단으로 지었어요. 걸을 때마다 보랏빛이 반짝여요.',200,{c:'#8a5ab8',h:'#b88ae0',d:'#3e2458',a:'#f5d049'}],['sh_blue','파란 당혜','하늘빛 고운 가죽신.',170,{c:'#4a86c8',h:'#7ab4ec',d:'#1e3e66'}],['sh_green','초록 운혜','풀빛 수를 놓은 신.',170,{c:'#4aa070',h:'#7ccc98',d:'#1e4a30',a:'#fff3a0'}],['sh_snow','눈꽃신','첫눈을 모아 지은 신이에요. 걸으면 눈꽃이 흩날려요.',420,{c:'#dff2ff',h:'#ffffff',d:'#4a86c8',a:'#9ad8ff'}],['sh_fire','불꽃신','도깨비불을 담았대요. 걸으면 발밑에 불꽃이 일어요.',450,{c:'#e2482a',h:'#ffb03a',d:'#6e1c10',a:'#ffe066'}],['sh_cloud','구름신','구름 위를 걷는 듯 폭신해요. 걸으면 구름이 몽글몽글.',420,{c:'#eef2fb',h:'#ffffff',d:'#9aa8c8',s:'#dfe6f5'}]].forEach(([id,nm,d,pr,P])=>{SHOE[id]=P;CAT.push({id,nm,d,cat:'wear',part:'shoes',own:1,price:pr,icon:__pxi(__PXM.shoe,{k:'#3a2418',c:P.c,h:P.h,d:P.d,a:P.a||P.c})});SHOPD['소'].items.push(id)});
  const ids=Object.keys(SHOE);
  CAT.forEach(c=>{if(SHOE[c.id]){c.eq='feet';c.wid='feet_'+c.id}});
- if(!WORDER.includes('feet'))WORDER.splice(1,0,'feet');
+ if(!WORDER.includes('feet'))WORDER.splice(0,0,'feet');/* 신발은 바지 아래(바짓단이 신발 위를 덮음) */
+ window.__hideSl=(sl,an,w)=>{if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band||w.hair||w.ear)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
+ try{if(typeof WEAR!=='undefined'&&WEAR.hand==='hand_mortar'&&window.setWear)window.setWear('hand',null)}catch(e){}/* 절구떡은 판매 종료: 끼고 있던 건 벗김 */
  let lastI=null,lastW=null;
  const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const g2=o.getContext('2d');g2.drawImage(src,sx,sy,32,32,0,0,32,32);return g2.getImageData(0,0,32,32)};
  function build(){const I=RAB.i,W=RAB.w;if(!I||!W||!I.complete||!W.complete)return;if(I===lastI&&W===lastW)return;lastI=I;lastW=W;
@@ -275,7 +277,7 @@ window.SV_RANK=(()=>{const T=()=>(window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_ra
  const clean=r=>({animal:typeof r.animal==='string'?r.animal.slice(0,12):'',user_id:r.user_id||null,nick:r.nick||'',score:Math.max(0,Math.floor(+r.score||0)),clear_ms:+r.clear_ms>0?Math.round(+r.clear_ms):null});
  async function sess(){const c=window.__sb;if(!c)return{c:null,uid:null};try{const {data}=await c.auth.getSession();return{c,uid:data&&data.session?data.session.user.id:null}}catch(e){return{c,uid:null}}}
  async function list(g){const {c,uid}=await sess();if(!c)return null;try{const {data,error}=await c.from(T()).select('*').eq('game',g).limit(3000);if(error)throw error;
-  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal)AN[r.nick]=r.animal});return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
+  /* 랭킹 줄 옆 캐릭터: 닉네임 → 동물 */const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal&&AN[r.nick]!==r.animal){AN[r.nick]=r.animal;window.__rkAniV=(window.__rkAniV||0)+1}});return{rows:(data||[]).map(clean).filter(r=>counts(g,r)).sort(cmp(g)),uid,c}}catch(e){console.warn('[눈꽃마을] 랭킹 불러오기 실패',e);return null}}
  // 이 기기의 내 최고 기록 (게시판의 '나' 줄, 서버가 없을 때도 보인다)
  function keepLocal(g,row){try{const r=LS('sv_rank')||{},k=g+'_row';if(!r[k]||cmp(g)(row,r[k])<0)r[k]=row;if(!(row.score<=(r[g]||0)))r[g]=row.score;LS('sv_rank',r)}catch(e){}}
  async function submit(g,raw){const row=clean(raw);if(!counts(g,row))return null;keepLocal(g,row);
@@ -320,6 +322,9 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  let JR=null;window.SV_RANK.list('jeon').then(r=>{JR=r;if(GS[cur][0]==='jeon'&&live())draw()});
  // 윷놀이·썰매 승률 순위도 게시판을 열 때마다 새로 받아 온다. WR[게임]: undefined=불러오는 중, null=실패, {rows,login}
  // 받아 왔을 때 그 탭이 열려 있을 때만 다시 그린다 (다른 탭 화면을 덮어쓰지 않게)
+ /* 승률 순위는 동물이 안 와서, 모든 게임 기록에서 닉네임→동물을 한 번 받아 둠. 열려 있는 동안 새로 알게 되면 초상화 다시 그림 */
+ (async()=>{try{const c=window.__sb;if(!c)return;const {data}=await c.from((window.SV_ONLINE&&SV_ONLINE.rankTable)||'sv_rank').select('nick,animal').limit(5000);const AN=window.__rkAni=window.__rkAni||{};(data||[]).forEach(r=>{if(r.nick&&r.animal&&AN[r.nick]!==r.animal){AN[r.nick]=r.animal;window.__rkAniV=(window.__rkAniV||0)+1}})}catch(_){}})();
+ {let v0=window.__rkAniV||0;const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}const v=window.__rkAniV||0;if(v!==v0){v0=v;document.querySelectorAll('.rk-r .rk-av').forEach(e=>e.remove());rkDeco()}},1000)}
  const WR={};['yut','pond'].forEach(g=>Promise.all([window.SV_WINRATE.list(g),window.SV_WINRATE.loggedIn()]).then(([rows,login])=>{WR[g]=rows?{rows,login}:null;if(GS[cur][0]===g&&live())draw()}));
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // 승률 탭(윷놀이·썰매)의 말풍선 한마디·순위 줄·안내 줄
@@ -369,12 +374,21 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
  const myAni=()=>{try{return (JSON.parse(localStorage.getItem('sv_char'))||{}).animal||localStorage.getItem('sv_animal')||'rabbit'}catch(_){return 'rabbit'}};
  const SN=new Set(Object.values(SAMPLE).flat().map(x=>x[0]).concat(['윷왕','모도장','도개걸','백도','낙장','빽도','개굴','걸이','윷돌','말판','쌩쌩이','얼음왕','눈썰매','미끄럼','씽씽','펭귄','스키어','꽁꽁','얼음꽃','살얼음']));
  const hs=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h};
- const aniOf=(nm,me)=>{const AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);return me?myAni():((window.__rkAni||{})[nm]||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:''))};
+ const aniOf=(nm,me)=>{const AL=((window.SV_CHAR_DATA&&SV_CHAR_DATA.ANIMALS)||[]).map(a=>a[0]);if(me)return myAni();
+  /* 다른 사람 동물: 랭킹 표·지금 접속한 사람(온라인)·전에 본 사람(sv_rkani)에서 찾음 */
+  let M=window.__rkAni||{};try{M=Object.assign({},JSON.parse(localStorage.getItem('sv_rkani')||'{}'),M)}catch(_){}
+  let a=M[nm];if(!a&&nm.length>8)a=M[nm.slice(0,8)];return a||(SN.has(nm)&&AL.length?AL[hs(nm)%AL.length]:'')};
  /* 32x44 캔버스에 캐릭터 전신(나는 svDrawAv로 옷까지) */
- const drawCh=(c,a,me)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
+ /* 다른 사람이 지금 입은 옷·꾸미기(접속 중 받은 것, 전에 본 것은 sv_rkwear) */
+ const wearOf=nm=>{let M=window.__rkWear||{};try{M=Object.assign({},JSON.parse(localStorage.getItem('sv_rkwear')||'{}'),M)}catch(_){}return M[nm]||(nm.length>8?M[nm.slice(0,8)]:null)};
+ const drawOtherAv=(c,a,w)=>{const C=window.__aniRef&&window.__aniRef(a);if(!C||typeof WORDER==='undefined'||typeof WL==='undefined')return false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);x.drawImage(C.i,0,0,32,32,0,12,32,32);
+  for(const sl of WORDER){const id=w[sl];if(!id||sl==='nametag'||window.__hideSl&&window.__hideSl(sl,a,w))continue;let li=sl==='feet'&&window.__shoeFor?window.__shoeFor(id,C,a):sl==='bottom'&&window.__botFor?window.__botFor(id,a,C):sl==='top'&&window.__topFor?window.__topFor(id,a,C):WL[id];if(!li||!(li.naturalWidth||li.width))continue;
+   if(sl==='bottom'&&w.top&&window.__botMask){const t0=window.__topFor?window.__topFor(w.top,a,C):WL[w.top],bm=window.__botMask(li,t0,0,0,0);if(bm){x.drawImage(bm,0,0);continue}}
+   x.drawImage(li,0,0,32,44,0,(sl==='face'&&!li.__fdy?(window.__faceDY||0):0),32,44)}return true};
+ const drawCh=(c,a,me,nm)=>{if(me&&window.svDrawAv){window.svDrawAv(c);return}{const w=nm&&wearOf(nm);if(a&&w&&Object.keys(w).length&&drawOtherAv(c,a,w))return}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,44);const IM=window.__svIntroImg,m=(window.__INTRO_MAP||{})['i_'+a];
   if(a&&m&&IM&&IM.complete&&IM.naturalWidth)x.drawImage(IM,m[0],m[1],32,32,0,12,32,32);else{x.font='14px sans-serif';x.textAlign='center';x.fillStyle='#8aa8c8';x.fillText('❄',16,30)}};
  function rkDeco(){$$('.rk-r').forEach(r=>{if(r.querySelector('.rk-av'))return;const nm=(r.querySelector('span')||{}).textContent||'',me=r.classList.contains('me');
-   const w=document.createElement('i');w.className='rk-av';const c=document.createElement('canvas');c.width=32;c.height=44;w.appendChild(c);drawCh(c,aniOf(nm,me),me);
+   const w=document.createElement('i');w.className='rk-av';const c=document.createElement('canvas');c.width=32;c.height=44;w.appendChild(c);drawCh(c,aniOf(nm,me),me,nm);
    r.insertBefore(w,r.querySelector('span'))})}
  /* 순위 변동: 지난번과 순위가 달라졌으면 ↑(빨강)/↓(파랑). 예시 기록은 이름으로 정한 임의 변동 */
  function rkMove(k){const now={};$$('.rk-r').forEach(r=>{const n=(r.querySelector('span')||{}).textContent,b=+(r.querySelector('b')||{}).textContent;if(n&&b)now[n]=b});
@@ -397,9 +411,9 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
     const w=document.createElement('div');w.className='ppw rkhw';w.innerHTML=`<div class="pp rkh-pp sh-nopg"><div class="rkh-hd"><div class="rkh-av"><canvas width="32" height="44"></canvas></div><div class="rkh-rk"><p class="rkh-g">${esc(gn)} <b>${esc(rk)}위</b></p>${rec}</div></div>`+o.querySelector('.rkh-tb').outerHTML+`</div>`;gd.appendChild(w);mt.textContent='호패';
     const x=document.querySelector('.sh-back:not([hidden]) .sh-x');const back=()=>{x&&x.removeEventListener('click',onX,true);w.remove();keep.forEach(n=>{n.style.display=n.dataset.rkd||''});mt.textContent=t0;window.dispatchEvent(new Event('resize'))};
     function onX(e){if(!document.body.contains(w))return x.removeEventListener('click',onX,true);e.preventDefault();e.stopImmediatePropagation();back()}x&&x.addEventListener('click',onX,true);
-    drawCh(w.querySelector('canvas'),a,me);window.dispatchEvent(new Event('resize'));try{if(window.chime)chime()}catch(_){}return}
+    drawCh(w.querySelector('canvas'),a,me,nm);window.dispatchEvent(new Event('resize'));try{if(window.chime)chime()}catch(_){}return}
    ['click','pointerdown','touchstart','keydown'].forEach(ev=>o.addEventListener(ev,e=>e.stopPropagation()));
-   o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);o.querySelector('.rkh-x').onclick=()=>o.remove();drawCh(o.querySelector('canvas'),a,me);try{if(window.chime)chime()}catch(_){}}})}
+   o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);o.querySelector('.rkh-x').onclick=()=>o.remove();drawCh(o.querySelector('canvas'),a,me,nm);try{if(window.chime)chime()}catch(_){}}})}
  draw()};
 // ---- 용 동전 내기 (참가비 자동, 배수 사다리, 픽셀 동전)
 const COIN_PX=(()=>{const mk=f=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
@@ -625,7 +639,7 @@ window.kiteDesigner=function(opt){
   c.save();rr(c,bx,by,bw,bh,14);c.clip();c.fillStyle='#fff';for(let i=0;i<16;i++){c.fillRect(bx+(i*37%bw),by+(i*53%150),2,2)}c.fillStyle='#f4f9fd';c.fillRect(bx,by+bh-30,bw,30);c.fillStyle='rgba(120,100,150,.25)';c.beginPath();c.ellipse(bx+bw/2,by+bh-30,34,7,0,0,7);c.fill();
   const sc=4.2,ox=bx+bw/2-16*sc,oy=by+bh-30-44*sc;
   const _MI=(window.__ME_CH||RAB).i;if(_MI.complete)c.drawImage(_MI,0,0,32,32,ox,oy+12*sc,32*sc,32*sc);
-  for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}
+  for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,ox,oy,32*sc,44*sc)}
   c.restore();
   const nm=[...NICK].slice(0,5).join(''),ntd=WEAR.nametag&&NT_DATA[WEAR.nametag],nti=ntd&&NTI[WEAR.nametag];
   if(ntd&&nti&&nti.complete&&nti.naturalWidth){const s2=.85,x0=bx+bw/2-ntd.anchor[0]*s2,y0=by+bh-12-ntd.anchor[1]*s2;c.drawImage(nti,x0,y0,ntd.size[0]*s2,ntd.size[1]*s2);c.font='700 10px '+FONT;c.fillStyle=ntd.color;const q=ntd.box;c.textAlign='center';c.fillText(nm,x0+(q[0]+q[2])/2*s2,y0+(q[1]+q[3])/2*s2+.5)}
@@ -642,7 +656,7 @@ window.kiteDesigner=function(opt){
   else own.slice(0,6).forEach((id,i)=>{const im=icImg(id);if(im.complete&&im.naturalWidth)c.drawImage(im,rx+8+i*30,277,26,26);else im.onload=()=>{try{render(cv,P)}catch(e){}}});
  }
  /* 지금 입은 모습을 32x44 캔버스에 그림(호패·행낭에서 같이 씀) */
- window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id)continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
+ window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,0,32,44)}};
 /* 작은 픽셀 아이콘(실행 중에 그림 → 이미지 파일 수 그대로) */
 window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c.width=12;c.height=12;const g=c.getContext('2d');P.forEach((r,y)=>[...r].forEach((ch,x)=>{if(C[ch]){g.fillStyle=C[ch];g.fillRect(x,y,1,1)}}));return c.toDataURL()}catch(e){return ''}};
  return {sound:mk(['............','..oo........','.oooo.......','.oooo...oo..','..oo...oooo.','..o....oooo.','.......oo...','..oo...o....','.oooo.......','.oooo.......','..oo........','............'],{o:'#8a5a3a'}),
@@ -1134,7 +1148,7 @@ window.tigerUI=function(){
   ow_bottom_indigo:'쪽빛으로 곱게 물들인 바지예요.',ow_bottom_ivory:'뽀얀 아이보리빛이라 어디에나 잘 어울려요.',ow_bottom_mint:'산뜻한 민트빛 바지예요.',ow_bottom_wine:'깊은 와인빛이라 점잖아 보여요.',ow_bottom_purple:'은은한 보랏빛 바지예요.',ow_bottom_blue:'맑은 하늘을 닮은 파란 바지예요.',ow_bottom_cream:'부드러운 크림빛 바지예요.',ow_bottom_teal:'시원한 청록빛 바지예요.',ow_bottom_black:'단정한 검정 바지예요. 무엇과도 잘 어울려요.',
   /* 장신구 */
   ow_head_gat:'선비처럼 점잖게 쓰는 검은 갓이에요.',ow_head_bokgeon:'공부하는 도령이 쓰던 머리쓰개예요.',ow_head_joba:'귀까지 폭 덮어 주는 따뜻한 겨울 모자예요.',ow_head_ikseon:'임금님이 쓰던 날개 달린 관이에요.',ow_head_feather:'머리에 꽂으면 깃털이 살랑거려요.',ow_head_binyeo:'쪽 찐 머리에 꽂는 고운 비녀예요.',ow_head_gachae:'풍성하게 올린 화려한 머리예요.',ow_head_yeoja_gachae:'곱게 땋아 올린 가채예요.',ow_head_jeonmo:'넓은 챙이 멋스러운 모자예요.',ow_head_nubi:'누벼 만들어 포근한 모자예요.',ow_head_fur:'보송보송 털이 달려 따뜻해요.',ow_head_hogeon:'호랑이 얼굴이 그려진 아이 모자예요.',ow_head_tanggeon:'갓 아래 받쳐 쓰는 망건이에요.',ow_head_gwanmo:'관모에 달아 멋을 내는 장식이에요.',ow_head_maedeup:'알록달록 매듭으로 머리를 꾸며요.',
-  ow_band_plain:'이마에 두르는 깔끔한 머리띠예요.',ow_band_trad:'전통 무늬를 수놓은 머리띠예요.',ow_band_dragon:'용 무늬가 새겨진 멋진 머리띠예요.',ow_ear_earmuff:'두 귀가 꽁꽁 얼지 않게 지켜 줘요.',ow_back_daenggi:'땋은 머리 끝에 다는 고운 댕기예요.',ow_neck_knot:'목에 거는 복 매듭이에요.',
+  ow_band_plain:'이마에 두르는 깔끔한 머리띠예요.',ow_band_trad:'전통 무늬를 수놓은 머리띠예요.',ow_band_dragon:'용 무늬가 새겨진 멋진 머리띠예요.',ow_ear_earmuff:'머리 양옆에 콕 다는 동글동글 장식이에요.',ow_back_daenggi:'땋은 머리 끝에 다는 고운 댕기예요.',ow_neck_knot:'목에 거는 복 매듭이에요.',
   ow_waist_norigae:'허리춤에 달면 찰랑찰랑 흔들려요.',ow_waist_hyangnang:'은은한 향이 나는 작은 주머니예요.',ow_waist_bells:'걸을 때마다 딸랑딸랑 소리가 나요.',
   ow_hand_pouch:'복을 담아 손에 꼭 쥐어요.',ow_hand_soup:'따끈한 떡국 한 그릇을 들고 다녀요.',ow_hand_kite:'손에 들고 다니는 작은 연이에요.',ow_hand_yut:'언제든 윷놀이 한 판 할 수 있어요.',ow_hand_jegi:'틈날 때마다 톡톡 차 봐요.',ow_hand_top:'손에 쥐고 다니는 팽이예요.',ow_hand_envelope:'세뱃돈이 두둑이 들었을까요?',ow_hand_straw:'볏짚을 엮어 만든 장식이에요.',ow_hand_mortar:'절구에 콩콩 찧은 떡이에요.',ow_hand_reel:'연줄을 감아 두는 얼레예요.',ow_hand_scroll:'글이 적힌 두루마리를 들어요.',ow_hand_cloud:'몽실몽실 구름을 손에 들어요.',ow_hand_fan:'살랑살랑 부치는 작은 부채예요.',ow_hand_drumstick:'둥둥 북을 치는 북채예요.',ow_hand_basket:'떡이 가득 담긴 바구니예요.',ow_hand_drum:'새벽을 깨우는 작은 북이에요.',ow_hand_ohsaek:'다섯 빛깔 끈이 복을 불러요.',ow_hand_yeot:'쫀득한 엿을 들고 다녀요.',
   /* 신발 */
