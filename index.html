@@ -2286,10 +2286,17 @@ var WALLS=[
  /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림) */[0,897,214,950],[246,897,652,950],[718,897,1380,950],
  /* 건물 앞면 띠: 연날리기 가게, 전 집, 당산나무 정자, 떡국 큰 집, 떡국 작은 초가집 */[48,180,314,190],[125,508,335,518],[690,527,818,541],[1062,792,1245,802],[1142,678,1206,688],
  /* 풍등 마당 폭포 연못 물 */[1215,172,1370,232]];
+/* 얇은 선 충돌 [x1,y1,x2,y2,반두께]: 사용자가 표시한 곳만(떡국 짚·나무 울타리, 연못 정자 앞·다리 난간·교각) */
+var SEGS=[
+ /* 떡국 위 짚 울타리(작은 초가집 왼쪽까지 / 우물 쪽) */[918,637,1160,637,4],[1257,640,1380,640,4],
+ /* 떡국 왼쪽 나무 울타리(가운데는 드나드는 길) */[934,636,934,735,4],[932,795,932,897,4],
+ /* 연못 정자 앞 */[187,806,327,806,4],
+ /* 연못 다리: 위·아래 난간(사이로 건너감), 교각 */[327,767,463,747,3],[327,793,455,780,3],[337,793,337,820,3],[387,788,387,823,3],[430,783,430,813,3]];
+function segHit(x,y){for(let i=0;i<SEGS.length;i++){const s=SEGS[i],dx=s[2]-s[0],dy=s[3]-s[1],L=dx*dx+dy*dy;let t=L?((x-s[0])*dx+(y-s[1])*dy)/L:0;t=t<0?0:t>1?1:t;const ex=s[0]+dx*t-x,ey=s[1]+dy*t-y;if(ex*ex+ey*ey<=s[4]*s[4])return true}return false}
 var MKT=[920,358,1380,612];
 function wHit(x,y){if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;
  if(x>=MKT[0]&&x<MKT[2]&&y>=MKT[1]&&y<MKT[3])return wHit0(x,y);
- for(let i=0;i<WALLS.length;i++){const b=WALLS[i];if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3])return true}return false}
+ for(let i=0;i<WALLS.length;i++){const b=WALLS[i];if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3])return true}return segHit(x,y)}
 
 function wHit0(x,y){if(!wHit.f){wHit.f=1;/* 떡국 만들기 위 밭: 장식 충돌 빼서 들어갈 수 있게 */const OFF=['948,684,1016,712','972,652,1016,678'];for(let i=PHBLW.length-1;i>=0;i--)if(OFF.includes(PHBLW[i].slice(0,4).join(',')))PHBLW.splice(i,1)}if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;/* 자꾸 걸리던 곳은 자유롭게: 연못 아래 대문 지붕, 전 마당 동백나무·덤불 옆 */if((x>=170&&x<256&&y>=860&&y<914)||(x>=322&&x<442&&y>=440&&y<506))return false;/* 통과되면 어색한 소품(눈사람·복 등·가로등) 밑동만 막기 */if(WSOL.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;/* 떡국 마을 아래 눈밭: 보이는 길인데 막혀 있던 띠 열기 */if(x>=918&&x<1376&&y>=968&&y<996)return false;if(PHBLW.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;if(x>=562&&x<562+240&&y>=589&&y<589+160){const t=TILE[1][1];return t.hit(x-t.ox,y-t.oy)}if(inC(x,y))return false;if(y>=TOP+TH*3+GP)return phHit(x,y);
  const [col,row]=tileOf(x,y);const t=TILE[col][row];return t.hit(x-t.ox,y-t.oy)}
