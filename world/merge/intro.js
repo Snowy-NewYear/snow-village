@@ -13,11 +13,11 @@ const ANIMALS=[['rabbit','토끼','🐰'],['tiger','호랑이','🐯'],['dragon'
 
 window.SV_CHAR_DATA={ANIMALS};
 const TIPS=['사실 호야네 어머니는 호야가 먹을 전을 미리 빼둔답니다.','토순이는 쥐돌이 보려고 모자를 93개나 구매했어요.','1월 1일에 소원나무에서 소원을 빌면 이뤄진다고 해요.',
- '원숭이는 상자를 쓰고 놀다가 머리가 꼈대요. 참기름이 필요해요!','기니 훈장님은 눈꽃당 마루 밑에 몰래 간식을 숨겨 두신대요.','아기 양은 엄마 연 공방이 잘되길 매일 빌고 있어요.',
+ '원숭이는 상자 쓰고 놀다 머리가 꼈대요. 참기름 주세요!','기니 훈장님은 눈꽃당 마루 밑에 몰래 간식을 숨겨 두신대요.','아기 양은 엄마 연 공방이 잘되길 매일 빌고 있어요.',
  '용 사장님 가게에선 큰돈을 벌 수도… 다 잃을 수도 있어요.','눈사람은 마을에 숨은 눈송이를 찾고 있어요.','쥐 사장님은 구쮜 모자 하나에 자존심을 걸었대요.',
  '뱀은 물린 주식이 떡상하길 소원나무에 빌었대요.','소는 군고구마를 팔면서 몰래 하나씩 먹는대요.','호랑이는 연날리기만 하면 "야르렁~" 하고 신이 난대요.',
- '꿀팁: 아래 "지도" 버튼(PC는 M 키)으로 마을 전체를 볼 수 있어요.','꿀팁: 호패에서 닉네임·동물·직업을 언제든 바꿀 수 있어요.','꿀팁: 매일 바뀌는 "오늘의 심부름"을 하면 엽전을 받아요.',
- '꿀팁: 포탈 위에 서면 미니게임을 시작할 수 있어요.','꿀팁: 채팅을 치면 친구들 머리 위에 말풍선이 떠요.','꿀팁: "저장하고 하기"로 들어오면 다른 기기에서도 이어 할 수 있어요.'];
+ '꿀팁: "지도" 버튼(PC는 M 키)으로 마을 전체를 봐요.','꿀팁: 호패에서 닉네임·동물·직업을 언제든 바꿀 수 있어요.','꿀팁: 매일 바뀌는 "오늘의 심부름"을 하면 엽전을 받아요.',
+ '꿀팁: 포탈 위에 서면 미니게임을 시작할 수 있어요.','꿀팁: 채팅을 치면 친구들 머리 위에 말풍선이 떠요.','꿀팁: "저장하고 하기"면 다른 기기에서도 이어 해요.'];
 const LSg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SSg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
@@ -194,10 +194,10 @@ let tipI=Math.floor(Math.random()*TIPS.length),tipT=0;
 function tip(){const s=TIPS[tipI%TIPS.length];tipI++;const isTip=s.startsWith('꿀팁:');$('#svi-tip').innerHTML='<b>'+(isTip?'🍯 꿀팁':'📜 마을 이야기')+'</b>'+esc(isTip?s.slice(3).trim():s)}
 
 /* ---------- 상태 흐름 ---------- */
-let state='',raf=0,loadT0=0;
+let state='',raf=0,loadT0=0,hold=false;/* hold: 로그인 확인이 끝날 때까지 로딩 화면에서 기다림 */
 function loop(T){raf=requestAnimationFrame(loop);
  if(state==='load'){motion(T);songs(T);if(T-tipT>3600){tipT=T;const e=$('#svi-tip');e.classList.add('fade');setTimeout(()=>{tip();e.classList.remove('fade')},380)}
-  const el=performance.now()-loadT0,rdy=!!window.__rdy,p=Math.min(rdy?100:88,el/38);$('#svi-pct i').style.width=p+'%';if(rdy&&el>(LSg('sv_tut')?2600:3900)||el>30000)finish()}
+  const el=performance.now()-loadT0,rdy=!!window.__rdy,p=Math.min(rdy&&!hold?100:88,el/38);$('#svi-pct i').style.width=p+'%';if(!hold&&(rdy&&el>(LSg('sv_tut')?2600:3900)||el>30000))finish()}
  else scene(T)}
 function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root.classList.toggle('lg',s==='logo');if(s!=='logo')root.classList.remove('tap');root.classList.toggle('ld',s==='load');
  $('#svi-login').classList.toggle('on',s==='login');$('#svi-char').classList.toggle('on',s==='char');
@@ -283,8 +283,10 @@ async function enter(mode,prov){
  const prev=LSg('sv_auth')||{};LSs('sv_auth',{mode,provider:prov||null,uid:mode==='save'&&session?session.user.id:null,t:Date.now()});
  // 손님을 고르면 예전 로그인이 남아 있어도 끊는다 (윷놀이가 남은 로그인을 집어 계정으로 들어가지 않게)
  if(mode==='guest'){const c=await sbReady;if(c&&session){try{await outLocal(c)}catch(e){}session=null}}
- if(mode==='save'&&session){$('#svi-msg')&&($('#svi-msg').textContent='저장된 기록을 불러오는 중...');await cloudPull(prev)}
- go(await nextStep())}
+ if(mode==='save'&&session){if(state!=='load')$('#svi-msg')&&($('#svi-msg').textContent='저장된 기록을 불러오는 중...');await cloudPull(prev)}
+ toNext(await nextStep())}
+// 로딩 화면에서 기다리던 중이면 그대로 이어서 로딩(또는 캐릭터 만들기)
+function toNext(s){hold=false;if(s==='load'&&state==='load')return;go(s)}
 // 클라우드 기록 내려받기: 계정 기록이 더 새것이면 localStorage 에 덮어쓰고 한 번 새로고침
 const SKIP=k=>k==='sv_auth'||k==='sv_cloud_t';
 async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
@@ -324,7 +326,8 @@ function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;C
 /* ---------- 시작 ---------- */
 layout();addEventListener('resize',()=>{if(state!=='done')layout()});
 raf=requestAnimationFrame(loop);
-if(SSg('sv_after_cloud')){SSs('sv_after_cloud',null);go('login');loginUI('저장된 기록을 불러오는 중...');sbReady.then(async()=>go(await nextStep()))}
-else if(SSg('sv_oauth')){go('login');loginUI('로그인 확인 중...');sbReady.then(()=>{const p=SSg('sv_oauth');SSs('sv_oauth',null);if(session)enter('save',p);else loginUI('<span class="svi-err">로그인이 완료되지 않았어요. 다시 시도해 주세요.</span>')})}
+/* 카카오·구글 로그인에서 돌아오면 가운데 팝업 없이 바로 '송편 빚는 중' 로딩 화면에서 확인·불러오기 */
+if(SSg('sv_after_cloud')){SSs('sv_after_cloud',null);hold=true;go('load');sbReady.then(async()=>toNext(await nextStep()))}
+else if(SSg('sv_oauth')){hold=true;go('load');sbReady.then(()=>{const p=SSg('sv_oauth');SSs('sv_oauth',null);if(session)enter('save',p);else{hold=false;go('login');loginUI('<span class="svi-err">로그인이 완료되지 않았어요. 다시 시도해 주세요.</span>')}})}
 else{go('logo');sbReady.then(()=>{if(state==='login'&&session)loginUI()})}
 })();
