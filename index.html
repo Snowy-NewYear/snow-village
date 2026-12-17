@@ -1678,7 +1678,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['kite']={L,CH}),{name:'kite',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -1738,7 +1738,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['wish']={L,CH}),{name:'wish',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -1806,7 +1806,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>{if(o.name.startsWith('rib')){const im=L[o.name],h=im.height;for(let x=0;x<im.width;x+=2){const dy=Math.round(1.3*Math.sin(t/1000-(o.x+x)/16));g.drawImage(im,x,0,2,h,o.x+x,o.y+dy,2,h)}}else (window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['market']={L,CH}),{name:'market',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -1865,7 +1865,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['jeon']={L,CH}),{name:'jeon',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -1912,7 +1912,7 @@ function ents(t){BUB.length=0;const E=[];
  OBJ.forEach(o=>E.push({sy:o.sy,d:()=>(window.__trDraw?window.__trDraw(g,L[o.name],o,p):g.drawImage(L[o.name],o.x,o.y))}));
  E.push({sy:p.y,d:()=>spr('__me',p.x,p.y,p.dir,p.mv,t,0,p.mv?undefined:0)});return E.sort((a,b)=>a.sy-b.sy)}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 RM(OBJ,L);
 
 return (Object.defineProperty(CH,'__me',{configurable:true,get:()=>window.__meSpr?window.__meSpr():CH.rabbit}),(window.__ZL=window.__ZL||{})['tteok']={L,CH}),{name:'tteok',p,hit,ents,drawBub,setP:(x,y,d,m)=>{p.x=x;p.y=y;p.dir=d;p.mv=m},setView:(a,b,c)=>{vw=a;vh=b;Z=c},setMe:v=>{ME=v}}};
@@ -1984,7 +1984,7 @@ BL.push([180,79,190,106],[190,99,300,106]);
 
 var DOCKS_L=[[400,119,480,146]];function onDock(){return DOCKS_L.some(b=>p.x>=b[0]&&p.x<b[2]&&p.y>=b[1]&&p.y<b[3])}
 
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 RM(OBJ,L);
 function __phys(tx,tgy){if(onIce()){const r=1-Math.pow(1-(p.mv?.06:.025),window.DTF||1);svx+=(tx-svx)*r;svy+=(tgy-svy)*r}else{svx=tx;svy=tgy}
  if(Math.abs(svx)+Math.abs(svy)>.03){const nx=p.x+svx;const lane0=inLane(p.x,p.y),ty=lane0?p.y+(dY(nx)-dY(p.x)):p.y;if(!WH(nx,ty)){p.x=nx;p.y=ty}else if(!WH(nx,p.y))p.x=nx;else svx=-svx*.3;const ny=p.y+svy;if(!WH(p.x,ny))p.y=ny;else svy=-svy*.3}}
@@ -2031,7 +2031,7 @@ const YL=[[['monkey',62,50,'내가 오늘 여기서 인생역전 한다'],['cow'
 function yutSay(t){BUB.length=0;const per=5280,tt=t+1300,u=tt%per;if(u>=4900)return;const set=YL[Math.floor(tt/per)%2];set.forEach(e=>{const i=NPC.findIndex(n=>n[0]==e[0]),c=(t+i*430)%1500,h=c<560?Math.round(8*Math.sin(Math.PI*c/560)):0;say(e[1],e[2]-34,e[3],0,100)})}
 
 const PX=102,PY=227;
-let ME=false;const _s0=spr;spr=function(k,...a){if((k==='rabbit'||k==='__me')&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};
+let ME=false;const _s0=spr;spr=function(k,...a){if(k==='__me'&&!ME)return;/* 내 캐릭터는 어느 구역이든 옷까지 같이 그리는 공용 함수로 */if(k==='__me'&&typeof window.sprR==='function')return window.sprR(a[0],a[1],a[2],a[3],a[4]);if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};
 function ents(t){yutSay(t);const E=[];
  E.push({sy:-1e4,d:()=>{g.save();g.translate(PX,PY);g.drawImage(L.stage,0,0);g.drawImage(L.back,0,0);yutFx(t);g.restore()}});
  NPC.forEach((n,i)=>{const c=(t+i*430)%1500,h=c<560?Math.round(8*Math.sin(Math.PI*c/560)):0;
@@ -2282,20 +2282,24 @@ const WSOL=[[522,146,558,160],[814,876,842,890],[860,860,880,872],[1001,978,1020
 var WALLS=[
  /* 눈꽃당 앞 돌담(왼쪽·오른쪽 계단만 열림) */[0,298,208,354],[256,298,1124,354],[1180,298,1380,354],
  /* 전 마당 담(오른쪽 위 틈·아래 가운데 문 열림) */[0,404,460,432],[0,404,18,650],[440,404,460,452],[440,504,460,650],[0,616,196,650],[266,616,460,650],
- /* 연못 뒤 돌담 */[0,702,456,736],
- /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림) */[0,897,214,950],[246,897,652,950],[718,897,1380,950],
+ /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림). 연못~정문은 담 앞 나무 밑동(y≈958)까지 막아 담 그림 위를 걷지 않게 */[0,897,214,962],[246,897,652,962],[718,897,920,962],[920,897,1380,950],
  /* 건물 앞면 띠: 연날리기 가게, 전 집, 당산나무 정자, 떡국 큰 집, 떡국 작은 초가집 */[48,180,314,190],[125,508,335,518],[690,527,818,541],[1062,792,1245,802],[1142,678,1206,688],
- /* 풍등 마당 폭포 연못 물 */[1215,172,1370,232]];
-/* 얇은 선 충돌 [x1,y1,x2,y2,반두께]: 사용자가 표시한 곳만(떡국 짚·나무 울타리, 연못 정자 앞·다리 난간·교각) */
+ /* 풍등 마당 폭포 연못 물 */[1215,172,1370,232],
+ /* 떡국: 가마솥(통과 못 함), 토끼 방아 뒤 울타리 — 예전 판정과 같은 칸 */[1112,824,1192,852],[1218,735,1380,749]];
+/* 얇은 선 충돌 [x1,y1,x2,y2,반두께]: 사용자가 표시한 곳만(떡국 짚·나무 울타리) */
 var SEGS=[
  /* 떡국 위 짚 울타리(작은 초가집 왼쪽까지 / 우물 쪽) */[918,637,1160,637,4],[1257,640,1380,640,4],
- /* 떡국 왼쪽 나무 울타리(가운데는 드나드는 길) */[934,636,934,735,4],[932,795,932,897,4],
- /* 연못 정자: 앞(아래)·왼쪽·오른쪽(다리 위아래)을 막아 다리로만 들어감 */[187,806,327,806,3],[187,736,187,806,3],[327,736,327,767,3],[327,793,327,806,3],
- /* 연못 다리: 위·아래 난간은 아주 얇게(사이로 건너감), 다리 아래 교각 */[327,767,463,747,2],[327,793,455,780,2],[337,793,337,820,3],[387,788,387,823,3],[430,783,430,813,3]];
+ /* 떡국 왼쪽 나무 울타리(가운데는 드나드는 길) */[934,636,934,735,4],[932,795,932,897,4]];
 function segHit(x,y){for(let i=0;i<SEGS.length;i++){const s=SEGS[i],dx=s[2]-s[0],dy=s[3]-s[1],L=dx*dx+dy*dy;let t=L?((x-s[0])*dx+(y-s[1])*dy)/L:0;t=t<0?0:t>1?1:t;const ex=s[0]+dx*t-x,ey=s[1]+dy*t-y;if(ex*ex+ey*ey<=s[4]*s[4])return true}return false}
 var MKT=[920,358,1380,612];
+/* 연못 구역은 사용자 요청으로 예전 충돌(wHit0) 그대로 되돌림 */var PND=[0,652,460,900];
+/* 눈꽃당(게시판·계단 포함)도 사용자 요청으로 예전 충돌 그대로 */var NKD=[460,96,920,392];
+/* 연못 오른쪽 아래 돌(낚시터 옆)은 충돌 없앰 */var PROCK=[418,845,462,902];
 function wHit(x,y){if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;
  if(x>=MKT[0]&&x<MKT[2]&&y>=MKT[1]&&y<MKT[3])return wHit0(x,y);
+ if(x>=PROCK[0]&&x<PROCK[2]&&y>=PROCK[1]&&y<PROCK[3])return false;
+ if(x>=PND[0]&&x<PND[2]&&y>=PND[1]&&y<PND[3])return wHit0(x,y);
+ if(x>=NKD[0]&&x<NKD[2]&&y>=NKD[1]&&y<NKD[3])return wHit0(x,y);
  for(let i=0;i<WALLS.length;i++){const b=WALLS[i];if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3])return true}return segHit(x,y)}
 
 function wHit0(x,y){if(!wHit.f){wHit.f=1;/* 떡국 만들기 위 밭: 장식 충돌 빼서 들어갈 수 있게 */const OFF=['948,684,1016,712','972,652,1016,678'];for(let i=PHBLW.length-1;i>=0;i--)if(OFF.includes(PHBLW[i].slice(0,4).join(',')))PHBLW.splice(i,1)}if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;/* 자꾸 걸리던 곳은 자유롭게: 연못 아래 대문 지붕, 전 마당 동백나무·덤불 옆 */if((x>=170&&x<256&&y>=860&&y<914)||(x>=322&&x<442&&y>=440&&y<506))return false;/* 통과되면 어색한 소품(눈사람·복 등·가로등) 밑동만 막기 */if(WSOL.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;/* 떡국 마을 아래 눈밭: 보이는 길인데 막혀 있던 띠 열기 */if(x>=918&&x<1376&&y>=968&&y<996)return false;if(PHBLW.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;if(x>=562&&x<562+240&&y>=589&&y<589+160){const t=TILE[1][1];return t.hit(x-t.ox,y-t.oy)}if(inC(x,y))return false;if(y>=TOP+TH*3+GP)return phHit(x,y);

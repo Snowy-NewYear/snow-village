@@ -44,5 +44,11 @@ import re
 m = re.search(r"const ORG=[^\n]*?DOCKS=[^\n]*?;", s)
 assert m, 'PHO 정의 줄 없음'
 s = s[:m.end()] + "for(let i=PHO.length-1;i>=0;i--)if(PHO[i].name==='bgsh0')PHO.splice(i,1);for(const o of PHO)if(o.name==='bigpine2'||o.name==='pjd2'){o.y+=18;o.sy+=18;if(o.block){o.block[1]+=18;o.block[3]+=18}}" + s[m.end():]
+# 말 못 거는 토끼 NPC가 내 캐릭터 그림·부딪힘 들썩임을 따라 하던 것: 구역 spr의 'rabbit'은 이제 NPC뿐(나는 '__me')
+rep("if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}return _s0(k,...a)};",
+    "if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};", 7)
+rep("if((k==='rabbit'||k==='__me')&&!ME)return;", "if(k==='__me'&&!ME)return;", 7)
+
 open(OUT, 'w', encoding='utf-8').write(s)
 print('walls OK')
+
