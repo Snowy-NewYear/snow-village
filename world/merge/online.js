@@ -80,7 +80,7 @@
  // ---------- 클라우드 저장 (저장하고 하기) ----------
  const snap=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth'&&k!=='sv_cloud_t')||k==='nick')d[k]=localStorage.getItem(k)}return d};
  let lastJ='',busy=false;
- async function push(){const a=Lg('sv_auth');if(!a||a.mode!=='save'||busy)return;const sb=window.__svOnlineReady&&await window.__svOnlineReady;if(!sb)return;
+ async function push(){const a=Lg('sv_auth');if(window.__svLeaving||!a||a.mode!=='save'||busy)return;const sb=window.__svOnlineReady&&await window.__svOnlineReady;if(!sb)return;
   const {data}=await sb.auth.getSession();const s=data&&data.session;if(!s)return;const d=snap(),j=JSON.stringify(d);if(j===lastJ)return;busy=true;
   try{d.__t=Date.now();const {error}=await sb.from(CFG.table||'sv_saves').upsert({user_id:s.user.id,data:d,updated_at:new Date().toISOString()});if(error)throw error;lastJ=j;localStorage.setItem('sv_cloud_t',String(d.__t))}
   catch(e){console.warn('[눈꽃마을] 클라우드 저장 실패',e)}finally{busy=false}}
