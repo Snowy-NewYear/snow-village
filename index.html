@@ -930,7 +930,7 @@ function loop(T){raf=requestAnimationFrame(loop);
 function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root.classList.toggle('lg',s==='logo');if(s!=='logo')root.classList.remove('tap');root.classList.toggle('ld',s==='load');
  $('#svi-login').classList.toggle('on',s==='login');$('#svi-char').classList.toggle('on',s==='char');
  if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);}
- if(s==='char')charUI();if(s==='load'){loadT0=performance.now();tipT=performance.now();tip()}}
+ if(s==='char')charUI();if(s==='load'){/* 기록 불러오고 새로고침한 뒤엔 로딩 막대·송편을 처음부터가 아니라 이어서 */loadT0=performance.now()-Math.min(+(SSg('sv_ldel')||0),2500);SSs('sv_ldel',null);tipT=performance.now();tip()}}
 function afterLogo(){go('login');loginUI()}
 root.addEventListener('click',()=>{if(state==='logo'&&root.classList.contains('tap'))afterLogo()});
 $('#svi-fb').addEventListener('click',e=>{e.stopPropagation();if(window.SVBoard)SVBoard.open('fb')});
@@ -1022,7 +1022,7 @@ async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
  const d=data&&data.data;if(!d)return;const ct=+d.__t||0,lt=+(localStorage.getItem('sv_cloud_t')||0);
  /* 탈퇴한 계정: 탈퇴 전 기록이면 불러오지 않고 서버 기록도 비움 */const LT=+(localStorage.getItem('svleft_'+uid)||0);if(LT&&ct<=LT){try{await c.from(CFG.table||'sv_saves').upsert({user_id:uid,data:{__t:Date.now()},updated_at:new Date().toISOString()})}catch(e){}return}
  if(ct>lt||(prev.uid&&prev.uid!==uid)){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&!SKIP(k))||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
-  Object.keys(d).forEach(k=>{if(k!=='__t')localStorage.setItem(k,d[k])});localStorage.setItem('sv_cloud_t',String(ct));SSs('sv_after_cloud','1');location.reload();await new Promise(()=>{})}}
+  Object.keys(d).forEach(k=>{if(k!=='__t')localStorage.setItem(k,d[k])});localStorage.setItem('sv_cloud_t',String(ct));SSs('sv_after_cloud','1');if(state==='load')SSs('sv_ldel',String(performance.now()-loadT0));location.reload();await new Promise(()=>{})}}
  catch(e){console.warn('[눈꽃마을] 기록 불러오기 실패',e)}}
 
 /* ---------- 직업 픽셀 아이콘 (12x12) ---------- */
