@@ -190,8 +190,13 @@ setInterval(()=>{try{const s=W().st;
   else if(s===1&&W().iv&&!W().k&&W2().st>=7&&W2().dt!==TODAY()&&canStart()&&NOW()-lastMv>1500)arrive();
   else if(s===3&&!kiteS&&!busy&&!window.__talk&&Math.hypot(p.x-KSX,(p.y-KSY)*1.3)<52)kiteScene()/* 16px는 핀을 보고 와도 못 맞출 만큼 좁았음 */;
  }catch(e){console.error(e)}},400);
+/* 튜토리얼 끝(훈장님 선물 받음, 또는 건너뛰고 원숭이 구함) 직후 까치가 한 번 날아와 인사하고 날아감. 예전부터 하던 사람은 건너뜀(sv_tutkk) */
+if(LS('sv_tgrw')&&!LS('sv_tutkk'))LS('sv_tutkk',1);
+setInterval(()=>{try{if(!LS('sv_tgrw')||LS('sv_tutkk'))return;if(K.mode||!canStart())return;LS('sv_tutkk',1);K.why='tutEnd';arrive()}catch(e){}},700);
 function arrive(){busy=true;window.__kkOn=true;window.__talk=true;const n=NOW(),pet=K.mode==='pet';K.mode='arrive';K.t0=n;if(pet){K.sx=K.x;K.sy=K.y;K.sa=K.alt}else{K.sx=p.x-150;K.sy=p.y-30;K.sa=120;K.x=K.sx;K.y=K.sy;K.alt=K.sa}K.bub=null}
 function kkTalk(){window.__talk=false;
+ if(K.why==='tutEnd'){K.why=null;const fly=()=>{busy=false;window.__kkOn=false;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null};
+  const okT=npcTalk({name:'까치',port:'wq_kk',start:{say:['까악까악! 처음 오는 친구군!\n눈꽃마을에는 6가지 게임이 있어.','다른 친구들이랑 같이 할 수도 있으니 즐겨 봐!\n돈 좀 벌면 옷도 좀 사서 꾸미고!'],end:fly}});if(!okT)setTimeout(()=>{K.why='tutEnd';kkTalk()},800);return}
  if(K.why==='remind'){K.why=null;LS('sv_wgr',(LS('sv_wgr')||0)+1);LS('sv_wgrd',TODAY());const a=LS('sv_mgp')||[],left=MG_ALL.filter(k=>!a.includes(k)).map(k=>MG_NM[k]);
   const fly=()=>{busy=false;window.__kkOn=false;K.mode='away';K.t0=NOW();K.sx=K.x;K.sy=K.y;K.sa=K.alt;K.cb=null};
   const ok6=npcTalk({name:'까치',port:'wq_kk',start:{say:['깍깍! 여기에 있는 게임들\n다 해 봤어?','아직 안 해 본 게임이\n'+left.length+'개 남았어!',left.slice(0,4).join(' · ')+(left.length>4?' ...':''),'다 해 보면 좋은 일이\n생길지도? 깍!'],end:fly}});if(!ok6)setTimeout(()=>{K.why='remind';kkTalk()},800);return}
