@@ -3405,7 +3405,7 @@ window.tigerUI=function(){
 
 // ---- 원숭이·호랑이(튜토리얼 심부름)에 다가가면: 노란 안내 팝업 "캐릭터를 클릭하면 대화창이 열립니다."
 (function(){
- const c=document.createElement('style');c.textContent='#nph{position:fixed;left:50%;top:63vh;transform:translateX(-50%);z-index:60;display:none;background:#ffe66b;border:.2em solid #c8962a;border-radius:1em;padding:.6em 1.2em;font:700 15px/1.4 "SnowText","Noto Sans KR",sans-serif;color:#4a2f20;box-shadow:0 0 0 .18em #fff6c8,0 .4em 1em rgba(60,30,10,.3);pointer-events:none;text-align:center;white-space:pre-line;animation:nphb .9s ease-in-out infinite alternate}@keyframes nphb{to{transform:translate(-50%,-3px)}}@media (orientation:landscape) and (max-height:520px){#nph{font-size:12px;top:60vh}}';document.head.appendChild(c);
+ const c=document.createElement('style');c.textContent='#nph{position:fixed;left:50%;top:63vh;transform:translateX(-50%);z-index:60;display:none;max-width:82vw;text-align:center;white-space:pre-line;line-height:1.35;padding:10px 20px;border-radius:18px;background:rgba(255,250,240,.96);border:2px solid #d9b873;color:#4a2f20;font:800 15px/1.35 "Noto Sans KR",system-ui,sans-serif;pointer-events:none}@media (orientation:landscape) and (max-height:520px){#nph{top:60vh;font-size:13px;padding:6px 14px}}';document.head.appendChild(c);
  const el=document.createElement('div');el.id='nph';el.textContent='캐릭터를 클릭하면\n대화창이 열립니다.';document.body.appendChild(el);
  const L=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
  setInterval(()=>{const n=window.__nearT&&window.__nearT(),on=!!n&&(n.id==='mk'||n.id==='tgr')&&!L('sv_mk')&&window.__rdy&&!window.__tour&&!window.__talk&&!(window.SnowHelp&&SnowHelp.isOpen)&&!document.querySelector('#rwp.on');el.style.display=on?'block':'none'},250);
