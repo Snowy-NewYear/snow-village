@@ -2282,7 +2282,7 @@ const WSOL=[[522,146,558,160],[814,876,842,890],[860,860,880,872],[1001,978,1020
 var WALLS=[
  /* 눈꽃당 앞 돌담(왼쪽·오른쪽 계단만 열림) */[0,298,208,354],[256,298,1124,354],[1180,298,1380,354],
  /* 전 마당 담(오른쪽 위 틈·아래 가운데 문 열림) */[0,404,460,432],[0,404,18,650],[440,404,460,452],[440,504,460,650],[0,616,196,650],[266,616,460,650],
- /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림, 작은 문 앞은 문 나서자마자 옆으로 걸을 수 있게 담 그림 밑선 951까지만). 연못~정문은 담 앞 나무 밑동(y≈958)까지 막아 담 그림 위를 걷지 않게 */[0,897,160,962],[160,897,214,951],[246,897,290,951],[290,897,652,962],[718,897,920,962],[920,897,1380,950],
+ /* 마을 아래 큰 담(연못 쪽 작은 문·정문 열림). 작은 문 그림 구멍은 x 215~243인데 몸 폭(±9)만큼 안쪽 224~235만 통과 → 문기둥에 몸이 안 박힘. 연못~정문은 담 앞 나무 밑동(y≈958)까지 막아 담 그림 위를 걷지 않게 */[0,897,224,962],[235,897,652,962],[718,897,920,962],[920,897,1380,950],
  /* 건물 앞면 띠: 연날리기 가게, 전 집, 당산나무 정자, 떡국 큰 집, 떡국 작은 초가집 */[48,180,314,190],[125,508,335,518],[690,527,818,541],[1062,792,1245,802],[1142,678,1206,688],
  /* 풍등 마당 폭포 연못 물 */[1215,172,1370,232],
  /* 떡국: 가마솥(통과 못 함), 토끼 방아 뒤 울타리 — 예전 판정과 같은 칸 */[1112,824,1192,852],[1218,735,1380,749]];
@@ -2301,6 +2301,9 @@ function wHit(x,y){if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;
  if(x>=PND[0]&&x<PND[2]&&y>=PND[1]&&y<PND[3])return wHit0(x,y);
  if(x>=NKD[0]&&x<NKD[2]&&y>=NKD[1]&&y<NKD[3])return wHit0(x,y);
  for(let i=0;i<WALLS.length;i++){const b=WALLS[i];if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3])return true}return segHit(x,y)}
+
+/* 작은 문 도우미: 위아래로 걷는 중 문 근처면 문 가운데(229)로 살짝 끌어 줌 → 비껴 와도 걸리지 않고 쏙 들어감 */
+function gateAssist(){try{if(!p.mv||(p.dir!==0&&p.dir!==3))return;if(p.x<204||p.x>254||p.y<880||p.y>980)return;const d=229.5-p.x;if(Math.abs(d)<.5)return;const nx=p.x+Math.sign(d)*Math.min(Math.abs(d),1.6);if(!wHit(nx,p.y))p.x=nx}catch(e){}}
 
 function wHit0(x,y){if(!wHit.f){wHit.f=1;/* 떡국 만들기 위 밭: 장식 충돌 빼서 들어갈 수 있게 */const OFF=['948,684,1016,712','972,652,1016,678'];for(let i=PHBLW.length-1;i>=0;i--)if(OFF.includes(PHBLW[i].slice(0,4).join(',')))PHBLW.splice(i,1)}if(x<6||x>WW-6||y<TOP+8||y>WH-4)return true;/* 자꾸 걸리던 곳은 자유롭게: 연못 아래 대문 지붕, 전 마당 동백나무·덤불 옆 */if((x>=170&&x<256&&y>=860&&y<914)||(x>=322&&x<442&&y>=440&&y<506))return false;/* 통과되면 어색한 소품(눈사람·복 등·가로등) 밑동만 막기 */if(WSOL.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;/* 떡국 마을 아래 눈밭: 보이는 길인데 막혀 있던 띠 열기 */if(x>=918&&x<1376&&y>=968&&y<996)return false;if(PHBLW.some(b=>x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]))return true;if(x>=562&&x<562+240&&y>=589&&y<589+160){const t=TILE[1][1];return t.hit(x-t.ox,y-t.oy)}if(inC(x,y))return false;if(y>=TOP+TH*3+GP)return phHit(x,y);
  const [col,row]=tileOf(x,y);const t=TILE[col][row];return t.hit(x-t.ox,y-t.oy)}
@@ -2413,7 +2416,7 @@ function tick(t){let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.K
   if((hx||hy)&&t-BN.t>380){BN.t=t;BN.kx=hx?-Math.sign(tx):0;BN.ky=hy?-Math.sign(ty):0;bumpFx(t)}}
  if(t-BN.t<230&&(BN.kx||BN.ky)){const f=1-(t-BN.t)/230,kx=p.x+BN.kx*1.2*f*_fs,ky=p.y+BN.ky*1.2*f*_fs;if(!wHit(kx,p.y))p.x=kx;if(!wHit(p.x,ky))p.y=ky}}
  {const u=(t-BN.t)/560;window.BLIFT=(u>=0&&u<1)?Math.round(7*Math.abs(Math.sin(Math.PI*2*u))*(1-u*.6)):0}
- stepFx(t);if(window.__rdy)flakeTick(t);if(window.__rdy&&!BN.on&&typeof wHit==='function'&&wHit(p.x,p.y)){if(!window.__us||t-window.__us>400){window.__us=t;outer:for(let r=2;r<=70;r+=2)for(let k=0;k<20;k++){const a=k/20*6.283,nx=p.x+Math.cos(a)*r,ny=p.y+Math.sin(a)*r;if(!wHit(nx,ny)){p.x=nx;p.y=ny;break outer}}}}if(mapOpen)updMapMe();zoneTick(t);portalTick();
+ if(typeof gateAssist==='function')gateAssist();stepFx(t);if(window.__rdy)flakeTick(t);if(window.__rdy&&!BN.on&&typeof wHit==='function'&&wHit(p.x,p.y)){if(!window.__us||t-window.__us>400){window.__us=t;outer:for(let r=2;r<=70;r+=2)for(let k=0;k<20;k++){const a=k/20*6.283,nx=p.x+Math.cos(a)*r,ny=p.y+Math.sin(a)*r;if(!wHit(nx,ny)){p.x=nx;p.y=ny;break outer}}}}if(mapOpen)updMapMe();zoneTick(t);portalTick();
  /* 대화 연출용 확대(__camZ배): 이번 프레임만 Z를 키우고 다음 프레임 시작에 되돌림 */if(window.__Z0){Z=window.__Z0;window.__Z0=0}if(window.__camZ&&window.__camZ!==1){window.__Z0=Z;Z=Math.round(Z*window.__camZ*4)/4}
  const _F=window.__camF,_px=_F?p.x+(_F.x-p.x)*_F.w:p.x,_py=_F?p.y+(_F.y-p.y)*_F.w:p.y;const vx=vw/Z,vy=vh/Z;let cx=Math.round(Math.min(Math.max(Math.round(_px)-vx/2,0),Math.max(0,WW-vx))),cy=Math.round(Math.min(Math.max(Math.round(_py)-vy/2-6,-SKYX),Math.max(-SKYX,WH-vy)));
  if(window.__camOX)cx=Math.round(Math.min(Math.max(cx+window.__camOX,0),Math.max(0,WW-vx)));window.__camBase=cy;window.__SKYX=SKYX;if(window.__camOY)cy=Math.round(Math.max(Math.min(cy+window.__camOY,Math.max(-SKYX,WH-vy)),-SKYX));if(vx>WW)cx=Math.round((WW-vx)/2);if(vy>WH)cy=Math.round(vy<=WH+SKYX?WH-vy:-SKYX-(vy-WH-SKYX)/2);

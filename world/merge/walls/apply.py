@@ -49,6 +49,9 @@ rep("if((k==='rabbit'||k==='__me')&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+win
     "if(k==='__me'&&window.BLIFT){a=a.slice();a[5]=(a[5]||0)+window.BLIFT}if(k==='rabbit'){const R=window.__aniRef&&window.__aniRef('rabbit');if(R){const c0=CH._npcRab;CH._npcRab=R;_s0('_npcRab',...a);if(c0)CH._npcRab=c0;return}}return _s0(k,...a)};", 7)
 rep("if((k==='rabbit'||k==='__me')&&!ME)return;", "if(k==='__me'&&!ME)return;", 7)
 
+# 작은 문 도우미 호출(매 프레임 이동 뒤)
+rep("stepFx(t);if(window.__rdy)flakeTick(t);", "if(typeof gateAssist==='function')gateAssist();stepFx(t);if(window.__rdy)flakeTick(t);")
+
 open(OUT, 'w', encoding='utf-8').write(s)
 print('walls OK')
 
