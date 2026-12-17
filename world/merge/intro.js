@@ -292,6 +292,7 @@ const SKIP=k=>k==='sv_auth'||k==='sv_cloud_t';
 async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
  const uid=session.user.id;const {data,error}=await c.from(CFG.table||'sv_saves').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;
  const d=data&&data.data;if(!d)return;const ct=+d.__t||0,lt=+(localStorage.getItem('sv_cloud_t')||0);
+ /* 탈퇴한 계정: 탈퇴 전 기록이면 불러오지 않고 서버 기록도 비움 */const LT=+(localStorage.getItem('svleft_'+uid)||0);if(LT&&ct<=LT){try{await c.from(CFG.table||'sv_saves').upsert({user_id:uid,data:{__t:Date.now()},updated_at:new Date().toISOString()})}catch(e){}return}
  if(ct>lt||(prev.uid&&prev.uid!==uid)){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&!SKIP(k))||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
   Object.keys(d).forEach(k=>{if(k!=='__t')localStorage.setItem(k,d[k])});localStorage.setItem('sv_cloud_t',String(ct));SSs('sv_after_cloud','1');location.reload();await new Promise(()=>{})}}
  catch(e){console.warn('[눈꽃마을] 기록 불러오기 실패',e)}}
