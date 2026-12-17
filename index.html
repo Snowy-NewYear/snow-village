@@ -4518,10 +4518,11 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
        else{const r=Math.floor(y/2),i=(x+(r&1))%2,j=y%2;G[y*32+x]=i===0&&j===0?'c':i===1&&j===1?'d':'b'}}}
    if(HP.g){/* 가채: 머리 위 큰 둥근 다발 */let tp=99;for(let i=0;i<G.length;i++)if(G[i]!=='.')tp=Math.min(tp,i>>5);const cx=(x0+x1)/2,rx=sd?8:10.5,ry=5,cy=Math.max(ry+4,tp-1);
      for(let y=Math.floor(cy-ry);y<=cy+ry+1;y++)for(let x=0;x<32;x++){if(y<0)continue;const e=((x-cx)/rx)**2+((y-cy)/ry)**2;if(e<=1){const r2=Math.floor(y/4),i=((x+(r2&1?2:0))%5+5)%5,j=((y%4)+4)%4;G[y*32+x]=e>.76?'a':(i===4||j===3)?'d':(i+j<=1&&!(i===0&&j===0))?'c':'b'}}
+     /* 다발 윗부분은 둥근 다발만 남김(머리틀이 위로 삐죽 튀어나오지 않게) */for(let y=0;y<Math.floor(cy);y++)for(let x=0;x<32;x++){if(G[y*32+x]==='.')continue;if(((x-cx)/(rx+.5))**2+((y-cy)/(ry+.5))**2>1)G[y*32+x]='.'}
      const by=Math.round(cy+1);for(let x=Math.round(cx-rx-3);x<=Math.round(cx+rx+3);x++)if(x>=0&&x<32)G[by*32+x]=x<Math.round(cx-rx-2)||x>Math.round(cx+rx+2)?'o':'g';
      const FL=HP.g===2?[[cx-4,cy-2,'p'],[cx+1,cy-3,'p'],[cx+5,cy-1,'y']]:[[cx+3,cy-2,'r']];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])if(fy+b2>=0)G[(fy+b2)*32+fx+a]=pc;if(fy>=0)G[fy*32+fx]='y'}}
    const CL=Object.assign({o:[150,100,30],g:[242,193,78],p:[255,154,184],y:[255,224,110],r:[224,74,90]},HP);
-   const GDY=HP.g?(an==='monkey'?4:2):0;/* 가채(큰·꽃): 2칸 아래로, 원숭이는 4칸 */for(let y=0;y<44-GDY;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=CL[ch];const o=((Y+y+GDY)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
+   const GDY=HP.g?(an==='monkey'?4:an==='rabbit'||an==='snake'?1:2):0;/* 가채(큰·꽃): 2칸 아래로, 원숭이 4칸, 토끼·뱀 1칸 */for(let y=0;y<44-GDY;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=CL[ch];const o=((Y+y+GDY)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
   q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
 
  /* 부처님 머리: 동글동글 곱슬 알갱이(나발)가 줄지어 박힌 둥근 모자 모양 + 정수리 볼록(육계), 이마 선은 일자 */
@@ -4542,13 +4543,14 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
    const BDY=an==='monkey'?2:0;/* 원숭이: 아래로 */for(let y=0;y<44-BDY;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=HP[ch];const o=((Y+y+BDY)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
   q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
 
- /* 부처님 머리: 양·개는 머리 밖으로 삐져나온 털·귀를 몸 그림에서 지움 */const HHM=new WeakMap();window.__hairHide=(C,hairId,an)=>{if(!C||!hairId||!/^hair_perm/.test(hairId)||!({sheep:1,dog:1})[an])return C;const R0=C.__raw||C;if(!ok(C))return C;const h=buddhaFor(hairId,an,R0);if(!h)return C;
+ /* 부처님 머리: 양·개는 머리 밖으로 삐져나온 털·귀를 몸 그림에서 지움 */const HHM=new WeakMap();window.__hairHide=(C,hairId,an)=>{const GC=!!hairId&&/^hair_gachae/.test(hairId)&&!!({chicken:1,horse:1,monkey:1,dragon:1})[an];if(!C||!hairId||!GC&&(!/^hair_perm/.test(hairId)||!({sheep:1,dog:1})[an]))return C;const R0=C.__raw||C;if(!ok(C))return C;const h=GC?hairFor(hairId,an,R0):buddhaFor(hairId,an,R0);if(!h)return C;
   let m=HHM.get(C.i);if(!m){m={};HHM.set(C.i,m)}const key=an+hairId;if(m[key])return m[key];
   const hc=document.createElement('canvas');hc.width=160;hc.height=176;const hq=hc.getContext('2d');hq.drawImage(h,0,0);const HD2=hq.getImageData(0,0,160,176).data;
   const mk=(im,isW)=>{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;const q=c.getContext('2d');q.drawImage(im,0,0);const D=q.getImageData(0,0,c.width,c.height),P=D.data,W=c.width;
    for(let fr=0;fr*32<c.height;fr++)for(let fc=0;fc*32<W;fc++){let d,col;if(isW){d=fr;col=fc+1}else{if(fr)continue;d=[0,3,1,2][fc];col=0}if(d==null||d>3||col>4)continue;const X=col*32,Y=d*44,hp=(x,y)=>y>=0&&y<44&&HD2[((Y+y)*160+X+x)*4+3]>20;
-    let hl=99;const yb=[];for(let x=0;x<32;x++){let b=-1;for(let y=0;y<44;y++)if(hp(x,y))b=y;yb.push(b);if(b>=0)hl=Math.min(hl,b)}if(hl===99)continue;
-    for(let fy=0;fy<32;fy++)for(let x=0;x<32;x++){const y=fy+12,i=((fr*32+fy)*W+fc*32+x)*4;if(P[i+3]<20||hp(x,y))continue;if(yb[x]>=0?y<yb[x]:y<hl)P[i+3]=0}}
+    let hl=99;const yb=[];for(let x=0;x<32;x++){let b=-1;for(let y=0;y<44;y++)if(hp(x,y))b=y;yb.push(b);if(b>=0)hl=Math.min(hl,b)}const FL=[];if(hl===99)continue;if(GC){/* 가채: 앞머리 선(머리털 아래끝 중간값) 위로 가채 밖 털·벼슬·뿔 지움 */const v=yb.filter(b=>b>=0).sort((a,b)=>a-b);hl=v[v.length>>1];for(let x=0;x<32;x++)yb[x]=-1}
+    for(let fy=0;fy<32;fy++)for(let x=0;x<32;x++){const y=fy+12,i=((fr*32+fy)*W+fc*32+x)*4;if(P[i+3]<20||hp(x,y))continue;if(yb[x]>=0?y<yb[x]:y<hl){if(GC){/* 가채: 지우지 않고 가채 머리털 색으로 덮어 자연스럽게 */const t=((x+y)%3===0);P[i]=t?96:52;P[i+1]=t?86:44;P[i+2]=t?112:60;P[i+3]=255;FL.push(i)}else P[i+3]=0}}
+    if(GC){/* 덮은 부분 바깥 테두리 */const al=(xx,yy)=>xx>=0&&xx<32&&yy>=0&&yy<32&&P[((fr*32+yy)*W+fc*32+xx)*4+3]>20;for(const i of FL){const pi=i/4,xx=pi%W-fc*32,yy=Math.floor(pi/W)-fr*32;if(!al(xx-1,yy)||!al(xx+1,yy)||!al(xx,yy-1)){P[i]=16;P[i+1]=12;P[i+2]=20}}FL.length=0}}
    q.putImageData(D,0,0);c.complete=true;c.naturalWidth=c.width;c.naturalHeight=c.height;return c};
   return m[key]=Object.assign({},C,{i:mk(C.i,false),w:mk(C.w,true),__raw:R0})};
 
