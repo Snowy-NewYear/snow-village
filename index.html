@@ -2875,7 +2875,7 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
   let WW=W;if(W===null||!W.rows.length)WW={rows:SW[k].map(x=>({nick:x[0],wins:x[1],plays:x[2],me:false})),login:false,ex:1};
   const {ranked,mine}=window.SV_WINRATE.view(WW.rows),MIN=window.SV_WINRATE.MIN;
   if(WW.ex)return{say:'',rows:ranked.slice(0,10).map(r=>`<div class="rk-r"><b>${r.rank}</b><span>${esc(r.nick)}</span><em>${r.pct}% / ${r.plays}판</em></div>`).join(''),note:'예시 기록'};
-  if(!ranked.length&&!mine)return{say:k==='pond'?'온라인 썰매가 열리면 기록이 쌓여요':'아직 기록이 없어요. 한 판 해 봐요!',rows:'',note};
+  if(!ranked.length&&!mine)return{say:'아직 기록이 없어요. 한 판 해 봐요!',rows:'',note};
   const line=(rk,nm,val,me)=>`<div class="rk-r ${me?'me':''}"><b>${rk}</b><span>${esc(nm)}</span><em>${val}</em></div>`,fmt=r=>r.pct+'% / '+r.plays+'판';
   let rows=ranked.slice(0,10).map(r=>line(r.rank,r.me?myName:r.nick,fmt(r),r.me)).join('');
   if(mine&&mine.rank>10)rows+=line(mine.rank,myName,fmt(mine),1);// 10등 밖이면 맨 아래에 내 줄
