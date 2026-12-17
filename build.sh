@@ -18,6 +18,8 @@ python3 mk_world.py
 python3 post.py "$T/hc/merge/world.html"
 # 당산나무 마당·클릭 대화·저잣거리 넓히기 등(시험판에서 만든 변경) 덧입히기
 python3 dangsan/apply.py "$T/hc/merge/world.html"
+# 충돌 정리(담벼락·맵 경계만)·나무 반투명·구역별 손질
+python3 walls/apply.py "$T/hc/merge/world.html"
 python3 - "$T/hc/merge/world.html" "$T/out.html" <<'P'
 import sys
 s=open(sys.argv[1],encoding='utf-8').read();i=s.rindex('</body>')

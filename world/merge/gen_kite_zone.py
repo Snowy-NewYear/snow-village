@@ -82,7 +82,7 @@ def sheet(name,kind,fn):
 sheet('pig','hat',lambda a,al,f:hat(a,al,(70,128,170),(250,244,232)))
 sheet('mouse','scarf',lambda a,al,f:scarf(a,al,(220,72,84),(250,222,214),True))
 sheet('sheep','scarf',lambda a,al,f:scarf(a,al,(70,130,100),(244,234,200),True,n=20))
-sheet('chicken','scarf',lambda a,al,f:scarf(a,al,(84,152,112),(244,234,200),True,n=7))
+sheet('chicken','scarf',lambda a,al,f:scarf(a,al,(84,152,112),(244,234,200),True,n=np.nonzero(al.any(1))[0].min()+17))  # 목도리는 부리 아래 목에
 W=Image.new('RGBA',(5*160+10,6*160),(255,244,236,255))
 for i,k in enumerate(out):
     r=out[k].resize((160,200),Image.NEAREST);W.paste(r,(i*160,0),r)
