@@ -4522,7 +4522,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
      const by=Math.round(cy+1);for(let x=Math.round(cx-rx-3);x<=Math.round(cx+rx+3);x++)if(x>=0&&x<32)G[by*32+x]=x<Math.round(cx-rx-2)||x>Math.round(cx+rx+2)?'o':'g';
      const FL=HP.g===2?[[cx-4,cy-2,'p'],[cx+1,cy-3,'p'],[cx+5,cy-1,'y']]:[[cx+3,cy-2,'r']];if(d!==3||HP.g===2)for(const [fx0,fy0,pc] of FL){const fx=Math.round(fx0),fy=Math.round(fy0);for(const [a,b2] of [[0,-1],[-1,0],[1,0],[0,1]])if(fy+b2>=0)G[(fy+b2)*32+fx+a]=pc;if(fy>=0)G[fy*32+fx]='y'}}
    const CL=Object.assign({o:[150,100,30],g:[242,193,78],p:[255,154,184],y:[255,224,110],r:[224,74,90]},HP);
-   const GDY=HP.g?(an==='monkey'?4:an==='rabbit'||an==='snake'?1:2):0;/* 가채(큰·꽃): 2칸 아래로, 원숭이 4칸, 토끼·뱀 1칸 */for(let y=0;y<44-GDY;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=CL[ch];const o=((Y+y+GDY)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
+   const GDY=HP.g?(an==='monkey'?4:({rabbit:1,snake:1,horse:1,chicken:1})[an]?1:2):0;/* 가채(큰·꽃): 2칸 아래로, 원숭이 4칸, 토끼·뱀·말·닭 1칸 */for(let y=0;y<44-GDY;y++)for(let x=0;x<32;x++){const ch=G[y*32+x];if(ch==='.')continue;const cl=CL[ch];const o=((Y+y+GDY)*W+X+x)*4;OD[o]=cl[0];OD[o+1]=cl[1];OD[o+2]=cl[2];OD[o+3]=255}}
   q.putImageData(O,0,0);c.complete=true;c.naturalWidth=W;c.naturalHeight=H;c.__fx=1;c.__nw=1;return m[k]=c};
 
  /* 부처님 머리: 동글동글 곱슬 알갱이(나발)가 줄지어 박힌 둥근 모자 모양 + 정수리 볼록(육계), 이마 선은 일자 */
