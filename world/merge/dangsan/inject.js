@@ -95,8 +95,8 @@ function hlOne(E,n,k,near){
  const used=P.ui.map(i=>C[i]).filter(Boolean);if(!used.length)return;
  /* 2) 지금 어떤 그림(애니메이션 칸)이 그려지는지만 기록(실제로 그리지 않음 → 아주 가벼움)
        같은 칸이면 저장해 둔 테두리를 그대로 씀, 처음 보는 칸일 때만 새로 만듦(NPC 동작은 정해져 있어서 몇 장이면 끝) */
- /* 멀리 있는 건 4프레임에 한 번만 확인(가까운 것만 매 프레임) */
- if(!near&&P.last&&(HLF+k)%4){drawHl(E,used,P.last,dx,dy,near,Zs);return}
+ /* 멀리 있는 건 10프레임에 한 번만 확인(가까운 것만 매 프레임) */
+ if(!near&&P.last&&(HLF+k)%10){drawHl(E,used,P.last,dx,dy,near,Zs);return}
  const sig=sigOf(used,M)+'|'+Zs+'|'+dw+'|'+dh;if(!P.c2)P.c2=new Map();
  let S=P.c2.get(sig);
  if(!S&&(near||HLB-->0||!P.last)){S=P.c2.size>=8?(()=>{const f=P.c2.keys().next().value,c=P.c2.get(f);P.c2.delete(f);return c})():document.createElement('canvas');
@@ -123,9 +123,10 @@ function drawHl(E,used,SP,dx,dy,near,Zs){
  /* 미리 구운 테두리 고리 한 장만 붙임(매 프레임 그림 1번) */
  const al=near?.85+.15*Math.sin(performance.now()/260):.55,u=Math.max(1,Math.round(Zs));
  E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;g.drawImage(SP,dx-u,dy-u);g.restore()}})}
-let HLB=2,HLF=0;window.__hlPre=function(E){if(window.__talk)return;HLB=2;HLF++;const N=window.__nearT&&window.__nearT();let k=0;
- for(const n of (window.__talkList?window.__talkList():[])){try{hlOne(E,n,k++,N&&(N===n||N.id===n.id&&N.x===n.x&&N.y===n.y))}catch(_){}}
- if(N&&!(window.__talkList?window.__talkList():[]).some(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y)){try{hlOne(E,N,k++,true)}catch(_){}}};
+/* 가까이 가서 말 걸 수 있는 NPC 하나에만 테두리(나머지는 아무 작업 안 함 → 가장 가벼움) */
+let HLB=2,HLF=0;window.__hlPre=function(E){if(window.__talk)return;HLB=2;HLF++;const N=window.__nearT&&window.__nearT();if(!N)return;
+ const L=window.__talkList?window.__talkList():[];let k=L.findIndex(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y);if(k<0)k=L.length;
+ try{hlOne(E,N,k,true)}catch(_){}};
 
 /* ---------- 당산나무 · 소원 비는 토끼와 뱀 · 풍등 마당 ---------- */
 const VEN=[['rabbit',604,568,'그러게 말이야',3000],['snake',580,562,'이번 설도 시끌벅적하네',0]];
