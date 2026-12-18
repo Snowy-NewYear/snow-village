@@ -13,6 +13,10 @@ for _o in PHO:
     if 620<=_o['x']<=870 and 440<=_o['y']<=620 and (_o['name'][:2] in('rt','rr','rl') or _o['name'] in('pbigmat','pjd1')):
         _o['y']-=_WSH;_o['sy']-=_WSH
 _tw=json.load(open('/home/claude/merge/twall.json'));PHO.append(dict(name='twall',x=_tw['x'],y=_tw['y'],sy=_tw['sy'],w=_tw['w'],h=_tw['h'],block=None,fix=1))
+# 담·밭은 그리는 순서(sy)를 막힌 바닥선(WALLS)에 맞춤: 담 위쪽(뒤)에 선 캐릭터가 담에 가려지게
+_SYFIX={'pwl':734,'twall':933,'scfield':738}
+for _o in PHO:
+    if _o['name'] in _SYFIX:_o['sy']=_SYFIX[_o['name']]
 PHIM={o['name']:b(f"/home/claude/merge/ph/o_{o['name']}.png") for o in PHO}
 PHBL=[o['block'] for o in PHO if o.get('block')]
 
