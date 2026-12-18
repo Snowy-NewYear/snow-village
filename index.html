@@ -5,7 +5,7 @@
    키: T|옷(상의) B|(하의) F|(신발) H|(머리·손·허리 등 __headFor) M|(내 캐릭터 fix 결과) S|<그림해시>(__stab)
        몸 그림 바꾸기: b|탈  h|모자  r|머리카락  f|볼터치 — 바뀐 자리 그림(P)+지울 자리(E) 차이로 저장, 겹치면 순서대로 덧그림 */
 (function(){'use strict';
- const HASH='@BAKEHASH@',ST={},PK={},IMC={},BODY={};let OFF=false;
+ const HASH='08b18dc882aa',ST={},PK={},IMC={},BODY={};let OFF=false;
  try{OFF=/[?&]nobake\b/.test(location.search)||!/^https?:$/.test(location.protocol)||HASH.charAt(0)==='@'}catch(e){OFF=true}
  const base=()=>{try{return new URL('outfit/',document.baseURI||location.href).href}catch(e){return 'outfit/'}};
  const want=an=>{if(!an)return 3;if(OFF)return 3;const s=ST[an];if(s)return s;ST[an]=1;

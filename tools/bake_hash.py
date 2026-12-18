@@ -5,7 +5,7 @@ R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.d
 M = os.path.join(R, 'world', 'merge')
 FILES = [os.path.join(M, f) for f in ('shop_more.js', 'outfit_data.js', 'shop2.json', 'shop2.png', 'outfit_bake.js')]
 FILES += sorted(glob.glob(os.path.join(R, 'world', 'chars', 'characters', '*', '*_sheet_*.png')))
-FILES += [os.path.join(R, 'tools', 'bake_outfits.js')]
+FILES += [os.path.join(R, 'tools', f) for f in ('bake_outfits.js', 'outfit_probe.js')]
 h = hashlib.sha1()
 for f in FILES:
     h.update(os.path.relpath(f, R).encode()); h.update(b'\0')
