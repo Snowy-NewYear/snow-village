@@ -16,6 +16,7 @@
   - `test_toc.html` — 하단 📑 **빠른확인** 목차(소원 할매 심부름 장면 바로가기·다음 날로 넘기기). 팀원 확인용으로 공개 빌드에도 들어감. 빼려면 post.py의 wqToc 부분을 지우면 됨
   - `wish_quest.js`/`gp_book.js` — 소원 할매 심부름 3개·훈장님 화보집(흐름·저장 키는 `docs/소원할매_시뮬_피드백_리포트.md`)
   - `dangsan/` — claude.ai 시험판에서 만든 변경을 빌드 결과에 덧입히는 단계(build.sh가 post.py 다음에 `dangsan/apply.py` 실행). 옛 소원나무 자리=풍등 만들기 마당, 윷놀이 위=당산나무(왼쪽)+정자(오른쪽, 보라 훈장님 설 인사)·소원 할매는 나무 뒤, NPC·가게·게시판은 가까이 가면 노란 테두리+클릭(탭)해야 대화(포탈만 밟으면 열림), 저잣거리 길 넓힘, 건물 모양 이름표 축소, '내 심부름' 줄 목록. `apply.py`는 문자열 치환이라 소스가 바뀌어 기준 문장이 없어지면 빌드가 멈춤(그때 apply.py의 해당 rep를 맞춰 줄 것). 그림은 `sheet.png`(당산나무·정자·보라 훈장·지도 칸 2개, 임베드 1장)·`mapin.png`, 다시 그리려면 `dangsan/src/make_assets.py`
+  - `outfit_bake.js` — 옷 그림 미리 굽기 꺼내 쓰기(`window.__BK`). 묶음은 루트 `outfit/`(index.html 밖, Pages 배포), 굽기는 `tools/bake_outfits.js`(build.sh가 지문 바뀌면 자동, `--bake`로 강제). 자세히 `docs/옷_그림_성능_정리.md` 6절
   - `post.py` — 빌드 마지막 단계: 코드 패치(멱등, 이미 들어간 건 건너뜀) + online.js + 시작 화면 삽입. build.sh가 mk_world.py 다음에 자동 실행
 - `world/base/world_base.html.gz` — 예전에 ph/가 저장소에 없을 때 쓰던 우회용 빌드 결과. **지금 build.sh는 안 씀**(ph/ 포함됨, 없으면 `extract_ph.py`로 복구)
 - `online/config.js` — Supabase url/anonKey(비우면 로컬 테스트 모드). 설정법 `docs/온라인_설정.md`
@@ -34,7 +35,7 @@
 ## 꼭 지킬 것
 - 임베드 이미지(`data:image/png`)는 **개수 제한**(공유 시 "이미지가 너무 많음") 때문에 mk_world.py 끝에서 `atlas_pack`으로 묶음. 새 이미지를 `data:` 리터럴로 마구 늘리지 말 것(현재 20개 안팎).
 - 저장은 localStorage `sv_*` 키. 키 이름을 바꾸면 기존 진행이 사라짐.
-- 충돌은 `wHit`(PHBLW 사각형 + 구역 `block`)이고, 꾸밈 소품은 통과 가능하게 해 둠.
+- 충돌은 **바닥 기준**: `tpl_world.html`의 `WALLS` 목록(기획 PPT 빨간 영역을 월드 좌표로 옮긴 것)과 맵 경계만 막음. 그림 전체가 아니라 발이 닿는 바닥만 막고, 담 위쪽으로 가면 담 그림에 가려짐. 구역별 `BL`·`PHBLW`·`block`은 더는 이동 판정에 안 씀. 충돌을 고칠 땐 `WALLS`만 고칠 것.
 - 대사는 모바일 말풍선에 맞게 짧게. 심부름 용어는 "퀘스트" 아닌 **"심부름"**.
 - 튜토리얼 테스트 플래그 `ALWAYS=false` 유지(true면 새로고침마다 튜토리얼).
 - 캐릭터: `sv_char`={animal,job}이 기준(시작 화면·호패·온라인 공용). 예전 `sv_animal`은 읽기만 함. 닉네임은 기존 `nick`. 로그인 모드 `sv_auth`, 클라우드 동기 시각 `sv_cloud_t`.

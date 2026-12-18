@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 python3 -c "import PIL, numpy" 2>/dev/null || { echo "❌ python3 Pillow, numpy 가 필요해요:  pip install Pillow numpy"; exit 1; }
+# 옷 굽기 지문(옷 코드·옷 그림·동물 그림이 바뀌면 달라짐) — index.html에 넣고, outfit/ 묶음과 맞는지 확인
+export BAKE_HASH="$(python3 "$ROOT/tools/bake_hash.py" "$ROOT")"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 cp -r "$ROOT/world" "$T/hc"; cd "$T/hc/merge"
 mkdir -p ph
@@ -27,3 +29,12 @@ P
 grep -q 'PHIM=' "$T/out.html" && grep -q 'window.__AT=' "$T/out.html" || { echo "❌ 빌드 결과가 이상해서 index.html은 그대로 뒀어요"; exit 1; }
 mv "$T/out.html" "$ROOT/index.html"
 echo "OK → $ROOT/index.html"
+# 옷 그림 미리 굽기: 지문이 바뀌었거나 ./build.sh --bake 면 다시 구움(Playwright 없으면 건너뜀 → 게임은 실행 중 계산으로 대신)
+HAVE="$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('h',''))" "$ROOT/outfit/rabbit.json" 2>/dev/null || true)"
+if [ "${1:-}" = "--bake" ] || [ "$HAVE" != "$BAKE_HASH" ]; then
+  if command -v node >/dev/null && node -e "require('playwright')" 2>/dev/null; then
+    echo "옷 그림 굽는 중(지문 $BAKE_HASH)…"; node "$ROOT/tools/bake_outfits.js" || echo "⚠️ 옷 굽기 실패 — 게임은 실행 중 계산으로 대신 돌아가요"
+  else
+    echo "⚠️ Playwright가 없어 옷 굽기를 건너뜀(저장된 outfit/ 지문 ${HAVE:-없음} ≠ $BAKE_HASH → 게임은 실행 중 계산으로 대신)"
+  fi
+else echo "옷 굽기: 그대로(지문 $BAKE_HASH)"; fi
