@@ -96,6 +96,12 @@ def main(path):
               'Object.keys(localStorage).forEach(function(k){if(k.indexOf("sv_")===0||k==="nick"||k==="zbon")localStorage.removeItem(k)});'
               'q.delete("reset");var s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}})();</script>')
         i = t.index('<head>') + len('<head>'); t = t[:i] + RS + t[i:]
+    # 옷 그림 미리 굽기(꺼내 쓰기): 맨 앞(head)에 — 내 동물 묶음을 일찍 받기 시작. 지문(BAKE_HASH)은 build.sh가 줌
+    if 'id="sv-bake"' not in t:
+        bk = open(f'{H}/outfit_bake.js', encoding='utf-8').read().replace('@BAKEHASH@', os.environ.get('BAKE_HASH') or '@BAKEHASH@')
+        i = t.index('<head>') + len('<head>')
+        if 'id="sv-reset"' in t: i = t.index('</script>', t.index('id="sv-reset"')) + len('</script>')
+        t = t[:i] + '<script id="sv-bake">' + bk + '</script>' + t[i:]
     # 빠른확인 목차(하단 📑 버튼 → 소원 심부름 장면 바로가기, 팀원 확인용)
     # → 하단 메뉴에서 빼 달라는 요청으로 넣지 않음(다시 넣으려면 아래 False를 True로)
     if 'id="wqToc"' not in t:
