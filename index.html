@@ -5883,37 +5883,63 @@ cv.addEventListener('mousemove',e=>{if(blocked()){cv.style.cursor='';return}cons
 
 /* ---------- 노란 테두리: 그 NPC만 따로 그려서 실루엣을 뜸 ---------- */
 const BG=document.createElement('canvas'),bx=BG.getContext('2d'),TM=document.createElement('canvas'),tx=TM.getContext('2d',{willReadFrequently:true}),POOL=[];
-/* 평소에도 말 걸 수 있는 NPC·가게·게시판 모두 노란 테두리(가까이 가면 더 진하게 반짝) */
+/* 노란 테두리(말 걸 수 있는 NPC·가게·게시판 공통, 가까이 가면 더 진하게)
+   - 매 프레임 지금 모습을 떠서 겉에 딱 1픽셀만 그림 → 움직여도 정확히 따라감
+   - 매 프레임 작업은 그림 복사·합성뿐(픽셀 읽기 없음) → 렉 없음
+   - '어느 그림이 이 NPC인지' 고르는 것만 2초에 한 번, 한 프레임에 2개까지 작은 칸을 읽음 */
+const CAP=document.createElement('canvas'),cx=CAP.getContext('2d');
 function hlOne(E,n,k,near){
  const b=boxOf(n),M=g.getTransform(),Zs=M.a;if(!Zs)return;
  const dx=Math.floor(M.a*b.x0+M.e),dy=Math.floor(M.d*b.y0+M.f),dw=Math.ceil((b.x1-b.x0)*Zs)+2,dh=Math.ceil((b.y1-b.y0)*Zs)+2;
  if(dx>cv.width||dy>cv.height||dx+dw<0||dy+dh<0)return;
  const C=E.filter(e=>!e.noHl&&!e.hlO&&Math.abs(e.sy-b.fy)<=3&&Math.abs(e.sy-p.y)>.01);if(!C.length)return;
- if(!POOL[k]){const c=document.createElement('canvas');POOL[k]={c,x:c.getContext('2d',{willReadFrequently:true})}}
- const P=POOL[k],SP=P.c,sx=P.x,key=n.id+'|'+b.x0+'|'+b.y0+'|'+b.y1+'|'+Zs+'|'+dw+'|'+dh+'|'+C.length,now=performance.now();
- /* 렉 방지: 테두리 모양은 저장해 두고 재사용(가까운 것만 0.15초, 나머지는 1초마다 / 한 프레임에 새로 뜨는 건 2개까지) */
- if(P.ui&&(P.key===key&&now-P.t<(near?150:1000)||HLB<=0)){if(!P.ui.length)return;const used=P.ui.map(i=>C[i]).filter(Boolean);if(!used.length)return;drawHl(E,used,SP,dx,dy,near,Zs);return}
- if(HLB--<=0)return;P.key=key;P.t=now;P.ui=[];
- if(BG.width!==dw||BG.height!==dh){BG.width=TM.width=dw;BG.height=TM.height=dh}
- if(SP.width!==dw||SP.height!==dh){SP.width=dw;SP.height=dh}
- bx.clearRect(0,0,dw,dh);bx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);sx.clearRect(0,0,dw,dh);
- const A=dw*dh;let used=[];
- /* 하나씩 그려 보고, 칸을 거의 다 덮는 것(가게 건물 등)은 빼고 사람(동물)만 남김 */
- for(const e of C){g.save();g.beginPath();g.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.clip();g.clearRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{e.d()}catch(_){}g.restore();
-  tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let q=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)q++;q*=4;
-  if(q>A*.012&&q<A*(n.kind==='board'?.99:.5)){sx.drawImage(TM,0,0);used.push(e);P.ui.push(C.indexOf(e))}}
- g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore();
- if(!used.length)return;
- const id=sx.getImageData(0,0,dw,dh),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]>160){d[i]=255;d[i+1]=214;d[i+2]=64;d[i+3]=255}else d[i+3]=0}sx.putImageData(id,0,0);
- /* 게시판: 안을 칠하지 않고 바깥 테두리 고리만(모양 = 한 칸 넓힌 것 − 원래 모양) */
- SP.__ring=n.kind==='board';if(SP.__ring){const u=Math.max(1,Math.round(Zs)),R=P.r||(P.r=document.createElement('canvas')),rx=R.getContext('2d');R.width=dw;R.height=dh;for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])rx.drawImage(SP,q[0]*u,q[1]*u);rx.globalCompositeOperation='destination-out';rx.drawImage(SP,0,0);rx.globalCompositeOperation='source-over';sx.clearRect(0,0,dw,dh);sx.drawImage(R,0,0)}
- drawHl(E,used,SP,dx,dy,near,Zs)}
+ if(!POOL[k])POOL[k]={}
+ const P=POOL[k],key=n.id+'|'+b.x0+'|'+b.y0+'|'+b.y1+'|'+Zs+'|'+dw+'|'+dh+'|'+C.length,now=performance.now();
+ if(!P.ui&&HLB<=0)return;
+ if(BG.width!==dw||BG.height!==dh){BG.width=TM.width=CAP.width=dw;BG.height=TM.height=CAP.height=dh}
+ const cut=list=>{g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.restore();g.save();g.beginPath();g.rect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.clip();g.clearRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);for(const e of list){try{e.d()}catch(_){}}g.restore()},
+  back=()=>{g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(dx,dy,dw,dh);g.drawImage(BG,dx,dy);g.restore()};
+ bx.clearRect(0,0,dw,dh);bx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);
+ /* 1) 고르기(가게 건물처럼 칸을 거의 다 덮는 건 빼고 사람(동물)만) — 드물게 */
+ if((!P.ui||P.key!==key||now-P.t>2000)&&HLB-->0){P.key=key;P.t=now;P.ui=[];const A=dw*dh;
+  for(const e of C){cut([e]);tx.clearRect(0,0,dw,dh);tx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);tx.clearRect(0,0,dw,2);tx.clearRect(0,dh-3,dw,3);tx.clearRect(0,0,2,dh);tx.clearRect(dw-3,0,3,dh);const d=tx.getImageData(0,0,dw,dh).data;let q=0;for(let i=3;i<d.length;i+=16)if(d[i]>160)q++;q*=4;
+   if(q>A*.012&&q<A*(n.kind==='board'?.99:.5))P.ui.push(C.indexOf(e))}
+  back()}
+ const used=P.ui.map(i=>C[i]).filter(Boolean);if(!used.length)return;
+ /* 2) 지금 어떤 그림(애니메이션 칸)이 그려지는지만 기록(실제로 그리지 않음 → 아주 가벼움)
+       같은 칸이면 저장해 둔 테두리를 그대로 씀, 처음 보는 칸일 때만 새로 만듦(NPC 동작은 정해져 있어서 몇 장이면 끝) */
+ /* 멀리 있는 건 10프레임에 한 번만 확인(가까운 것만 매 프레임) */
+ if(!near&&P.last&&(HLF+k)%10){drawHl(E,used,P.last,dx,dy,near,Zs);return}
+ const sig=sigOf(used,M)+'|'+Zs+'|'+dw+'|'+dh;if(!P.c2)P.c2=new Map();
+ let S=P.c2.get(sig);
+ if(!S&&(near||HLB-->0||!P.last)){S=P.c2.size>=8?(()=>{const f=P.c2.keys().next().value,c=P.c2.get(f);P.c2.delete(f);return c})():document.createElement('canvas');
+  const u=Math.max(1,Math.round(Zs));if(S.width!==dw+2*u||S.height!==dh+2*u){S.width=dw+2*u;S.height=dh+2*u}const sx=S.getContext('2d');sx.clearRect(0,0,S.width,S.height);
+  cut(used);cx.clearRect(0,0,dw,dh);cx.drawImage(cv,dx,dy,dw,dh,0,0,dw,dh);back();
+  /* 노란 모양(그림자 같은 반투명은 지움) */
+  cx.globalCompositeOperation='destination-in';for(let r=0;r<3;r++)cx.drawImage(CAP,0,0);cx.globalCompositeOperation='source-in';cx.fillStyle='#ffd640';cx.fillRect(0,0,dw,dh);cx.globalCompositeOperation='source-over';
+  /* 겉 1픽셀 고리 = 8방향으로 한 칸 민 모양 − 원래 모양 */
+  for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])sx.drawImage(CAP,u+q[0]*u,u+q[1]*u);
+  sx.globalCompositeOperation='destination-out';sx.drawImage(CAP,u,u);sx.globalCompositeOperation='source-over';
+  P.c2.set(sig,S)}
+ if(S)P.last=S;if(!P.last)return;
+ drawHl(E,used,P.last,dx,dy,near,Zs)}
+const IID=new WeakMap();let IIN=0;const iid=o=>{if(!o||typeof o!=='object')return 0;let v=IID.get(o);if(!v){v=++IIN;IID.set(o,v)}return v};
+const R2=v=>typeof v==='number'?Math.round(v*20)/20:'';
+function sigOf(list,M){let s='';const T0=M,ops=['drawImage','fillRect','fill','stroke','fillText','strokeRect','strokeText','putImageData','clearRect'];
+ const st=t=>{const T=g.getTransform();return R2(T.a)+','+R2(T.b)+','+R2(T.c)+','+R2(T.d)+','+R2((T.e-T0.e)/T0.a)+','+R2((T.f-T0.f)/T0.a)+','+R2(g.globalAlpha)};
+ g.drawImage=function(im,...a){s+='d'+iid(im)+':'+a.map(R2).join(',')+'@'+st()+';'};
+ g.fillRect=function(...a){s+='r'+a.map(R2).join(',')+String(g.fillStyle)+'@'+st()+';'};
+ g.fill=g.stroke=g.fillText=g.strokeText=g.strokeRect=g.putImageData=g.clearRect=function(){s+='?'+st()+';'};
+ try{for(const e of list){g.save();try{e.d()}catch(_){}g.restore()}}finally{for(const k of ops)delete g[k]}
+ return s}
 function drawHl(E,used,SP,dx,dy,near,Zs){
- const al=near?.7+.3*Math.sin(performance.now()/220):.6,u=Math.max(1,Math.round(Zs));
- E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;if(SP.__ring){g.drawImage(SP,dx,dy);g.restore();return}for(const q of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u);if(near){g.globalAlpha=al*.35;for(const q of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(SP,dx+q[0]*u,dy+q[1]*u)}g.restore()}})}
-let HLB=2;window.__hlPre=function(E){if(window.__talk)return;HLB=2;const N=window.__nearT&&window.__nearT();let k=0;
- for(const n of (window.__talkList?window.__talkList():[])){try{hlOne(E,n,k++,N&&(N===n||N.id===n.id&&N.x===n.x&&N.y===n.y))}catch(_){}}
- if(N&&!(window.__talkList?window.__talkList():[]).some(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y)){try{hlOne(E,N,k++,true)}catch(_){}}};
+ /* 미리 구운 테두리 고리 한 장만 붙임(매 프레임 그림 1번) */
+ const al=near?.85+.15*Math.sin(performance.now()/260):.55,u=Math.max(1,Math.round(Zs));
+ E.splice(Math.min(...used.map(e=>E.indexOf(e))),0,{sy:used[0].sy,hlO:1,noHl:1,d:()=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=al;g.drawImage(SP,dx-u,dy-u);g.restore()}})}
+/* 가까이 가서 말 걸 수 있는 NPC 하나에만 테두리(나머지는 아무 작업 안 함 → 가장 가벼움) */
+let HLB=2,HLF=0;window.__hlPre=function(E){if(window.__talk)return;HLB=2;HLF++;const N=window.__nearT&&window.__nearT();if(!N)return;
+ const L=window.__talkList?window.__talkList():[];let k=L.findIndex(n=>n===N||n.id===N.id&&n.x===N.x&&n.y===N.y);if(k<0)k=L.length;
+ try{hlOne(E,N,k,true)}catch(_){}};
 
 /* ---------- 당산나무 · 소원 비는 토끼와 뱀 · 풍등 마당 ---------- */
 const VEN=[['rabbit',604,568,'그러게 말이야',3000],['snake',580,562,'이번 설도 시끌벅적하네',0]];
