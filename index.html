@@ -434,7 +434,7 @@ function fbWrite(){let cat='inc';
  $('#bt').oninput=()=>{$('#bc').textContent=$('#bt').value.length};$('#bbk').onclick=fbList;
  $('#bok').onclick=async()=>{const t=$('#bt').value.trim();if(t.length<2){$('#bm').textContent='내용을 조금 더 적어 주세요.';return}
   $('#bok').disabled=true;const r=await post('fb',{cat,body:t});if(!r.ok){$('#bok').disabled=false;$('#bm').textContent=r.msg;return}
-  frame('',`<div class="bq-ok"><b>💌</b>잘 받았어요, 고마워요!<br><span style="font-size:.85em;color:#9a7458">${r.server?'만든 사람들만 읽어요. 읽고 고칠게요.':'아직 받는 곳이 연결 전이라 이 기기에만 저장됐어요.'}</span></div>`,'<button class="pp-b" type="button" id="bbk">처음으로</button><button class="pp-b go" type="button" id="bx2">닫기</button>');
+  frame('',`<div class="bq-ok"><b>💌</b>잘 받았어요, 고마워요!<br><span style="font-size:.85em;color:#9a7458">${r.server?'만든 사람들만 읽어요. 읽고 고칠게요.':(window.SV_ONLINE&&SV_ONLINE.suggestUrl?'지금은 보내지 못해 이 기기에 담아 뒀어요.<br>다음에 건의함을 열면 다시 보낼게요.':'아직 받는 곳이 연결 전이라 이 기기에만 저장됐어요.')}</span></div>`,'<button class="pp-b" type="button" id="bbk">처음으로</button><button class="pp-b go" type="button" id="bx2">닫기</button>');
   $('#bbk').onclick=fbList;$('#bx2').onclick=close}}
 
 /* ---------- 관리자: 동물 자랑 승인·반려 (서버의 sv_admins 에 등록된 계정만. 권한은 서버 규칙이 막음) ---------- */
