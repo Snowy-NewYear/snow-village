@@ -194,15 +194,17 @@ let tipI=Math.floor(Math.random()*TIPS.length),tipT=0;
 function tip(){const s=TIPS[tipI%TIPS.length];tipI++;const isTip=s.startsWith('꿀팁:');$('#svi-tip').innerHTML='<b>'+(isTip?'🍯 꿀팁':'📜 마을 이야기')+'</b>'+esc(isTip?s.slice(3).trim():s)}
 
 /* ---------- 상태 흐름 ---------- */
-let state='',raf=0,loadT0=0,hold=false;/* hold: 로그인 확인이 끝날 때까지 로딩 화면에서 기다림 */
+let state='',raf=0,loadT0=0,hold=false,ldP=0;/* ldP: 로딩 막대에 보이는 값(%) *//* hold: 로그인 확인이 끝날 때까지 로딩 화면에서 기다림 */
 function loop(T){raf=requestAnimationFrame(loop);
  if(state==='load'){motion(T);songs(T);if(T-tipT>3600){tipT=T;const e=$('#svi-tip');e.classList.add('fade');setTimeout(()=>{tip();e.classList.remove('fade')},380)}
-  const el=performance.now()-loadT0,rdy=!!window.__rdy,p=Math.min(rdy&&!hold?100:88,el/38);$('#svi-pct i').style.width=p+'%';if(!hold&&(rdy&&el>(LSg('sv_tut')?2600:3900)||el>30000))finish()}
+  const el=performance.now()-loadT0,ok=!!window.__rdy&&!hold;
+  /* 처음에 확 가다 88%에서 서 있으면 멈춘 것처럼 보여서, 준비될 때까지는 천천히 계속 차오르게(14초≈64%, 30초≈86%, 끝까지 95% 아래). 준비되면 남은 만큼 부드럽게 채움 */
+  ldP=ok?Math.min(100,ldP+Math.max(.6,(100-ldP)*.06)):Math.max(ldP,95*(1-Math.exp(-el/13000)));$('#svi-pct i').style.width=ldP.toFixed(1)+'%';if(!hold&&(ok&&ldP>=100&&el>(LSg('sv_tut')?2600:3900)||el>30000))finish()}
  else scene(T)}
 function go(s){state=s;root.classList.toggle('dim',s==='login'||s==='char');root.classList.toggle('lg',s==='logo');if(s!=='logo')root.classList.remove('tap');root.classList.toggle('ld',s==='load');
  $('#svi-login').classList.toggle('on',s==='login');$('#svi-char').classList.toggle('on',s==='char');
  if(s==='logo'){setTimeout(()=>{if(state==='logo')root.classList.add('tap')},1300);}
- if(s==='char')charUI();if(s==='load'){/* 기록 불러오고 새로고침한 뒤엔 로딩 막대·송편을 처음부터가 아니라 이어서 */loadT0=performance.now()-Math.min(+(SSg('sv_ldel')||0),2500);SSs('sv_ldel',null);tipT=performance.now();tip()}}
+ if(s==='char')charUI();if(s==='load'){/* 기록 불러오고 새로고침한 뒤엔 로딩 막대·송편을 처음부터가 아니라 이어서 */loadT0=performance.now()-Math.min(+(SSg('sv_ldel')||0),2500);ldP=0;SSs('sv_ldel',null);tipT=performance.now();tip()}}
 function afterLogo(){go('login');loginUI()}
 root.addEventListener('click',()=>{if(state==='logo'&&root.classList.contains('tap'))afterLogo()});
 $('#svi-fb').addEventListener('click',e=>{e.stopPropagation();if(window.SVBoard)SVBoard.open('fb')});
