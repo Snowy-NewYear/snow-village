@@ -236,8 +236,9 @@ SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>!owHand.includes(i)).concat(
  ids(m=>/^head_(ribbon|hwangjini|crown|halo|devil|satgat|pirate|nightcap|bearhood|bunnyhood)$/.test(m.id)),ids(m=>m.slot==='face'),ids(m=>/^hand_(sword|cutlass)$/.test(m.id)),ids(m=>m.slot==='hair'),ids(m=>/^band_/.test(m.id)),ids(m=>/^hood_/.test(m.id)),WINGS.map(w=>w[0]));
 if(!SHOPD['쥐'].items.includes('gift_marble'))SHOPD['쥐'].items.push('gift_marble');
 {const it=SHOPD['쥐'].items,k=it.indexOf('s2_head_bunnyhood');it.splice(k<0?it.length:k+1,0,...HOODS.map(x=>'hh_'+x[0]).filter(i=>!it.includes(i)))}
-SHOPD['연가게'].items=SHOPD['연가게'].items.filter(i=>!/^t_/.test(i)&&i!=='gift_marble').concat(REELS.map(r=>r[0]));
-SHOPD['연가게'].line='예쁜 연이랑 얼레 사세요~ 산 연은 연날리기에서 바로 날릴 수 있어요!';
+/* 연 가게는 연만 판다: 얼레(나무·색깔별)는 팔지 않는다 (2026-12-19 결정). 예전에 산 얼레는 행낭에 그대로 남는다 */
+SHOPD['연가게'].items=SHOPD['연가게'].items.filter(i=>!/^t_/.test(i)&&i!=='gift_marble'&&i!=='spool'&&!/^reel_/.test(i));
+SHOPD['연가게'].line='튼튼한 연 사세요~ 산 연은 연날리기에서 바로 날릴 수 있어요!';
 /* 연 아이콘: 연날리기 게임 그림과 같은 도안 */
 const KP={k:'#5e4a3a',w:'#f4efe4',r:'#d9453f',b:'#3b6fc4',y:'#f2c14e',g:'#5aa060',p:'#f08aa8',o:'#ef8a3c',n:'#2a3a6a',s:'#fff6d8'};
 const KD=window.__KITE_ART={
