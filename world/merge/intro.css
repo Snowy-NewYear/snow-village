@@ -208,7 +208,7 @@ body .sp-shop .sp-ac .pp-b{min-width:5em!important;height:2.1em!important;font-s
 body .sp-shop .sp-det{align-items:center!important}
 body .sp-shop .sp-tx{justify-content:center!important;align-items:flex-start!important;gap:.4em!important;padding:.2em 0!important}
 body .sh-web .sp-shop .sp-tx{padding:.2em 0!important}
-.sp-hd{display:flex;align-items:baseline;gap:.45em;flex-wrap:wrap}.sp-hd .sp-sl{font-style:normal;color:#c8a070;font-size:1.1em}
+.sp-hd{display:flex;align-items:baseline;gap:0 .45em;flex-wrap:wrap}.sp-hd h3{word-break:keep-all}.sp-hd .sp-pr{flex:none;white-space:nowrap}.sp-hd .sp-pr .sp-sl{margin-right:.4em}/* 개수를 늘려 값이 길어지면 '/ 값'이 통째로 다음 줄(그때 / 는 숨김) */.sp-hd .sp-sl{font-style:normal;color:#c8a070;font-size:1.1em}
 body .sp-shop .sp-hd .sp-pr{font-size:1.15em!important;color:#46302a}
 body .sp-shop .sp-ac,body .sh-web .sp-shop .sp-ac{position:static!important;margin:.25em 0 0!important;justify-content:flex-end!important;align-self:stretch!important;display:flex;align-items:center;gap:.7em}
 body .sp-shop .sp-q{gap:0!important;border:2px solid #e0c890;border-radius:2em;background:#fff;padding:.15em}
