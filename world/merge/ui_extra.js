@@ -733,9 +733,10 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
  window.__invOpt=function(mode){const all=invItems();
   if(mode==='ward'){const items=all.filter(i=>i.eq&&PW[i.eq]).map(i=>Object.assign({},i,{part:PW[i.eq]}));
    return {title:'옷장',items,isWorn:isOn,worn:wornOf(items),
-    tabs:[['all','전체'],['top','상의'],['bottom','하의'],['feet','신발'],['deco','장식']],
-    tabOf:i=>i.eq==='top'||i.eq==='bottom'||i.eq==='feet'?i.eq:'deco',
-    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','표정',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]]}}
+    /* 위 탭 = 아래 착용칸과 같은 8칸(4개씩 2줄), [전체] 없음. 처음엔 머리 */
+    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['face','얼굴'],['aura','효과']],
+    tabOf:i=>i.part,
+    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]]}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
   return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),
    tabs:[['all','전체'],['food','음식'],['tag','이름표'],['play','놀이'],['etc','기타']],

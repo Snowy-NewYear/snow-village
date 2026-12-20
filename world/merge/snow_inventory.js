@@ -168,6 +168,12 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 .si-back:not(.si-web) .si-body{display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
 .si-back:not(.si-web) .si-info{grid-row:3}.si-back:not(.si-web) .si-grid{grid-row:2/4;align-self:stretch;min-height:0;margin-top:6px!important}}
 
+/* 탭이 많은 창(옷장 8칸): 4개씩 2줄 */
+.si-back.si-t8 .si-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.si-back.si-t8:not(.si-web) .si-tab{height:26px;font-size:12px}
+.si-web.si-t8 .si-body{grid-template-rows:76px 338px 32px 112px!important}
+.si-web.si-t8 .si-tabs{gap:6px 8px!important;align-content:center}.si-web.si-t8 .si-tab{height:34px;font-size:16px}
+.si-web.si-t8 .si-grid{height:338px}.si-web.si-t8 .si-page{grid-auto-rows:77px}
 /* 착용칸 없는 창(행낭) */
 .si-back.si-np .si-wear{display:none!important}
 /* 착용칸 8개(옷장): 폰 세로는 초상화 왼쪽 4칸·오른쪽 4칸, PC는 4칸씩 두 줄 */
@@ -207,7 +213,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     $('.si-wear').addEventListener('click', e => { const b = e.target.closest('.si-part'); if (!b) return;
       const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
       if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
-      tab = 'all'; part = p; picked = w || null; page = 0; paint();
+      if (TB.some(t => t[0] === p)) { tab = p; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});
@@ -300,8 +306,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     TB = o.tabs || TABS; PT = o.parts || PARTS; tabOf = o.tabOf || (i => i.cat);
     $('.si-tabs').innerHTML = TB.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('');
     $('.si-wear').innerHTML = PT.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('');
-    root.classList.toggle('si-np', !PT.length); root.classList.toggle('si-p8', PT.length > 5);
-    { const t = o.title || '행낭'; $('.si-mt').textContent = t; scroll.setAttribute('aria-label', t); const ti = $('.si-title'); if (ti) ti.alt = t; } worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = 'all'; part = null; picked = null;
+    root.classList.toggle('si-np', !PT.length); root.classList.toggle('si-t8', TB.length > 5); root.classList.toggle('si-p8', PT.length > 5);
+    { const t = o.title || '행낭'; $('.si-mt').textContent = t; scroll.setAttribute('aria-label', t); const ti = $('.si-title'); if (ti) ti.alt = t; } worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = o.tab || (TB[0] || ['all'])[0]; part = null; picked = null;
     $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit; $('.si-flk b').textContent = o.flakes ?? 0; $('.si-flk').style.display = o.flakes == null ? 'none' : ''; { const cv = $('.si-av'), f = $('.si-face'); if (o.drawAvatar) { cv.style.display = 'block'; f.style.display = 'none'; const d = () => { try { o.drawAvatar(cv); } catch (e) {} }; window.__siAvD = d; d(); [200, 700].forEach(t => setTimeout(d, t)); } else { cv.style.display = 'none'; f.style.display = ''; } }
     root.hidden = false; page = 0;
     web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
