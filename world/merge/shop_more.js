@@ -166,7 +166,7 @@ const oldTry=window.tryOn;
 window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return oldTry(cv,c);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
  const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;
  if(c.eq==='wing'&&c.wid&&c.wid!==WEAR.wing)window.__wingFlap();
- const P=[];let pl=0;const walk=c.eq==='feet'&&!!KIND[W2.feet];
+ const P=[];let pl=0;const walk=c.eq==='feet'&&!!W2.feet;/* 신발은 효과가 없어도 미리보기에서 걸어 보임 */
  /* 캐릭터(+입은 것·날개·효과)를 먼저 1배로 그려 둘레를 재고, 미리보기 칸을 꽉 채우게 확대 */
  const body=(q,t,n,fx)=>{const lift=W2.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0,wc=walk?1+Math.floor(t/110)%4:0,by=12-lift;
   if(W2.aura&&AC[W2.aura])drawAura(q,16,by+18,AC[W2.aura].cv,AC[W2.aura].k,t,false);

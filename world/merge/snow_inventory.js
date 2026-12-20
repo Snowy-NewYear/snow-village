@@ -9,6 +9,7 @@
      onSelect(item){}, onClose(){}
    });
    cat: food(음식) · play(놀이) · deco(장식) · wear(의상)
+   tabs:[[키,이름]...] · parts:[[키,이름,빈칸 그림]...]([]이면 착용칸 없음) · tabOf(item)→탭 키 · isWorn(item) · title 로 바꿔 쓸 수 있음(옷장)
    의상은 part 를 함께 지정: hat(모자·장신구) top(상의) bottom(하의) shoes(신발) arm(팔·팔찌)
    icon: kite yut tteok jeon lantern wish soup sled plum pouch hat jeogori pants shoes tosi band 또는 이미지 주소
    items 를 생략하면 예시 아이템이 보입니다.
@@ -124,6 +125,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   ];
   const TABS = [['all','전체'],['wear','의상'],['food','음식'],['play','놀이'],['deco','장식']];
   const PARTS = [['hat','모자','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['shoes','신발','shoes'],['arm','장신구','band']];
+  let TB = TABS, PT = PARTS, tabOf = i => i.cat;
   let root, scroll, opt = {}, items = [], tab = 'all', part = null, picked = null, worn = {}, page = 0, web = false, wheelAt = 0;
   const $ = q => root.querySelector(q);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -165,6 +167,22 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 @media (orientation:landscape) and (max-height:600px){.si-back:not(.si-web) .si-scroll{width:640px;height:380px;padding-bottom:50px}.si-back:not(.si-web) .si-pager{bottom:-36px}
 .si-back:not(.si-web) .si-body{display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
 .si-back:not(.si-web) .si-info{grid-row:3}.si-back:not(.si-web) .si-grid{grid-row:2/4;align-self:stretch;min-height:0;margin-top:6px!important}}
+
+/* 착용칸 없는 창(행낭) */
+.si-back.si-np .si-wear{display:none!important}
+/* 착용칸 8개(옷장): 폰 세로는 초상화 왼쪽 4칸·오른쪽 4칸, PC는 4칸씩 두 줄 */
+@media (orientation:portrait),(min-height:601px){
+.si-back.si-back.si-p8:not(.si-web) .si-left{grid-template-rows:repeat(4,30px);gap:4px 8px}
+.si-back.si-back.si-p8:not(.si-web) .si-moon{grid-row:1/5}
+.si-back.si-back.si-p8:not(.si-web) .si-part b{width:30px;height:30px;border-radius:7px}.si-back.si-back.si-p8:not(.si-web) .si-part b img{width:24px;height:24px}
+.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(n){grid-column:2}
+.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(1){grid-row:1}.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(2){grid-row:2}.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(3){grid-row:3}.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(4){grid-row:4}
+.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(5),.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(6),.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(7),.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(8){grid-column:4}
+.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(5){grid-row:1}.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(6){grid-row:2}.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(7){grid-row:3}.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(8){grid-row:4}}
+.si-back.si-p8:not(.si-web) .si-wear{grid-template-columns:repeat(8,minmax(0,1fr))}
+.si-web.si-p8 .si-wear{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 4px!important}
+.si-web.si-p8 .si-part,.si-web.si-p8 .si-part:nth-child(4){grid-column:auto!important;font-size:12px}
+.si-web.si-p8 .si-part b{width:50px;height:50px;border-radius:13px}.si-web.si-p8 .si-part b img{width:40px;height:40px}
 `; document.head.appendChild(style);
     root = el('div', 'si-back'); root.hidden = true;
     root.innerHTML = `<div class="si-scroll" role="dialog" aria-modal="true" aria-label="행낭">
@@ -173,8 +191,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 <img class="si-title" src="${A.titleMap}" alt="행낭"><div class="si-mt">행낭</div><button type="button" class="si-x" aria-label="닫기"><img src="${A.close}" alt=""></button>
 <div class="si-body">
 <div class="si-left"><div class="si-me"><div class="si-moon"><img class="si-face" alt=""><canvas class="si-av" width="32" height="44" style="display:none"></canvas></div><div><h3 class="si-nick"></h3><div class="si-money"><i style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#f2c94c;border:2px solid #b8862e;box-sizing:border-box;flex:none"></i>엽전 <b></b></div><div class="si-money si-flk"><i style="display:inline-block;width:16px;height:16px;flex:none;background:radial-gradient(circle,#fff 0 30%,#9cc7ef 31% 60%,transparent 61%)"></i>눈송이 <b></b></div></div></div>
-<div class="si-wear">${PARTS.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('')}</div></div>
-<div class="si-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('')}</div>
+<div class="si-wear"></div></div>
+<div class="si-tabs" role="tablist"></div>
 <div class="si-grid"></div>
 <div class="si-pager"><button type="button" class="prev" aria-label="이전 쪽"></button><span aria-live="polite"></span><button type="button" class="next" aria-label="다음 쪽"></button></div>
 <div class="si-info" aria-live="polite"></div>
@@ -183,12 +201,13 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     document.body.appendChild(root); scroll = $('.si-scroll');
     $('.si-x').addEventListener('click', close);
     root.addEventListener('click', e => { if (e.target === root) close(); });
-    for (const b of root.querySelectorAll('.si-tab')) b.addEventListener('click', () => { tab = b.dataset.t; part = null; picked = null; page = 0; paint(); });
-    // 착용칸: 입은 옷이 있으면 설명을 보여주고, 비어 있으면 그 부위의 옷만 모아 보기
-    for (const b of root.querySelectorAll('.si-part')) b.addEventListener('click', () => {
+    // 탭·착용칸은 열 때마다 다시 그림(행낭/옷장이 서로 다름)
+    $('.si-tabs').addEventListener('click', e => { const b = e.target.closest('.si-tab'); if (!b) return; tab = b.dataset.t; part = null; picked = null; page = 0; paint(); });
+    // 착용칸: 입은 옷이 있으면 벗고, 비어 있으면 그 부위의 옷만 모아 보기
+    $('.si-wear').addEventListener('click', e => { const b = e.target.closest('.si-part'); if (!b) return;
       const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
       if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
-      tab = 'wear'; part = p; picked = w || null; page = 0; paint();
+      tab = 'all'; part = p; picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});
@@ -227,17 +246,18 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     if (opt.drawAvatar && window.__siAvD) window.__siAvD();
     for (const b of root.querySelectorAll('.si-tab')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
     for (const b of root.querySelectorAll('.si-part')) {
-      const [p, name, ghost] = PARTS.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
+      const [p, name, ghost] = PT.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
       b.classList.toggle('on', !!it); b.querySelector('img').src = it ? (A[it.icon] || it.icon) : A[ghost];
       b.setAttribute('aria-pressed', String(part === p)); b.setAttribute('aria-label', `${name}: ${it ? it.name : '비어 있음'}`);
     }
-    const list = items.filter(i => (tab === 'all' || i.cat === tab) && (!part || i.part === part));
+    const list = items.filter(i => (tab === 'all' || tabOf(i) === tab) && (!part || i.part === part));
+    const isOn = it => opt.isWorn ? opt.isWorn(it) : (it.part && worn[it.part] === it.id);
     if (!list.includes(picked)) picked = list[0] || null;
     const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(), keepTop = grid.scrollTop; grid.textContent = '';
     const slots = [];
     for (const it of list) {
       const b = el('button', 'si-slot'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); b.setAttribute('aria-pressed', String(it === picked));
-      b.append(pic(it.icon)); if (it.part && worn[it.part] === it.id) b.append(el('i', '', '착용')); if (it.count > 1) b.append(el('span', '', it.count));
+      b.append(pic(it.icon)); if (isOn(it)) b.append(el('i', '', '착용')); if (it.count > 1) b.append(el('span', '', it.count));
       b.addEventListener('click', () => { picked = it; if ((it.part || it.cat === 'food') && opt.toggle) opt.toggle(it); paint(); opt.onSelect && opt.onSelect(it); });
       slots.push(b);
     }
@@ -248,7 +268,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     if (!picked) { info.textContent = part ? '이 부위의 옷이 아직 없어요' : '아직 아무것도 없어요 · 저잣거리를 구경해 봐요'; return; }
     const d = el('div'); d.append(el('h4', '', picked.name), el('p', '', picked.desc || '')); info.append(pic(picked.icon), d);
     if (picked.part) {
-      const it = picked, on = worn[it.part] === it.id, btn = el('button', 'si-act' + (on ? ' off' : ''), on ? '벗기' : '착용');
+      const it = picked, on = isOn(it), btn = el('button', 'si-act' + (on ? ' off' : ''), on ? '벗기' : '착용');
       btn.type = 'button';
       btn.addEventListener('click', () => { if (opt.toggle) { opt.toggle(it); paint(); return; } if (on) delete worn[it.part]; else worn[it.part] = it.id; paint(); opt.onEquip && opt.onEquip({...worn}, it); });
       info.append(btn);
@@ -276,7 +296,12 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   }
   function open(o = {}) {
     if (!root) build();
-    opt = o; items = o.items || SAMPLE; worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = 'all'; part = null; picked = null;
+    opt = o; items = o.items || SAMPLE;
+    TB = o.tabs || TABS; PT = o.parts || PARTS; tabOf = o.tabOf || (i => i.cat);
+    $('.si-tabs').innerHTML = TB.map(([k, n]) => `<button type="button" class="si-tab" role="tab" data-t="${k}">${n}</button>`).join('');
+    $('.si-wear').innerHTML = PT.map(([k, n]) => `<button type="button" class="si-part" data-p="${k}"><b><img alt=""></b>${n}</button>`).join('');
+    root.classList.toggle('si-np', !PT.length); root.classList.toggle('si-p8', PT.length > 5);
+    { const t = o.title || '행낭'; $('.si-mt').textContent = t; scroll.setAttribute('aria-label', t); const ti = $('.si-title'); if (ti) ti.alt = t; } worn = {...(o.equipped || (o.items ? {} : {top:'jeogori', shoes:'shoes'}))}; tab = 'all'; part = null; picked = null;
     $('.si-nick').textContent = o.nickname || '눈토끼'; $('.si-money b').textContent = o.pouches ?? 0; $('.si-face').src = o.portrait || A.rabbit; $('.si-flk b').textContent = o.flakes ?? 0; $('.si-flk').style.display = o.flakes == null ? 'none' : ''; { const cv = $('.si-av'), f = $('.si-face'); if (o.drawAvatar) { cv.style.display = 'block'; f.style.display = 'none'; const d = () => { try { o.drawAvatar(cv); } catch (e) {} }; window.__siAvD = d; d(); [200, 700].forEach(t => setTimeout(d, t)); } else { cv.style.display = 'none'; f.style.display = ''; } }
     root.hidden = false; page = 0;
     web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;

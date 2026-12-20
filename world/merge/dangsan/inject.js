@@ -47,7 +47,7 @@ function boxOf(n){
 window.__talkBox=boxOf;
 const inBox=(b,w,m)=>w.x>=b.x0-m&&w.x<=b.x1+m&&w.y>=b.y0-m&&w.y<=b.y1+m;
 function toWorld(e){const c=window.__cam,r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*(cv.width/r.width)/c.Z+c.cx,y:(e.clientY-r.top)*(cv.height/r.height)/c.Z+c.cy}}
-const blocked=()=>!window.__cam||window.__talk||window.__introOn||window.__boardOn||window.__tour;
+const blocked=()=>!window.__cam||window.__talk||window.__introOn||window.__boardOn||window.__tour||(window.__uiBlock&&window.__uiBlock());
 function pick(w){const N=window.__nearT&&window.__nearT();if(N&&inBox(boxOf(N),w,2))return N;
  for(const n of (window.__talkList?window.__talkList():[]))if(inBox(boxOf(n),w,-4))return n;return null}
 /* ---------- 터치(클릭) 이동: 조이스틱 대신 누른 곳으로 걸어감. NPC를 누르면 다가가서 말 걸기 ---------- */

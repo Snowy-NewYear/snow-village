@@ -1,0 +1,114 @@
+/* ===== 상점 정리 (2026-12) =====
+   - 가게마다 물건·이름·설명·값 정리(옷 가게 손 장식 → 장신구 상점, 복주머니 빼기, 간식 효과 없애기, 주막 효과 음식 비싸게)
+   - 효과 있는 물건은 c.fx('+ 동백꽃 효과' 같은 꼬리표) → 상세 칸 초상화 왼쪽 위에 표시(ui_extra.js shopUI)
+   - 물건 칸·설명 칸 크기 고정(__spFix): 물건이 한 줄이어도 두 줄 높이, 설명은 최대 3줄
+   - 가게 창이 열려 있는 동안은 캐릭터가 안 움직임(__uiBlock / __stopMove)
+   mk_world.py가 shop_more.js 바로 뒤에 붙임 */
+(function(){
+const CAT=window.__CAT,SHOPD=window.__SHOPD;if(!CAT||!SHOPD)return;
+const cat=id=>CAT.find(c=>c.id===id);
+const ed=(id,o)=>{const c=cat(id);if(c)Object.assign(c,o);return c};
+/* 값을 바로 정함(__pxUp의 3배 올림을 건너뜀) */
+const price=(id,p)=>{const c=cat(id);if(c){c.__pu=1;c.bp=p;c.price=p}};
+const uniq=a=>a.filter((x,i)=>a.indexOf(x)===i);
+
+/* ---------- 가게 인사(가게 창 말풍선) ---------- */
+const LINE={'돼지':'어서 와요.\n설빔 맞춤 가게!','쥐':'머리, 얼굴, 귀, 팔까지\n반짝반짝 장신구 가게예요.','소':'마침 잘 왔어요.\n방금 신상품 들여왔거든.','호랑이':'어흥, 어서 와!\n따끈한 점심 먹고 가.','간식':'따뜻한 군고구마 있어.\n한 입 먹고 가요.'};
+for(const k in LINE)if(SHOPD[k])SHOPD[k].line=LINE[k];
+
+/* ---------- 돼지 옷 가게: 상의·하의·세트만 ---------- */
+{const pig=SHOPD['돼지'],mouse=SHOPD['쥐'];
+ const move=pig.items.filter(id=>{const c=cat(id);return c&&c.eq==='hand'});
+ /* 복주머니(gift_ribbon)는 판매 끝(쥐 사장님 심부름 선물은 엿으로 바뀜). 행낭에 있는 건 그대로 둠 */
+ pig.items=pig.items.filter(id=>{const c=cat(id);return c&&(c.eq==='top'||c.eq==='bottom')});
+ mouse.items=uniq(mouse.items.concat(move));
+ /* 세트(위아래 한 벌·인형탈 옷)는 '세트' 칸으로 */
+ ['s2_top_musa','s2_bottom_musa','s2_top_pirate','s2_bottom_pirate','s2_top_pajama','s2_bottom_pajama','s2_top_bearsuit','s2_top_bunnysuit','ow_top_chicksuit','ow_top_chestnutsuit','ow_top_melonsuit'].forEach(id=>ed(id,{grp:'set'}));
+ ed('ow_top_chicksuit',{d:'노란 오리가 되는 인형탈 옷이에요.'});ed('ow_top_chestnutsuit',{nm:'밤 인형탈 옷',d:'뾰족 꼭지 달린 알밤이 되는 옷이에요.'});ed('ow_top_melonsuit',{d:'그물 무늬 메론이 되는 인형탈 옷이에요.'});
+ ed('ow_top_nubi_dot_red',{nm:'땡땡이 누비',d:'빨강 바탕에 크림색 땡땡이가 콕콕 박혔어요.'});ed('ow_top_nubi_heart_pink',{nm:'하트 누비',d:'가슴 한가운데 빨간 하트가 들어갔어요.'});ed('ow_top_nubi_flower_lavender',{nm:'꽃무늬 누비',d:'연보라 바탕에 작은 꽃이 송송 피었어요.'});
+ ed('s2_bottom_pajama',{nm:'잠옷 바지'});
+}
+/* ---------- 쥐 장신구 상점: 긴 이름 줄이기 ---------- */
+ed('ow_head_jeonmo',{nm:'전모'});ed('ow_head_yeoja_gachae',{nm:'땋은 가채'});ed('s2_head_hwangjini',{nm:'꽃 전모'});
+ed('hh_head_chickhood',{nm:'오리 탈 모자'});ed('hh_head_melonhood',{nm:'메론 탈 모자'});ed('hh_head_chestnuthood',{nm:'알밤 탈 모자'});ed('s2_head_bearhood',{nm:'곰 탈 모자'});ed('s2_head_bunnyhood',{nm:'토끼 탈 모자'});
+ed('ow_hand_reel',{nm:'얼레'});ed('ow_hand_envelope',{nm:'세뱃돈 봉투'});
+['bear','bunny','cat','puppy','fox','panda'].forEach(k=>{const c=cat('s2_band_'+k);if(c)c.nm=c.nm.replace(' 머리띠','띠')});
+
+/* ---------- 소 신발 가게: 이름 줄이기 + 효과 따로 ---------- */
+const SH={
+ shoes:['매화신','붉은 매화를 수놓았어요.','+ 매화꽃 효과'],
+ jipsin:['짚신','볏짚을 꼬아 만든 신이에요.','+ 지푸라기 효과'],
+ sh_pink:['동백신','겨울에 피는 동백을 수놓았어요.','+ 동백꽃 효과'],
+ sh_fur:['날개신','발목에 작은 날개가 달렸어요.','+ 둥실 걷기 효과'],
+ sh_wood:['나막신','숲속 나무로 깎은 신이에요.','+ 나뭇잎 효과'],
+ sh_silk:['비단신','보랏빛 비단으로 지었어요.','+ 반짝 효과'],
+ sh_snow:['눈꽃신','첫눈을 모아 지은 신이에요.','+ 눈꽃 효과'],
+ sh_fire:['불꽃신','도깨비불을 담았대요.','+ 불꽃 효과'],
+ sh_cloud:['구름신','구름 위를 걷듯 폭신해요.','+ 구름 효과'],
+ sh_white:['신속신','바람처럼 날랜 전설의 신이에요.','+ 잔상 효과'],
+ beoseon:['버선','버선코가 쏙 올라가 귀여워요.'],
+ gajuk:['가죽신','눈길에도 끄떡없는 가죽신이에요.'],
+ sh_black:['고무신','튼튼해서 오래 신을 수 있어요.'],
+ sh_blue:['당혜','하늘빛 고운 가죽신이에요.'],
+ sh_green:['운혜','풀빛 수를 놓은 신이에요.']};
+for(const id in SH){const [nm,d,fx]=SH[id];ed(id,{nm,d,fx:fx||''})}
+
+/* ---------- 간식 가게: 효과 없음, 값은 싸게 ---------- */
+const SNACK={gogu:'호호 불어 먹는 달콤한 군고구마예요.',f_potato:'포슬포슬 김이 나는 구운 감자예요.',hotteok:'꿀이 주르륵 흐르는 호떡이에요.',gotgam:'호랑이도 무서워한 곶감이에요.',gunbam:'톡톡 터지는 고소한 군밤이에요.',f_bungeo:'팥이 꽉 찬 붕어빵이에요.',f_hoppang:'호호 불어 먹는 따끈한 찐빵이에요.',f_mandu:'속이 꽉 찬 찐만두예요.',f_gyul:'새콤달콤 겨울 귤이에요.',f_yeot:'쫀득쫀득 달콤한 엿이에요.',f_gangjeong:'깨가 고소한 쌀강정이에요.',gift_cheese:'쥐가 아주 좋아하는 고소한 치즈예요.',f_mint:'화한 박하 맛 사탕이에요.'};
+for(const id in SNACK)ed(id,{d:SNACK[id],fx:''});
+
+/* ---------- 호랑이 주막: 효과 음식은 줄이고 비싸게, 나머지는 그냥 음식 ---------- */
+const JM={
+ jeon:['갓 부쳐 따끈따끈한 전이에요.'],soup:['설날 아침에 먹는 떡국 한 그릇이에요.'],yakgwa:['달콤하고 바삭한 약과예요.'],f_japchae:['알록달록 채소를 버무린 잡채예요.'],
+ sikhye:['시원하고 달콤한 단술이에요.','+ 빨라지기 효과',540],
+ f_binggwa:['이가 시릴 만큼 차가워요.','+ 통통 뛰기 효과',600],
+ f_ttokbokki:['매콤달콤한 떡볶이예요.','+ 빨개지기 효과',750],
+ f_makgeolli:['뽀얀 쌀 술이에요.','+ 느릿느릿 효과',600],
+ f_soju:['어른들이 마시는 독한 술이에요.','+ 거북이걸음 효과',750],
+ f_galbi:['달콤 짭조름한 명절 요리예요.','+ 몸 커지기 효과',1200]};
+for(const id in JM){const [d,fx,p]=JM[id];ed(id,{d:fx?d+' 효과는 30초 동안 이어져요.':d,fx:fx||''});if(p)price(id,p)}
+/* 엿은 쥐 사장님 심부름 선물 → 간식 가게와 주막 둘 다에서 팜. 수정과는 식혜와 효과가 같아서 뺌 */
+SHOPD['호랑이'].items=['jeon','soup','yakgwa','f_japchae','f_yeot','sikhye','f_binggwa','f_ttokbokki','f_makgeolli','f_soju','f_galbi'].filter(cat);
+
+/* ---------- 연 가게: 설명 3줄 안에 ---------- */
+{const K={kite:'하늘빛 꼬리를 단 방패연이에요.',taegeuk:'빨강·파랑 태극을 품었어요.',bandal:'꼭지에 노란 반달이 떴어요.',gaori:'분홍 꼬리를 살랑 흔들어요.'};for(const id in K)ed(id,{d:K[id]+' 연날리기에서 날려요.'})}
+/* 먹어도 효과 없는 음식(간식 전부 + 주막 일반 음식) */
+const PLAIN=new Set(Object.keys(SNACK).concat(['jeon','soup','yakgwa','f_japchae']));
+{const o=window.__eatFx;window.__eatFx=function(id,n){if(PLAIN.has(id))return '냠냠! 맛있어요 😋';return o?o(id,n):null}}
+/* 행낭 아래 설명(두 줄)도 효과 줄을 뺌 */
+if(window.__SD){PLAIN.forEach(id=>{const s=window.__SD[id];if(s)window.__SD[id]=s.split('\n')[0]})}
+
+/* ---------- 가게 창: 칸 크기 고정 ---------- */
+const css=document.createElement('style');css.textContent=`
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it b{display:block;max-width:100%;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:keep-all}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-hd h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-hd{flex-wrap:nowrap!important;min-width:0}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-tx{min-width:0}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-tx p{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden!important;line-height:1.45!important;height:4.35em!important;min-height:0!important;max-height:4.35em!important;word-break:keep-all}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-pv{position:relative}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-pv .sp-fx{position:absolute;left:.35em;top:.35em;z-index:3;font-style:normal;font-size:.78em;font-weight:700;line-height:1;padding:.35em .6em;border-radius:1em;background:#fff6dc;color:#b0452a;border:1.5px solid #e2b25a;white-space:nowrap;box-shadow:0 1px 0 rgba(120,70,20,.18);pointer-events:none;max-width:calc(100% - .7em);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+html body .sh-back:not(.sh-web) .sp-shop.sp-shop.sp-shop .sp-pv .sp-fx{font-size:9.5px;left:3px;top:3px;padding:3px 5px}
+/* 용의 동전 내기: 말풍선은 아래로, 상금 글자는 위로 — 남색 네모 테두리와 안 겹치게 */
+html body .dg-stage{justify-content:space-between!important;padding:1.15em .8em 1em!important;box-sizing:border-box;overflow:hidden}
+html body .dg-stage .dg-say{margin-top:.15em!important}
+html body .dg-stage .dg-pot{margin-bottom:.15em;max-width:100%;text-align:center;line-height:1.2;white-space:normal;word-break:keep-all}
+html body .sh-web .dg-stage .dg-pot{transform:none!important;font-size:1.3em!important}
+html body .sh-web .dg-drg{bottom:3.6em!important}
+html body .sh-back:not(.sh-web) .dg-stage .dg-pot{font-size:.95em!important}
+html body .sh-back:not(.sh-web) .dg-drg{bottom:2.9em!important}
+html body .dg-stage .dg-say{max-width:96%!important}
+html body .sh-back:not(.sh-web) .dg-stage .dg-say{font-size:.85em!important;padding:.3em .7em!important}
+`;document.head.appendChild(css);
+window.__spFix=function(animal,tab){
+ const g=document.querySelector('.sp-shop .sp-grid'),det=document.querySelector('.sp-shop .sp-det');
+ if(g){['height','max-height','min-height'].forEach(k=>g.style.removeProperty(k));const its=[...g.querySelectorAll('.sp-it')].slice(0,12);
+  if(its.length){const cs=getComputedStyle(g),h=Math.max(...its.map(e=>e.offsetHeight)),gap=parseFloat(cs.rowGap)||0,H=Math.ceil(h*2+gap+(parseFloat(cs.paddingTop)||0)+3);/* 아래 여백(padding-bottom)은 빼야 셋째 줄이 안 비침 */
+   ['height','max-height','min-height'].forEach(k=>g.style.setProperty(k,H+'px','important'))}}
+ /* offsetHeight: 창이 sh-fit으로 확대·축소돼도 실제 CSS 크기로 잼 *//* 설명 칸: 이 가게에서 지금까지 가장 컸던 높이로 고정(물건을 바꿔도 안 출렁이게) */
+ if(det){det.style.removeProperty('min-height');const M=window.__spDetM||(window.__spDetM={}),k=animal+'|'+innerWidth+'x'+innerHeight,h=det.offsetHeight;M[k]=Math.max(M[k]||0,h);det.style.setProperty('min-height',M[k]+'px','important')}};
+
+/* ---------- 가게 창이 열려 있으면 캐릭터 멈춤 ---------- */
+/* 닫으면 창(.sh-back)은 hidden으로 남아 있어서, 보이는 창 안에 가게가 있을 때만 막음 */
+window.__uiBlock=()=>{for(const b of document.querySelectorAll('.sh-back'))if(!b.hidden&&b.querySelector('.sp-shop,.dg-pp'))return true;return false};
+window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch(_){}try{for(const k in keys)keys[k]=0}catch(_){}};
+})();
