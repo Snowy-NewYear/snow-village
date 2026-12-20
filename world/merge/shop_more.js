@@ -274,12 +274,12 @@ if(!window.SV_KITE_API)(function(){
  const sb=()=>window.__sb||null;
  window.SV_KITE_API={
   live:()=>!!sb(),
-  mine:()=>(Lg('sv_kpub')||[]).filter(k=>k&&ok(k.px)),
+  mine:()=>(Lg('sv_kpub')||[]).filter(k=>k&&ok(k.px)).slice(0,1),/* 내 연은 1개만 저장 */
   list:async()=>{const c=sb();if(!c)return [];const {data,error}=await c.from(KT()).select('id,nick,px,created_at').order('created_at',{ascending:false}).limit(60);if(error)throw error;
    return (data||[]).map(r=>({id:'r'+r.id,name:r.nick,px:dec(r.px)})).filter(k=>ok(k.px))},
   add:async({name,px})=>{if(!ok(px))return;const k={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(name||'익명').slice(0,10),px:px.slice()};
    const c=sb();if(c){try{const {data,error}=await c.from(KT()).insert({nick:k.name,px:enc(px)}).select('id');if(!error&&data&&data[0])k.id='r'+data[0].id}catch(e){}}
-   const M=(Lg('sv_kpub')||[]);M.unshift(k);Ls('sv_kpub',M.slice(0,24));
+   Ls('sv_kpub',[k]);/* 내 연은 최대 1개: 새로 저장하면 바꿔 씀 */
    if(bc)bc.postMessage(k);emit(Object.assign({},k,{mine:1}))},
   subscribe:f=>{subs.add(f);const c=sb();
    if(c&&!rt&&c.channel){try{rt=c.channel('sv_kite_rt').on('postgres_changes',{event:'INSERT',schema:'public',table:KT()},p=>{const r=p&&p.new;if(!r)return;const M=Lg('sv_kpub')||[];const id='r'+r.id;if(M.some(k=>k.id===id))return;emit({id,name:r.nick,px:dec(r.px)})}).subscribe()}catch(e){rt=null}}

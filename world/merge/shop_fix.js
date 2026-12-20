@@ -98,6 +98,20 @@ html body .sh-back:not(.sh-web) .dg-stage .dg-pot{font-size:.95em!important}
 html body .sh-back:not(.sh-web) .dg-drg{bottom:2.9em!important}
 html body .dg-stage .dg-say{max-width:96%!important}
 html body .sh-back:not(.sh-web) .dg-stage .dg-say{font-size:.85em!important;padding:.3em .7em!important}
+/* 게시판(게임 순위·심부름 게시판): 기록 개수와 상관없이 위에 붙여 고정(가운데 정렬이라 줄 수에 따라 위치가 바뀌던 것) */
+html body .sh-back.sh-web .sh-body:has(.rk-pp,.qb){align-items:flex-start!important}
+html body .sh-back:not(.sh-web) .sh-body:has(.rk-pp,.qb){justify-content:flex-start!important}
+html body .sh-back .pp.rk-pp,html body .sh-back .pp.qb{justify-content:flex-start!important}
+/* 게임 순위 탭(게임 이름)은 배민을지로체 */
+html body .sh-back .rk-pp button{font-family:'SVTitle','SnowText','Noto Sans KR',sans-serif!important;font-weight:400!important;letter-spacing:.02em}
+/* 설정 창: 너무 크던 것 줄이고, 항목이 많으면 안에서 위아래로 밀어 보기 */
+/* PC: 창 안을 꽉 채움(줄은 남는 높이만큼 고르게 늘어나고, 많으면 칸 안에서 스크롤) */
+html body .sh-back.sh-web .sh-body:has(.st-box){align-items:stretch!important}
+html body .sh-back.sh-web .sh-body:has(.st-box) .sh-guide{display:flex!important;flex-direction:column;width:100%;max-height:100%;min-height:0}
+html body .sh-back.sh-web .st-box{zoom:1.2!important;flex:1 1 auto;min-height:0;width:100%!important;max-width:none!important;max-height:none;margin:0!important;box-sizing:border-box;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c0503c #f3e3c3}
+html body .sh-back.sh-web .st-box .st-r{flex:1 0 auto;padding:13px 6px!important}
+html body .sh-back:not(.sh-web) .st-box{max-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c0503c #f3e3c3}
+html body .sh-back .sh-body:has(.st-box) .sh-guide{max-height:100%}
 `;document.head.appendChild(css);
 window.__spFix=function(animal,tab){
  const g=document.querySelector('.sp-shop .sp-grid'),det=document.querySelector('.sp-shop .sp-det');
