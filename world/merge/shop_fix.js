@@ -107,6 +107,13 @@ window.__spFix=function(animal,tab){
  /* offsetHeight: 창이 sh-fit으로 확대·축소돼도 실제 CSS 크기로 잼 *//* 설명 칸: 이 가게에서 지금까지 가장 컸던 높이로 고정(물건을 바꿔도 안 출렁이게) */
  if(det){det.style.removeProperty('min-height');const M=window.__spDetM||(window.__spDetM={}),k=animal+'|'+innerWidth+'x'+innerHeight,h=det.offsetHeight;M[k]=Math.max(M[k]||0,h);det.style.setProperty('min-height',M[k]+'px','important')}};
 
+/* ---------- '전 훔쳐먹기' 입장 그림: 게임 속 전(감자전·애호박전 두 장, jesa-game sprites.ts JEON_ART) ---------- */
+try{const J=(rows,col)=>rows.map(r=>[...r].map(ch=>col[ch]||null)),
+ G=J(['...xxxxxx...','..xYYYYYYx..','.xYyyyyyyYx.','xYyyLLyyyyYx','xYyLyyyyyyYx','xYyyyyyyyyYx','xYyyyyyyyyYx','.xYyyyyyyYx.','..xYYYYYYx..','...xxxxxx...'],{x:'#733d2f',Y:'#f8d25a',y:'#f2bf30',L:'#ffe08a'}),
+ H=J(['...xxxxxx...','..xGGGGGGx..','.xGPPppppGx.','xGppkpprppGx','xGppkpprppGx','xGpppkrpppGx','xGppppppppGx','.xGppppppGx.','..xGGGGGGx..','...xxxxxx...'],{x:'#733d2f',G:'#a9c75c',p:'#ffcf86',P:'#ffe2ac',k:'#2f7a3e',r:'#c8423a'}),
+ c=document.createElement('canvas');c.width=88;c.height=80;const q=c.getContext('2d'),put=(A,ox,oy)=>A.forEach((r,y)=>r.forEach((v,x)=>{if(v){q.fillStyle=v;q.fillRect((ox+x)*4,(oy+y)*4,4,4)}}));
+ put(H,9,2);put(G,1,8);window.__jeonIco=c.toDataURL()}catch(_){}
+
 /* ---------- 가게 창이 열려 있으면 캐릭터 멈춤 ---------- */
 /* 닫으면 창(.sh-back)은 hidden으로 남아 있어서, 보이는 창 안에 가게가 있을 때만 막음 */
 window.__uiBlock=()=>{for(const b of document.querySelectorAll('.sh-back'))if(!b.hidden&&b.querySelector('.sp-shop,.dg-pp'))return true;return false};
