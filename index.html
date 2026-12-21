@@ -3548,9 +3548,9 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
  window.__invOpt=function(mode){const all=invItems();
   if(mode==='ward'){const items=all.filter(i=>i.eq&&PW[i.eq]).map(i=>Object.assign({},i,{part:PW[i.eq]}));
    return {title:'옷장',items,isWorn:isOn,worn:wornOf(items),
-    /* 위 탭 8칸(4개씩 2줄): 처음엔 [전체], 얼굴 물건은 [머리] 탭에. 아래 착용칸 8개(얼굴 칸 포함)는 그대로 */
-    tabs:[['all','전체'],['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['aura','효과']],
-    tabOf:i=>i.part==='face'?'head':i.part,
+    /* 위 탭 8칸(4개씩 2줄): 아래 착용칸과 같은 순서 — 머리·상의·하의·신발 / 장신구·날개·얼굴·효과 (2026-12-21, [전체] 없앰, 얼굴 물건은 [얼굴] 탭에) */
+    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['face','얼굴'],['aura','효과']],
+    tabOf:i=>i.part,
     parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]]}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
   return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),
