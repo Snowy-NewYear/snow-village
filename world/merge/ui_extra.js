@@ -200,7 +200,8 @@ window.__PXM={
  const ids=Object.keys(SHOE);
  CAT.forEach(c=>{if(SHOE[c.id]){c.eq='feet';c.wid='feet_'+c.id}});
  if(!WORDER.includes('feet'))WORDER.splice(0,0,'feet');/* 신발은 바지 아래(바짓단이 신발 위를 덮음) */
- window.__hideSl=(sl,an,w)=>{if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band||w.hair||w.ear)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
+ /* 눈사람 옷=상의+하의 한 벌: 입으면 바지를 벗고, 바지를 입으면 눈사람 옷을 벗음 */{const _sw=window.setWear;if(_sw&&!_sw.__sx){const f=(slot,id)=>{if(slot==='top'&&id==='top_snowsuit'&&typeof WEAR!=='undefined'&&WEAR.bottom)_sw('bottom',null);if(slot==='bottom'&&id&&typeof WEAR!=='undefined'&&WEAR.top==='top_snowsuit')_sw('top',null);return _sw(slot,id)};f.__sx=1;window.setWear=f}}
+ window.__hideSl=(sl,an,w)=>{/* 눈사람 옷은 상의+하의 한 벌: 입으면 바지는 숨김 */if(sl==='bottom'&&w&&w.top==='top_snowsuit')return true;if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band||w.hair||w.ear)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
  try{if(typeof WEAR!=='undefined'&&WEAR.hand==='hand_mortar'&&window.setWear)window.setWear('hand',null)}catch(e){}/* 절구떡은 판매 종료: 끼고 있던 건 벗김 */
  let lastI=null,lastW=null;
  const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const g2=o.getContext('2d');g2.drawImage(src,sx,sy,32,32,0,0,32,32);return g2.getImageData(0,0,32,32)};
@@ -734,9 +735,9 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
  window.__invOpt=function(mode){const all=invItems();
   if(mode==='ward'){const items=all.filter(i=>i.eq&&PW[i.eq]).map(i=>Object.assign({},i,{part:PW[i.eq]}));
    return {title:'옷장',items,isWorn:isOn,worn:wornOf(items),
-    /* 위 탭 = 아래 착용칸과 같은 8칸(4개씩 2줄), [전체] 없음. 처음엔 머리 */
-    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['face','얼굴'],['aura','효과']],
-    tabOf:i=>i.part,
+    /* 위 탭 8칸(4개씩 2줄): 처음엔 [전체], 얼굴 물건은 [머리] 탭에. 아래 착용칸 8개(얼굴 칸 포함)는 그대로 */
+    tabs:[['all','전체'],['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['aura','효과']],
+    tabOf:i=>i.part==='face'?'head':i.part,
     parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]]}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
   return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),

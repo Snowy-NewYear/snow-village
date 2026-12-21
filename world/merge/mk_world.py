@@ -383,6 +383,14 @@ for _o in PHO:
         _r=_pefx(PHIM[_n].split(',',1)[1])
         if _r:PHIM[_n]='data:image/png;base64,'+_r;_npf[0]+=1
 print('pine edge fixed',_npf[0])
+# ---- 떡집 떡메: 절구 그림 속 잘린 메를 지우고 옆에 통나무 떡메를 세워 둠(tteok_mallet.py, 그림 폭 +14)
+import tteok_mallet as _tml
+def _tmr(m):
+    im=_tml.fix(_PI.open(_io6.BytesIO(_b66.b64decode(m.group(1)))));f=_io6.BytesIO();im.save(f,'PNG')
+    return '"mortar": "data:image/png;base64,'+_b66.b64encode(f.getvalue()).decode()+'"'
+_z,_nmt=_re6.subn(r'"mortar": "data:image/png;base64,([^"]+)"',_tmr,_z)
+_z=_z.replace('"name": "mortar", "x": 362, "y": 138, "sy": 180, "w": 44,','"name": "mortar", "x": 362, "y": 138, "sy": 180, "w": 58,')
+print('mortar mallet',_nmt)
 # ---- 나무 표시: 뒤로 지나가면 반투명(tpl_world의 PHO 그리기에서 o.tr 사용). 그림으로 판별(tree_class.py)
 import tree_class as _tcl
 _TRX={'hallP','rr_rack','rr2_rack','tfarm','fboard'}  # 초록이 섞였지만 나무가 아닌 것
