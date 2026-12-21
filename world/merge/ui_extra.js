@@ -799,8 +799,8 @@ window.monkeyUIold=function(){
 /* 눈사람: 하루에 눈송이 3개를 못 받으면 녹아 버린대서 매일 모아다 줌(sv_qsd=마지막으로 준 날, sv_qsn=며칠째) */
 window.questUI=function(){
  const D=window.__svDay(),NEED=3,today=()=>LS('sv_qsd')===D,n=()=>LS('sv_qsn')||0;
- const give3=()=>{flakes-=NEED;LS('sv_fl',flakes);const y=LS('sv_qsy');LS('sv_qsn',y===window.__svDay(-1)?n()+1:1);LS('sv_qsd',D);LS('sv_qsy',D);setCoins(coins+100);hudUp();chime();
-  return {say:['아아... 시원하다~','오늘은 안 녹겠어! 고마워!','(엽전 +100)'+(n()>1?'\n벌써 '+n()+'일째야!':'')],ch:[{t:'내일 또 올게!',go:()=>null}]}};
+ const give3=()=>{flakes-=NEED;LS('sv_fl',flakes);const y=LS('sv_qsy');LS('sv_qsn',y===window.__svDay(-1)?n()+1:1);LS('sv_qsd',D);LS('sv_qsy',D);setCoins(coins+100);hudUp();chime();/* 보상은 대화창 글이 아니라 획득 팝업으로(참기름과 같게) */if(window.__rwPop)window.__rwPop(['🪙 엽전 100냥']);
+  return {say:['아아... 시원하다~','오늘은 안 녹겠어! 고마워!'].concat(n()>1?['벌써 '+n()+'일째야!']:[]),ch:[{t:'내일 또 올게!',go:()=>null}]}};
  const root=()=>{
   if(today())return {say:['오늘은 든든해!','내일도 눈송이 '+NEED+'개\n꼭 부탁해~'],ch:[{t:'응, 또 올게!',go:()=>null}]};
   if(!LS('sv_qacc'))return {say:['이봐!!! 잠깐만!!!','나 하루에 눈송이 '+NEED+'개를\n못 받으면 녹아 버려...','없어지고 싶지 않아!\n매일 모아다 줄래?'],ch:[{t:'좋아, 매일 올게!',go:()=>{LS('sv_qacc',1);if(window.toast)toast('심부름 수락: 눈사람 지키기');return flakes>=NEED?{say:['고마워!!!','어? 벌써 눈송이가 있네!'],ch:[{t:'❄ 눈송이 '+NEED+'개 주기',go:give3},{t:'나중에 줄게',go:()=>null}]}:{say:['고마워!!!','눈송이는 마을 곳곳에\n매일 새로 떨어져.','반짝이는 데를 잘 찾아봐!'],ch:[{t:'다녀올게!',go:()=>null}]}}},{t:'지금은 바빠서...',go:()=>({say:'흑... 녹기 전에\n꼭 다시 와 줘~',ch:[{t:'응, 나중에!',go:()=>null}]})}]};
