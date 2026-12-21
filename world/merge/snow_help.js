@@ -178,7 +178,7 @@ window.SnowHelp = (() => {
     const ae = document.activeElement; if (ae && root.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
     const web = opt.layout ? opt.layout === 'web' : root.clientWidth >= 700 && root.clientHeight >= 520;
     root.classList.toggle('sh-web', web);
-    paginate(false);
+    /* 보던 쪽 유지(창을 열 땐 pg=0으로 시작) — 심부름 수락 등으로 다시 그려도 1쪽으로 안 돌아감 */paginate(true);
     scroll.style.transform = ''; scroll.style.zoom = ''; scroll.style.margin = ''; root.style.overflowY = ''; root.style.alignItems = '';
     const gap = web ? 16 : 8, s = Math.min(1, (root.clientWidth - gap) / scroll.offsetWidth, (root.clientHeight - gap) / scroll.offsetHeight);
     /* 너무 작아지면 글자가 안 보임 → 85%까지만 줄이고 나머지는 위아래 스크롤 */
