@@ -1,6 +1,6 @@
 # 연못 아래 담 앞 나무(pine0 소나무·plum0 매화) 새로 그리기
 # 예전 그림은 담 위에 붙은 것처럼 보여서, 밑동에 눈 둔덕·그림자가 있는 '담 앞에 선' 나무로 다시 그림.
-# 결과: pwt_pine.png, pwt_plum.png (mk_world.py가 pond 구역의 pine0·plum0 그림과 자리를 이걸로 바꿈)
+# 결과: pwt_pine.png, pwt_plum.png (지금 mk_world.py는 plum0만 pwt_plum.png로 바꿈. 소나무는 원래 그림 사용)
 import math,os
 from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__))

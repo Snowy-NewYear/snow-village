@@ -116,10 +116,12 @@ _z=_rm(_z,'pond',['pine1','pine3','shrub1','shrub8','shrub7'])
 for _nm,_dx,_dy in (('pine0',-6,-31),('plum0',-34,-77),('pine2',-14,-77),('plum1',-22,9)):_z=_shx(_z,'pond',_nm,_dx);_z=_shy(_z,'pond',_nm,_dy)
 for _nm in ('pine0','plum0','pine2'):
     _i=_z.index("ZM['pond']=function");_mm=_re.search(r'(\{"name": "%s", "x": -?\d+, "y": -?\d+, "sy": )(-?\d+)'%_nm,_z[_i:]);_s=_i+_mm.start(2);_z=_z[:_s]+'251'+_z[_s+len(_mm.group(2)):]
-# 연못 아래 담 앞 나무 2그루(pine0 소나무·plum0 매화)는 새로 그린 그림으로 교체: 밑동 눈 둔덕이 담 아래 눈길에 닿게 (pond_wall_trees.py)
+# 연못 아래 담 앞 매화(plum0)는 새로 그린 그림으로 교체: 밑동 눈 둔덕이 담 아래 눈길에 닿게 (pond_wall_trees.py)
 import subprocess as _sp5
 _sp5.run([sys.executable,'/home/claude/merge/pond_wall_trees.py'],check=True)
-for _nm,_png,_x,_by in (('pine0','pwt_pine.png',4,256),('plum0','pwt_plum.png',102,256)):
+# 왼쪽 소나무(pine0)는 원래 그림 그대로, 5픽셀만 아래로
+_z=_shy(_z,'pond','pine0',5)
+for _nm,_png,_x,_by in (('plum0','pwt_plum.png',102,256),):
     from PIL import Image as _PIw
     _pth='/home/claude/merge/'+_png;_w,_h=_PIw.open(_pth).size
     _i=_z.index("ZM['pond']=function");_j=_z.find("ZM['",_i+10);_j=len(_z) if _j<0 else _j;_sg=_z[_i:_j]
