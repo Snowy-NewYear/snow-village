@@ -238,6 +238,9 @@ for _n in ('pine0','plum0','pine2','plum1'):
         _ox,_oy=org('pond');_i2=_PI2.open(_io.BytesIO(_b64.b64decode(_im.group(1))))
         ft=_foot(_i2,_ox+int(_mm.group(1)),_oy+int(_mm.group(2)))
         if ft:_addm('pd_'+_n,ft[0],ft[1],_oy+int(_mm.group(3)),max(30,min(46,int(_mm.group(4))*.5)))
+# 왼쪽 소나무(pine0)는 기둥이 짧아 눈 둔덕에 다 가려짐 → 둔덕을 7픽셀 내려 기둥이 보이게
+for _o in PHO:
+    if _o['name']=='mnd_pd_pine0':_o['y']+=7
 
 DECO_SNOWMEN=[(505,560),(895,610),(60,388),(430,684),(300,942),(1010,1002),(1300,962),(150,640)]
 DECO_JARS=[(1050,862),(1288,880),(350,205),(1345,640),(196,676),(500,372),]
