@@ -243,6 +243,19 @@ for _n in ('pine0','plum0','pine2','plum1'):
 # 담 앞 소나무(왼쪽 pine0·오른쪽 pine2)는 기둥이 짧아 눈 둔덕에 다 가려짐 → 둔덕을 7픽셀 내려 기둥이 보이게
 for _o in PHO:
     if _o['name'] in ('mnd_pd_pine0','mnd_pd_pine2'):_o['y']+=7
+# 떡국·정문 담 앞 소나무(gtL·gtR·tw)도 둔덕이 짧은 기둥을 가려서 7픽셀 내림 (소나무만: 초록이 많고 붉은 열매·분홍 꽃이 없는 그림)
+import numpy as _np7
+def _is_pine_only(pth):
+    try:a=_np7.array(_PI2.open(pth).convert('RGBA')).astype(int)
+    except Exception:return False
+    op=a[:,:,3]>40;r,g,b_=a[:,:,0][op],a[:,:,1][op],a[:,:,2][op]
+    if op.sum()<50:return False
+    return ((g>r+12)&(g>=b_-6)).mean()>.12 and ((r>g+50)).mean()<.05
+_seen7=set()
+for _o in PHO:
+    _n=_o['name']
+    if _n.startswith('mnd_') and _n[4:].startswith(('gtL','gtR','tw')) and id(_o) not in _seen7 and _is_pine_only(f"/home/claude/merge/ph/o_{_n[4:]}.png"):
+        _seen7.add(id(_o));_o['y']+=7;print('mound down',_n)
 
 DECO_SNOWMEN=[(505,560),(895,610),(60,388),(430,684),(300,942),(1010,1002),(1300,962),(150,640)]
 DECO_JARS=[(1050,862),(1288,880),(350,205),(1345,640),(196,676),(500,372),]
