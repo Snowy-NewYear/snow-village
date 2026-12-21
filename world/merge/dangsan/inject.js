@@ -143,7 +143,7 @@ function draw(E,t,vis){
   E.push({sy:-9000,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.16)';g.beginPath();g.ellipse(TB.x,TB.y-2,70,14,0,0,7);g.fill()}});
   const beh=p.x>TL.x+10&&p.x<TL.x+TL.w-10&&p.y>TL.y+14&&p.y<TB.y-18;fa+=((beh?.45:1)-fa)*.18;
   E.push({sy:TB.y,noHl:1,d:()=>{if(!TREE.complete)return;g.globalAlpha=fa;g.drawImage(TREE,TL.x,TL.y);g.globalAlpha=1}});
-  const bp=p.x>PV.x+20&&p.x<PV.x+PV.w-6&&p.y>PV.y+4&&p.y<PV.sy-20;fp+=((bp?.5:1)-fp)*.18;
+  const bp=p.x>PV.x+20&&p.x<PV.x+PV.w-6&&p.y>PV.y+4&&p.y<PV.sy-4;fp+=((bp?.5:1)-fp)*.18;
   E.push({sy:-8999,noHl:1,d:()=>{g.fillStyle='rgba(40,40,80,.14)';g.fillRect(PV.x+10,PV.sy-12,PV.w-20,6)}});
   E.push({sy:PV.sy,noHl:1,d:()=>{if(!PAV.complete)return;g.globalAlpha=fp;g.drawImage(PAV,PV.x,PV.y);g.globalAlpha=1}});
   E.push({sy:PV.sy+.1,d:()=>{if(!HJ.complete)return;const c=t%4200,f=c<700?2:(Math.sin(t/520)>.45?1:0);g.globalAlpha=fp;g.fillStyle='rgba(120,100,150,.3)';g.fillRect(PV.x+70,PV.y+69,16,2);g.drawImage(HJ,f*32,0,32,42,PV.x+62,PV.y+70-41+(Math.sin(t/520)>.45?-1:0),32,42);g.globalAlpha=1}});
