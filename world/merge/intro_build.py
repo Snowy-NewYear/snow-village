@@ -44,10 +44,12 @@ def inject(t):
     uri, M = sheet()
     css = open(f'{H}/intro.css', encoding='utf-8').read()
     js = open(f'{H}/intro.js', encoding='utf-8').read()
+    wf = open(f'{H}/word_filter.js', encoding='utf-8').read()  # 금지어 (닉네임 검사, 소원 공방과 같은 목록)
     # 백틱으로 감싸서 atlas_pack 정규식(따옴표)과 섞이지 않게
     blk = ('<style id="svi-css">' + css + '</style>'
            '<script src="online/config.js"></script>'
            '<script>window.__INTRO_IMG=`' + uri + '`;window.__INTRO_MAP=' + json.dumps(M) + ';</script>'
+           '<script>' + wf + '</script>'
            '<script>' + js + '</script>')
     i = t.index('<body>') + len('<body>')
     print('intro sheet', len(uri) // 1024, 'KB', len(M), 'imgs')

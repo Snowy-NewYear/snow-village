@@ -224,7 +224,8 @@ window.__svOnlineReady=sbReady;
    로그인한 사람의 닉네임은 profiles.nickname 이 진짜이고, 맵의 nick 은 그 사본이다.
    규칙: 앞뒤 공백을 뺀 1~8글자 (윷놀이 src/rules/nickname.js 와 같다). 길면 자르지 않고 거절. */
 const NICK_MAX=8,TOO_LONG='8글자까지만 돼요, 다시 정해 주세요';
-const NICK_OK=n=>{if(typeof n!=='string')return null;const t=n.trim(),l=[...t].length;return l>=1&&l<=NICK_MAX?t:null};
+const NICK_OK=n=>{if(typeof n!=='string')return null;const t=n.trim(),l=[...t].length;return l>=1&&l<=NICK_MAX&&NICK_CLEAN(t)?t:null};
+/* 닉네임 금지어: 소원 공방 풍등 쪽지와 같은 규칙 (욕설·패드립·음란·혐오·개인정보) */const NICK_CLEAN=t=>!window.SV_WORDS||window.SV_WORDS.checkText(t).ok,NICK_BAD='쓸 수 없는 말이 들어 있어요. 다른 닉네임을 정해 주세요';
 // "저장하고 하기"로 로그인해 들어온 상태면 {c:Supabase 도구, uid}, 아니면 null
 async function acct(){const c=await sbReady;if(!c)return null;const a=LSg('sv_auth');if(!a||a.mode!=='save')return null;
  const {data}=await c.auth.getSession();const s=data&&data.session;return s?{c,uid:s.user.id}:null}
@@ -233,7 +234,7 @@ async function acct(){const c=await sbReady;if(!c)return null;const a=LSg('sv_au
 async function loadNick(){const A=await acct();if(!A)return{nick:null,tooLong:false};
  try{const {data,error}=await A.c.from('profiles').select('nickname').eq('id',A.uid).maybeSingle();if(error)throw error;
   const raw=data&&data.nickname;const ok=raw?NICK_OK(raw):null;S.known=ok;
-  if(!raw)return{nick:null,tooLong:false};return ok?{nick:ok,tooLong:false}:{nick:null,tooLong:true}}
+  if(!raw)return{nick:null,tooLong:false};return ok?{nick:ok,tooLong:false}:{nick:null,tooLong:true,why:NICK_CLEAN(String(raw).trim())?TOO_LONG:NICK_BAD}}
  catch(e){console.warn('[눈꽃마을] 닉네임 불러오기 실패',e);return{nick:null,tooLong:false,failed:true}}}
 // 계정 닉네임 저장 (로그인 상태일 때만). 성공하면 true
 async function saveNick(n){const v=NICK_OK(n);if(!v)return false;const A=await acct();if(!A)return false;
@@ -270,7 +271,8 @@ async function nextStep(){const a=LSg('sv_auth');
  if(a&&a.mode==='save'&&session){const r=await loadNick();
   if(r.nick){try{localStorage.setItem('nick',r.nick)}catch(e){}}
   /* 계정 닉네임이 없어도 이 계정 기록(캐릭터+닉네임)이 이 기기에 있으면 바로 입장(닉네임은 나중에 계정에 맞춰짐) */
-  else if(!r.failed){if(r.tooLong){try{localStorage.removeItem('nick')}catch(e){}nickMsg=TOO_LONG;return 'char'}if(!(LSg('sv_char')&&localStorage.getItem('nick')))return 'char'}}
+  else if(!r.failed){if(r.tooLong){try{localStorage.removeItem('nick')}catch(e){}nickMsg=r.why||TOO_LONG;return 'char'}if(!(LSg('sv_char')&&localStorage.getItem('nick')))return 'char'}}
+ /* 이 기기에 저장된 닉네임에 금지어가 있으면 다시 정하게 한다 (손님 포함) */try{const ln=localStorage.getItem('nick');if(ln&&!NICK_CLEAN(ln)){localStorage.removeItem('nick');nickMsg=NICK_BAD;return 'char'}}catch(e){}
  return LSg('sv_char')?'load':'char'}
 const PROV={kakao:'카카오',google:'구글'};
 function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
@@ -346,7 +348,7 @@ function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;/
  
  $('#svi-dice').onclick=()=>{$('#svi-nick').value=rname()};$('#svi-back').onclick=e=>{e.preventDefault();go('login');loginUI()};
  $('#svi-nick').addEventListener('keydown',e=>e.stopPropagation());
- $('#svi-go').onclick=()=>{const raw=$('#svi-nick').value,n=NICK_OK(raw);if(!n){$('#svi-cmsg').innerHTML='<span class="svi-err">'+(raw.trim()?TOO_LONG:'닉네임을 적어 주세요!')+'</span>';return}
+ $('#svi-go').onclick=()=>{const raw=$('#svi-nick').value,n=NICK_OK(raw);if(!n){$('#svi-cmsg').innerHTML='<span class="svi-err">'+(!raw.trim()?'닉네임을 적어 주세요!':!NICK_CLEAN(raw.trim())?NICK_BAD:TOO_LONG)+'</span>';return}
   try{localStorage.setItem('nick',n)}catch(e){}shareName(n);S.pending=n;S.saveNick(n);nickMsg='';// 계정 저장은 기다리지 않는다 (실패하면 마을에서 다시 시도)
   LSs('sv_char',{animal:CH.animal,t:Date.now()});go('load')};
  upd();thumbs();
