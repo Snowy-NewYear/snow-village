@@ -14,7 +14,7 @@
 // 이 파일은 맵 본체(ui_extra.js)보다 먼저 실행된다. 등록표가 아직 없으면 여기서 만든다 (맵은 있던 표를 그대로 쓴다)
 window.MINIGAMES = window.MINIGAMES || {};
 // ?v= 는 전 훔쳐먹기를 새로 배포할 때마다 그 커밋으로 바꿔 준다 (브라우저에 남은 옛 버전 대신 새 버전을 열게)
-MINIGAMES.jeon = 'https://newsnowyear.me/jesa-game/?v=1d284db';   // 전 훔쳐먹기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
+MINIGAMES.jeon = 'https://newsnowyear.me/jesa-game/?v=049d716';   // 전 훔쳐먹기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
 
 /* ── 만들어진 연 공유(선택) ──
    서버(예: Supabase, Firebase)에 연을 모으면 '만들어진 연 보기'에 모든 유저 연이 떠요.
@@ -26,8 +26,8 @@ window.SV_KITE_API = {
 */
 MINIGAMES.yut = 'https://newsnowyear.me/yut-game/';   // 윷놀이 (맵 안에서 열리면 화면이 가로로 바뀌고, 입구의 "마을로"로 돌아온다)
 // ?v= 는 연날리기를 새로 배포할 때마다 그 커밋으로 바꿔 준다 (브라우저에 남은 옛 연날리기 대신 새 버전을 열게)
-MINIGAMES.kite = 'https://newsnowyear.me/kite-game/?v=861ff07';   // 설맞이 연날리기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
+MINIGAMES.kite = 'https://newsnowyear.me/kite-game/?v=6ace887';   // 설맞이 연날리기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
 MINIGAMES.tteok = 'https://newsnowyear.me/tteokguk/';   // 설날 떡국 만들기 (시작 화면과 끝 화면의 '마을로'로 돌아온다)
 // ?v= 는 풍등 만들기를 새로 배포할 때마다 그 커밋으로 바꿔 준다
-MINIGAMES.lamp = 'https://newsnowyear.me/lantern-game/?v=09d07fb';   // 소원 풍등 만들기 (시작 화면 오른쪽 위 ✕, 설정의 '마을로 돌아가기', 밤하늘의 '마을로'로 돌아온다)
+MINIGAMES.lamp = 'https://newsnowyear.me/lantern-game/?v=da132ff';   // 소원 풍등 만들기 (시작 화면 오른쪽 위 ✕, 설정의 '마을로 돌아가기', 밤하늘의 '마을로'로 돌아온다)
 MINIGAMES.pond = 'https://newsnowyear.me/ice-sled/';   // 얼음 썰매 (시작 화면의 '마을로 돌아가기'로 돌아온다)
