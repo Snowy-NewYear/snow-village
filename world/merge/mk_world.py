@@ -113,6 +113,8 @@ for _nm,_dx in (('cairnL',-50),('cairnL2',-26),('cairnR',-90),('cairnR2',-90)):_
 for _nm,_x,_y,_b in (('cairnL',29,-3,False),('cairnL2',-1,59,False),('cairnR',190,10,True),('cairnR2',222,57,True)):_z=_setpos(_z,'wish',_nm,_x,_y,_b)
 _z=_rm(_z,'wish',['camA','shrub0'])
 _z=_rm(_z,'pond',['pine1','pine3','shrub1','shrub8','shrub7'])
+# 저잣거리 옷 가게 뒤 소나무(tp9)는 매화·지붕에 반쯤 가려 가지 테두리만 떠 보여서 뺌
+_z=_rm(_z,'market',['tp9'])
 for _nm,_dx,_dy in (('pine0',-6,-31),('plum0',-34,-77),('pine2',-14,-77),('plum1',-22,9)):_z=_shx(_z,'pond',_nm,_dx);_z=_shy(_z,'pond',_nm,_dy)
 for _nm in ('pine0','plum0','pine2'):
     _i=_z.index("ZM['pond']=function");_mm=_re.search(r'(\{"name": "%s", "x": -?\d+, "y": -?\d+, "sy": )(-?\d+)'%_nm,_z[_i:]);_s=_i+_mm.start(2);_z=_z[:_s]+'251'+_z[_s+len(_mm.group(2)):]
@@ -350,6 +352,24 @@ for _o in PHO:
     if _skip.search(_o['name']) or _o['h']<24 or _o['name'].startswith(('tsf','tvf','tvg','mvf','mtf')):continue
     DECO.append([int(_o['x']),int(_o['y']+_o['h']*.55),int(_o['x']+_o['w']),int(_o['y']+_o['h'])])
 print('deco rects',len(DECO))
+# ---- 소나무 가지 끝 잘림 고치기: 그림 틀에 닿아 세로로 잘린 가지 끝을 둥글게 (pine_edge_fix.py, 그림 크기는 그대로)
+import pine_edge_fix as _pef,re as _re6,io as _io6,base64 as _b66
+def _pefx(d):
+    im=_PI.open(_io6.BytesIO(_b66.b64decode(d)));f,_,_=_pef.fix(im)
+    if f is im:return None
+    o=_io6.BytesIO();f.save(o,'PNG');return _b66.b64encode(o.getvalue()).decode()
+_npf=[0]
+def _pefr(m):
+    r=_pefx(m.group(2))
+    if r is None:return m.group(0)
+    _npf[0]+=1;return '"%s": "data:image/png;base64,%s"'%(m.group(1),r)
+_z=_re6.sub(r'"((?:pine|tp|tm|pn)\d+)": "data:image/png;base64,([^"]+)"',_pefr,_z)
+for _o in PHO:
+    _n=_o['name']
+    if _re6.match(r'^(pine\w*|tp\d+|tm\d+|pn\d+|bt\d+|ep\d+|wpine)$',_n) and _n in PHIM and PHIM[_n].startswith('data:image/png;base64,'):
+        _r=_pefx(PHIM[_n].split(',',1)[1])
+        if _r:PHIM[_n]='data:image/png;base64,'+_r;_npf[0]+=1
+print('pine edge fixed',_npf[0])
 t=(t.replace('@ZONES@',_z).replace('@TOP@',str(TOP)).replace('@GAP@',str(GAP)).replace('@RS@',str(RS)).replace('@RT@',str(RT)).replace('@PLX@',str(px+110)).replace('@PLY@',str(py+290)).replace('@WW@',str(WW)).replace('@WH@',str(WH))
  .replace('@DECO@',json.dumps(DECO)).replace('@ORG@',json.dumps(ORG)).replace('@GRIDM@','0').replace('@CORR@',json.dumps(CORR)).replace('@CORRRM@',json.dumps(CORRRM)).replace('@PHO@',json.dumps(PHO)).replace('@PHBL@',json.dumps(PHBL)).replace('@PHIM@',json.dumps(PHIM)).replace('@PHGLOW@',json.dumps(GE['glow'])).replace('@PHBLW@',json.dumps(GE['blkw'])).replace('@DOCKS@',json.dumps(GE['docks']))
  .replace('@SKYT@',json.dumps(b('/home/claude/merge/sky_top.png'))).replace('@GROUND@',json.dumps(b('/home/claude/merge/world_ground.png'))).replace('@PX@',str(PX)).replace('@PY@',str(PY)))
