@@ -244,7 +244,14 @@ const shareName=n=>{const v=NICK_OK(n);if(v)try{localStorage.setItem('yut.name',
 // 로그아웃: Supabase 로그인을 끊고 입구(로그인 화면)로. 맵 기록(sv_*)과 닉네임은 지우지 않는다
 // 로그인 끊기는 "이 기기만" 한다 (아무 옵션 없이 부르면 그 계정의 모든 기기가 로그아웃된다)
 const outLocal=c=>c.auth.signOut({scope:'local'});
-async function signOut(){const c=await sbReady;try{if(c)await outLocal(c)}catch(e){}try{/* 이 기기 기록이 어느 계정 것인지 남겨 둠(다른 계정으로 들어오면 비우게) */const a=LSg('sv_auth');if(a&&a.mode==='save'&&a.uid&&!localStorage.getItem('svown'))localStorage.setItem('svown',a.uid);localStorage.removeItem('sv_auth')}catch(e){}location.reload()}
+/* 이 기기 기록 사본(계정별): sv_*(로그인 정보 빼고)+nick. 키가 sv_ 로 시작 안 해서 서버로 안 올라가고 계정 바꿀 때 안 지워짐 */
+const svSnap=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth'&&k!=='sv_cloud_t')||k==='nick')d[k]=localStorage.getItem(k)}return d};
+const svWipe=()=>{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth')||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));S.known=undefined};
+async function signOut(){const c=await sbReady;const a=LSg('sv_auth');
+ /* 로그아웃 전에: 이 계정 기록을 서버에 한 번 더 올리고, 이 기기에도 계정별 사본을 남김(다른 계정으로 갔다 와도 그대로 이어지게) */
+ if(a&&a.mode==='save'){try{if(window.svCloudSave)await window.svCloudSave()}catch(e){}
+  try{const u=a.uid||localStorage.getItem('svown');if(u){localStorage.setItem('svown',u);localStorage.setItem('svbak_'+u,JSON.stringify({t:Date.now(),d:svSnap()}))}}catch(e){}}
+ try{if(c)await outLocal(c)}catch(e){}try{localStorage.removeItem('sv_auth')}catch(e){}location.reload()}
 // 마을에서 이름이 바뀌었을 때 계정 닉네임과 맞춘다. 끝났으면 true, 나중에 다시 해야 하면 false
 // - 계정 닉네임을 아직 못 읽었으면(S.known===undefined) 먼저 읽는다. 계정에 다른 이름이 있으면 그 이름을 따른다
 //   (이 기기에 남은 옛 이름으로 계정을 덮어쓰지 않게). 단, 캐릭터 화면에서 막 고른 이름(S.pending)은 저장한다
@@ -262,7 +269,8 @@ let nickMsg='';// 캐릭터 화면에 띄울 닉네임 안내 (계정 닉네임�
 async function nextStep(){const a=LSg('sv_auth');
  if(a&&a.mode==='save'&&session){const r=await loadNick();
   if(r.nick){try{localStorage.setItem('nick',r.nick)}catch(e){}}
-  else if(!r.failed){if(r.tooLong){try{localStorage.removeItem('nick')}catch(e){}nickMsg=TOO_LONG}return 'char'}}
+  /* 계정 닉네임이 없어도 이 계정 기록(캐릭터+닉네임)이 이 기기에 있으면 바로 입장(닉네임은 나중에 계정에 맞춰짐) */
+  else if(!r.failed){if(r.tooLong){try{localStorage.removeItem('nick')}catch(e){}nickMsg=TOO_LONG;return 'char'}if(!(LSg('sv_char')&&localStorage.getItem('nick')))return 'char'}}
  return LSg('sv_char')?'load':'char'}
 const PROV={kakao:'카카오',google:'구글'};
 function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
@@ -285,6 +293,8 @@ async function enter(mode,prov){
  const prev=LSg('sv_auth')||{};LSs('sv_auth',{mode,provider:prov||null,uid:mode==='save'&&session?session.user.id:null,t:Date.now()});
  // 손님을 고르면 예전 로그인이 남아 있어도 끊는다 (윷놀이가 남은 로그인을 집어 계정으로 들어가지 않게)
  if(mode==='guest'){const c=await sbReady;if(c&&session){try{await outLocal(c)}catch(e){}session=null}}
+ /* 손님인데 이 기기 기록이 계정 것이면(로그아웃 뒤 손님으로 입장): 그 계정 사본만 남기고 비움 → 손님은 캐릭터 만들기부터 */
+ if(mode==='guest'){const own=localStorage.getItem('svown');if(own||localStorage.getItem('sv_cloud_t')){try{if(own&&!localStorage.getItem('svbak_'+own))localStorage.setItem('svbak_'+own,JSON.stringify({t:Date.now(),d:svSnap()}))}catch(e){}svWipe();localStorage.removeItem('svown')}}
  if(mode==='save'&&session){if(state!=='load')$('#svi-msg')&&($('#svi-msg').textContent='저장된 기록을 불러오는 중...');await cloudPull(prev)}
  toNext(await nextStep())}
 // 로딩 화면에서 기다리던 중이면 그대로 이어서 로딩(또는 캐릭터 만들기)
@@ -294,16 +304,25 @@ const SKIP=k=>k==='sv_auth'||k==='sv_cloud_t';
 async function cloudPull(prev){const c=await sbReady;if(!c||!session)return;try{
  const uid=session.user.id;const {data,error}=await c.from(CFG.table||'sv_saves').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;
  const d=data&&data.data;
- /* 이 기기 기록의 주인(svown, sv_ 로 시작 안 해서 서버엔 안 올라감)이 다른 계정이면 이 기기 기록(캐릭터·닉네임·진행)을 비우고 시작.
-    주인 표시가 없던 예전 기록도: 서버와 맞춘 적(sv_cloud_t)이 있는데 이 계정 서버 기록이 없으면 다른 계정 것이므로 비움.
-    (손님으로 놀던 기록은 처음 로그인한 계정으로 그대로 옮겨 감) */
- const own=localStorage.getItem('svown'),wipe=()=>{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth')||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));S.known=undefined};
- if((own&&own!==uid)||(!own&&!d&&localStorage.getItem('sv_cloud_t')))wipe();
- localStorage.setItem('svown',uid);
- if(!d)return;const ct=+d.__t||0,lt=+(localStorage.getItem('sv_cloud_t')||0);
- /* 탈퇴한 계정: 탈퇴 전 기록이면 불러오지 않고 서버 기록도 비움 */const LT=+(localStorage.getItem('svleft_'+uid)||0);if(LT&&ct<=LT){try{await c.from(CFG.table||'sv_saves').upsert({user_id:uid,data:{__t:Date.now()},updated_at:new Date().toISOString()})}catch(e){}return}
- if(ct>lt||(prev.uid&&prev.uid!==uid)){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&!SKIP(k))||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
-  Object.keys(d).forEach(k=>{if(k!=='__t')localStorage.setItem(k,d[k])});localStorage.setItem('sv_cloud_t',String(ct));SSs('sv_after_cloud','1');if(state==='load')SSs('sv_ldel',String(performance.now()-loadT0));location.reload();await new Promise(()=>{})}}
+ /* 계정마다 기록이 따로: 이 기기 기록의 주인(svown)이 이 계정이면 지금처럼 서버 기록이 더 새것일 때만 덮어씀.
+    다른 계정·손님 기록이면 비우고 이 계정 기록(서버 / 이 기기 사본 중 새것)을 불러옴. 둘 다 없으면 새로 시작(캐릭터 만들기) */
+ const own=localStorage.getItem('svown');
+ /* 탈퇴한 계정: 탈퇴 전 기록이면 불러오지 않고 서버 기록도 비움 */const LT=+(localStorage.getItem('svleft_'+uid)||0);
+ const left=d&&LT&&(+d.__t||0)<=LT;if(left){try{await c.from(CFG.table||'sv_saves').upsert({user_id:uid,data:{__t:Date.now()},updated_at:new Date().toISOString()})}catch(e){}}
+ const reload=()=>{SSs('sv_after_cloud','1');if(state==='load')SSs('sv_ldel',String(performance.now()-loadT0));location.reload();return new Promise(()=>{})};
+ const put=o=>{Object.keys(o).forEach(k=>{if(k!=='__t')localStorage.setItem(k,o[k])})};
+ if(own!==uid){
+  if(own){try{if(!localStorage.getItem('svbak_'+own))localStorage.setItem('svbak_'+own,JSON.stringify({t:Date.now(),d:svSnap()}))}catch(e){}}
+  let bk=null;try{bk=JSON.parse(localStorage.getItem('svbak_'+uid)||'null')}catch(e){}
+  svWipe();localStorage.setItem('svown',uid);
+  const cd=(d&&!left)?d:null,ct=cd?(+cd.__t||0):0;
+  if(bk&&bk.d&&!(LT&&bk.t<=LT)&&bk.t>ct){put(bk.d);localStorage.setItem('sv_cloud_t','0')}/* 사본이 더 새것: 다음 저장 때 서버로 올라감 */
+  else if(cd&&Object.keys(cd).length>1){put(cd);localStorage.setItem('sv_cloud_t',String(ct))}
+  else return;/* 이 계정 기록 없음 → 캐릭터 만들기 */
+  localStorage.removeItem('svbak_'+uid);await reload()}
+ if(!d||left)return;const ct=+d.__t||0,lt=+(localStorage.getItem('sv_cloud_t')||0);
+ if(ct>lt){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&!SKIP(k))||k==='nick')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
+  put(d);localStorage.setItem('sv_cloud_t',String(ct));await reload()}}
  catch(e){console.warn('[눈꽃마을] 기록 불러오기 실패',e)}}
 
 /* ---------- 직업 픽셀 아이콘 (12x12) ---------- */
