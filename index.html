@@ -5,7 +5,7 @@
    키: T|옷(상의) B|(하의) F|(신발) H|(머리·손·허리 등 __headFor) M|(내 캐릭터 fix 결과) S|<그림해시>(__stab)
        몸 그림 바꾸기: b|탈  h|모자  r|머리카락  f|볼터치 — 바뀐 자리 그림(P)+지울 자리(E) 차이로 저장, 겹치면 순서대로 덧그림 */
 (function(){'use strict';
- const HASH='91490f335d18',ST={},PK={},IMC={},BODY={};let OFF=false;
+ const HASH='b1dc18cd65c7',ST={},PK={},IMC={},BODY={};let OFF=false;
  try{OFF=/[?&]nobake\b/.test(location.search)||!/^https?:$/.test(location.protocol)||HASH.charAt(0)==='@'}catch(e){OFF=true}
  const base=()=>{try{return new URL('outfit/',document.baseURI||location.href).href}catch(e){return 'outfit/'}};
  const want=an=>{if(!an)return 3;if(OFF)return 3;const s=ST[an];if(s)return s;ST[an]=1;
@@ -2208,7 +2208,7 @@ function toast(t){const e=document.getElementById('toast');e.textContent=t;e.cla
 function openExch(){openModal('<h3>❄ 눈송이 교환소</h3><p style="margin:4px 0 8px;font-size:13px;opacity:.8">모은 눈송이: <b id="xf">'+flakes+'</b>개</p>'+REW.map((r,i)=>'<div class="xr"><i>'+((c=>c&&c.icon?'<img src="'+c.icon+'" style="width:30px;height:30px;object-fit:contain;image-rendering:pixelated">':'')((window.__CAT||[]).find(c=>c.id===r.id))||(r.coin?'🪙':r.pouch?'🧧':'🎁'))+'</i><div><b>'+r.nm+'</b><small>'+r.d+'</small></div><button data-i="'+i+'">❄ '+r.cost+'</button></div>').join(''));
  const upd=()=>{document.getElementById('xf').textContent=flakes;MC.querySelectorAll('.xr button').forEach(b=>{const r=REW[+b.dataset.i];const owned=r.own&&inv[r.id];b.disabled=owned||flakes<r.cost;if(owned)b.textContent='보유중'})};
  MC.querySelectorAll('.xr button').forEach(b=>b.onclick=()=>{const r=REW[+b.dataset.i];if(flakes<r.cost||(r.own&&inv[r.id]))return;flakes-=r.cost;if(r.coin)setCoins(coins+r.coin);else if(r.pouch)window.addPouch(r.pouch);else inv[r.id]=(inv[r.id]||0)+1;LS('sv_fl',flakes);LS('sv_inv',inv);hudUp();upd();toast(r.nm+' 교환 완료!')});upd()}
-document.getElementById('hF').onclick=openExch;
+/* 눈송이 교환소는 없앰: 눈송이는 눈사람에게 전해 주면 눈송이템을 받음 */document.getElementById('hF').onclick=()=>toast('❄ 눈송이는 눈사람에게 가져다줘요!');
 // 숨은 눈송이
 const SFL=[[414, 264], [846, 140], [962, 204], [394, 620], [878, 432], [1222, 616], [414, 964], [510, 788], [978, 700], [1290, 1020], [202, 1016], [1338, 256]];let FX=[];
 function chime(){if(!AC||MUTE||AC.state!=='running')return;try{const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.setValueAtTime(1040,t);o.frequency.setValueAtTime(1560,t+.08);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.16,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+.32)}catch(e){}}
@@ -3400,15 +3400,19 @@ window.monkeyUIold=function(){
 // ---- NPC 대화형 심부름 (눈사람 / 원숭이)
 /* 눈사람: 하루에 눈송이 3개를 못 받으면 녹아 버린대서 매일 모아다 줌(sv_qsd=마지막으로 준 날, sv_qsn=며칠째) */
 window.questUI=function(){
- const D=window.__svDay(),NEED=3,today=()=>LS('sv_qsd')===D,n=()=>LS('sv_qsn')||0;
- const give3=()=>{flakes-=NEED;LS('sv_fl',flakes);const y=LS('sv_qsy');LS('sv_qsn',y===window.__svDay(-1)?n()+1:1);LS('sv_qsd',D);LS('sv_qsy',D);setCoins(coins+100);hudUp();chime();/* 보상은 대화창 글이 아니라 획득 팝업으로(참기름과 같게) */if(window.__rwPop)window.__rwPop(['🪙 엽전 100냥']);
+ /* 눈사람 선물: 눈송이를 전해 줄 때마다 눈송이템을 차례로 줌(10→25→40→60→150개). 다 받은 뒤엔 하루 3개·엽전 100냥. 단계 sv_qst */
+ const GIFT=window.__SXG||[],D=window.__svDay(),today=()=>LS('sv_qsd')===D,n=()=>LS('sv_qsn')||0,st=()=>LS('sv_qst')||0,cur=()=>GIFT[st()]||null,NEED=()=>cur()?cur().need:3;
+ const give3=()=>{const g=cur(),k=NEED();flakes-=k;LS('sv_fl',flakes);const y=LS('sv_qsy');LS('sv_qsn',y===window.__svDay(-1)?n()+1:1);LS('sv_qsd',D);LS('sv_qsy',D);
+  if(g){inv[g.id]=(inv[g.id]||0)+1;LS('sv_inv',inv);LS('sv_qst',st()+1);hudUp();chime();/* 보상은 획득 팝업으로 */if(window.__rwPop)window.__rwPop([g.ic+' '+g.nm]);const nx=cur();
+   return {say:['아아... 시원하다~','고마워! 이건 내 선물이야.\n'+g.nm+'!'].concat(nx?['다음에는 눈송이 '+nx.need+'개가 필요해!']:['이제 줄 선물은 다 줬어.','앞으론 하루 3개만 줘도 돼!']),ch:[{t:nx?'꼭 모아 올게!':'고마워!',go:()=>null}]}}
+  setCoins(coins+100);hudUp();chime();if(window.__rwPop)window.__rwPop(['🪙 엽전 100냥']);
   return {say:['아아... 시원하다~','오늘은 안 녹겠어! 고마워!'].concat(n()>1?['벌써 '+n()+'일째야!']:[]),ch:[{t:'내일 또 올게!',go:()=>null}]}};
  const root=()=>{
-  if(today())return {say:['오늘은 든든해!','내일도 눈송이 '+NEED+'개\n꼭 부탁해~'],ch:[{t:'응, 또 올게!',go:()=>null}]};
-  if(!LS('sv_qacc'))return {say:['이봐!!! 잠깐만!!!','나 하루에 눈송이 '+NEED+'개를\n못 받으면 녹아 버려...','없어지고 싶지 않아!\n매일 모아다 줄래?'],ch:[{t:'좋아, 매일 올게!',go:()=>{LS('sv_qacc',1);if(window.toast)toast('심부름 수락: 눈사람 지키기');return flakes>=NEED?{say:['고마워!!!','어? 벌써 눈송이가 있네!'],ch:[{t:'❄ 눈송이 '+NEED+'개 주기',go:give3},{t:'나중에 줄게',go:()=>null}]}:{say:['고마워!!!','눈송이는 마을 곳곳에\n매일 새로 떨어져.','반짝이는 데를 잘 찾아봐!'],ch:[{t:'다녀올게!',go:()=>null}]}}},{t:'지금은 바빠서...',go:()=>({say:'흑... 녹기 전에\n꼭 다시 와 줘~',ch:[{t:'응, 나중에!',go:()=>null}]})}]};
+  if(today())return {say:['오늘은 든든해!',cur()?'다음에는 눈송이 '+NEED()+'개가 필요해!\n(지금 '+flakes+'개)':'내일도 눈송이 3개\n꼭 부탁해~'],ch:[{t:'응, 또 올게!',go:()=>null}]};
+  if(!LS('sv_qacc'))return {say:['이봐!!! 잠깐만!!!','나 눈송이를 못 받으면\n녹아 버려...','눈송이 '+NEED()+'개만 모아 줄래?\n그러면 선물을 줄게!'],ch:[{t:'좋아, 모아 올게!',go:()=>{LS('sv_qacc',1);if(window.toast)toast('심부름 수락: 눈사람 지키기');return flakes>=NEED()?{say:['고마워!!!','어? 벌써 눈송이가 있네!'],ch:[{t:'❄ 눈송이 '+NEED()+'개 주기',go:give3},{t:'나중에 줄게',go:()=>null}]}:{say:['고마워!!!','눈송이는 마을 곳곳에\n매일 새로 떨어져.','반짝이는 데를 잘 찾아봐!'],ch:[{t:'다녀올게!',go:()=>null}]}}},{t:'지금은 바빠서...',go:()=>({say:'흑... 녹기 전에\n꼭 다시 와 줘~',ch:[{t:'응, 나중에!',go:()=>null}]})}]};
   const melt=LS('sv_qsy')&&LS('sv_qsy')!==window.__svDay(-1);
-  if(flakes>=NEED)return {say:[melt?'어제는 조금 녹았어... 흑.':'왔구나!','눈송이 '+NEED+'개\n가져왔어?'],ch:[{t:'❄ 눈송이 '+NEED+'개 주기',go:give3},{t:'조금만 기다려',go:()=>null}]};
-  return {say:[melt?'어제는 조금 녹았어... 흑.':'몸이 조금씩 녹고 있어...','눈송이 '+NEED+'개만 모아 줘!\n(지금 '+flakes+'개)'],ch:[{t:'금방 모아 올게!',go:()=>null},{t:'어디 있어?',go:()=>({say:'나무 사이, 담벼락 옆, 연못가...\n가까이 가면 반짝여!',ch:[{t:'알았어!',go:()=>null}]})}]}};
+  if(flakes>=NEED())return {say:[melt?'어제는 조금 녹았어... 흑.':'왔구나!','눈송이 '+NEED()+'개\n가져왔어?'],ch:[{t:'❄ 눈송이 '+NEED()+'개 주기',go:give3},{t:'조금만 기다려',go:()=>null}]};
+  return {say:[melt?'어제는 조금 녹았어... 흑.':'몸이 조금씩 녹고 있어...','눈송이 '+NEED()+'개만 모아 줘!\n(지금 '+flakes+'개)'],ch:[{t:'금방 모아 올게!',go:()=>null},{t:'어디 있어?',go:()=>({say:'나무 사이, 담벼락 옆, 연못가...\n가까이 가면 반짝여!',ch:[{t:'알았어!',go:()=>null}]})}]}};
  npcTalk({name:'눈사람',port:'snow',start:()=>root()})};
 window.monkeyUI=function(){try{localStorage.setItem('sv_nph_mk','1')}catch(e){}
  window.__mkdemo=false;
@@ -3523,7 +3527,7 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  const open=()=>window.myQuestUI();tr.onclick=open;bq.onclick=open;
  /* NPC 일회성 심부름: 수락했고 아직 안 끝난 것만 */
  const npcQ=()=>{const a=[],G=k=>LS(k),oil=(inv&&inv.sesame_oil)||0;try{
-  if(G('sv_qacc')&&G('sv_qsd')!==window.__svDay()){const k=Math.min(flakes,3);a.push({t:'⛄ 눈사람 지키기',n:k,need:3,s:k>=3?'눈송이 주기!':'오늘 눈송이 '+k+'/3'})}
+  if(G('sv_qacc')&&G('sv_qsd')!==window.__svDay()){const _nd=((window.__SXG||[])[LS('sv_qst')||0]||{need:3}).need,k=Math.min(flakes,_nd);a.push({t:'⛄ 눈사람 지키기',n:k,need:_nd,s:k>=3?'눈송이 주기!':'오늘 눈송이 '+k+'/3'})}
   if(G('sv_mka')&&!G('sv_mk'))a.push({t:'원숭이 가면 벗기기',n:oil?1:0,need:1,s:oil?'전해 주기!':'참기름 필요'});
   if(G('sv_tgacc')&&!G('sv_oil')&&!oil&&!G('sv_mk'))a.push({t:'호랑이 도와주기',n:0,need:1,s:'전 게임 한 판'});
   const k=Object.assign({a:0,m:0,p:0,d:0},G('sv_kq')||{});if(k.a&&!k.d)a.push({t:'엄마를 기쁘게',n:(k.m?1:0)+(k.p?1:0),need:2});
@@ -3871,9 +3875,14 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  '..s..s...s......',
  '.s..s...s.......'],{k:'#10142e',c:'#2c3670',h:'#5ac8f0',d:'#141a38',a:'#f5d049',w:'#e8f6ff',s:'#7ad8ff'});
 })();
+// ---- 눈사람 선물(눈송이템) 차례
+window.__SXG=[{id:'sx_hand_snowdoll',nm:'눈사람 인형',ic:'⛄',need:10},{id:'sx_head_snowhood',nm:'눈사람 탈',ic:'⛄',need:25},{id:'sx_top_snowsuit',nm:'눈사람 옷',ic:'⛄',need:40},{id:'sh_snowman',nm:'눈사람 신발',ic:'👟',need:60},{id:'aura_bless',nm:'눈꽃의 축복',ic:'❄️',need:150}];
+/* 관리자: 눈사람 선물 장면 바로 실행(오늘 받은 표시 지우고 필요한 눈송이를 채운 뒤 눈사람 대화 열기) */
+window.__adminSnowGift=function(){const g=window.__SXG[LS('sv_qst')||0],k=g?g.need:3;LS('sv_qacc',1);localStorage.removeItem('sv_qsd');if(flakes<k){flakes=k;LS('sv_fl',flakes);hudUp()}window.questUI()};
+window.__adminSnowReset=function(){localStorage.removeItem('sv_qst');localStorage.removeItem('sv_qsd');window.toast&&toast('⛄ 눈사람 선물을 처음부터!')};
 // ---- 관리자: 상점 물건 전부(눌러서 받기·입기)
-window.__adminItems=function(){const C=window.__CAT||[],S=window.__SHOPD||{},LSs=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
- const SH=[['돼지','옷 가게'],['쥐','장신구 상점'],['소','신발 가게'],['호랑이','주막'],['말','교환소'],['간식','간식 가게'],['연가게','연 가게']];
+window.__adminItems=function(){const C=window.__CAT||[],S=Object.assign({__sx:{items:window.__SXG.map(g=>g.id)}},window.__SHOPD||{}),LSs=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+ const SH=[['__sx','⛄ 눈송이템 (눈사람 선물)'],['돼지','옷 가게'],['쥐','장신구 상점'],['소','신발 가게'],['호랑이','주막'],['말','교환소'],['간식','간식 가게'],['연가게','연 가게']];
  const ic=c=>{try{return SnowInventory.icon(c.icon)}catch(_){return ''}};
  const html='<div class="ppw"><div class="pp bq adm sh-nopg"><style>.adm h4{margin:.5em 0 .3em;font-family:SVTitle,sans-serif;font-weight:400;color:#8a3a1a;text-align:left}.adm .ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.4em,1fr));gap:.35em}.adm .ag button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.15em;padding:.35em .2em;border-radius:.6em;border:2px solid #e6d3b0;background:#fffaf0;font:inherit;font-size:.78em;line-height:1.25;cursor:pointer;color:#4a2f20;min-width:0;word-break:keep-all}.adm .ag button.on{background:#fbe7a6;border-color:#e0b050}.adm .ag img{width:2.4em;height:2.4em;object-fit:contain;image-rendering:pixelated}.adm .all{margin-left:.5em;font:inherit;font-size:.75em;border-radius:1em;border:2px solid #d9b873;background:#f6ecd8;cursor:pointer}.adm .bq-main{overflow-y:auto;display:block!important}</style><div class="bq-sub">누르면 행낭에 1개 넣고, 입는 물건이면 바로 입어요.</div><div class="bq-main">'+
   SH.map(([k,t])=>{const it=((S[k]||{}).items||[]).map(id=>C.find(c=>c.id===id)).filter(Boolean);return it.length?`<h4>${t}<button class="all" data-s="${k}">전부 받기</button></h4><div class="ag">${it.map(c=>`<button data-id="${c.id}"><img src="${ic(c)}" alt=""><span>${c.nm}</span></button>`).join('')}</div>`:''}).join('')+'</div></div></div>';
@@ -4115,6 +4124,12 @@ window.__sprPost=function(g,x,by,dir,walk,t){
  if(WEAR.aura&&AC[WEAR.aura])drawAura(g,x,by+18,AC[WEAR.aura].cv,AC[WEAR.aura].k,t,true);
  const ta=tmpAura();if(ta)drawAura(g,x,by+18,TA[ta.k],ta.k,t,true)};
 window.__shoeLift=t=>WEAR.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0;
+/* 다른 사람(온라인)도 효과·날개·신발 이펙트가 보이게: online.js drawOther가 부름(o.w=그 사람 WEAR, 좌표는 월드 그대로) */
+window.__fxOther=function(g,o,x,by,walk,t,front){const w=o.w;if(!w)return;const d=o.d|0;
+ if(!front){if(w.aura&&AC[w.aura])drawAura(g,x,by+18,AC[w.aura].cv,AC[w.aura].k,t,false);if(w.wing&&d!==3)drawWings(g,x,by+23,d,w.wing,t);
+  const k=KIND[w.feet],n=performance.now(),P=o.__fp||(o.__fp=[]);if(k&&walk&&n-(o.__fl||0)>(k==='silk'||k==='fire'?80:110)){o.__fl=n;const bx=d===1?6:d===2?-6:0,bY=d===3?3:d===0?-2:0;P.push({x:o.x+bx+(Math.random()*6-3),y:o.y+bY-1+(Math.random()*3-1),t0:n,k,r:Math.random()})}
+  for(let i=P.length-1;i>=0;i--){const q=P[i],u=(n-q.t0)/LIFE[q.k];if(u>=1){P.splice(i,1);continue}g.save();g.globalAlpha=1-u;FXD[q.k](g,Math.round(q.x),Math.round(q.y),u,q.r);g.restore()}}
+ else{if(w.wing&&d===3)drawWings(g,x,by+23,d,w.wing,t);if(w.aura&&AC[w.aura])drawAura(g,x,by+18,AC[w.aura].cv,AC[w.aura].k,t,true)}};
 /* 호패·순위 얼굴에도 날개 */
 window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(WEAR.wing)drawWings(c,16,35,0,WEAR.wing,0,true);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,sl==='face'&&!li.__fdy?(window.__faceDY||0):0,32,44)}};
 
@@ -5007,9 +5022,11 @@ window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch
   const f=o.f||{},n=performance.now(),S=f.s>n?.6:(f.bt>n&&f.b?f.b:1),hop=f.h>n?Math.round(Math.abs(Math.sin(t/(walk?120:240)))*(walk?8:4)):0,tf=S!==1||hop,au=f.a&&f.at>n&&window.__drawTmpAura?f.a:'';
   if(tf){g.save();g.translate(x,y);g.scale(S,S);g.translate(-x,-y-hop/S)}
   if(au)window.__drawTmpAura(g,x,by,au,t,false);
+  /* 남의 효과(오라)·날개·신발 이펙트도 보이게 */if(window.__fxOther)window.__fxOther(g,o,x,by,walk,t,false);
   const sx=walk?(Math.floor(t/110)%4)*32:[0,2,3,1][o.d]*32,sy=walk?o.d*32:0;g.drawImage(im,sx,sy,32,32,x-16,by,32,32);
   if(f.r>n){const rc=drawOther.rc||(drawOther.rc=document.createElement('canvas'));rc.width=rc.height=32;const q=rc.getContext('2d');q.drawImage(im,sx,sy,32,32,0,0,32,32);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,50,40,.4)';q.fillRect(0,0,32,32);g.drawImage(rc,x-16,by)}
   const wc=walk?1+Math.floor(t/110)%4:0;if(typeof WORDER!=='undefined')for(const sl of WORDER){const id=o.w&&o.w[sl];if(!id||sl==='nametag'||window.__hideSl&&window.__hideSl(sl,o.a,o.w))continue;let li=G(sl+'|'+id+'|'+o.a,()=>{let li=sl==='feet'&&window.__shoeFor?(window.__shoeFor(id,ch,o.a)):sl==='bottom'&&window.__botFor?window.__botFor(id,o.a,ch):sl==='top'&&window.__topFor?window.__topFor(id,o.a,ch):(sl==='head'||sl==='band'||sl==='face'||sl==='hair'||sl==='waist'||sl==='hand')&&window.__headFor?window.__headFor(id,o.a,ch):(window.__wlNeed?window.__wlNeed(id):WL[id]);if(window.__stab&&sl!=='bottom'&&sl!=='feet')li=window.__stab(li,ch,sl,o.a);return li},null);if(!li)continue;if(sl==='bottom'&&o.w.top&&window.__botMask&&DONE.has('top|'+o.w.top+'|'+o.a)){const t0=window.__topFor?window.__topFor(o.w.top,o.a,ch):WL[o.w.top],bm=window.__botMask(li,t0,wc,o.d,0);if(bm){g.drawImage(bm,x-16,by-12);continue}}if(li&&li.complete&&li.naturalWidth)g.drawImage(li,wc*32,o.d*44,32,44,x-16,by-12+(sl==='feet'||sl==='bottom'||li.__nw?0:wofOf(ch,o.d,wc)),32,44)}
+  if(window.__fxOther)window.__fxOther(g,o,x,by,walk,t,true);
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
  function tagOther(o){const nm=o.n||'친구';/* 상점에서 산 꾸밈 이름표를 단 사람은 그 이름표로 보이게 (내 이름표 그리기와 같은 방식) */{const id=o.w&&o.w.nametag,ntd=id&&typeof NT_DATA!=='undefined'&&NT_DATA[id],nti=ntd&&typeof NTI!=='undefined'&&NTI[id];if(ntd&&nti&&nti.complete&&nti.naturalWidth){const sc=.5,ox=Math.round(o.x-ntd.anchor[0]*sc),oy=Math.round(o.y-(o.w.head?43:34)-ntd.anchor[1]*sc);g.save();g.imageSmoothingEnabled=false;g.drawImage(nti,ox,oy,ntd.size[0]*sc,ntd.size[1]*sc);g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ntd.color;const bx=ntd.box;g.fillText([...nm].slice(0,5).join(''),ox+(bx[0]+bx[2])/2*sc,oy+(bx[1]+bx[3])/2*sc+.5);g.restore();return}}g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?45:36));/* 내 이름표와 같은 높이 */
@@ -6198,11 +6215,11 @@ const o=window.__wqDraw;window.__wqDraw=function(E,t,vis){if(o)o(E,t,vis);draw(E
 #wqToc .pn i{display:block;font-style:normal;font:700 11.5px "Noto Sans KR",sans-serif;color:#b2452e;margin:8px 0 2px 6px}#wqToc .pn button.now{background:#ffe9a8;font-weight:700}#wqToc .pn button:active{background:#f4dcc0}</style>
 <div id="wqToc" style="display:none"><div class="pn"><b>🛠 관리자<span class="x" style="float:right;cursor:pointer;padding:0 4px">✕</span></b><small>시험용 메뉴예요</small><div class="ls"></div></div></div>
 <script>(function(){const T=document.getElementById('wqToc'),L=T.querySelector('.ls');
-function draw(){L.innerHTML=`<button data-k="m">🪙 엽전 1000냥 추가</button><button data-k="f">❄ 눈송이 20개 추가</button><button data-k="t">📘 튜토리얼 다시 보기</button><button data-k="a">🎒 상점 물건 (받기·입기)</button><button data-k="j">🍶 주막 물건 6개씩 받기</button><button data-k="pa">📷 동물 자랑 승인·반려</button>`}
+function draw(){L.innerHTML=`<button data-k="m">🪙 엽전 1000냥 추가</button><button data-k="f">❄ 눈송이 20개 추가</button><button data-k="t">📘 튜토리얼 다시 보기</button><button data-k="a">🎒 상점 물건 (받기·입기)</button><button data-k="sg">⛄ 눈사람 선물 장면 (다음 눈송이템)</button><button data-k="sr">⛄ 눈사람 선물 처음부터</button><button data-k="j">🍶 주막 물건 6개씩 받기</button><button data-k="pa">📷 동물 자랑 승인·반려</button>`}
 /* 하단 아이콘 줄에 '빠른확인' 버튼(시험판 전용) */
 function addBtn(){const pf=document.getElementById('bProf');if(!pf)return setTimeout(addBtn,500);if(document.getElementById('bToc'))return;const b=pf.cloneNode(false);b.id='bToc';b.innerHTML='<b style="font-size:22px;line-height:1">🛠</b><span>관리자</span>';b.onclick=e=>{e.stopPropagation();draw();T.classList.toggle('on')};pf.parentNode.appendChild(b)}addBtn();
 T.querySelector('.x').onclick=()=>T.classList.remove('on');
-L.onclick=e=>{const b=e.target.closest('button');if(!b)return;T.classList.remove('on');const k=b.dataset.k;if(k==='m')window.__adminMoney&&window.__adminMoney(1000);else if(k==='f')window.__adminFlake&&window.__adminFlake(20);else if(k==='t'){window.tgTour&&window.tgTour()}else if(k==='a')window.__adminItems&&window.__adminItems();else if(k==='j')window.__giveJumak&&window.__giveJumak(6);else if(k==='pa')window.SVBoard&&SVBoard.admin()};
+L.onclick=e=>{const b=e.target.closest('button');if(!b)return;T.classList.remove('on');const k=b.dataset.k;if(k==='m')window.__adminMoney&&window.__adminMoney(1000);else if(k==='f')window.__adminFlake&&window.__adminFlake(20);else if(k==='t'){window.tgTour&&window.tgTour()}else if(k==='a')window.__adminItems&&window.__adminItems();else if(k==='sg')window.__adminSnowGift&&window.__adminSnowGift();else if(k==='sr')window.__adminSnowReset&&window.__adminSnowReset();else if(k==='j')window.__giveJumak&&window.__giveJumak(6);else if(k==='pa')window.SVBoard&&SVBoard.admin()};
 const show=()=>{if(!window.__introOn)T.style.display='block';else setTimeout(show,500)};show()})();</script>
 <script>window.MINIGAMES=window.MINIGAMES||{};</script><script src="minigames/games.js"></script>
 </body></html>

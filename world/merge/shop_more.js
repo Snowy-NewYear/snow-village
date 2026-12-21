@@ -174,6 +174,12 @@ window.__sprPost=function(g,x,by,dir,walk,t){
  if(WEAR.aura&&AC[WEAR.aura])drawAura(g,x,by+18,AC[WEAR.aura].cv,AC[WEAR.aura].k,t,true);
  const ta=tmpAura();if(ta)drawAura(g,x,by+18,TA[ta.k],ta.k,t,true)};
 window.__shoeLift=t=>WEAR.feet==='feet_sh_fur'?3+Math.round(Math.sin(t/300)*1.5):0;
+/* 다른 사람(온라인)도 효과·날개·신발 이펙트가 보이게: online.js drawOther가 부름(o.w=그 사람 WEAR, 좌표는 월드 그대로) */
+window.__fxOther=function(g,o,x,by,walk,t,front){const w=o.w;if(!w)return;const d=o.d|0;
+ if(!front){if(w.aura&&AC[w.aura])drawAura(g,x,by+18,AC[w.aura].cv,AC[w.aura].k,t,false);if(w.wing&&d!==3)drawWings(g,x,by+23,d,w.wing,t);
+  const k=KIND[w.feet],n=performance.now(),P=o.__fp||(o.__fp=[]);if(k&&walk&&n-(o.__fl||0)>(k==='silk'||k==='fire'?80:110)){o.__fl=n;const bx=d===1?6:d===2?-6:0,bY=d===3?3:d===0?-2:0;P.push({x:o.x+bx+(Math.random()*6-3),y:o.y+bY-1+(Math.random()*3-1),t0:n,k,r:Math.random()})}
+  for(let i=P.length-1;i>=0;i--){const q=P[i],u=(n-q.t0)/LIFE[q.k];if(u>=1){P.splice(i,1);continue}g.save();g.globalAlpha=1-u;FXD[q.k](g,Math.round(q.x),Math.round(q.y),u,q.r);g.restore()}}
+ else{if(w.wing&&d===3)drawWings(g,x,by+23,d,w.wing,t);if(w.aura&&AC[w.aura])drawAura(g,x,by+18,AC[w.aura].cv,AC[w.aura].k,t,true)}};
 /* 호패·순위 얼굴에도 날개 */
 window.svDrawAv=e=>{if(!e)return;const c=e.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,44);if(WEAR.wing)drawWings(c,16,35,0,WEAR.wing,0,true);if(RAB.i.complete)c.drawImage(RAB.i,0,0,32,32,0,12,32,32);for(const sl of WORDER){const id=WEAR[sl];if(!id||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=WL[id];if(li&&li.complete&&li.naturalWidth)c.drawImage(li,0,0,32,44,0,sl==='face'&&!li.__fdy?(window.__faceDY||0):0,32,44)}};
 
