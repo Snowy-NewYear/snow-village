@@ -383,6 +383,15 @@ for _o in PHO:
         _r=_pefx(PHIM[_n].split(',',1)[1])
         if _r:PHIM[_n]='data:image/png;base64,'+_r;_npf[0]+=1
 print('pine edge fixed',_npf[0])
+# ---- 나무 표시: 뒤로 지나가면 반투명(tpl_world의 PHO 그리기에서 o.tr 사용). 그림으로 판별(tree_class.py)
+import tree_class as _tcl
+_TRX={'hallP','rr_rack','rr2_rack','tfarm','fboard'}  # 초록이 섞였지만 나무가 아닌 것
+_ntr=0
+for _o in PHO:
+    _n=_o['name']
+    if _n in _TRX or _n.startswith('mnd_') or _n not in PHIM or not PHIM[_n].startswith('data:image/png;base64,'):continue
+    if _tcl.is_tree(_PI.open(_io6.BytesIO(_b66.b64decode(PHIM[_n].split(',',1)[1])))):_o['tr']=1;_ntr+=1
+print('tree fade',_ntr)
 t=(t.replace('@ZONES@',_z).replace('@TOP@',str(TOP)).replace('@GAP@',str(GAP)).replace('@RS@',str(RS)).replace('@RT@',str(RT)).replace('@PLX@',str(px+110)).replace('@PLY@',str(py+290)).replace('@WW@',str(WW)).replace('@WH@',str(WH))
  .replace('@DECO@',json.dumps(DECO)).replace('@ORG@',json.dumps(ORG)).replace('@GRIDM@','0').replace('@CORR@',json.dumps(CORR)).replace('@CORRRM@',json.dumps(CORRRM)).replace('@PHO@',json.dumps(PHO)).replace('@PHBL@',json.dumps(PHBL)).replace('@PHIM@',json.dumps(PHIM)).replace('@PHGLOW@',json.dumps(GE['glow'])).replace('@PHBLW@',json.dumps(GE['blkw'])).replace('@DOCKS@',json.dumps(GE['docks']))
  .replace('@SKYT@',json.dumps(b('/home/claude/merge/sky_top.png'))).replace('@GROUND@',json.dumps(b('/home/claude/merge/world_ground.png'))).replace('@PX@',str(PX)).replace('@PY@',str(PY)))
