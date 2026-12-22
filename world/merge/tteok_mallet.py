@@ -1,6 +1,6 @@
 # 떡집 절구 새로 그리기(원래 그림은 버리고 같은 크기 58×48로 처음부터 그림):
 # 위가 넓고 허리가 잘록하고 아래가 퍼지는 전통 절구통 + 허리 테 + 안에 봉긋한 떡 반죽,
-# 오른쪽에 통나무 머리 떡메를 세워 둠(머리는 땅에, 자루는 절구 테두리에 기댐)
+# 오른쪽에 떡메: 굵은 통나무 머리는 바닥에 눕히고, 자루는 머리 가운데에서 위로 솟아 절구 테두리에 기댐
 from PIL import Image
 A=(115,61,47,255);B=(177,112,67,255);C=(228,180,116,255);D=(218,154,89,255);K=(82,42,32,255)
 E=(150,90,55,255)                       # 몸통 그늘 쪽
@@ -69,19 +69,19 @@ def fix(im=None):
             else:c=W1
             put(x,y,c)
     for x,y in ((cx-5,10),(cx-4,10),(cx-3,10),(cx-6,11),(cx-2,9)):put(x,y,W3)   # 반짝
-    # 4) 떡메: 자루는 땅을 짚고 절구 오른쪽에 거의 곧게 세움, 위 끝에 굵은 통나무 머리가 자루와 십자로 끼워짐
-    hx0,hy0=50,46;hx1,hy1=45,10            # 자루 아래(땅)·위(머리 속)
+    # 4) 떡메: 머리는 바닥에(가로로 누운 통나무), 자루는 머리 가운데에서 위로 솟아 절구 오른쪽 테두리에 기댐
+    hx0,hy0=48,36;hx1,hy1=40,8             # 자루 아래(머리 속)·위 끝
     n=hy0-hy1
     for k in range(n+1):
         y=hy0-k;x=round(hx0+(hx1-hx0)*k/n)
         put(x-1,y,A);put(x,y,C);put(x+1,y,D);put(x+2,y,A)
-    for dx in range(-1,3):put(hx0+dx,hy0,A)
-    # 손잡이 감은 끈(아래쪽)
-    for y in (38,40):
+    for dx in range(-1,3):put(hx1+dx,hy1-1,A)
+    # 손잡이 감은 끈(위쪽)
+    for y in (13,15):
         x=round(hx0+(hx1-hx0)*(hy0-y)/n)
         for dx in range(-1,3):put(x+dx,y,B if dx in(0,1) else A)
-    # 머리: 가로로 누운 굵은 통나무(가로 17×세로 10), 왼쪽 끝면 나이테, 양 끝 쇠띠
-    x0,x1,y0,y1=37,53,2,11
+    # 머리: 바닥에 누운 굵은 통나무(가로 17×세로 11), 왼쪽 끝면 나이테, 양 끝 쇠띠
+    x0,x1,y0,y1=40,56,35,45
     def inside(x,y):
         r=3
         ccx=min(max(x,x0+r),x1-r);ccy=min(max(y,y0+r),y1-r)
@@ -98,9 +98,12 @@ def fix(im=None):
             else:c=D
             put(x,y,c)
     put(x0+1,(y0+y1)//2,B);put(x0+2,(y0+y1)//2,A)
-    for x,y in ((x0+7,y0+4),(x0+8,y0+5),(x0+10,y0+3),(x0+11,y0+4)):put(x,y,B)
-    # 자루가 머리를 뚫고 나온 아래 자리 그늘
-    for dx in range(-1,3):put(hx1+dx,y1+1,A)
+    for x,y in ((x0+7,y0+6),(x0+8,y0+7),(x0+11,y0+5),(x0+12,y0+6)):put(x,y,B)
+    # 자루가 머리에 박힌 자리(구멍 테)
+    for dx in range(-2,4):put(hx0+dx,y0,A)
+    put(hx0,y0+1,K);put(hx0+1,y0+1,K)
+    # 머리 밑 그림자
+    for x in range(x0+1,x1):put(x,46,SH)
     return out
 if __name__=='__main__':
     import sys
