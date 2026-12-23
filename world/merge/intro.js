@@ -16,7 +16,7 @@ const TIPS=['사실 호야네 어머니는 호야가 먹을 전을 미리 빼둔
  '원숭이는 상자 쓰고 놀다 머리가 꼈대요. 참기름 주세요!','기니 훈장님은 눈꽃당 마루 밑에 몰래 간식을 숨겨 두신대요.','아기 양은 엄마 연 공방이 잘되길 매일 빌고 있어요.',
  '용 사장님 가게에선 큰돈을 벌 수도… 다 잃을 수도 있어요.','눈사람은 마을에 숨은 눈송이를 찾고 있어요.','쥐 사장님은 구쮜 모자 하나에 자존심을 걸었대요.',
  '뱀은 물린 주식이 떡상하길 소원나무에 빌었대요.','소는 군고구마를 팔면서 몰래 하나씩 먹는대요.','호랑이는 연날리기만 하면 "야르렁~" 하고 신이 난대요.',
- '꿀팁: "지도" 버튼(PC는 M 키)으로 마을 전체를 봐요.','꿀팁: 호패에서 닉네임·동물·직업을 언제든 바꿀 수 있어요.','꿀팁: 매일 바뀌는 "오늘의 심부름"을 하면 엽전을 받아요.',
+ '꿀팁: "지도" 버튼(PC는 M 키)으로 마을 전체를 봐요.','꿀팁: 말 사장님 교환소의 호적 변경권·동물 변신약으로 닉네임·동물을 바꿀 수 있어요.','꿀팁: 매일 바뀌는 "오늘의 심부름"을 하면 엽전을 받아요.',
  '꿀팁: 포탈 위에 서면 미니게임을 시작할 수 있어요.','꿀팁: 채팅을 치면 친구들 머리 위에 말풍선이 떠요.','꿀팁: "저장하고 하기"면 다른 기기에서도 이어 해요.'];
 const LSg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -336,7 +336,7 @@ const rname=()=>ADJ[Math.random()*ADJ.length|0]+NOUN[Math.random()*NOUN.length|0
 let CH={animal:'rabbit',nick:''};let pvT=0;
 function thumbs(){root.querySelectorAll('.svi-grid canvas').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,32,32);frm(c,'i_'+cv.dataset.a,0,0,0,0)})}
 function charUI(){const old=LSg('sv_char')||{};CH.animal=old.animal||CH.animal;/* 새로 만드는 캐릭터(sv_char 없음)는 예전 닉네임 대신 랜덤 닉네임 */CH.nick=(old.animal&&localStorage.getItem('nick'))||rname();
- $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 나중에 호패에서 언제든 바꿀 수 있어요</span>
+ $('#svi-char').innerHTML=`<h2>캐릭터 만들기</h2><span class="svi-later">✔ 나중에 교환소에서 바꿀 수 있어요</span>
  <div class="svi-pv"><canvas id="svi-pvc" width="32" height="32"></canvas><div class="nm"><label class="svi-lb">① 닉네임</label><div class="svi-row"><input id="svi-nick" maxlength="8" value="${esc(CH.nick)}" placeholder="최대 8글자"><button id="svi-dice" title="아무 이름">🎲</button></div><div class="meta" id="svi-meta"></div></div></div>
  <label class="svi-lb">② 동물</label><div class="svi-grid">${ANIMALS.map(a=>`<button data-a="${a[0]}"><canvas width="32" height="32" data-a="${a[0]}"></canvas>${a[1]}</button>`).join('')}</div>
  <button class="svi-b main" id="svi-go">마을로 출발! ❄</button><p class="svi-note" id="svi-cmsg">${nickMsg?`<span class="svi-err">${esc(nickMsg)}</span><br>`:''}<a href="#" id="svi-back" style="color:#a0836a">← 들어가는 방법 다시 고르기</a></p>`;
