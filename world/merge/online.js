@@ -80,7 +80,7 @@
   g.fillStyle='#2f6f8f';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#fff';g.fillText(nm,o.x,y+h/2+.5);g.restore()}
  window.__svDrawOthers=function(E,t,vis){const T=performance.now();window.__fid=(window.__fid|0)+1;/* 한 화면 최대 25명: 많으면 나와 가까운 순 */const L=[];for(const id in OT){const o=OT[id];if(!o.n)continue;const k=Math.min(1,.18*(window.DTF||1));o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;if(vis(o.x-20,o.y-60,o.x+20,o.y+10))L.push(o)}
   if(L.length>25){const P=window.__pPos?window.__pPos():{x:0,y:0};L.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));L.length=25}
-  for(const o of L){E.push({sy:o.y,d:()=>drawOther(o,t)});E.push({sy:1e6-6,d:()=>window.__hiT(()=>{tagOther(o);if(o.bub&&T-o.bub.at<5000&&typeof wbub==='function')wbub(o.x,o.y-36-(o.w&&o.w.head?10:0),o.bub.t)})})}};
+  for(const o of L){E.push({sy:o.y,d:()=>drawOther(o,t)});E.push({sy:1e6-6,d:()=>{tagOther(o);if(o.bub&&T-o.bub.at<5000&&typeof wbub==='function')wbub(o.x,o.y-36-(o.w&&o.w.head?10:0),o.bub.t)}})}};
 
  // 접속 인원 표시("○명 접속 중")는 뺐다. 연결될 때 부르는 badge()는 아무것도 하지 않는다
  function badge(){}
