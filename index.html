@@ -5,7 +5,7 @@
    키: T|옷(상의) B|(하의) F|(신발) H|(머리·손·허리 등 __headFor) M|(내 캐릭터 fix 결과) S|<그림해시>(__stab)
        몸 그림 바꾸기: b|탈  h|모자  r|머리카락  f|볼터치 — 바뀐 자리 그림(P)+지울 자리(E) 차이로 저장, 겹치면 순서대로 덧그림 */
 (function(){'use strict';
- const HASH='b1dc18cd65c7',ST={},PK={},IMC={},BODY={};let OFF=false;
+ const HASH='a990f96929c2',ST={},PK={},IMC={},BODY={};let OFF=false;
  try{OFF=/[?&]nobake\b/.test(location.search)||!/^https?:$/.test(location.protocol)||HASH.charAt(0)==='@'}catch(e){OFF=true}
  const base=()=>{try{return new URL('outfit/',document.baseURI||location.href).href}catch(e){return 'outfit/'}};
  const want=an=>{if(!an)return 3;if(OFF)return 3;const s=ST[an];if(s)return s;ST[an]=1;
@@ -1648,7 +1648,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (const b of root.querySelectorAll('.si-tab')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
     for (const b of root.querySelectorAll('.si-part')) {
       const [p, name, ghost] = PT.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
-      b.classList.toggle('on', !!it); b.querySelector('img').src = it ? (A[it.icon] || it.icon) : A[ghost];
+      b.classList.toggle('on', !!it);
+      /* 빈칸 그림: 이름(A 키)이면 A에서, 그림 주소면 그대로. 없으면 그림을 숨김(깨진 그림 표시 막기) */
+      { const im = b.querySelector('img'), src = it ? (A[it.icon] || it.icon) : (A[ghost] || ghost); if (src) { if (im.getAttribute('src') !== src) im.src = src; im.style.visibility = ''; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; } }
       b.setAttribute('aria-pressed', String(part === p)); b.setAttribute('aria-label', `${name}: ${it ? it.name : '비어 있음'}`);
     }
     const list = items.filter(i => (tab === 'all' || tabOf(i) === tab) && (!part || i.part === part));
@@ -2876,7 +2878,7 @@ window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__hsSho
   <div class="sp-tabs"><button data-t="buy" class="${tab==='buy'?'on':''}">사기</button><button data-t="sell" class="${tab==='sell'?'on':''}">팔기</button></div>
   ${tab==='buy'&&grp().length>1?`<div class="sp-tabs sp-sub" style="flex-wrap:wrap;justify-content:center;gap:.3em"><button data-s="all" class="${sub==='all'?'on':''}" style="padding:0 .8em">전체</button>${grp().map(k=>`<button data-s="${k}" class="${sub===k?'on':''}" style="padding:0 .8em">${SLB[k]||k}</button>`).join('')}</div>`:''}<div class="sp-main"><div class="sp-gw"><div class="sp-grid">${L.length?L.map((x,i)=>`<button class="sp-it ${i===sel?'on':''} ${tab==='buy'&&x.own&&inv[x.id]&&!x.eq?'lock':''} ${x.eq&&WEAR[x.eq]===x.wid?'worn':''}" data-i="${i}"><img src="${ICO(x.icon)}" alt="" class="${/^nt_/.test(x.id)?'nt':''}"><b>${x.nm}</b><small>${tab==='buy'&&x.own&&inv[x.id]?(x.eq&&WEAR[x.eq]===x.wid?'착용중':'보유중'):unit(x)+(cur(x)==='엽전'?' 냥':cur(x)==='눈송이'?' ❄':' 복')}</small>${inv[x.id]&&tab==='buy'&&!x.own?'<u>'+inv[x.id]+'</u>':''}${tab==='sell'?'<u>'+inv[x.id]+'</u>':''}</button>`).join(''):''}${tab==='sell'?Array(Math.max(0,8-L.length)).fill('<div class="sp-it sp-slot" aria-hidden="true"></div>').join(''):''}</div><div class="sp-sc">▼</div></div>
   <div class="sp-det">${c?`<div class="sp-pv">${c.fx?'<em class="sp-fx">'+c.fx+'</em>':''}${c.eq&&tab==='buy'?`<canvas id="sppv" width="128" height="128"></canvas>${c.eq==='nametag'?'':`<img class="sp-pi" src="${ICO(c.icon)}" alt="">`}`:`<img src="${ICO(c.icon)}" alt="">`}</div><div class="sp-tx"><div class="sp-hd"><h3>${c.nm}</h3><div class="sp-pr"><i class="sp-sl">/</i>${(unit(c)*qty).toLocaleString('ko-KR')} ${cur(c)==='엽전'?'냥':cur(c)}</div></div><p>${String(c.d||'').replace(/([.!?…)])\s+(?=\S)/g,'$1<br>')}</p><div class="sp-ac">${c.own&&tab==='buy'?'':`<div class="sp-q"><button data-q="-1">−</button><b>${qty}</b><button data-q="1">+</button></div>`}${(animal==='돼지'||animal==='쥐')&&tab==='buy'?'<button class="pp-b" id="spoff" type="button">'+(animal==='돼지'?'옷 모두 벗기':'모두 벗기')+'</button>':''}<button class="pp-b go" id="spgo" ${ok||(tab==='buy'&&c.eq&&inv[c.id])?'':'disabled'}>${tab==='buy'?(c.eq&&inv[c.id]?(WEAR[c.eq]===c.wid?'벗기':'입기'):'구매하기'):'판매하기'}</button></div></div>`:`<p style="width:100%;text-align:center;margin:1.2em 0;color:#8a6a4e">${tab==='sell'&&!L.length?'팔 수 있는 물건이 없어요':'물건을 골라 주세요'}</p>`}</div></div>
-  </div></div>`;drawAv($('#spav'),D.av);window.__spFix&&window.__spFix(animal,tab);window.__hsHint&&window.__hsHint($('.sp-gw'),animal);window.__tryW=window.__tryW||{};if(picked&&c&&c.eq&&tab==='buy'&&c.eq!=='nametag'){if(tryOff){if(window.__tryW[c.eq]!==null)delete window.__tryW[c.eq]}else window.__tryW[c.eq]=c.wid}if(tryOff&&c&&c.eq&&c.eq!=='nametag')tryOn($('#sppv'),Object.assign({},c,{wid:window.__tryW[c.eq]===null?null:(WEAR[c.eq]||null)}));else tryOn($('#sppv'),c);{const g=$('.sp-grid'),sc=$('.sp-sc');if(g){g.scrollTop=_gs;g.scrollLeft=_gl}_anc.forEach(a=>{a[0].scrollTop=a[1]});if(g&&sc){const u=()=>sc.classList.toggle('off',g.scrollHeight-g.clientHeight<4||g.scrollTop+g.clientHeight>=g.scrollHeight-4);u();g.onscroll=u;setTimeout(u,80)}}setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
+  </div></div>`;drawAv($('#spav'),D.av);window.__spFix&&window.__spFix(animal,tab);window.__hsHint&&window.__hsHint($('.sp-gw'),animal);window.__tryW=window.__tryW||{};if(picked&&c&&c.eq&&tab==='buy'&&c.eq!=='nametag'){if(tryOff){if(window.__tryW[c.eq]!==null)delete window.__tryW[c.eq]}else{window.__tryW[c.eq]=c.wid;/* 머리 쪽은 하나만: 다른 머리 칸은 입어 보기에서 벗김 */const HG=['head','band','ear','hair'];if(HG.includes(c.eq))HG.forEach(k=>{if(k!==c.eq)window.__tryW[k]=null})}}if(tryOff&&c&&c.eq&&c.eq!=='nametag')tryOn($('#sppv'),Object.assign({},c,{wid:window.__tryW[c.eq]===null?null:(WEAR[c.eq]||null)}));else tryOn($('#sppv'),c);{const g=$('.sp-grid'),sc=$('.sp-sc');if(g){g.scrollTop=_gs;g.scrollLeft=_gl}_anc.forEach(a=>{a[0].scrollTop=a[1]});if(g&&sc){const u=()=>sc.classList.toggle('off',g.scrollHeight-g.clientHeight<4||g.scrollTop+g.clientHeight>=g.scrollHeight-4);u();g.onscroll=u;setTimeout(u,80)}}setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.sp-sub button').forEach(b=>b.onclick=()=>{sub=b.dataset.s;sel=0;qty=1;draw()});$$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub='all';sel=0;qty=1;msg=tab==='buy'?D.line:'어떤 걸 팔아 주실래요?';draw()});
   $$('.sp-it[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;picked=true;if(i===sel&&tab==='buy'){tryOff=!tryOff}else{sel=i;tryOff=false}qty=1;keepS=true;draw()});
   $$('.sp-q button').forEach(b=>b.onclick=()=>{qty+=+b.dataset.q;keepS=true;draw()});
@@ -4170,7 +4172,7 @@ REELS.forEach(([id,nm,c,h,d])=>{const cv=reelCv(c,h,d);CAT.push({id,nm,d:'얼레
 const RC={};REELS.forEach(r=>RC[r[0]]=reelCv(r[2],r[3],r[4]));RC.spool=reelCv('#be8250','#d9a170','#9c6638');{const sp=cat('spool');if(sp){sp.eq='reel';sp.wid='spool';sp.part='arm';sp.nm='나무 얼레';sp.d='손때 묻은 기본 나무 얼레예요. 끼우면 연날리기 얼레가 나무색이 돼요.'}}
 const oldTry=window.tryOn;
 window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return oldTry(cv,c);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
- const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;
+ const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;{const HG=['head','band','ear','hair'];if(c.wid&&HG.includes(c.eq))HG.forEach(k=>{if(k!==c.eq)W2[k]=null})}
  if(c.eq==='wing'&&c.wid&&c.wid!==WEAR.wing)window.__wingFlap();
  const P=[];let pl=0;const walk=c.eq==='feet'&&!!W2.feet;/* 신발은 효과가 없어도 미리보기에서 걸어 보임 */
  /* 캐릭터(+입은 것·날개·효과)를 먼저 1배로 그려 둘레를 재고, 미리보기 칸을 꽉 채우게 확대 */

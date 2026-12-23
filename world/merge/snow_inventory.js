@@ -253,7 +253,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     for (const b of root.querySelectorAll('.si-tab')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
     for (const b of root.querySelectorAll('.si-part')) {
       const [p, name, ghost] = PT.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
-      b.classList.toggle('on', !!it); b.querySelector('img').src = it ? (A[it.icon] || it.icon) : A[ghost];
+      b.classList.toggle('on', !!it);
+      /* 빈칸 그림: 이름(A 키)이면 A에서, 그림 주소면 그대로. 없으면 그림을 숨김(깨진 그림 표시 막기) */
+      { const im = b.querySelector('img'), src = it ? (A[it.icon] || it.icon) : (A[ghost] || ghost); if (src) { if (im.getAttribute('src') !== src) im.src = src; im.style.visibility = ''; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; } }
       b.setAttribute('aria-pressed', String(part === p)); b.setAttribute('aria-label', `${name}: ${it ? it.name : '비어 있음'}`);
     }
     const list = items.filter(i => (tab === 'all' || tabOf(i) === tab) && (!part || i.part === part));

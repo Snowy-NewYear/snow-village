@@ -190,7 +190,7 @@ REELS.forEach(([id,nm,c,h,d])=>{const cv=reelCv(c,h,d);CAT.push({id,nm,d:'얼레
 const RC={};REELS.forEach(r=>RC[r[0]]=reelCv(r[2],r[3],r[4]));RC.spool=reelCv('#be8250','#d9a170','#9c6638');{const sp=cat('spool');if(sp){sp.eq='reel';sp.wid='spool';sp.part='arm';sp.nm='나무 얼레';sp.d='손때 묻은 기본 나무 얼레예요. 끼우면 연날리기 얼레가 나무색이 돼요.'}}
 const oldTry=window.tryOn;
 window.tryOn=function(cv,c){if(!cv||!c||!c.eq)return;if(c.eq==='nametag')return oldTry(cv,c);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
- const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;
+ const tok={};cv.__tok=tok;const W2=Object.assign({},WEAR,window.__tryW||{});W2[c.eq]=c.wid;{const HG=['head','band','ear','hair'];if(c.wid&&HG.includes(c.eq))HG.forEach(k=>{if(k!==c.eq)W2[k]=null})}
  if(c.eq==='wing'&&c.wid&&c.wid!==WEAR.wing)window.__wingFlap();
  const P=[];let pl=0;const walk=c.eq==='feet'&&!!W2.feet;/* 신발은 효과가 없어도 미리보기에서 걸어 보임 */
  /* 캐릭터(+입은 것·날개·효과)를 먼저 1배로 그려 둘레를 재고, 미리보기 칸을 꽉 채우게 확대 */
