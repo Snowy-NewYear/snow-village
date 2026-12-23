@@ -133,3 +133,21 @@ try{const J=(rows,col)=>rows.map(r=>[...r].map(ch=>col[ch]||null)),
 window.__uiBlock=()=>{for(const b of document.querySelectorAll('.sh-back'))if(!b.hidden&&b.querySelector('.sp-shop,.dg-pp'))return true;return false};
 window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch(_){}try{for(const k in keys)keys[k]=0}catch(_){}};
 })();
+
+/* 상점 중복 정리: 두 가게에서 팔던 엿은 간식 가게만, 거의 똑같은 금빛·크림 저고리는 가게에서 뺌(이미 산 건 그대로).
+   색만 다르고 이름이 같은 옷은 이름 앞에 색을 붙여 구분 */
+(function(){const CAT=window.__CAT,SHOPD=window.__SHOPD;if(!CAT||!SHOPD)return;
+ const run=()=>{
+  if(SHOPD['호랑이'])SHOPD['호랑이'].items=SHOPD['호랑이'].items.filter(i=>i!=='f_yeot');
+  if(SHOPD['돼지'])SHOPD['돼지'].items=SHOPD['돼지'].items.filter(i=>i!=='ow_top_jeogori_gold_cream');
+  const NM={ow_bottom_indigo:'쪽빛 바지',ow_bottom_ivory:'상아색 바지',ow_bottom_mint:'민트 바지',ow_bottom_wine:'자주 바지',ow_bottom_purple:'보라 바지',ow_bottom_blue:'파랑 바지',ow_bottom_cream:'크림 바지',ow_bottom_teal:'청록 바지',ow_bottom_black:'검정 바지',
+   ow_top_jeogori_ivory_red:'상아 저고리',ow_top_jeogori_cream_gold:'크림 저고리',ow_top_jeogori_black_red:'검정 저고리',ow_top_jeogori_lavender_mint:'연보라 저고리',ow_top_jeogori_navy_red:'남색 저고리',ow_top_jeogori_pink_beige:'분홍 저고리',ow_top_jeogori_purple_gold:'보라 저고리',ow_top_jeogori_white_gold:'흰 저고리',ow_top_jeogori_blue_red:'파랑 저고리',ow_top_jeogori_gold_teal:'금빛 저고리',ow_top_jeogori_gold_cream:'금빛 크림 저고리',
+   ow_top_nubi_pink_beige:'분홍 누비 저고리',ow_top_nubi_lavender_mint:'연보라 누비 저고리',ow_top_nubi_cream_gold:'크림 누비 저고리',
+   ow_top_baeja_black_red:'검정 배자',ow_top_baeja_purple_gold:'보라 배자',ow_top_baeja_ivory_red:'상아 배자',ow_top_baeja_gold_cream:'금빛 배자',ow_top_baeja_navy_red:'남색 배자',
+   ow_top_durumagi_cream_gold:'크림 두루마기',ow_top_durumagi_white_gold:'흰 두루마기',ow_top_durumagi_navy_red:'남색 두루마기',ow_top_durumagi_black_red:'검정 두루마기',
+   s2_skirt_red:'다홍 치마',s2_skirt_pink:'분홍 치마',s2_skirt_yellow:'노랑 치마',s2_skirt_green:'초록 치마',s2_skirt_sky:'하늘 치마',s2_skirt_navy:'남색 치마',s2_skirt_purple:'보라 치마',s2_skirt_jade:'옥색 치마',
+   ow_hand_pouch:'빨간 복주머니',s2_hand_pouch_pink:'분홍 복주머니',s2_hand_pouch_yellow:'노랑 복주머니',s2_hand_pouch_green:'초록 복주머니',s2_hand_pouch_blue:'파랑 복주머니',s2_hand_pouch_purple:'보라 복주머니',
+   s2_hair_perm_brown:'갈색 부처님 머리',s2_hair_perm_black:'까만 부처님 머리',
+   ow_hand_yeot:'엿가락',ow_hand_jegi:'손에 든 제기',ow_hand_top:'손에 든 팽이',gift_ribbon:'福 복주머니'};
+  CAT.forEach(c=>{if(NM[c.id])c.nm=NM[c.id]})};
+ run();window.addEventListener('load',run)})();
