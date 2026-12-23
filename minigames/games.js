@@ -29,5 +29,5 @@ MINIGAMES.yut = 'https://newsnowyear.me/yut-game/';   // 윷놀이 (맵 안에�
 MINIGAMES.kite = 'https://newsnowyear.me/kite-game/?v=08a112a';   // 설맞이 연날리기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
 MINIGAMES.tteok = 'https://newsnowyear.me/tteokguk/';   // 설날 떡국 만들기 (시작 화면과 끝 화면의 '마을로'로 돌아온다)
 // ?v= 는 풍등 만들기를 새로 배포할 때마다 그 커밋으로 바꿔 준다
-MINIGAMES.lamp = 'https://newsnowyear.me/lantern-game/?v=a597651';   // 풍등 만들기 (오른쪽 위 [나가기]로 돌아온다)
+MINIGAMES.lamp = 'https://newsnowyear.me/lantern-game/?v=b4657e2';   // 풍등 만들기 (오른쪽 위 [나가기]로 돌아온다)
 MINIGAMES.pond = 'https://newsnowyear.me/ice-sled/';   // 얼음 썰매 (시작 화면의 '마을로 돌아가기'로 돌아온다)
