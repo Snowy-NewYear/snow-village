@@ -281,6 +281,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
       btn.addEventListener('click', () => { if (opt.toggle) { opt.toggle(it); paint(); return; } if (on) delete worn[it.part]; else worn[it.part] = it.id; paint(); opt.onEquip && opt.onEquip({...worn}, it); });
       info.append(btn);
     }
+    /* 쓰는 물건(교환소 변경권): 사용하기 */if (picked.use && opt.toggle) { const it = picked, ub = el('button', 'si-act', '사용하기'); ub.type = 'button'; ub.addEventListener('click', () => opt.toggle(it)); info.append(ub); }
   }
   /* 폰 세로: 엽전·눈송이를 맨 아래 줄로 옮김(다른 화면에선 원래 자리) */
   function wallet() {
