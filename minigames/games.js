@@ -14,7 +14,7 @@
 // 이 파일은 맵 본체(ui_extra.js)보다 먼저 실행된다. 등록표가 아직 없으면 여기서 만든다 (맵은 있던 표를 그대로 쓴다)
 window.MINIGAMES = window.MINIGAMES || {};
 // ?v= 는 전 훔쳐먹기를 새로 배포할 때마다 그 커밋으로 바꿔 준다 (브라우저에 남은 옛 버전 대신 새 버전을 열게)
-MINIGAMES.jeon = 'https://newsnowyear.me/jesa-game/?v=617c7bd';   // 전 훔쳐먹기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
+MINIGAMES.jeon = 'https://newsnowyear.me/jesa-game/?v=d6dff5c';   // 전 훔쳐먹기 (오른쪽 위 [나가기], 결과 화면의 '마을로'로 돌아온다)
 
 /* ── 만들어진 연 공유(선택) ──
    서버(예: Supabase, Firebase)에 연을 모으면 '만들어진 연 보기'에 모든 유저 연이 떠요.
