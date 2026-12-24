@@ -444,7 +444,7 @@ window.rankBoard=function(){const GS=[['kite','연날리기','m'],['yut','윷놀
    const rk=(r.querySelector('b')||{}).textContent,val=(r.querySelector('em')||{}).textContent;
    const old=document.getElementById('rkhp');if(old)old.remove();const o=document.createElement('div');o.id='rkhp';
    const ttl='';/* 칭호는 게임 기록으로 줌(이름표 아님) */
-   o.innerHTML=`<div class="rkh"><button type="button" class="rkh-x" aria-label="닫기">✕</button><p class="rkh-t">❄ 눈꽃마을 호패 ❄</p><div class="rkh-av"><canvas width="32" height="44"></canvas></div><p class="rkh-rec">${esc(gn)} ${esc(rk)}위 · ${esc(val)}</p><div class="rkh-tb"><b>이름</b><span>${esc(name)}</span><b>칭호</b><span class="${ttl?'':'no'}">${esc(ttl||'아직 얻은 칭호가 없어요')}</span><b>동물</b><span>${esc(an||'-')}</span><b>한마디</b><span>${esc(say)}</span></div><div class="rkh-bd"><i></i><i></i><i></i></div></div>`;
+   o.innerHTML=`<div class="rkh"><button type="button" class="rkh-x" aria-label="닫기">✕</button><p class="rkh-t">❄ 눈꽃마을 호패 ❄</p><div class="rkh-av"><canvas width="32" height="44"></canvas></div><p class="rkh-rec">${esc(gn)} ${esc(rk)}위 · ${esc(val)}</p><div class="rkh-tb"><b>이름</b><span>${esc(name)}</span><b>칭호</b><span class="${ttl?'':'no'}">${esc(ttl||'아직 얻은 칭호가 없어요')}</span><b>동물</b><span>${esc(an||'-')}</span></div><div class="rkh-bd"><i></i><i></i><i></i></div></div>`;
    const gd=document.querySelector('.sh-back:not([hidden]) .sh-guide'),mt=document.querySelector('.sh-back:not([hidden]) .sh-mt');
    if(gd&&mt){/* 두루마리 안에서 호패: 왼쪽 초상화 · 오른쪽 순위·기록, 아래 이름표. ✕는 순위로 돌아감 */const t0=mt.textContent,keep=[...gd.children];keep.forEach(n=>{n.dataset.rkd=n.style.display;n.style.display='none'});
     const m=String(val).match(/(\d+)%\s*\/\s*(\d+)\s*판/),rec=m?`<span>승률 <b>${m[1]}%</b></span><span>게임 <b>${m[2]}판</b></span>`:`<span>기록 <b>${esc(val)}</b></span>`;
@@ -686,9 +686,7 @@ window.kiteDesigner=function(opt){
   const rx=206,rw=W-26-rx;
   const _ch=window.svChar?svChar():{animal:'rabbit'};const rows=[['이름',NICK],['동물',window.svAnimalName?svAnimalName(_ch.animal):'토끼']];
   rows.forEach((r,i)=>{const y=78+i*52;c.textAlign='left';c.fillStyle='#f0904e';c.font='800 14px '+FONT;c.fillText('♥ '+r[0],rx,y+8);c.textAlign='right';c.fillStyle='#5a3a2a';c.font='700 17px '+FONT;c.fillText(r[1],W-30,y+8);c.strokeStyle='#e9b98b';c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(rx,y+26);c.lineTo(W-26,y+26);c.stroke();c.setLineDash([])});
-  c.textAlign='left';c.fillStyle='#f0904e';c.font='800 14px '+FONT;c.fillText('♥ 한마디',rx,196);
-  rr(c,rx,206,rw,38,12);c.fillStyle='#ffd9d2';c.fill();c.lineWidth=3;c.strokeStyle='#ff9d96';c.stroke();rr(c,rx+4,210,rw-8,30,9);c.fillStyle='#fff7f3';c.fill();
-  c.fillStyle='#b8523f';c.textAlign='center';let sz=14;c.font='700 '+sz+'px '+FONT;while(c.measureText(P.say).width>rw-24&&sz>9){sz--;c.font='700 '+sz+'px '+FONT}c.fillText(P.say||'',rx+rw/2,226);
+  /* 한마디는 뺌 */
   c.textAlign='left';c.fillStyle='#f0904e';c.font='800 14px '+FONT;c.fillText('♥ 칭호',rx,264);
   const own=[];/* 칭호는 게임 기록으로 주는 것(이름표 아님) — 아직 없음 */
   rr(c,rx,274,rw,32,10);c.fillStyle='rgba(255,255,255,.75)';c.fill();c.strokeStyle='#f1d3b0';c.lineWidth=2;c.stroke();

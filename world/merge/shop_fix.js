@@ -140,14 +140,6 @@ window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch
  const run=()=>{
   if(SHOPD['호랑이'])SHOPD['호랑이'].items=SHOPD['호랑이'].items.filter(i=>i!=='f_yeot');
   if(SHOPD['돼지'])SHOPD['돼지'].items=SHOPD['돼지'].items.filter(i=>i!=='ow_top_jeogori_gold_cream');
-  const NM={ow_bottom_indigo:'쪽빛 바지',ow_bottom_ivory:'상아색 바지',ow_bottom_mint:'민트 바지',ow_bottom_wine:'자주 바지',ow_bottom_purple:'보라 바지',ow_bottom_blue:'파랑 바지',ow_bottom_cream:'크림 바지',ow_bottom_teal:'청록 바지',ow_bottom_black:'검정 바지',
-   ow_top_jeogori_ivory_red:'상아 저고리',ow_top_jeogori_cream_gold:'크림 저고리',ow_top_jeogori_black_red:'검정 저고리',ow_top_jeogori_lavender_mint:'연보라 저고리',ow_top_jeogori_navy_red:'남색 저고리',ow_top_jeogori_pink_beige:'분홍 저고리',ow_top_jeogori_purple_gold:'보라 저고리',ow_top_jeogori_white_gold:'흰 저고리',ow_top_jeogori_blue_red:'파랑 저고리',ow_top_jeogori_gold_teal:'금빛 저고리',ow_top_jeogori_gold_cream:'금빛 크림 저고리',
-   ow_top_nubi_pink_beige:'분홍 누비 저고리',ow_top_nubi_lavender_mint:'연보라 누비 저고리',ow_top_nubi_cream_gold:'크림 누비 저고리',
-   ow_top_baeja_black_red:'검정 배자',ow_top_baeja_purple_gold:'보라 배자',ow_top_baeja_ivory_red:'상아 배자',ow_top_baeja_gold_cream:'금빛 배자',ow_top_baeja_navy_red:'남색 배자',
-   ow_top_durumagi_cream_gold:'크림 두루마기',ow_top_durumagi_white_gold:'흰 두루마기',ow_top_durumagi_navy_red:'남색 두루마기',ow_top_durumagi_black_red:'검정 두루마기',
-   s2_skirt_red:'다홍 치마',s2_skirt_pink:'분홍 치마',s2_skirt_yellow:'노랑 치마',s2_skirt_green:'초록 치마',s2_skirt_sky:'하늘 치마',s2_skirt_navy:'남색 치마',s2_skirt_purple:'보라 치마',s2_skirt_jade:'옥색 치마',
-   ow_hand_pouch:'빨간 복주머니',s2_hand_pouch_pink:'분홍 복주머니',s2_hand_pouch_yellow:'노랑 복주머니',s2_hand_pouch_green:'초록 복주머니',s2_hand_pouch_blue:'파랑 복주머니',s2_hand_pouch_purple:'보라 복주머니',
-   s2_hair_perm_brown:'갈색 부처님 머리',s2_hair_perm_black:'까만 부처님 머리',
-   ow_hand_yeot:'엿가락',ow_hand_jegi:'손에 든 제기',ow_hand_top:'손에 든 팽이',gift_ribbon:'福 복주머니'};
+  /* 색만 다른 옷에 붙였던 색 이름은 원래대로 되돌림. 먹거리와 이름이 겹치는 손 장신구만 구분 */const NM={ow_hand_yeot:'엿가락',ow_hand_jegi:'손에 든 제기',ow_hand_top:'손에 든 팽이',gift_ribbon:'福 복주머니'};
   CAT.forEach(c=>{if(NM[c.id])c.nm=NM[c.id]})};
  run();window.addEventListener('load',run)})();
