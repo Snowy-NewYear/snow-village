@@ -42,6 +42,7 @@ window.SnowHelp = (() => {
 .sh-mob .mt{position:relative;border:2px solid #8a4a2a;border-radius:7px;background:#fff6e4;overflow:hidden}
 .sh-mob .mt img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .sh-mob .mt b{display:block;padding:5px 0 6px;text-align:center;font-size:13px;line-height:16px;font-weight:700;color:#4a2412;border-top:2px solid #8a4a2a;white-space:nowrap;letter-spacing:-.03em}
+/* 칸보다 긴 이름(눈꽃당·당산나무)은 글자를 줄여 한 줄에 다 보이게 */.sh-mob .mg b.lg{font-size:calc(var(--t3)*.76)!important;letter-spacing:-.06em}
 .sh-mob .mt.me{border-color:#e0405a;box-shadow:0 0 0 3px rgba(224,64,90,.4);animation:shpulse2 1.1s ease-in-out infinite}
 .sh-mob .mt.me b{background:#e0405a;color:#fff;border-top-color:#e0405a}
 @keyframes shpulse2{50%{box-shadow:0 0 0 6px rgba(224,64,90,.15)}}

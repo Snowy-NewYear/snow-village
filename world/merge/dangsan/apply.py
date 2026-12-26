@@ -178,6 +178,24 @@ rep("""const row=q=>{const dn=q.cl,rd=!dn&&q.n>=q.need,st=q.s||(dn?'완료':rd?'
 rep("""const h=`<div class="ppw"><div class="pp" style="width:100%;max-width:30em;text-align:left;font:700 15px/1.4 'SnowText','Noto Sans KR',sans-serif">${L.length?L.map(row).join('')""",
     """const h=`<style>.sh-back.sh-web:has(.myq) .sh-scroll{zoom:.6}.sh-back.sh-web:has(.myq) .sh-guide{zoom:1.55}.sh-back.sh-web:has(.myq) .sh-body{display:flex;align-items:center;justify-content:center}.myq{justify-content:center!important;margin:0 auto;gap:.6em!important}.myq .rk-list{max-height:22em;overflow-y:auto;padding:.1em}.sh-back.sh-web:has(.myq) .sh-body{padding:48px 22px 64px!important;box-sizing:border-box}.sh-back.sh-web:has(.myq) .myq .rk-list{max-height:17.5em}.sh-back.sh-web:has(.myq) .sh-x{right:104px;top:16px}.sh-back:has(.myq) #mqBoard{margin-bottom:.2em}.mq-r{padding:.55em .9em!important;align-items:center}.mq-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15em;text-align:left}.mq-r .mq-t{width:auto;display:block;text-align:left;font-weight:800;color:#4a2f20!important;font-size:1em}.mq-r.me .mq-t{color:#a8442f!important}.mq-r .mq-n{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;line-height:1.2!important;font-size:1em!important}.mq-d{font-weight:500;font-size:.82em;color:#7a5a44;line-height:1.35}.mq-n{font-style:normal;font-weight:800;color:#8a5a3a;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:.1em}.mq-n i{font-style:normal;font-size:.72em;color:#c0503c}.mq-r.dn{opacity:.55}</style><div class="ppw"><div class="pp myq" style="width:100%;max-width:30em;text-align:left;font:700 15px/1.4 'SnowText','Noto Sans KR',sans-serif">${L.length?'<div class="rk-list">'+L.map(row).join('')+'</div>'""")
 
+# ---------- 11. 지도 이름·이름표 크기·도착 자리 (2026-12-26): 위 가운데=눈 쌓인 언덕(눈사람), 가운데=눈꽃당·당산나무 ----------
+MAPREP=[
+ # 마을에서 구역에 들어갈 때 뜨는 이름
+ ("lantern:'눈꽃당',wish:'풍등 만들기',jeon:'전 훔쳐먹기',plaza:'당산나무'", "lantern:'눈 쌓인 언덕',wish:'풍등 만들기',jeon:'전 훔쳐먹기',plaza:'눈꽃당·당산나무'"),
+ # 지도 칸 이름, 누르면 도착하는 자리: 언덕=눈사람(540,152) 바로 옆 / 눈꽃당·당산나무=눈꽃당 계단 앞, 당산나무 오른쪽
+ ('MTN=["연 날리기","눈꽃당","풍등 만들기","전 훔쳐먹기","당산나무"', 'MTN=["연 날리기","눈 쌓인 언덕","풍등 만들기","전 훔쳐먹기","눈꽃당·당산나무"'),
+ ("NAVT=[[160,274],[690,410],[1165,226],[246,608],[680,567]", "NAVT=[[160,274],[590,156],[1165,226],[246,608],[735,422]"),
+ # PC 지도 이름표: 가로 크기 통일(그림 바탕은 src/mapart2.py labels)
+ ('const L=[["연 날리기",207,133,467,193],["눈꽃당",664,133,851,193],["풍등 만들기",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["당산나무",687,457,828,517],["저잣거리",1107,457,1248,517],["연못",267,781,407,841],["정문·윷놀이",664,781,851,841],["떡국 만들기",1023,781,1332,841]];',
+  'const L=["연 날리기","눈 쌓인 언덕","풍등 만들기","전 훔쳐먹기","눈꽃당·당산나무","저잣거리","연못","정문·윷놀이","떡국 만들기"].map((n,i)=>{const x=339+i%3*420,y=133+(i/3|0)*324;return[n,x-124,y,x+120,y+60]});'),
+ # 오른쪽 위 작은 지도: 칸이 좁아 짧은 이름, 이름표 크기는 모두 같게
+ ('const MML=[["연날리기",207,133,467,193],["눈꽃당",664,133,851,193],["풍등",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["당산나무",687,457,828,517],["저잣거리",1107,457,1248,517],',
+  'const MML=[["연날리기",207,133,467,193],["눈 쌓인 언덕",664,133,851,193],["풍등",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["눈꽃당",687,457,828,517],["저잣거리",1107,457,1248,517],'),
+ ("tw=mg.measureText(l[0]).width,bw=Math.max((l[3]-l[1])*k+4,tw+14),bh=33;", "bw=W*.3,bh=33;"),
+ ("mg.fillText(l[0],cx,cy+1)}", "mg.fillText(l[0],cx,cy+1,bw-10)}"),
+]
+for _a,_b in MAPREP: rep(_a,_b)
+
 # ---------- 6. 새 그림·클릭 코드 붙이기 (x-boot 맨 끝에서 실행) ----------
 js = open(_os.path.join(DD,'inject.js'),encoding='utf-8').read().replace('%RECTS%', open(_os.path.join(DD,'sheet.json')).read().strip()).replace('%SHEET%', _u(_os.path.join(DD,'sheet.png')))
 k = '<script>(function(){var run=function(){var ss='
