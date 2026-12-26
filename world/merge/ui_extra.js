@@ -1050,14 +1050,14 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  // ---------- 1. 양 엄마 연 공방 ----------
  const KQ=()=>Object.assign({a:0,m:0,p:0,d:0},L('sv_kq')||{});
  const kqSet=o=>LS('sv_kq',Object.assign(KQ(),o));
- window.kqHook=k=>{const q=KQ();if(!q.a||q.d)return;if(k==='m'&&!q.m){kqSet({m:1});tq('연을 만들었어요! 🪁')}if(k==='p'&&!q.p){kqSet({p:1});tq('연 날리기를 했어요! 🪁')}};
+ window.kqHook=k=>{const q=KQ();if(!q.a||q.d)return;if(k==='m'&&!q.m){kqSet({m:1});tq('연을 만들었어요! 🪁')}if(k==='p'&&!q.p){kqSet({p:1});tq('연날리기를 했어요! 🪁')}};
  window.kqUI=function(){
   const q=KQ(),ok=q.m&&q.p;
   const root=()=>{
    if(q.d)return {say:['덕분에 엄마 공방에 손님이 엄청 늘었어!','엄마가 요즘 웃음이 떠나질 않아~ 정말 고마워!'],ch:[bye('다행이다!')]};
-   if(q.a&&ok)return {say:['우와, 연도 만들고 연 날리기도 했구나!','엄마가 \"요즘 연 날리는 아이가 많아졌네~\" 하고 기뻐하셨어!'],ch:[{t:'🎁 보상 받기',go:()=>{kqSet({d:1});give({c:300},['🪙 엽전 300냥']);return {say:['고마워! 이건 엄마랑 나의 마음이야.','앞으로도 공방에 자주 놀러 와 줘~']}}}]};
-   if(q.a)return {say:['엄마 기쁘게 해 주는 거, 잊지 않았지?','연 만들기 '+(q.m?'✔':'✖')+' / 연 날리기 '+(q.p?'✔':'✖')],ch:[{t:'열심히 해 볼게!',go:()=>null},{t:'어떻게 하면 돼?',go:()=>({say:['공방에서 연을 만들어 저장하고,','연 날리기 포탈에서 한 번 놀아 봐 주면 돼!'],ch:[bye('알았어!')]})}]};
-   return {say:['우리 엄마가 연 만들기 공방을 열었는데... 장사가 잘 안 돼서 속상해하셔.','혹시 엄마 기쁘게 해 줄 수 있어?','공방에서 연을 만들어 보고, 연 날리기도 이용해 주면 엄마가 분명 좋아할 거야!'],ch:[{t:'좋아, 도와줄게!',go:()=>{kqSet({a:1});tq('심부름 수락: 엄마를 기쁘게 해 줘');return {say:['고마워!!! 공방에서 연을 만들고,','연 날리기도 꼭 해 줘~ 기다릴게!'],ch:[bye('다녀올게!')]}}},{t:'지금은 바빠서...',go:()=>({say:'그래... 마음 바뀌면 다시 와 줘.',ch:[bye('응, 나중에!')]})}]}};
+   if(q.a&&ok)return {say:['우와, 연도 만들고 연날리기도 했구나!','엄마가 \"요즘 연 날리는 아이가 많아졌네~\" 하고 기뻐하셨어!'],ch:[{t:'🎁 보상 받기',go:()=>{kqSet({d:1});give({c:300},['🪙 엽전 300냥']);return {say:['고마워! 이건 엄마랑 나의 마음이야.','앞으로도 공방에 자주 놀러 와 줘~']}}}]};
+   if(q.a)return {say:['엄마 기쁘게 해 주는 거, 잊지 않았지?','연 만들기 '+(q.m?'✔':'✖')+' / 연날리기 '+(q.p?'✔':'✖')],ch:[{t:'열심히 해 볼게!',go:()=>null},{t:'어떻게 하면 돼?',go:()=>({say:['공방에서 연을 만들어 저장하고,','연날리기 포탈에서 한 번 놀아 봐 주면 돼!'],ch:[bye('알았어!')]})}]};
+   return {say:['우리 엄마가 연 만들기 공방을 열었는데... 장사가 잘 안 돼서 속상해하셔.','혹시 엄마 기쁘게 해 줄 수 있어?','공방에서 연을 만들어 보고, 연날리기도 이용해 주면 엄마가 분명 좋아할 거야!'],ch:[{t:'좋아, 도와줄게!',go:()=>{kqSet({a:1});tq('심부름 수락: 엄마를 기쁘게 해 줘');return {say:['고마워!!! 공방에서 연을 만들고,','연날리기도 꼭 해 줘~ 기다릴게!'],ch:[bye('다녀올게!')]}}},{t:'지금은 바빠서...',go:()=>({say:'그래... 마음 바뀌면 다시 와 줘.',ch:[bye('응, 나중에!')]})}]}};
   npcTalk({name:'아기 양',port:'sheep',start:()=>root()})};
  // 연 공방 (엄마): 좌 '만들어진 연 보기' / 우 '연 만들기'
  const PAL=['#fffaf0','#1f1a2e','#d9453f','#ef8a3c','#f5d049','#6dbb59','#2f9e8f','#3b7ddd','#5b4bc4','#c75fb5','#f4a6bd','#8a5a3b','#b0b0b8','#6b6b78','#ffd9a8','#a0e0f0'];
@@ -1116,7 +1116,7 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  const LV=()=>L('sv_lv')||0;const lvSet=n=>LS('sv_lv',n);
  const GIFT=[null,'gift_cheese',null,'gift_marble',null,'f_yeot'];/* 세 번째 선물: 복주머니(옷 가게) → 엿(간식 가게·주막). 예전에 사 둔 복주머니도 받아 줌 */
  const GN={gift_cheese:'치즈',gift_marble:'매화 머리핀',f_yeot:'엿',gift_ribbon:'복주머니'};
- const SHOPN={gift_cheese:'간식 가게(연 날리기 맵)',gift_marble:'장신구 상점(상점가)',f_yeot:'간식 가게나 주막',gift_ribbon:'옷 가게(상점가)'};
+ const SHOPN={gift_cheese:'간식 가게(연날리기 맵)',gift_marble:'장신구 상점(상점가)',f_yeot:'간식 가게나 주막',gift_ribbon:'옷 가게(상점가)'};
  const thought=t=>'💭 '+t;
  window.loveRabbitUI=function(){
   const lv=LV();

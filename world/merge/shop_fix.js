@@ -158,7 +158,7 @@ try{const J=(rows,col)=>rows.map(r=>[...r].map(ch=>col[ch]||null)),
 
 /* ---------- 가게 창이 열려 있으면 캐릭터 멈춤 ---------- */
 /* 닫으면 창(.sh-back)은 hidden으로 남아 있어서, 보이는 창 안에 가게가 있을 때만 막음 */
-window.__uiBlock=()=>{for(const b of document.querySelectorAll('.sh-back'))if(!b.hidden&&b.querySelector('.sp-shop,.dg-pp'))return true;return false};
+window.__uiBlock=()=>{for(const b of document.querySelectorAll('.sh-back'))if(!b.hidden&&b.querySelector('.sp-shop,.dg-pp,.pp-portal'))return true;return false};
 window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch(_){}try{for(const k in keys)keys[k]=0}catch(_){}};
 })();
 

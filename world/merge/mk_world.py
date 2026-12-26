@@ -426,7 +426,7 @@ _CHM['bw_dog_t']=b('/home/claude/merge/dressed/bw_dog_t.png')
 for _n in ('monkey','mom','kid','pig','dog'):_CHM['vd_'+_n]=b(f'/home/claude/merge/dressed/vd_{_n}.png')
 _CHM['sp_dog']=b('/home/claude/chars/characters/dog/dog_idle_sheet_128x32.png')
 for _n in ('monkey','tiger','cow'):_CHM['k_'+_n]=b(f'/home/claude/merge/dressed/k_{_n}.png')
-PORTALS=[[246,608,'jeon','전 훔쳐먹기',335,180],[160,274,'kite','연 날리기',198,85],[1061,268,'wish','소원나무',352,70],[258,788,'pond','연못',48,103],[691,786,'yut','윷놀이',105,90],[744,639,'lamp','풍등 만들기',272,141],[1151,886,'tteok','떡국 만들기',24,100]]
+PORTALS=[[246,608,'jeon','전 훔쳐먹기',335,180],[160,274,'kite','연날리기',198,85],[1061,268,'wish','소원나무',352,70],[258,788,'pond','연못',48,103],[691,786,'yut','윷놀이',105,90],[744,639,'lamp','풍등 만들기',272,141],[1151,886,'tteok','떡국 만들기',24,100]]
 t=t.replace('@PORTALS@',json.dumps(PORTALS))
 t=t.replace('@ONLINE@',open('/home/claude/merge/online.js').read())
 _s2=open('/home/claude/merge/kite_seed.js').read()+'\n'+open('/home/claude/merge/snack_icons.js').read()+'\n'+open('/home/claude/merge/inv_short.js').read()+'\n'+open('/home/claude/merge/shop_more.js').read().replace('@SHOP2META@',open('/home/claude/merge/shop2.json').read()).replace('@SHOP2PNG@','data:image/png;base64,'+base64.b64encode(open('/home/claude/merge/shop2.png','rb').read()).decode())+'\n'+open('/home/claude/merge/shop_fix.js').read();t=t.replace('@SHOP2@',_s2)
