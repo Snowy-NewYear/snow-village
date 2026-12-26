@@ -1227,8 +1227,25 @@ window.__svIntro={go,finish};
 /* ---------- 온라인(로그인) ---------- */
 const ON=!!(CFG.url&&CFG.anonKey);let session=null;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+/* 구글 로그인: Supabase 주소를 거치지 않고 우리 주소로 바로 돌아온다 (구글 화면에 newsnowyear.me 가 보이게).
+   구글이 준 로그인 표(id_token)를 Supabase 에 넘겨 확인받는다. online/config.js 에 googleClientId 가 없으면 예전 방식 그대로. */
+const G_HERE=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+// 짐작할 수 없는 일회용 값
+const gRnd=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function googleGo(){const nonce=gRnd(),state=gRnd();SSs('sv_gl',JSON.stringify({nonce,state}));
+ // 구글에는 일회용 값을 알아볼 수 없게 바꿔(SHA-256) 보내고, 원래 값은 돌아온 뒤 Supabase 가 맞춰 본다
+ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce));
+ const hashed=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CFG.googleClientId,redirect_uri:G_HERE(),response_type:'id_token',scope:'openid email profile',nonce:hashed,state}))}
+// 구글에서 돌아왔으면 주소 뒤(#)의 로그인 표를 꺼내고 주소창에서 바로 지운다. 내가 시작한 로그인이 아니면 버린다
+function googleBack(){let w;try{w=JSON.parse(SSg('sv_gl'))}catch(e){}if(!w)return null;const q=new URLSearchParams(location.hash.slice(1));
+ if(!q.get('state')||!(q.get('id_token')||q.get('error')))return null;
+ SSs('sv_gl',null);history.replaceState(null,'',location.pathname+location.search);
+ return q.get('state')===w.state&&q.get('id_token')?{token:q.get('id_token'),nonce:w.nonce}:null}
+const gBack=googleBack();
 const sbReady=(async()=>{if(!ON)return null;try{if(!window.supabase)await loadScript(CFG.sdk||'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
  const c=window.__sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(gBack){const r=await c.auth.signInWithIdToken({provider:'google',token:gBack.token,nonce:gBack.nonce});if(r.error){console.warn('[눈꽃마을] 구글 로그인 실패',r.error);return c}}
  const {data}=await c.auth.getSession();session=data&&data.session||null;return c}catch(e){console.warn('[눈꽃마을] 로그인 서버 연결 실패',e);return null}})();
 window.__svOnlineReady=sbReady;
 
@@ -1301,6 +1318,7 @@ function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
  root.querySelectorAll('#svi-prov [data-p]').forEach(b=>b.onclick=async()=>{const p=b.dataset.p;const c=await sbReady;
   if(!c){m('<span class="svi-err">아직 로그인 서버가 연결되지 않았어요.</span><br>우선 "바로 시작하기"로 놀아 주세요!');return}
   m('로그인 화면으로 이동하는 중...');SSs('sv_oauth',p);LSs('sv_auth',{mode:'save',provider:p});
+  if(p==='google'&&CFG.googleClientId){try{await googleGo()}catch(e){SSs('sv_oauth',null);m('<span class="svi-err">로그인을 시작하지 못했어요. 다시 시도해 주세요.</span>')}return}
   const {error}=await c.auth.signInWithOAuth({provider:p,options:{redirectTo:location.href.split('#')[0].split('?')[0]}});
   if(error){SSs('sv_oauth',null);m('<span class="svi-err">로그인을 시작하지 못했어요: '+esc(error.message)+'</span>')}})}
 async function enter(mode,prov){
