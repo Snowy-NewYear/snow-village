@@ -5062,7 +5062,7 @@ if(window.__SNK_ICO&&window.__pxi)Object.entries(window.__SNK_ICO).forEach(([id,
 /* ===== 상점 정리 (2026-12) =====
    - 가게마다 물건·이름·설명·값 정리(옷 가게 손 장식 → 장신구 상점, 복주머니 빼기, 간식 효과 없애기, 주막 효과 음식 비싸게)
    - 효과 있는 물건은 c.fx('+ 동백꽃 효과' 같은 꼬리표) → 상세 칸 초상화 왼쪽 위에 표시(ui_extra.js shopUI)
-   - 물건 칸·설명 칸 크기 고정(__spFix): 물건이 한 줄이어도 두 줄 높이, 설명은 최대 3줄
+   - 물건 칸·설명 칸 크기 고정(__spFix): 물건이 한 줄이어도 두 줄 높이, 설명 칸은 가장 긴 물건에 맞춤
    - 가게 창이 열려 있는 동안은 캐릭터가 안 움직임(__uiBlock / __stopMove)
    mk_world.py가 shop_more.js 바로 뒤에 붙임 */
 (function(){
@@ -5141,11 +5141,25 @@ if(window.__SD){PLAIN.forEach(id=>{const s=window.__SD[id];if(s)window.__SD[id]=
 
 /* ---------- 가게 창: 칸 크기 고정 ---------- */
 const css=document.createElement('style');css.textContent=`
-html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it b{display:block;max-width:100%;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:keep-all}
-html body .sh-back .sp-shop.sp-shop.sp-shop .sp-hd h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
-html body .sh-back .sp-shop.sp-shop.sp-shop .sp-hd{flex-wrap:nowrap!important;min-width:0}
+/* 물건 칸: 줄 높이는 내용에 맞춤(칸끼리 안 겹치게), 그림·이름·값은 눌려서 잘리지 않게(이름은 두 줄까지) */
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-grid{grid-auto-rows:auto!important;align-items:stretch!important}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it{height:auto!important}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it>*{flex:none!important}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it b{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-width:100%;white-space:normal!important;overflow:hidden!important;line-height:1.25!important;word-break:keep-all;overflow-wrap:anywhere}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it small{line-height:1.25!important;white-space:nowrap}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-it img.nt{margin:0!important}
+html body .sh-back:not(.sh-web) .sp-shop.sp-shop.sp-shop:not(.sp-row5) .sp-it{min-height:82px!important;padding:5px 3px!important}
+/* 설명 칸: 이름이 길면 값이 다음 줄로, 설명은 자르지 않고 다 보여 줌(칸 높이는 __spFix가 가장 긴 물건에 맞춰 고정) */
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-hd{flex-wrap:wrap!important;min-width:0;max-width:100%}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-hd h3{white-space:normal;max-width:100%;min-width:0;overflow-wrap:anywhere}
 html body .sh-back .sp-shop.sp-shop.sp-shop .sp-tx{min-width:0}
-html body .sh-back .sp-shop.sp-shop.sp-shop .sp-tx p{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden!important;line-height:1.45!important;height:4.35em!important;min-height:0!important;max-height:4.35em!important;word-break:keep-all}
+html body .sh-back .sp-shop.sp-shop.sp-shop .sp-tx p{display:block!important;line-height:1.45!important;height:auto!important;min-height:0!important;max-height:none!important;word-break:keep-all;overflow-wrap:anywhere}
+/* PC: 더 보기 ▼ 표시가 마지막 칸 글자를 가리지 않게 목록 아래 가운데로 */
+html body .sh-back.sh-web .sp-shop.sp-shop.sp-shop .sp-sc{right:auto!important;left:50%!important;margin-left:-.95em!important;bottom:-1.05em!important}
+/* 폰: 미리보기를 조금 줄여 글 자리를 넓힘 */
+html body .sh-back:not(.sh-web) .sp-shop.sp-shop.sp-shop .sp-det{padding:10px!important;gap:12px!important}
+html body .sh-back:not(.sh-web) .sp-shop.sp-shop.sp-shop .sp-pv{flex:0 0 96px!important;width:96px!important;height:96px!important}
+@media (orientation:portrait){html body .sh-back:not(.sh-web) .sh-scroll:has(.sp-shop){height:560px!important}}
 html body .sh-back .sp-shop.sp-shop.sp-shop .sp-pv{position:relative}
 html body .sh-back .sp-shop.sp-shop.sp-shop .sp-pv .sp-fx{position:absolute;left:.35em;top:.35em;z-index:3;font-style:normal;font-size:.78em;font-weight:700;line-height:1;padding:.35em .6em;border-radius:1em;background:#fff6dc;color:#b0452a;border:1.5px solid #e2b25a;white-space:nowrap;box-shadow:0 1px 0 rgba(120,70,20,.18);pointer-events:none;max-width:calc(100% - .7em);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 html body .sh-back:not(.sh-web) .sp-shop.sp-shop.sp-shop .sp-pv .sp-fx{font-size:9.5px;left:3px;top:3px;padding:3px 5px}
@@ -5179,8 +5193,17 @@ window.__spFix=function(animal,tab){
  if(g){['height','max-height','min-height'].forEach(k=>g.style.removeProperty(k));const its=[...g.querySelectorAll('.sp-it')].slice(0,12);
   if(its.length){const cs=getComputedStyle(g),h=Math.max(...its.map(e=>e.offsetHeight)),gap=parseFloat(cs.rowGap)||0,H=Math.ceil(h*2+gap+(parseFloat(cs.paddingTop)||0)+3);/* 아래 여백(padding-bottom)은 빼야 셋째 줄이 안 비침 */
    ['height','max-height','min-height'].forEach(k=>g.style.setProperty(k,H+'px','important'))}}
- /* offsetHeight: 창이 sh-fit으로 확대·축소돼도 실제 CSS 크기로 잼 *//* 설명 칸: 이 가게에서 지금까지 가장 컸던 높이로 고정(물건을 바꿔도 안 출렁이게) */
- if(det){det.style.removeProperty('min-height');const M=window.__spDetM||(window.__spDetM={}),k=animal+'|'+innerWidth+'x'+innerHeight,h=det.offsetHeight;M[k]=Math.max(M[k]||0,h);det.style.setProperty('min-height',M[k]+'px','important')}};
+ /* offsetHeight: 창이 sh-fit으로 확대·축소돼도 실제 CSS 크기로 잼 *//* 설명 칸: 이 가게에서 설명이 가장 긴 물건의 높이로 고정(물건을 바꿔도 안 출렁이고, 글도 안 잘리게). 보이지 않는 사본에 물건 글을 하나씩 넣어 한 번만 잼 */
+ if(det&&det.querySelector('.sp-tx')){det.style.removeProperty('min-height');const M=window.__spDetM||(window.__spDetM={}),k=animal+'|'+tab+'|'+innerWidth+'x'+innerHeight+'|'+(document.fonts&&document.fonts.status==='loaded'?1:0);let h=M[k];
+  if(!h){h=det.offsetHeight;const D=SHOPD[animal],w=det.offsetWidth,c=det.cloneNode(true);c.style.cssText='position:absolute!important;visibility:hidden!important;left:0;top:0;width:'+w+'px!important;height:auto!important;flex:none!important';det.parentElement.appendChild(c);
+   const H3=c.querySelector('h3'),PR=c.querySelector('.sp-pr'),T=c.querySelector('.sp-tx p');
+   const its=tab==='buy'?(D?D.items.map(cat):[]):CAT.filter(x=>{try{return inv[x.id]}catch(_){return false}});
+   for(const x of its){if(!x)continue;H3.textContent=x.nm;PR.innerHTML='<i class="sp-sl">/</i>'+(x.fl?x.fl+' 눈송이':(x.price||0).toLocaleString('ko-KR')+' 냥');T.innerHTML=String(x.d||'').replace(/([.!?…)])\s+(?=\S)/g,'$1<br>');h=Math.max(h,c.offsetHeight)}
+   c.remove();M[k]=h}
+  det.style.setProperty('min-height',h+'px','important')}};
+
+/* 가게를 연 채로 화면 크기가 바뀌면(폰 돌리기·창 크기 조절) 칸 크기를 새 화면에 맞춰 다시 그림. draw()도 resize를 부르므로 크기가 진짜 바뀐 때만 */
+{let W=innerWidth,H=innerHeight,T=0;window.addEventListener('resize',()=>{if(innerWidth===W&&innerHeight===H)return;W=innerWidth;H=innerHeight;clearTimeout(T);T=setTimeout(()=>{const g=document.querySelector('.sp-shop .sp-grid');if(g&&g.getBoundingClientRect().height&&window.__spRedraw)window.__spRedraw()},150)})}
 
 /* ---------- '전 훔쳐먹기' 입장 그림: 게임 속 전(감자전·애호박전 두 장, jesa-game sprites.ts JEON_ART) ---------- */
 try{const J=(rows,col)=>rows.map(r=>[...r].map(ch=>col[ch]||null)),
