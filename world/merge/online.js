@@ -14,7 +14,7 @@
  if(window.__svIntroImg&&!window.__svIntroImg.complete)window.__svIntroImg.addEventListener('load',()=>{if(window.__svApplyChar)window.__svApplyChar()});
  // 내 캐릭터 그림(월드 sprR + 각 구역 spr('rabbit') 이 window.__ME_CH 를 씀)
  let myChar=char();
- window.__svApplyChar=function(){const c=myChar=char();window.__ME_CH=chOf(c.animal);try{const n=localStorage.getItem('nick');if(n)NICK=n}catch(e){}hello(true)};
+ window.__svApplyChar=function(){const c=myChar=char();window.__ME_CH=chOf(c.animal);try{const n=localStorage.getItem('nick');if(n&&!(window.SV_WORDS&&!window.SV_WORDS.checkText(n).ok))NICK=n}catch(e){}hello(true)};
  window.svChar=char;window.svAnimalName=a=>(AN[a]||AN.rabbit)[1];
  window.__ME_CH=chOf(char().animal);
 
