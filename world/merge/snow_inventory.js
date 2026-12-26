@@ -179,7 +179,11 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 .si-back.si-web .si-nick{--ts:1.25}
 .si-back.si-p8 .si-nick{display:flex!important;align-items:center;justify-content:center;height:44px;white-space:nowrap}
 .si-back.si-p8.si-web .si-nick{height:68px;margin:2px 0!important}
-@media (orientation:landscape) and (max-height:600px){.si-back.si-back.si-p8:not(.si-web) .si-nick{height:38px}}
+/* 폰 가로: 착용칸 4칸씩 두 줄(8칸 한 줄은 서로 붙음) */
+@media (orientation:landscape) and (max-height:600px){.si-back.si-back.si-p8:not(.si-web) .si-nick{height:38px}
+.si-back.si-back.si-p8:not(.si-web) .si-wear{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px 4px!important;padding:4px!important}
+.si-back.si-back.si-p8:not(.si-web) .si-part,.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(4){grid-column:auto!important;font-size:11px;gap:1px}
+.si-back.si-back.si-p8:not(.si-web) .si-part b{width:28px;height:28px}.si-back.si-back.si-p8:not(.si-web) .si-part b img{width:22px;height:22px}}
 @media (orientation:portrait),(min-height:601px){.si-back.si-back.si-back.si-p8:not(.si-web) .si-nick{grid-column:1/6;grid-row:5;font-size:14px!important}}
 /* 착용칸 없는 창(행낭) */
 .si-back.si-np .si-wear{display:none!important}
