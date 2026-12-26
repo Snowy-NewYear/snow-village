@@ -14,7 +14,7 @@
  if(window.__svIntroImg&&!window.__svIntroImg.complete)window.__svIntroImg.addEventListener('load',()=>{if(window.__svApplyChar)window.__svApplyChar()});
  // 내 캐릭터 그림(월드 sprR + 각 구역 spr('rabbit') 이 window.__ME_CH 를 씀)
  let myChar=char();
- window.__svApplyChar=function(){const c=myChar=char();window.__ME_CH=chOf(c.animal);try{const n=localStorage.getItem('nick');if(n)NICK=n}catch(e){}hello(true)};
+ window.__svApplyChar=function(){const c=myChar=char();window.__ME_CH=chOf(c.animal);try{const n=localStorage.getItem('nick');if(n&&!(window.SV_WORDS&&!window.SV_WORDS.checkText(n).ok))NICK=n}catch(e){}hello(true)};
  window.svChar=char;window.svAnimalName=a=>(AN[a]||AN.rabbit)[1];
  window.__ME_CH=chOf(char().animal);
 
@@ -76,6 +76,7 @@
   if(window.__fxOther)window.__fxOther(g,o,x,by,walk,t,true);
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
+ window.__drawFriend=drawOther;/* game_look.js가 미니게임에 줄 그림을 그릴 때 씀 */
  /* 이름 아래 끝 높이: 입은 옷보다 항상 위(내 이름과 같은 계산) */const upOf=o=>{const f=o.f||{},n=performance.now();return window.__nameUp?window.__nameUp(o.__row===undefined?44:o.__row,o.w,f.s>n?.6:(f.bt>n&&f.b?f.b:1),f.h>n):34};
  function tagOther(o){const nm=o.n||'친구',up=upOf(o);/* 상점에서 산 꾸밈 이름표를 단 사람은 그 이름표로 보이게 (내 이름표 그리기와 같은 방식) */{const id=o.w&&o.w.nametag,ntd=id&&typeof NT_DATA!=='undefined'&&NT_DATA[id],nti=ntd&&typeof NTI!=='undefined'&&NTI[id];if(ntd&&nti&&nti.complete&&nti.naturalWidth){const sc=.5,ox=Math.round(o.x-ntd.anchor[0]*sc),oy=Math.round(o.y-up-ntd.anchor[1]*sc);g.save();g.imageSmoothingEnabled=false;g.drawImage(nti,ox,oy,ntd.size[0]*sc,ntd.size[1]*sc);g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ntd.color;const bx=ntd.box;g.fillText([...nm].slice(0,5).join(''),ox+(bx[0]+bx[2])/2*sc,oy+(bx[1]+bx[3])/2*sc+.5);g.restore();return}}g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-up-11);/* 내 이름표와 같은 높이 */
   g.fillStyle='#2f6f8f';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#fff';g.fillText(nm,o.x,y+h/2+.5);g.restore()}

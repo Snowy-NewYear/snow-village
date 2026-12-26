@@ -17,7 +17,7 @@
   - `wish_quest.js`/`gp_book.js` — 소원 할매 심부름 3개·훈장님 화보집(흐름·저장 키는 `docs/소원할매_시뮬_피드백_리포트.md`)
   - `dangsan/` — claude.ai 시험판에서 만든 변경을 빌드 결과에 덧입히는 단계(build.sh가 post.py 다음에 `dangsan/apply.py` 실행). 옛 소원나무 자리=풍등 만들기 마당, 윷놀이 위=당산나무(왼쪽)+정자(오른쪽, 보라 훈장님 설 인사)·소원 할매는 나무 뒤, NPC·가게·게시판은 가까이 가면 노란 테두리+클릭(탭)해야 대화(포탈만 밟으면 열림), 저잣거리 길 넓힘, 건물 모양 이름표 축소, '내 심부름' 줄 목록. `apply.py`는 문자열 치환이라 소스가 바뀌어 기준 문장이 없어지면 빌드가 멈춤(그때 apply.py의 해당 rep를 맞춰 줄 것). 그림은 `sheet.png`(당산나무·정자·보라 훈장·지도 칸 2개, 임베드 1장)·`mapin.png`, 다시 그리려면 `dangsan/src/make_assets.py`(지도의 눈 쌓인 언덕·눈꽃당·이름표 바탕은 `src/mapart2.py`, 지도 이름·도착 자리는 apply.py 11번)
   - `outfit_bake.js` — 옷 그림 미리 굽기 꺼내 쓰기(`window.__BK`). 묶음은 루트 `outfit/`(index.html 밖, Pages 배포), 굽기는 `tools/bake_outfits.js`(build.sh가 지문 바뀌면 자동, `--bake`로 강제). 자세히 `docs/옷_그림_성능_정리.md` 6절
-  - `game_look.js` — 미니게임에 내 모습(동물+입은 옷)을 넘겨줌. 월드의 `sprR`로 앞·왼·오른·뒤 × 서기·걷기4 시트를 그려 localStorage `svlook`에 둠(형식은 파일 맨 위). 전 훔쳐먹기·연날리기·풍등 만들기가 읽어 씀
+  - `game_look.js` — 미니게임에 내 모습(동물+입은 옷)을 넘겨줌. 월드의 `sprR`로 앞·왼·오른·뒤 × 서기·걷기4 시트를 그려 localStorage `svlook`에 둠(형식은 파일 맨 위). 전 훔쳐먹기·연날리기·풍등 만들기·윷놀이·얼음썰매가 읽어 씀. 게임이 `{sv:1,type:'look',animal,wear}`로 물으면 다른 사람 모습(그 동물이 그 옷을 입은 그림)도 `online.js`의 `drawOther`로 그려 답함(윷놀이·얼음썰매에서 상대 옷 보이기)
   - `post.py` — 빌드 마지막 단계: 코드 패치(멱등, 이미 들어간 건 건너뜀) + online.js + 시작 화면 삽입. build.sh가 mk_world.py 다음에 자동 실행
 - `world/base/world_base.html.gz` — 예전에 ph/가 저장소에 없을 때 쓰던 우회용 빌드 결과. **지금 build.sh는 안 씀**(ph/ 포함됨, 없으면 `extract_ph.py`로 복구)
 - `online/config.js` — Supabase url/anonKey(비우면 로컬 테스트 모드). 설정법 `docs/온라인_설정.md`
