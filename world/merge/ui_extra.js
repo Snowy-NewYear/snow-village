@@ -582,10 +582,12 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
   const ch=(typeof st.node.ch==='function'?st.node.ch():st.node.ch)||[];if(!ch.length){const f=st.node.end;finish();if(f)f()}}
  $n('.nb').addEventListener('click',adv);
  addEventListener('keydown',e=>{if(!st)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();adv()}else if(e.code==='Escape'&&!window.__tour){finish()}});
- window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
+ window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null,port:o.port,leave:o.leave};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
   $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#cdeedd,#f2fbf6)',sheepb:'linear-gradient(#cdeedd,#f2fbf6)',dragon:'linear-gradient(#dff0ff,#f5fbff)',tdragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',wq_gm:'linear-gradient(#e2f4dc,#f6fbf2)',wq_gmh:'linear-gradient(#e2f4dc,#f6fbf2)',wq_kk:'linear-gradient(#dbe8ff,#f5f8ff)',wq_ch:'linear-gradient(#fff0d8,#fffaf0)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
   root.classList.add('on');setNode(n0);return true};
  window.npcTalkClose=finish;
+ /* 지도로 다른 곳에 갈 때: 대사창이 따라오지 않게 먼저 끝낸다. o.leave가 있으면 그걸로 마무리(까치가 날아감). 심부름 이야기(wq_)는 중간에 끊으면 진행이 꼬여서 false를 돌려 이동을 막는다 */
+ window.npcTalkLeave=function(){if(!st||window.__tour)return true;const f=st.leave;if(!f&&/^wq_/.test(st.port||''))return false;finish();if(f)f();return true};
 })();
 
 // ---- 눈송이 보물찾기 심부름 (눈사람 NPC / 심부름 게시판)
