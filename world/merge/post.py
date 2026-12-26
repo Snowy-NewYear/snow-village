@@ -87,6 +87,10 @@ def main(path):
     if 'window.__GPB_VER' not in t:
         k = t.index('window.__WQ_VER'); k = t.index('</script>', k) + len('</script>')
         t = t[:k] + '<script type="text/x-boot">' + gp_src() + '</script>' + t[k:]
+    # 미니게임에 지금 내 모습(동물+입은 옷) 넘겨주기: 월드 스크립트들 맨 뒤(그리는 함수들이 다 준비된 뒤 실행)
+    if 'window.__gameLook=' not in t:
+        k = t.index('<script>(function(){var run=function(){')
+        t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/game_look.js', encoding='utf-8').read() + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
     # 게시판(애완동물 자랑·건의함): 시작 화면보다 먼저 떠야 해서 body 맨 앞에
     if 'window.SVBoard=' not in t: t = board_build.inject(t)

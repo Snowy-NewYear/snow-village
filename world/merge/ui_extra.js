@@ -225,7 +225,12 @@ window.__PXM={
  /* 눈사람 옷=상의+하의 한 벌: 입으면 바지를 벗고, 바지를 입으면 눈사람 옷을 벗음 */{const _sw=window.setWear;if(_sw&&!_sw.__sx){const f=(slot,id)=>{if(slot==='top'&&id==='top_snowsuit'&&typeof WEAR!=='undefined'&&WEAR.bottom)_sw('bottom',null);if(slot==='bottom'&&id&&typeof WEAR!=='undefined'&&WEAR.top==='top_snowsuit')_sw('top',null);return _sw(slot,id)};f.__sx=1;window.setWear=f}}
  /* 머리 쪽(모자·탈 head / 머리띠 band / 귀 장식 ear / 머리 모양 hair)은 한 번에 하나만: 하나를 차면 나머지 머리 칸은 벗음. 얼굴·옷·손 등은 그대로 */{const HG=['head','band','ear','hair'],_sw2=window.setWear;if(_sw2&&!_sw2.__hg){const f=(slot,id)=>{if(id&&HG.includes(slot)&&typeof WEAR!=='undefined')HG.forEach(k=>{if(k!==slot&&WEAR[k])_sw2(k,null)});return _sw2(slot,id)};f.__hg=1;f.__sx=1;window.setWear=f;
   /* 예전에 여러 개 차고 있던 기록은 모자·탈>머리 모양>머리띠>귀 장식 순으로 하나만 남김 */try{if(typeof WEAR!=='undefined'){const on=['head','hair','band','ear'].filter(k=>WEAR[k]);on.slice(1).forEach(k=>_sw2(k,null))}}catch(e){}}}
- window.__hideSl=(sl,an,w)=>{/* 눈사람 옷은 상의+하의 한 벌: 입으면 바지는 숨김 */if(sl==='bottom'&&w&&w.top==='top_snowsuit')return true;if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band||w.hair||w.ear)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
+ /* 인형탈 옷(곰·토끼·오리·밤·메론) = 머리+상의+하의 한 벌. 입으면 다른 머리 쪽(모자·탈·머리띠·귀·머리 모양)·바지를 벗고, 머리·바지를 입으면 인형탈 옷을 벗음(다른 상의는 같은 칸이라 저절로 바뀜) */
+ {const SU=/^top_(bear|bunny|chick|chestnut|melon)suit$/,OFF=['head','band','ear','hair','bottom'];window.__isSuit=id=>!!id&&SU.test(id);
+  /* slot에 id를 입으면 함께 벗겨질 칸 목록 (W=지금 입은 것) */window.__suitOff=(W,slot,id)=>!id?[]:slot==='top'&&SU.test(id)?OFF.filter(k=>W[k]):OFF.includes(slot)&&W.top&&SU.test(W.top)?['top']:[];
+  const _sw3=window.setWear;if(_sw3&&!_sw3.__su){const f=(slot,id)=>{if(typeof WEAR!=='undefined')window.__suitOff(WEAR,slot,id).forEach(k=>_sw3(k,null));return _sw3(slot,id)};f.__su=1;f.__hg=1;f.__sx=1;window.setWear=f;
+   /* 예전에 인형탈 옷과 모자·바지를 같이 입고 있던 기록은 인형탈 옷만 남김 */try{if(typeof WEAR!=='undefined'&&WEAR.top)window.__suitOff(WEAR,'top',WEAR.top).forEach(k=>_sw3(k,null))}catch(e){}}}
+ window.__hideSl=(sl,an,w)=>{/* 인형탈 옷을 입은 사람(예전 기록·다른 친구)은 머리 쪽·바지를 안 그림 */if(w&&window.__isSuit(w.top)&&/^(head|band|ear|hair|bottom)$/.test(sl))return true;/* 눈사람 옷은 상의+하의 한 벌: 입으면 바지는 숨김 */if(sl==='bottom'&&w&&w.top==='top_snowsuit')return true;if(sl!=='feet'||!w)return false;an=an||(window.svChar&&window.svChar().animal);return an==='snake'&&!!(w.head||w.band||w.hair||w.ear)};/* 뱀: 머리에 장신구를 쓰면 머리 위 신발은 숨김 */
  try{if(typeof WEAR!=='undefined'&&WEAR.hand==='hand_mortar'&&window.setWear)window.setWear('hand',null)}catch(e){}/* 절구떡은 판매 종료: 끼고 있던 건 벗김 */
  let lastI=null,lastW=null;
  const cell=(src,sx,sy)=>{const o=document.createElement('canvas');o.width=32;o.height=32;const g2=o.getContext('2d');g2.drawImage(src,sx,sy,32,32,0,0,32,32);return g2.getImageData(0,0,32,32)};
@@ -271,7 +276,7 @@ window.shopUI=function(animal){const D=SHOPD[animal];if(!D)return;window.__hsSho
   <div class="sp-tabs"><button data-t="buy" class="${tab==='buy'?'on':''}">사기</button><button data-t="sell" class="${tab==='sell'?'on':''}">팔기</button></div>
   ${tab==='buy'&&grp().length>1?`<div class="sp-tabs sp-sub" style="flex-wrap:wrap;justify-content:center;gap:.3em"><button data-s="all" class="${sub==='all'?'on':''}" style="padding:0 .8em">전체</button>${grp().map(k=>`<button data-s="${k}" class="${sub===k?'on':''}" style="padding:0 .8em">${SLB[k]||k}</button>`).join('')}</div>`:''}<div class="sp-main"><div class="sp-gw"><div class="sp-grid">${L.length?L.map((x,i)=>`<button class="sp-it ${i===sel?'on':''} ${tab==='buy'&&x.own&&inv[x.id]&&!x.eq?'lock':''} ${x.eq&&WEAR[x.eq]===x.wid?'worn':''}" data-i="${i}"><img src="${ICO(x.icon)}" alt="" class="${/^nt_/.test(x.id)?'nt':''}"><b>${x.nm}</b><small>${tab==='buy'&&x.own&&inv[x.id]?(x.eq&&WEAR[x.eq]===x.wid?'착용중':'보유중'):unit(x)+(cur(x)==='엽전'?' 냥':cur(x)==='눈송이'?' ❄':' 복')}</small>${inv[x.id]&&tab==='buy'&&!x.own?'<u>'+inv[x.id]+'</u>':''}${tab==='sell'?'<u>'+inv[x.id]+'</u>':''}</button>`).join(''):''}${tab==='sell'?Array(Math.max(0,8-L.length)).fill('<div class="sp-it sp-slot" aria-hidden="true"></div>').join(''):''}</div><div class="sp-sc">▼</div></div>
   <div class="sp-det">${c?`<div class="sp-pv">${c.fx?'<em class="sp-fx">'+c.fx+'</em>':''}${c.eq&&tab==='buy'?`<canvas id="sppv" width="128" height="128"></canvas>${c.eq==='nametag'?'':`<img class="sp-pi" src="${ICO(c.icon)}" alt="">`}`:`<img src="${ICO(c.icon)}" alt="">`}</div><div class="sp-tx"><div class="sp-hd"><h3>${c.nm}</h3><div class="sp-pr"><i class="sp-sl">/</i>${(unit(c)*qty).toLocaleString('ko-KR')} ${cur(c)==='엽전'?'냥':cur(c)}</div></div><p>${String(c.d||'').replace(/([.!?…)])\s+(?=\S)/g,'$1<br>')}</p><div class="sp-ac">${c.own&&tab==='buy'?'':`<div class="sp-q"><button data-q="-1">−</button><b>${qty}</b><button data-q="1">+</button></div>`}${(animal==='돼지'||animal==='쥐')&&tab==='buy'?'<button class="pp-b" id="spoff" type="button">'+(animal==='돼지'?'옷 모두 벗기':'모두 벗기')+'</button>':''}<button class="pp-b go" id="spgo" ${ok||(tab==='buy'&&c.eq&&inv[c.id])?'':'disabled'}>${tab==='buy'?(c.tk&&inv[c.id]?'행낭에 있어요':c.eq&&inv[c.id]?(WEAR[c.eq]===c.wid?'벗기':'입기'):'구매하기'):'판매하기'}</button></div></div>`:`<p style="width:100%;text-align:center;margin:1.2em 0;color:#8a6a4e">${tab==='sell'&&!L.length?'팔 수 있는 물건이 없어요':'물건을 골라 주세요'}</p>`}</div></div>
-  </div></div>`;drawAv($('#spav'),D.av);window.__spFix&&window.__spFix(animal,tab);window.__hsHint&&window.__hsHint($('.sp-gw'),animal);window.__tryW=window.__tryW||{};if(picked&&c&&c.eq&&tab==='buy'&&c.eq!=='nametag'){if(tryOff){if(window.__tryW[c.eq]!==null)delete window.__tryW[c.eq]}else{window.__tryW[c.eq]=c.wid;/* 머리 쪽은 하나만: 다른 머리 칸은 입어 보기에서 벗김 */const HG=['head','band','ear','hair'];if(HG.includes(c.eq))HG.forEach(k=>{if(k!==c.eq)window.__tryW[k]=null})}}if(tryOff&&c&&c.eq&&c.eq!=='nametag')tryOn($('#sppv'),Object.assign({},c,{wid:window.__tryW[c.eq]===null?null:(WEAR[c.eq]||null)}));else tryOn($('#sppv'),c);{const g=$('.sp-grid'),sc=$('.sp-sc');if(g){g.scrollTop=_gs;g.scrollLeft=_gl}_anc.forEach(a=>{a[0].scrollTop=a[1]});if(g&&sc){const u=()=>sc.classList.toggle('off',g.scrollHeight-g.clientHeight<4||g.scrollTop+g.clientHeight>=g.scrollHeight-4);u();g.onscroll=u;setTimeout(u,80)}}setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
+  </div></div>`;drawAv($('#spav'),D.av);window.__spFix&&window.__spFix(animal,tab);window.__hsHint&&window.__hsHint($('.sp-gw'),animal);window.__tryW=window.__tryW||{};if(picked&&c&&c.eq&&tab==='buy'&&c.eq!=='nametag'){if(tryOff){if(window.__tryW[c.eq]!==null)delete window.__tryW[c.eq]}else{window.__tryW[c.eq]=c.wid;/* 머리 쪽은 하나만: 다른 머리 칸은 입어 보기에서 벗김 */const HG=['head','band','ear','hair'];if(HG.includes(c.eq))HG.forEach(k=>{if(k!==c.eq)window.__tryW[k]=null});/* 인형탈 옷 ↔ 머리·바지는 같이 못 입음 */window.__suitOff(Object.assign({},WEAR,window.__tryW),c.eq,c.wid).forEach(k=>{window.__tryW[k]=null})}}if(tryOff&&c&&c.eq&&c.eq!=='nametag')tryOn($('#sppv'),Object.assign({},c,{wid:window.__tryW[c.eq]===null?null:(WEAR[c.eq]||null)}));else tryOn($('#sppv'),c);{const g=$('.sp-grid'),sc=$('.sp-sc');if(g){g.scrollTop=_gs;g.scrollLeft=_gl}_anc.forEach(a=>{a[0].scrollTop=a[1]});if(g&&sc){const u=()=>sc.classList.toggle('off',g.scrollHeight-g.clientHeight<4||g.scrollTop+g.clientHeight>=g.scrollHeight-4);u();g.onscroll=u;setTimeout(u,80)}}setTimeout(()=>window.dispatchEvent(new Event('resize')),0);
   $$('.sp-sub button').forEach(b=>b.onclick=()=>{sub=b.dataset.s;sel=0;qty=1;draw()});$$('.sp-tabs button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub='all';sel=0;qty=1;msg=tab==='buy'?D.line:'어떤 걸 팔아 주실래요?';draw()});
   $$('.sp-it[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;picked=true;if(i===sel&&tab==='buy'){tryOff=!tryOff}else{sel=i;tryOff=false}qty=1;keepS=true;draw()});
   $$('.sp-q button').forEach(b=>b.onclick=()=>{qty+=+b.dataset.q;keepS=true;draw()});
@@ -751,26 +756,46 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
 
 // ---- 하단 메뉴 '옷장': 행낭과 같은 창. 행낭은 물건(음식·이름표·놀이·기타), 옷장은 입는 것(착용칸 8개)
 (function(){
- /* 입는 칸(WEAR) → 옷장 착용칸 */const PW={head:'head',band:'head',ear:'head',hair:'head',top:'top',bottom:'bottom',feet:'feet',hand:'acc',neck:'acc',waist:'acc',back:'acc',wing:'wing',face:'face',aura:'aura'};
+ /* 입는 칸(WEAR) → 옷장 착용칸 */const PW={head:'head',band:'head',ear:'head',hair:'head',top:'top',bottom:'bottom',feet:'feet',hand:'acc',neck:'acc',waist:'acc',back:'acc',face:'face',wing:'wing',aura:'aura',/* 이름표는 행낭에서 옷장으로 옮김 */nametag:'tag'};
  const C=()=>window.__CAT||[],ic=f=>{const c=C().find(f);return c&&c.icon?ICO(c.icon):''};
  const isOn=i=>!!i.eq&&WEAR[i.eq]===i.wid;
- const wornOf=items=>()=>{const w={};items.forEach(i=>{if(i.part&&isOn(i)&&!w[i.part])w[i.part]=i.id});return w};
+ /* 인형탈 옷은 머리·상의·하의 세 칸에 함께 보임 */const S3=['head','top','bottom'],su=i=>i.eq==='top'&&window.__isSuit&&window.__isSuit(i.wid),wornOf=items=>()=>{const w={};items.forEach(i=>{if(i.part&&isOn(i))(su(i)?S3:[i.part]).forEach(k=>{if(!w[k])w[k]=i.id})});return w};
+ /* 창 안 내 이름을 지금 단 이름표 모양으로: 마을에서 머리 위에 그리는 것과 같은 그림·글자 자리(tpl_world.html). 안 달았으면 null → 글자만 */
+ const nameTag=()=>{const id=WEAR.nametag,d=id&&typeof NT_DATA!=='undefined'&&NT_DATA[id],im=d&&NTI[id];if(!d||!im)return null;
+  if(!im.complete||!im.naturalWidth){im.addEventListener('load',()=>window.SnowInventory&&SnowInventory.refresh(),{once:true});return null}
+  const k=4,c=document.createElement('canvas');c.width=Math.round(d.size[0]*k);c.height=Math.round(d.size[1]*k);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);
+  g.font='700 '+14*k+"px 'SVBody','SnowText','Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillStyle=d.color;const b=d.box;g.fillText([...NICK].slice(0,5).join(''),(b[0]+b[2])/2*k,((b[1]+b[3])/2+1)*k);
+  c.style.setProperty('--w',d.size[0]);return c};
+ /* 창 안 내 캐릭터: 마을에서처럼 날개가 펄럭이고 효과가 앞뒤로 움직임(그림은 1배로 그려 칸 크기에 맞춰 키움, 창을 닫으면 멈춤) */
+ const avU=document.createElement('canvas');avU.width=avU.height=64;let avOn=false;
+ const avPaint=cv=>{const W=cv.clientWidth,H=cv.clientHeight,I=RAB.i;if(!W||!H||!I||!I.complete)return;
+  const u=avU.getContext('2d'),t=performance.now();u.setTransform(1,0,0,1,0,0);u.clearRect(0,0,64,64);u.imageSmoothingEnabled=false;u.translate(16,14);/* 발밑 6칸 띄움: 아래쪽 효과·신발이 안 잘리게 */
+  if(window.__sprPre)window.__sprPre(u,16,12,0,false,t);
+  u.drawImage(I,0,0,32,32,0,12,32,32);
+  for(const sl of WORDER){const id=WEAR[sl];if(!id||sl==='nametag'||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=window.__wlNeed?window.__wlNeed(id):WL[id];if(li&&li.complete&&li.naturalWidth)u.drawImage(li,0,0,32,44,0,sl==='face'&&!li.__fdy?(window.__faceDY||0):0,32,44)}
+  if(window.__sprPost)window.__sprPost(u,16,12,0,false,t);
+  const r=Math.min(3,window.devicePixelRatio||1),w=Math.round(W*r),h=Math.round(H*r);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+  const s=(parseFloat(getComputedStyle(cv).getPropertyValue('--as'))||.8*H/44)*r*64,q=cv.getContext('2d');q.clearRect(0,0,w,h);q.imageSmoothingEnabled=false;q.drawImage(avU,Math.round((w-s)/2),Math.round(h-s),Math.round(s),Math.round(s))};
+ const drawAvatar=cv=>{if(avOn)return;avOn=true;const go=()=>{try{avPaint(cv)}catch(e){}if(window.SnowInventory&&SnowInventory.isOpen&&cv.isConnected)requestAnimationFrame(go);else avOn=false};go()};
  window.__invOpt=function(mode){const all=invItems();
   if(mode==='ward'){const items=all.filter(i=>i.eq&&PW[i.eq]).map(i=>Object.assign({},i,{part:PW[i.eq]}));
+   /* 인형탈·탈·누비 그림은 가게를 처음 열 때 만들어져서, 가게를 안 들르고 옷장을 열면 깨져 보임 → 여기서도 만들기 시작하고(없는 가게 이름으로 불러 창은 안 뜸), 다 되면 그림만 바꿔 다시 그림 */
+   {const NO='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',late=i=>{const c=C().find(x=>x.id===i.id);return !!c&&(!c.icon||su(i)&&!c.__si||/hood/.test(i.wid||'')&&i.wid!=='head_snowhood'&&!c.__hi)},Q=items.filter(late);
+    if(Q.length){Q.forEach(i=>{if(!i.icon)i.icon=NO});try{window.shopUI&&window.shopUI('')}catch(e){}let n=0;const go=()=>{let ch=0;for(let k=Q.length-1;k>=0;k--)if(!late(Q[k])){Q[k].icon=C().find(x=>x.id===Q[k].id).icon;Q.splice(k,1);ch=1}if(!window.SnowInventory||!SnowInventory.isOpen&&n>2)return;if(ch)SnowInventory.refresh();if(Q.length&&++n<100)setTimeout(go,100)};setTimeout(go,100)}}
    return {title:'옷장',items,isWorn:isOn,worn:wornOf(items),
-    /* 위 탭 8칸(4개씩 2줄): 아래 착용칸과 같은 순서 — 머리·상의·하의·신발 / 장신구·날개·얼굴·효과 (2026-12-21, [전체] 없앰, 얼굴 물건은 [얼굴] 탭에) */
-    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['face','얼굴'],['aura','효과']],
-    tabOf:i=>i.part,
-    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]]}}
+    /* 위 탭 8칸(4개씩 2줄): 머리·상의·하의·신발 / 장신구·얼굴·[날개·효과]·이름표. 아래 착용칸 8개는 날개·효과를 따로 보여 주고, 이름표는 캐릭터 아래 이름에 바로 보이므로 칸이 없음 (2026-12-26) */
+    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['face','얼굴'],['fx','날개·효과'],['tag','이름표']],
+    tabOf:i=>su(i)?S3:i.part==='wing'||i.part==='aura'?'fx':i.part,
+    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]],nameTag,drawAvatar}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
-  return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),
-   tabs:[['all','전체'],['food','음식'],['tag','이름표'],['play','놀이'],['etc','기타']],
-   tabOf:i=>i.cat==='food'?'food':i.eq==='nametag'?'tag':i.cat==='play'?'play':'etc'}};
+  return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),nameTag,drawAvatar,
+   tabs:[['all','전체'],['food','음식'],['play','놀이'],['etc','기타']],
+   tabOf:i=>i.cat==='food'?'food':i.cat==='play'?'play':'etc'}};
  const b=document.createElement('button');b.className='tb';b.id='bWard';b.type='button';
  /* 아이콘: 픽셀 옷장(실행 중에 그림) */const wI=(()=>{try{const P=['.oooooooooo.','oyyyyyyyyyyo','oywwwwwwwwyo','oyddddoddddo','oydddd.ddddo','oydddd.ddddo','oyddrdodrddo','oydddd.ddddo','oydddd.ddddo','oydddd.ddddo','oyddddoddddo','oywwwwwwwwyo','oyyyyyyyyyyo','.oooooooooo.','.oo......oo.'],K={o:'#5a3218',y:'#c98a44',w:'#e8b96a',d:'#a8662e',r:'#f5d049','.':0},c=document.createElement('canvas');c.width=12;c.height=15;const g=c.getContext('2d');P.forEach((row,y)=>[...row].forEach((ch,x)=>{if(K[ch]){g.fillStyle=K[ch];g.fillRect(x,y,1,1)}}));return c.toDataURL()}catch(e){return ''}})();
  b.innerHTML=(wI?'<img src="'+wI+'" alt="" style="image-rendering:pixelated">':'<b style="font-size:22px;line-height:1">👘</b>')+'<span>옷장</span>';
  b.onclick=()=>window.__openBag&&window.__openBag('ward');
- const add=()=>{const pf=document.getElementById('bProf'),iv=document.getElementById('bInv');if(document.getElementById('bWard'))return;if(pf&&pf.parentNode)pf.parentNode.insertBefore(b,pf);else if(iv&&iv.parentNode)iv.parentNode.insertBefore(b,iv.nextSibling);else setTimeout(add,300)};add();
+ /* 순서: 사용법 / 지도 / 옷장 / 행낭 / 설정 → 행낭 바로 앞에 넣음 */const add=()=>{const iv=document.getElementById('bInv');if(document.getElementById('bWard'))return;if(iv&&iv.parentNode)iv.parentNode.insertBefore(b,iv);else setTimeout(add,300)};add();
 })();
 
 
@@ -897,7 +922,7 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
    if(Math.hypot(p.x-TG.x,p.y-TG.y)>260){await black(()=>{p.x=HOME.x+150;p.y=HOME.y;p.dir=0;TG.x=HOME.x;TG.y=HOME.y})}
    p.dir=0;await sleep(500);await tgHop(p.x-40,p.y);p.dir=0;await sleep(250);
    await talk(['어서 오게나~\n설날을 맞은 눈꽃마을에 잘 왔네!','이곳은 눈송이를 모으고, 게임도 하고,\n친구들과 어울려 노는 마을이라네.']);
-   await talk(['먼저 움직이는 법이라네.\n컴퓨터는 방향키나 W A S D 키로 움직이게.','가고 싶은 곳을 톡 누르면 걸어간다네.\n조이스틱으로도 움직일 수 있지.','설정에서 조이스틱을 켜고 끌 수 있다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','행낭 : 모은 물건을 볼 수 있지.','옷장 : 옷과 장신구를 입고 벗는다네.','설정 : 소리·음악·조이스틱·심부름 창을 켜고 끈다네.','받은 심부름은 왼쪽 위 칸에서 볼 수 있지.\n설정에서 심부름 창을 끌 수 있다네.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad','bSet',null,'bHelp','bMap','bInv','bWard','bSet','quest',null,null]);
+   await talk(['먼저 움직이는 법이라네.\n컴퓨터는 방향키나 W A S D 키로 움직이게.','가고 싶은 곳을 톡 누르면 걸어간다네.\n조이스틱으로도 움직일 수 있지.','설정에서 조이스틱을 켜고 끌 수 있다네.','아래쪽 메뉴도 하나씩 알려 주지.','사용법 : 헷갈릴 땐 언제든 눌러 보게나.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','옷장 : 옷과 장신구를 입고 벗는다네.','행낭 : 모은 물건을 볼 수 있지.','설정 : 소리·음악·조이스틱·심부름 창을 켜고 끈다네.','받은 심부름은 왼쪽 위 칸에서 볼 수 있지.\n설정에서 심부름 창을 끌 수 있다네.','엽전은 심부름과 게임으로 모아서\n저잣거리 상점에서 옷이나 간식을 살 수 있지.','자, 이번엔 게시판으로 가 보세!'],[null,'pad','bSet',null,'bHelp','bMap','bWard','bInv','bSet','quest',null,null]);
    const narrow=(typeof vw!=='undefined'&&typeof Z!=='undefined')?(vw/Z)<270:false;
    /* 당산나무 잎 속에 서지 않게 계단 앞(나무 오른쪽)에 섬. 폰은 화면을 왼쪽으로 밀어 왼쪽 게시판 둘이 보이게 */await black(()=>{p.x=735;p.y=422;p.dir=3;TG.x=p.x-36;TG.y=422;window.__camOX=narrow?-100:-60;window.__camOY=narrow?0:-42});
    await talk(['저기 게시판들이 보이는가?\n맨 왼쪽은 동물 자랑 게시판이라네.','내 동물 사진을 올려 자랑할 수 있지!','그 옆은 게임 순위 게시판이라네.','게임을 하면 점수가 여기 순위에 오른다네.'],[null,null,null,null],[PB,PB,RB,RB]);
@@ -925,7 +950,7 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
   sk.onclick=e=>{e.stopPropagation();if(!window.__tourRun)return;window.__skip=true;clearTimeout(window.__padT);window.__free=false;document.body.classList.remove('free');window.__mvhint&&window.__mvhint(null);{const r=document.getElementById('npct');if(r)r.style.visibility=''}window.__ntop=false;if(window.npcTalkClose&&window.__talk)npcTalkClose();if(window.__tourRej)window.__tourRej('skip')}}
  window.tgMenu=async function(){
   if(window.__tourRun)return;window.__tourRun=true;window.__tour=true;document.body.classList.add('tour');
-  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','행낭 : 모은 물건을 볼 수 있지.','옷장 : 옷과 장신구를 입고 벗는다네.','설정 : 소리·음악·조이스틱·심부름 창을 켜고 끈다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bInv','bWard','bSet','quest',null])}catch(e){console.error(e)}
+  try{await talk(['메뉴를 하나씩 알려 주지.','사용법 : 마을 이용법을 다시 볼 수 있다네.','지도 : 가고 싶은 곳을 누르면 바로 이동한다네.','옷장 : 옷과 장신구를 입고 벗는다네.','행낭 : 모은 물건을 볼 수 있지.','설정 : 소리·음악·조이스틱·심부름 창을 켜고 끈다네.','심부름 : 받은 심부름은 왼쪽 위 칸에서 볼 수 있지.','궁금하면 또 물어보게나!'],[null,'bHelp','bMap','bWard','bInv','bSet','quest',null])}catch(e){console.error(e)}
   finally{hl(null);window.__tourRun=false;window.__tour=false;document.body.classList.remove('tour');if(window.npcTalkClose&&window.__talk)npcTalkClose()}
  };
  const ALWAYS=false;/* 테스트용: 재접속해도 항상 튜토리얼 */

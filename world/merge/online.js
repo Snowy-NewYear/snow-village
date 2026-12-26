@@ -85,7 +85,7 @@
  // 접속 인원 표시("○명 접속 중")는 뺐다. 연결될 때 부르는 badge()는 아무것도 하지 않는다
  function badge(){}
 
- // ---------- 클라우드 저장 (저장하고 하기) ----------
+ // ---------- 클라우드 저장 (계정으로 시작하기) ----------
  const snap=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((k.startsWith('sv_')&&k!=='sv_auth'&&k!=='sv_cloud_t')||k==='nick')d[k]=localStorage.getItem(k)}return d};
  let lastJ='',busy=false;
  async function push(){const a=Lg('sv_auth');if(window.__svLeaving||!a||a.mode!=='save'||busy)return;const sb=window.__svOnlineReady&&await window.__svOnlineReady;if(!sb)return;

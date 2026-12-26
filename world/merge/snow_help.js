@@ -96,7 +96,7 @@ window.SnowHelp = (() => {
   const hopae = () => { try { const P = ['.....rr.....', '....r..r....', '....r..r....', '..oooooooo..', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.oyyddddyyo.', '.oyyyyyyyyo.', '.owwwwwwwwo.', '..oooooooo..', '.....rr.....', '....rrrr....', '.....rr.....'], C = {o: '#5a3218', y: '#e8b96a', w: '#c98a44', d: '#7a4a24', r: '#d8523f'}, c = document.createElement('canvas'); c.width = 12; c.height = 18; const g = c.getContext('2d'); P.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) { g.fillStyle = C[ch]; g.fillRect(x, y, 1, 1); } })); return c.toDataURL(); } catch (e) { return ''; } };
   /* 심부름·느낌표·엽전·간식 픽셀 아이콘(이미지 파일을 늘리지 않으려고 실행 중에 그림, 16×14) */
   const PXI = {}; const pxIcon = n => { if (PXI[n] !== undefined) return PXI[n]; const D = {"📜": [["...oooooooooo...", "..orrrrrrrrrro..", "..owwwwwwwwwwo..", "...oppppppppo...", "...opllllllpo...", "...oppppppppo...", "...opllllllpo...", "...oppppppppo...", "...oplllllppo...", "...oppppppppo...", "..orrrrrrrrrro..", "..owwwwwwwwwwo..", "...oooooooooo...", "................"], {"o": "#6b3e1e", "r": "#c98a44", "w": "#e8b96a", "p": "#fff6e0", "l": "#c9a27a"}], "❗": [["......oooo......", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", ".....oyyyyo.....", "......oooo......", "................", "......oooo......", ".....oyyyyo.....", ".....oyyyyo.....", "......oooo......"], {"o": "#7a3a10", "y": "#ffd23f"}], "🪙": [[".....oooooo.....", "...oohhyyyyoo...", "..ohhyyyyyyyyo..", ".ohyyyyyyyyyydo.", ".ohyyyyyyyyyydo.", ".oyyyyooooyyydo.", ".oyyyyo..oyyydo.", ".oyyyyo..oyyydo.", ".oyyyyooooyyydo.", ".oyyyyyyyyyyddo.", ".oyyyyyyyyyyddo.", "..oyyyyyyyyddo..", "...ooyyyyddoo...", ".....oooooo....."], {"o": "#7a4a10", "y": "#f2c14e", "h": "#fff0a8", "d": "#c98a1e"}], "🍠": [["................", "................", "..ooooo.........", "..osshhhoo......", ".ossssshhho.....", ".osssssshhho....", "..osssssshsso...", "..osssssssssso..", "...ossssssssyo..", "....osssssssyyo.", ".....osssssyyyo.", "......oossyyyo..", ".........ooooo..", "................"], {"o": "#5a2034", "s": "#b8476e", "h": "#e07a9a", "y": "#ffd36a"}]}[n]; if (!D) return ''; try { const c = document.createElement('canvas'); c.width = 16; c.height = 14; const g = c.getContext('2d'); D[0].forEach((row, y) => [...row].forEach((ch, x) => { if (D[1][ch]) { g.fillStyle = D[1][ch]; g.fillRect(x, y, 1, 1); } })); return PXI[n] = c.toDataURL(); } catch (e) { return PXI[n] = ''; } };
-  const ICX = n => pxIcon(n) || (n === '🎒' ? ((document.querySelector('#bInv img') || {}).src || '') : n === '🪪' ? (ICX.h || (ICX.h = hopae())) : '');
+  const ICX = n => pxIcon(n) || (n === '🎒' || n === '👘' ? ((document.querySelector(n === '🎒' ? '#bInv img' : '#bWard img') || {}).src || '') /* 행낭·옷장은 하단 버튼 그림 그대로 */ : n === '🪪' ? (ICX.h || (ICX.h = hopae())) : '');
   const item = (icon, name, lines) => { const src = A[icon] || ICX(icon); return `<section class="sh-item"><span class="sh-ic">${src ? `<img src="${src}" alt="">` : `<b>${icon}</b>`}</span><div><h3>${name}</h3>${lines.map(t => `<p>${t}</p>`).join('')}</div></section>`; };
   const k = t => `<em>${t}</em>`;
   function guide() {
@@ -104,16 +104,15 @@ window.SnowHelp = (() => {
     return item(touch ? 'pad' : 'move', '이동', touch
         ? [`화면 아래 ${k('둥근 화살표')}를`, '누르면 걸어가요.']
         : [`${k('방향키')}나 ${k('W')} ${k('A')} ${k('S')} ${k('D')}를`, '누르면 걸어가요.'])
-      + item('map', '지도', touch
-        ? [`아래 ${k('지도')} 버튼을 누르면`, '마을 지도가 열려요.', '칸을 누르면 길을 알려 줘요.']
-        : [`${k('M')} 키나 아래 ${k('지도')} 버튼으로 열어요.`, '칸을 누르면 길을 알려 줘요.'])
+      /* 폰에는 M 키가 없어서 '지도 버튼'으로 */
+      + item('map', '지도', touch ? [`아래 ${k('지도')} 버튼을 누르면 지도를 열 수 있어요.`, '칸을 누르면 해당 위치로 이동해요.'] : [`${k('M')} 키를 누르면 지도를 열 수 있어요.`, '칸을 누르면 해당 위치로 이동해요.'])
+      + item('zoom', '확대 · 축소', [`${k('+')} 내 시야를 확대해요.`, `${k('−')} 내 시야를 축소해요.`])
+      + item('👘', '옷장', ['옷장에서는 캐릭터의 모습을 바꿀 수 있어요.'])
       + item('🎒', '행낭', ['모은 물건을 볼 수 있어요.', `아래 ${k('행낭')} 버튼을 눌러요.`])
-      + item('👘', '옷장', ['옷과 장신구를 입고 벗어요.', `아래 ${k('옷장')} 버튼을 눌러요.`])
-      + item('zoom', '미니맵', ['오른쪽 위의 작은 지도예요.', `${k('+')} 크게 보기, ${k('−')} 작게 보기`])
       + item('game', '게임 하는 법', [`${k('1')} 바닥의 빛나는 포탈로 걸어가요`, `${k('2')} 포탈 위에 서면 게임 시작!`])
-      + item('📜', '심부름', ['왼쪽 위 심부름 칸을 누르면', '오늘의 심부름을 고를 수 있어요.'])
-      + item('❗', '느낌표', ['머리 위에 느낌표가 뜬 친구는', '부탁이 있어요. 말을 걸어 봐요!'])
-      + item('🪙', '엽전 · 눈송이', ['심부름과 게임으로 모아서', '저잣거리 상점에서 써요.'])
+      + item('📜', '심부름', ['오늘의 심부름을 할 수 있어요.'])
+      + item('❗', '친구의 부탁', ['머리 위에 느낌표가 뜬 친구에게 말을 걸어보세요.', '부탁이 있을지도 몰라요!'])
+      + item('🪙', '엽전', ['엽전은 심부름을 완료하면 얻을 수 있어요.'])
       + item('🍠', '간식', [`행낭에서 간식을 ${k('두 번')} 누르면 먹어요.`, '주막 음식은 먹으면 효과가 나요!']);
   }
   const toggle = (id, name) => `<button type="button" class="sh-toggle" role="switch" data-k="${id}"><span>${name}</span><i class="sh-sw"></i></button>`;
@@ -125,6 +124,8 @@ window.SnowHelp = (() => {
 .sh-back.sh-map:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}/* 내용이 짧으면 창 가운데로 */
 .sh-back.sh-tt:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}.sh-back.sh-tt:not(.sh-web) .sh-item{width:min(100%,262px);margin-left:auto!important;margin-right:auto!important}.sh-back:not(.sh-web) .sh-item:last-child,.sh-back:not(.sh-web) .sh-item:has(+ [data-pgh]){border-bottom:0}
 @media (orientation:landscape) and (max-height:600px){.sh-back.sh-tt:not(.sh-web) .sh-body{display:grid;align-content:center}}
+/* 사용법: 긴 문장은 칸 안에서 줄을 바꿈. PC는 한 쪽에 6칸(2×3)씩 같은 크기로 */
+.sh-back.sh-tt .sh-item{min-width:0}.sh-back.sh-tt .sh-item>div{flex:1;min-width:0}.sh-back.sh-tt .sh-item p{white-space:normal!important;overflow-wrap:break-word;text-wrap:balance}.sh-back.sh-tt.sh-web .sh-item{min-height:180px}
 .sh-pgn{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;align-items:center;gap:10px;padding:3px 8px;border-radius:999px;background:#fff6e4;border:2px solid #8a4a2a;box-shadow:0 2px 0 rgba(60,30,10,.25)}
 .sh-pgn.on{display:flex}
 .sh-pgn button{width:30px;height:26px;border:0;border-radius:13px;background:#c0503c;color:#fff;font:700 13px/26px 'SnowText',sans-serif;cursor:pointer;touch-action:manipulation}
@@ -166,7 +167,12 @@ window.SnowHelp = (() => {
     window.addEventListener('keydown', e => {
       if (root.hidden) return;
       e.stopPropagation();
-      if (e.key === 'Escape' || (root.classList.contains('sh-map') && (e.key === 'm' || e.key === 'M'))) { e.preventDefault(); close(); }
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      /* M 키(한글 입력 상태의 'ㅡ' 포함): 지도가 열려 있으면 닫고, 사용법을 보던 중이면 지도로 바꿔 엶. 글자를 쓰는 중이면 아무것도 안 함 */
+      if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) {
+        if (document.body.classList.contains('mapm')) { e.preventDefault(); close(); }
+        else if (!opt.map && window.toggleMap) { e.preventDefault(); close(); window.toggleMap(); }
+      }
     }, true);
     window.addEventListener('resize', fit);
   }

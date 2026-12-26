@@ -174,11 +174,26 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 .si-web.si-t8 .si-body{grid-template-rows:76px 338px 32px 112px!important}
 .si-web.si-t8 .si-tabs{gap:6px 8px!important;align-content:center}.si-web.si-t8 .si-tab{height:34px;font-size:16px}
 .si-web.si-t8 .si-grid{height:338px}.si-web.si-t8 .si-page{grid-auto-rows:77px}
+/* 옷장: 캐릭터 아래 이름 자리(이름표를 달고 벗어도 아래가 안 움직이게 높이 고정) */
+.si-back .si-nick canvas{display:block;width:calc(var(--w)*var(--ts,.8)*1px);height:auto}
+.si-back.si-web .si-nick{--ts:1.25}
+.si-back.si-p8 .si-nick{display:flex!important;align-items:center;justify-content:center;height:44px;white-space:nowrap}
+.si-back.si-p8.si-web .si-nick{height:68px;margin:2px 0!important}
+/* 폰 가로: 착용칸 4칸씩 두 줄(8칸 한 줄은 서로 붙음) */
+@media (orientation:landscape) and (max-height:600px){.si-back.si-back.si-p8:not(.si-web) .si-nick{height:38px}
+.si-back.si-back.si-p8:not(.si-web) .si-wear{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px 4px!important;padding:4px!important}
+.si-back.si-back.si-p8:not(.si-web) .si-part,.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(4){grid-column:auto!important;font-size:11px;gap:1px}
+.si-back.si-back.si-p8:not(.si-web) .si-part b{width:28px;height:28px}.si-back.si-back.si-p8:not(.si-web) .si-part b img{width:22px;height:22px}}
+@media (orientation:portrait),(min-height:601px){.si-back.si-back.si-back.si-p8:not(.si-web) .si-nick{grid-column:1/6;grid-row:5;font-size:14px!important}}
+/* 내 캐릭터 그림판은 칸 전체(효과·날개가 캐릭터 밖으로 퍼지게). --as = 캐릭터 1칸 크기 */
+.si-back.si-back.si-back .si-av{position:absolute;left:0;top:0;bottom:auto;width:100%;height:100%;aspect-ratio:auto;transform:none;margin:0}
+@media (orientation:portrait),(min-height:601px){.si-back:not(.si-web) .si-av{--as:2.3}}
 /* 착용칸 없는 창(행낭) */
 .si-back.si-np .si-wear{display:none!important}
 /* 착용칸 8개(옷장): 폰 세로는 초상화 왼쪽 4칸·오른쪽 4칸, PC는 4칸씩 두 줄 */
 @media (orientation:portrait),(min-height:601px){
-.si-back.si-back.si-p8:not(.si-web) .si-left{grid-template-rows:repeat(4,30px);gap:4px 8px}
+.si-back.si-back.si-p8:not(.si-web) .si-left{grid-template-rows:repeat(4,30px) 44px;gap:4px 8px}
+body .si-back.si-back.si-p8:not(.si-web) .si-scroll{height:604px!important}
 .si-back.si-back.si-p8:not(.si-web) .si-moon{grid-row:1/5}
 .si-back.si-back.si-p8:not(.si-web) .si-part b{width:30px;height:30px;border-radius:7px}.si-back.si-back.si-p8:not(.si-web) .si-part b img{width:24px;height:24px}
 .si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(n){grid-column:2}
@@ -213,7 +228,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     $('.si-wear').addEventListener('click', e => { const b = e.target.closest('.si-part'); if (!b) return;
       const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
       if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
-      if (TB.some(t => t[0] === p)) { tab = p; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
+      const tp = [].concat(tabOf({part: p}))[0]; /* 날개·효과 칸 → [날개·효과] 탭 */ if (TB.some(t => t[0] === tp)) { tab = tp; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});
@@ -250,6 +265,8 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
   function paint() {
     if (opt.worn) worn = opt.worn();
     if (opt.drawAvatar && window.__siAvD) window.__siAvD();
+    /* 내 이름: 단 이름표가 있으면 그 이름표 그림으로 */
+    { const nk = $('.si-nick'), nm = opt.nickname || '눈토끼', tg = opt.nameTag ? opt.nameTag() : null; nk.textContent = ''; nk.classList.toggle('tagged', !!tg); nk.setAttribute('aria-label', nm); nk.append(tg || nm); }
     for (const b of root.querySelectorAll('.si-tab')) b.setAttribute('aria-selected', String(b.dataset.t === tab));
     for (const b of root.querySelectorAll('.si-part')) {
       const [p, name, ghost] = PT.find(x => x[0] === b.dataset.p), it = items.find(i => i.id === worn[p]);
@@ -258,7 +275,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
       { const im = b.querySelector('img'), src = it ? (A[it.icon] || it.icon) : (A[ghost] || ghost); if (src) { if (im.getAttribute('src') !== src) im.src = src; im.style.visibility = ''; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; } }
       b.setAttribute('aria-pressed', String(part === p)); b.setAttribute('aria-label', `${name}: ${it ? it.name : '비어 있음'}`);
     }
-    const list = items.filter(i => (tab === 'all' || tabOf(i) === tab) && (!part || i.part === part));
+    const list = items.filter(i => (tab === 'all' || [].concat(tabOf(i)).includes(tab) /* 칸이 여러 개인 옷(인형탈)은 목록으로 */) && (!part || i.part === part));
     const isOn = it => opt.isWorn ? opt.isWorn(it) : (it.part && worn[it.part] === it.id);
     if (!list.includes(picked)) picked = list[0] || null;
     const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(), keepTop = grid.scrollTop; grid.textContent = '';
@@ -320,5 +337,5 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     if (!root || root.hidden) return;
     root.hidden = true; opt.onClose && opt.onClose();
   }
-  return {open, close, icon: n => A[n] || n, get isOpen() { return !!root && !root.hidden; }};
+  return {open, close, icon: n => A[n] || n, get isOpen() { return !!root && !root.hidden; }, /* 그림이 뒤늦게 준비됐을 때 보던 탭 그대로 다시 그림 */refresh() { if (root && !root.hidden) paint(); }};
 })();
