@@ -756,24 +756,30 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
 
 // ---- 하단 메뉴 '옷장': 행낭과 같은 창. 행낭은 물건(음식·이름표·놀이·기타), 옷장은 입는 것(착용칸 8개)
 (function(){
- /* 입는 칸(WEAR) → 옷장 착용칸 */const PW={head:'head',band:'head',ear:'head',hair:'head',top:'top',bottom:'bottom',feet:'feet',hand:'acc',neck:'acc',waist:'acc',back:'acc',wing:'wing',face:'face',aura:'aura'};
+ /* 입는 칸(WEAR) → 옷장 착용칸 */const PW={head:'head',band:'head',ear:'head',hair:'head',top:'top',bottom:'bottom',feet:'feet',hand:'acc',neck:'acc',waist:'acc',back:'acc',face:'face',wing:'wing',aura:'aura',/* 이름표는 행낭에서 옷장으로 옮김 */nametag:'tag'};
  const C=()=>window.__CAT||[],ic=f=>{const c=C().find(f);return c&&c.icon?ICO(c.icon):''};
  const isOn=i=>!!i.eq&&WEAR[i.eq]===i.wid;
  /* 인형탈 옷은 머리·상의·하의 세 칸에 함께 보임 */const S3=['head','top','bottom'],su=i=>i.eq==='top'&&window.__isSuit&&window.__isSuit(i.wid),wornOf=items=>()=>{const w={};items.forEach(i=>{if(i.part&&isOn(i))(su(i)?S3:[i.part]).forEach(k=>{if(!w[k])w[k]=i.id})});return w};
+ /* 창 안 내 이름을 지금 단 이름표 모양으로: 마을에서 머리 위에 그리는 것과 같은 그림·글자 자리(tpl_world.html). 안 달았으면 null → 글자만 */
+ const nameTag=()=>{const id=WEAR.nametag,d=id&&typeof NT_DATA!=='undefined'&&NT_DATA[id],im=d&&NTI[id];if(!d||!im)return null;
+  if(!im.complete||!im.naturalWidth){im.addEventListener('load',()=>window.SnowInventory&&SnowInventory.refresh(),{once:true});return null}
+  const k=4,c=document.createElement('canvas');c.width=Math.round(d.size[0]*k);c.height=Math.round(d.size[1]*k);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);
+  g.font='700 '+14*k+"px 'SVBody','SnowText','Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillStyle=d.color;const b=d.box;g.fillText([...NICK].slice(0,5).join(''),(b[0]+b[2])/2*k,((b[1]+b[3])/2+1)*k);
+  c.style.setProperty('--w',d.size[0]);return c};
  window.__invOpt=function(mode){const all=invItems();
   if(mode==='ward'){const items=all.filter(i=>i.eq&&PW[i.eq]).map(i=>Object.assign({},i,{part:PW[i.eq]}));
    /* 인형탈·탈·누비 그림은 가게를 처음 열 때 만들어져서, 가게를 안 들르고 옷장을 열면 깨져 보임 → 여기서도 만들기 시작하고(없는 가게 이름으로 불러 창은 안 뜸), 다 되면 그림만 바꿔 다시 그림 */
    {const NO='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',late=i=>{const c=C().find(x=>x.id===i.id);return !!c&&(!c.icon||su(i)&&!c.__si||/hood/.test(i.wid||'')&&i.wid!=='head_snowhood'&&!c.__hi)},Q=items.filter(late);
     if(Q.length){Q.forEach(i=>{if(!i.icon)i.icon=NO});try{window.shopUI&&window.shopUI('')}catch(e){}let n=0;const go=()=>{let ch=0;for(let k=Q.length-1;k>=0;k--)if(!late(Q[k])){Q[k].icon=C().find(x=>x.id===Q[k].id).icon;Q.splice(k,1);ch=1}if(!window.SnowInventory||!SnowInventory.isOpen&&n>2)return;if(ch)SnowInventory.refresh();if(Q.length&&++n<100)setTimeout(go,100)};setTimeout(go,100)}}
    return {title:'옷장',items,isWorn:isOn,worn:wornOf(items),
-    /* 위 탭 8칸(4개씩 2줄): 아래 착용칸과 같은 순서 — 머리·상의·하의·신발 / 장신구·날개·얼굴·효과 (2026-12-21, [전체] 없앰, 얼굴 물건은 [얼굴] 탭에) */
-    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['wing','날개'],['face','얼굴'],['aura','효과']],
-    tabOf:i=>su(i)?S3:i.part,
-    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]]}}
+    /* 위 탭 8칸(4개씩 2줄): 머리·상의·하의·신발 / 장신구·얼굴·특수효과(날개+효과)·이름표. 아래 착용칸 8개는 날개·효과를 따로 보여 주고, 이름표는 캐릭터 아래 이름에 바로 보이므로 칸이 없음 (2026-12-26) */
+    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['face','얼굴'],['fx','특수효과'],['tag','이름표']],
+    tabOf:i=>su(i)?S3:i.part==='wing'||i.part==='aura'?'fx':i.part,
+    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]],nameTag}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
-  return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),
-   tabs:[['all','전체'],['food','음식'],['tag','이름표'],['play','놀이'],['etc','기타']],
-   tabOf:i=>i.cat==='food'?'food':i.eq==='nametag'?'tag':i.cat==='play'?'play':'etc'}};
+  return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),nameTag,
+   tabs:[['all','전체'],['food','음식'],['play','놀이'],['etc','기타']],
+   tabOf:i=>i.cat==='food'?'food':i.cat==='play'?'play':'etc'}};
  const b=document.createElement('button');b.className='tb';b.id='bWard';b.type='button';
  /* 아이콘: 픽셀 옷장(실행 중에 그림) */const wI=(()=>{try{const P=['.oooooooooo.','oyyyyyyyyyyo','oywwwwwwwwyo','oyddddoddddo','oydddd.ddddo','oydddd.ddddo','oyddrdodrddo','oydddd.ddddo','oydddd.ddddo','oydddd.ddddo','oyddddoddddo','oywwwwwwwwyo','oyyyyyyyyyyo','.oooooooooo.','.oo......oo.'],K={o:'#5a3218',y:'#c98a44',w:'#e8b96a',d:'#a8662e',r:'#f5d049','.':0},c=document.createElement('canvas');c.width=12;c.height=15;const g=c.getContext('2d');P.forEach((row,y)=>[...row].forEach((ch,x)=>{if(K[ch]){g.fillStyle=K[ch];g.fillRect(x,y,1,1)}}));return c.toDataURL()}catch(e){return ''}})();
  b.innerHTML=(wI?'<img src="'+wI+'" alt="" style="image-rendering:pixelated">':'<b style="font-size:22px;line-height:1">👘</b>')+'<span>옷장</span>';
