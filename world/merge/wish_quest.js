@@ -585,6 +585,7 @@ function navNow(){const s=W().st,h=W2().st,t=W3().st;
  if(s===1&&(!W().iv||h===1||(h>=7&&W().k)))return GMN;
  if(s===1&&W().iv&&h>=2&&h<=6)return {2:HSN,3:HSN,4:PDN,5:GMN,6:HSN}[h];
  if(s>=2&&s<=7)return {2:DOGN,3:{x:KSX,y:KSY,n:'광장'},4:GMN,5:has('soup')?DOGN:TIGN,6:GMN,7:DOGN}[s];return null}
+/* 심부름 안내 창(ui_extra.js __qGuide)이 지금 목적지를 물어봄 */window.__wqWhere=()=>{try{const n=navNow();return n?{x:n.x,y:n.y,w:WHO[n.n]||n.n}:null}catch(e){return null}};
 (function rs(){if(!window.__rdy||window.__introOn)return setTimeout(rs,800);if(!window.__wqMapT&&!busy&&K.mode!=='guide'){const n=navNow();if(n)nav(n)}if(W3().paid===0)setTimeout(gm3Pay,1500)})();
 window.__wqDev={skipDay:()=>{setW3({dt:'-'});setW2({dt:'-'});LS('sv_wgrd','-')},remind:()=>{K.why='remind';arrive()},go1,GO1,go2,GO2,go3,GO3,st3:()=>W3().st,st:()=>W().st,set:n=>setW({st:n}),st2:()=>W2().st,set2:n=>setW2({st:n}),anim:()=>playAnim(()=>{}),anim2:()=>playAnim2(()=>{}),sg:()=>SG&&SG.st,sgWin:()=>{SG&&SG.d.classList.add('on');sgClose(true)},K};
 })();
