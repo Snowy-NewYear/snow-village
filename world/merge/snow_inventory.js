@@ -221,7 +221,7 @@ body .si-back.si-back.si-p8:not(.si-web) .si-scroll{height:604px!important}
     $('.si-wear').addEventListener('click', e => { const b = e.target.closest('.si-part'); if (!b) return;
       const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
       if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
-      const tp = [].concat(tabOf({part: p}))[0]; /* 날개·효과 칸 → 특수효과 탭 */ if (TB.some(t => t[0] === tp)) { tab = tp; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
+      const tp = [].concat(tabOf({part: p}))[0]; /* 날개·효과 칸 → [날개·효과] 탭 */ if (TB.some(t => t[0] === tp)) { tab = tp; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});

@@ -1808,7 +1808,7 @@ body .si-back.si-back.si-p8:not(.si-web) .si-scroll{height:604px!important}
     $('.si-wear').addEventListener('click', e => { const b = e.target.closest('.si-part'); if (!b) return;
       const p = b.dataset.p; if (opt.worn) worn = opt.worn(); const w = items.find(i => i.id === worn[p]);
       if (w && opt.toggle) { opt.toggle(w); picked = w; paint(); return; }
-      const tp = [].concat(tabOf({part: p}))[0]; /* 날개·효과 칸 → 특수효과 탭 */ if (TB.some(t => t[0] === tp)) { tab = tp; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
+      const tp = [].concat(tabOf({part: p}))[0]; /* 날개·효과 칸 → [날개·효과] 탭 */ if (TB.some(t => t[0] === tp)) { tab = tp; part = null; } else { tab = 'all'; part = p; } picked = w || null; page = 0; paint();
     });
     // 창 안의 터치·클릭이 게임 화면으로 새지 않게
     for (const n of ['click','pointerdown','pointerup','mousedown','touchstart','touchend','wheel']) root.addEventListener(n, e => e.stopPropagation(), {passive: true});
@@ -3604,8 +3604,8 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
    {const NO='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',late=i=>{const c=C().find(x=>x.id===i.id);return !!c&&(!c.icon||su(i)&&!c.__si||/hood/.test(i.wid||'')&&i.wid!=='head_snowhood'&&!c.__hi)},Q=items.filter(late);
     if(Q.length){Q.forEach(i=>{if(!i.icon)i.icon=NO});try{window.shopUI&&window.shopUI('')}catch(e){}let n=0;const go=()=>{let ch=0;for(let k=Q.length-1;k>=0;k--)if(!late(Q[k])){Q[k].icon=C().find(x=>x.id===Q[k].id).icon;Q.splice(k,1);ch=1}if(!window.SnowInventory||!SnowInventory.isOpen&&n>2)return;if(ch)SnowInventory.refresh();if(Q.length&&++n<100)setTimeout(go,100)};setTimeout(go,100)}}
    return {title:'옷장',items,isWorn:isOn,worn:wornOf(items),
-    /* 위 탭 8칸(4개씩 2줄): 머리·상의·하의·신발 / 장신구·얼굴·특수효과(날개+효과)·이름표. 아래 착용칸 8개는 날개·효과를 따로 보여 주고, 이름표는 캐릭터 아래 이름에 바로 보이므로 칸이 없음 (2026-12-26) */
-    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['face','얼굴'],['fx','특수효과'],['tag','이름표']],
+    /* 위 탭 8칸(4개씩 2줄): 머리·상의·하의·신발 / 장신구·얼굴·[날개·효과]·이름표. 아래 착용칸 8개는 날개·효과를 따로 보여 주고, 이름표는 캐릭터 아래 이름에 바로 보이므로 칸이 없음 (2026-12-26) */
+    tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['face','얼굴'],['fx','날개·효과'],['tag','이름표']],
     tabOf:i=>su(i)?S3:i.part==='wing'||i.part==='aura'?'fx':i.part,
     parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]],nameTag}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
