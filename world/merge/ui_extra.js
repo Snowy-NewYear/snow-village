@@ -959,6 +959,51 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  setTimeout(boot,2600);
 })();
 
+// ---- 심부름 자세히: 어디로(구역·누구)·할 일 단계·바로 가기 (내 심부름 창에서 심부름을 누르면 펼쳐짐)
+(function(){
+ const Z=(x,y)=>{const c=Math.min(2,Math.floor(x/460)),r=y<362?0:y<(c==2?634:706)?1:2;try{return MTN[r*3+c]}catch(e){return ''}};
+ const PT=id=>{try{const o=PORTALS.find(a=>a[2]===id);return o?{x:o[0],y:o[1]}:null}catch(e){return null}};
+ const to=(x,y,who)=>({x,y,who});
+ const pt=(id,who)=>{const o=PT(id);return o?to(o.x,o.y,who):null};
+ const BOARD=Object.assign(to(771,398,'📋 심부름 게시판'),{z:'눈꽃당 앞'}),PIG=to(988,444,'🐷 돼지 사장님(옷 가게)'),MOUSE=to(1140,444,'🐭 쥐 사장님(장신구 가게)');
+ window.__qZone=T=>T?(T.z||Z(T.x,T.y)):'';
+ window.__qGuide=function(q){const G=k=>LS(k),I=k=>(inv&&inv[k])||0,t=q.t||'',dn=q.n>=q.need;
+  const board=(step,T,tip)=>dn?{to:BOARD,steps:[[step,true],['심부름 게시판에서 보상 받기',false]]}:{to:T||null,steps:[[step,false],['다 하면 심부름 게시판에서 보상 받기',false]],tip};
+  if(t==='출석 체크')return {to:dn?BOARD:null,steps:[['마을에 들어오면 저절로 돼요',true],['심부름 게시판에서 보상 받기',false]]};
+  if(t==='장터 나들이')return board('저잣거리 가게에서 물건 1개 사기',PIG,'옷·장신구·신발·주막 아무 가게나 괜찮아요.');
+  if(t==='멋쟁이 되기')return board('🎒 행낭을 열어 옷이나 장신구 입기',null,'화면 아래 🎒 행낭 버튼을 눌러요.');
+  if(t==='나만의 연')return board('연 공방에서 연을 만들고 저장하기',to(275,182,'🪁 연 공방'));
+  if(t==='용 내기 도전')return board('용 내기에서 1번 이기기',to(1304,582,'🐲 용 내기'));
+  if(t==='눈송이 사냥'||t==='눈송이 수집가')return board('숨은 눈송이 찾기 ('+Math.min(q.n,q.need)+'/'+q.need+')',null,'마을 곳곳에 반짝이는 눈송이가 숨어 있어요. 가까이 가면 주워요.');
+  if(t.indexOf('눈사람')>=0){const k=Math.min(flakes,q.need||3);return {to:to(540,152,'⛄ 눈사람'),steps:[['숨은 눈송이 모으기 ('+k+'/3)',k>=3],['눈사람에게 눈송이 주기',false]],tip:k<3?'눈송이는 마을 곳곳에 반짝이며 숨어 있어요.':''}}
+  if(t==='원숭이 가면 벗기기'){const oil=I('sesame_oil')>0||G('sv_oil'),acc=G('sv_tgacc')||oil;let mx=953;try{const m=window.__talkList().find(n=>n.id==='mk');if(m)mx=m.x}catch(e){}
+   return {to:oil?to(mx,178,'🐵 원숭이'):acc?pt('jeon','🥟 전 훔쳐먹기 포탈'):to(296,570,'🐯 호랑이'),steps:[['전 훔쳐먹기 마을 호랑이와 이야기하기',!!acc],['전 훔쳐먹기 포탈에서 게임 한 판 → 참기름 받기',!!oil],['원숭이에게 참기름 전하기',false]]}}
+  if(t==='호랑이 도와주기')return {to:pt('jeon','🥟 전 훔쳐먹기 포탈'),steps:[['전 훔쳐먹기 포탈을 밟아 게임 한 판',false],['받은 참기름을 원숭이에게',false]]};
+  if(t==='엄마를 기쁘게'){const k=G('sv_kq')||{};return {to:!k.m?to(275,182,'🪁 연 공방'):!k.p?pt('kite','🪁 연 날리기 포탈'):to(160,300,'🐑 아기 양'),steps:[['연 공방에서 연 만들기',!!k.m],['연 날리기 포탈에서 한 판 하기',!!k.p],['아기 양에게 알려 주기',false]],tip:'아기 양은 연 날리기 마을을 돌아다녀요.'}}
+  if(t==='쥐에게 선물하기'){const lv=G('sv_lv')||0;if(lv%2){const GF={1:['gift_cheese','치즈 한 조각','간식 가게',to(75,182,'🍠 간식 가게')],3:['gift_marble','반짝 유리구슬','연 가게',to(185,182,'🪁 연 가게')],5:['f_yeot','엿','간식 가게나 주막',to(75,182,'🍠 간식 가게')]}[lv];const hv=I(GF[0])>0||(lv===5&&I('gift_ribbon')>0);
+    return {to:hv?MOUSE:GF[3],steps:[[GF[2]+'에서 '+GF[1]+' 사기',hv],['쥐 사장님께 선물 전하기',false]],tip:'토끼 이름은 비밀이에요!'}}
+   return {to:to(1346,820,'🐰 갈색 토끼'),steps:[['쥐 사장님께 선물 전하기',true],['갈색 토끼에게 돌아가 알려 주기',false]]}}
+  if(t==='냥그네에게 떡국'){const hv=I('nyg_tteok')>0;return {to:hv?to(272,978,'🐱 냥그네'):pt('tteok','🍲 떡국 만들기 포탈'),steps:[['떡국 만들기 포탈에서 뜨끈한 떡국 받기',hv],['냥그네에게 건네주기',false]],tip:hv?'':'한 번에 안 나오면 다시 해 봐요. 3번째엔 꼭 나와요.'}}
+  if(t==='뱀의 어망'){const a=I('snk_thread')>0,b=I('snk_wood')>0,c=I('snk_needle')>0;return {to:!a?pt('lamp','🏮 풍등 만들기 포탈'):!b?pt('yut','🎲 윷놀이 포탈'):!c?PIG:to(80,816,'🐍 뱀'),steps:[['풍등 만들기 포탈 → 🧵 실',a],['윷놀이 포탈 → 🪵 나무',b],['돼지 사장님께 빌리기 → 🪡 바늘',c],['뱀에게 재료 가져가기',false]],tip:'포탈 재료는 한 번에 안 나오면 다시! 3번째엔 꼭 나와요.'}}
+  /* 소원 할매 심부름: wish_quest.js가 정한 목적지(__wqMapT) */
+  const T=(window.__wqWhere&&window.__wqWhere())||window.__wqMapT,wn=T?String(T.w).replace(/^\S+\s/,''):'';return {to:T?to(T.x,T.y,T.w):null,steps:[[q.s||t,false]].concat(T&&!/곳$/.test(wn)?[[wn+'에게 말 걸기',false]]:[])};
+ };
+ /* 바로 가기: 목적지 앞 빈 땅으로 순간 이동(포탈 위는 피함) */
+ window.__qGo=function(T){if(!T||window.__tour||window.__introOn)return;const bad=(X,Y)=>wHit(X,Y)||(typeof PORTALS!=='undefined'&&PORTALS.some(q=>Math.hypot(q[0]-X,q[1]-Y)<44));let x=T.x,y=T.y+34,ok=!bad(x,y);
+  for(let r=10;r<170&&!ok;r+=6)for(const a of [1.57,0,3.14,.8,2.36,-1.57,-.8,-2.36]){const X=T.x+Math.cos(a)*r,Y=T.y+Math.sin(a)*r;if(!bad(X,Y)){x=X;y=Y;ok=1;break}}
+  p.x=x;p.y=y;window.__navT=null;window.__mvT=null;if(window.__cam)window.__tpSnap=1;try{chime&&chime()}catch(_){}toast(T.who.replace(/^\S+\s/,'')+' 앞으로\n이동했어요.')};
+ /* 내 심부름 창: 펼침 칸 그리기·누르기 (줄 모양은 dangsan/apply.py가 바꿈) */
+ if(!document.getElementById('mqdCss')){const c=document.createElement('style');c.id='mqdCss';c.textContent='.mq-r{cursor:pointer}.mq-r .mqc{font-style:normal;color:#b08a5a;font-size:.85em;margin-left:.5em;flex:none}.mq-r .mqc{font-size:1.3em!important;color:#c0a070!important}.mqhint{margin:0 0 .45em;color:#8a6a4e;font-size:.85em;text-align:center;font-weight:600}.mqd{width:100%;max-width:26em;text-align:left;font:600 16px/1.45 SnowText,"Noto Sans KR",sans-serif;color:#4a2f20}.mqd .w{background:#fff3d6;border:2px solid #e6cf9c;border-radius:12px;padding:.55em .8em;margin-bottom:.8em;color:#c0503c;font-weight:800;font-size:1.12em;line-height:1.35}.mqd .w small{display:block;font-size:.68em;color:#8a6a4e;font-weight:700}.mqd .w span{color:#4a2f20;font-size:.9em}.pp.mqd{align-items:stretch!important;justify-content:flex-start!important}.mqd>*{align-self:stretch;text-align:left}.mqd .gb{text-align:center}.mqd .hd{font-weight:800;color:#8a5a3a;font-size:.9em;margin:0 0 .3em}.mqd .s{padding:.2em 0}.mqd .s{display:flex;gap:.45em;color:#8a7a68}.mqd .s b{flex:none;width:1.4em;height:1.4em;line-height:1.4em;border-radius:50%;background:#efe3cc;text-align:center;font-size:.85em}.mqd .s.now b{background:#ffd36b}.mqd .s.ok b{background:#d9ead0;color:#5a8a4a}.mqd .s.now{color:#4a2f20;font-weight:800}.mqd .s.ok{color:#a89a88;text-decoration:line-through}.mqd .tip{color:#8a6a4e;font-size:.9em;margin-top:.35em}.mqd .gb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:1em}.mqbk{font:700 1em SnowText,"Noto Sans KR",sans-serif;background:#fff8e6;color:#8a5a3a;border:2px solid #d9b873;border-radius:999px;padding:.3em 1em;box-shadow:0 3px 0 #b08a5a;cursor:pointer}.mqgo{font:700 1em SnowText,"Noto Sans KR",sans-serif;background:#ffe9a8;color:#8a3a1a;border:2px solid #c88a4a;border-radius:999px;padding:.3em 1.1em;box-shadow:0 3px 0 #8a5a30;cursor:pointer}';document.head.appendChild(c)}
+ /* 심부름 안내 창: 어디로(구역·누구)·할 일 단계·바로 가기 */
+ window.__qDetail=function(q){const P=window.__ppOpen;if(!P||!q)return;let g=null;try{g=window.__qGuide(q)}catch(e){}if(!g)return;const k0=g.steps.findIndex(x=>!x[1]),T=g.to;
+  const h=`<div class="ppw"><div class="pp mqd">`+(T?`<div class="w"><small>여기로 가요</small>📍 ${window.__qZone(T)}<br><span>${T.who}</span></div>`:'')+`<div class="hd">할 일</div>`+g.steps.map((x,k)=>`<div class="s${x[1]?' ok':k===k0?' now':''}"><b>${x[1]?'✔':k===k0?'▶':(k+1)}</b><span>${x[0]}</span></div>`).join('')+(g.tip?`<div class="tip">💡 ${g.tip}</div>`:'')
+   +`<div class="gb">`+(T&&!window.__tour?`<button type="button" class="mqgo" id="mqGo">🚩 바로 가기</button>`:'')+`<button type="button" class="mqbk" id="mqBk">← 내 심부름</button></div></div></div>`;
+  const w=P(q.t,h);if(!w)return;const go=document.getElementById('mqGo'),bk=document.getElementById('mqBk');
+  if(go)go.onclick=()=>{try{SnowHelp.close()}catch(_){}setTimeout(()=>window.__qGo(T),120)};
+  if(bk)bk.onclick=()=>{try{SnowHelp.close()}catch(_){}setTimeout(()=>window.myQuestUI&&window.myQuestUI(),180)}};
+ window.__mqBind=function(L){document.querySelectorAll('.mq-r[data-r]').forEach(r=>r.onclick=()=>{const q=L[+r.dataset.r];try{SnowHelp.close()}catch(_){}setTimeout(()=>window.__qDetail(q),180)})};
+})();
+
 // ---- 심부름 목록 패널(PC) / 하단 심부름 버튼(모바일)
 (function(){
  const css=document.createElement('style');css.textContent='#qtrk{position:fixed;left:8px;z-index:30;width:clamp(230px,19.5vw,345px);background:rgba(255,250,240,.93);border:2px solid #e6d3b0;border-radius:12px;padding:10px 14px 12px;font:700 clamp(13px,1.03vw,17px) "SnowText","Noto Sans KR",system-ui,sans-serif;color:#4a2f20;box-shadow:0 2px 0 rgba(120,80,40,.15);cursor:pointer;line-height:1.3}#qtrk h6{margin:0 0 8px;font-size:1.1em;color:#c0503c;display:flex;justify-content:space-between;align-items:center;gap:8px}#qtrk .qall{font-size:.78em;color:#8a6a4e;background:#f6e4c0;border:1px solid #d9b873;border-radius:999px;padding:1px 8px;white-space:nowrap}#qtrk.qm{width:min(44vw,180px);padding:5px 8px 6px;font-size:11px;border-radius:9px;background:rgba(255,250,240,.88)}#qtrk.qm h6{margin:0 0 3px;font-size:1.05em}#qtrk.qm .qr{padding:2px 0;gap:5px}#qtrk.qm .qr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#qtrk.qm .qall{font-size:.85em;padding:0 6px}#qtrk .qr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px dashed #e6d3b0}#qtrk .qr.dn{color:#9a8a78;text-decoration:line-through}#qtrk .qr.rd{color:#c0503c}#qtrk .qr span:last-child{white-space:nowrap}#qtrk .qx{flex:none;width:1.6em;height:1.6em;margin:-2px -4px 0 0;padding:0;border:1px solid #d9b873;border-radius:50%;background:#f6e4c0;color:#8a5a3a;font:800 .8em/1 system-ui,sans-serif;cursor:pointer}#qtrk .qft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:.85em;color:#8a6a4e}#qtrk.qc{width:auto;cursor:pointer}#qtrk.qc h6{margin:0}#qtrk .qop{font-size:.78em;color:#8a6a4e;margin-left:6px}#qtrk.qm .qft{margin-top:3px}';
@@ -967,12 +1012,12 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  const bq=document.createElement('button');bq.className='tb';bq.id='bQuest';bq.type='button';bq.innerHTML='<b style="font-size:22px;line-height:1">📜</b><span>심부름</span>';
  const st0=document.getElementById('bSet');if(st0&&st0.parentNode)st0.parentNode.insertBefore(bq,st0);
  /* 전체보기: 게시판 대신 '내가 받은 심부름' 목록. 맨 아래에 게시판 가기 버튼 */
- window.myQuestUI=function(){const P=window.__ppOpen;if(!P)return window.questBoard&&window.questBoard();
+ window.myQuestUI=function(op){const P=window.__ppOpen;if(typeof op!=='number')op=0;if(!P)return window.questBoard&&window.questBoard();
   const L=window.__qlist().concat(npcQ());
   const row=q=>{const dn=q.cl,rd=!dn&&q.n>=q.need,st=q.s||(dn?'완료':rd?'받기!':q.n+'/'+q.need);return `<div style="display:flex;justify-content:space-between;gap:.8em;padding:.7em .2em;border-top:1px dashed #e6d3b0;${dn?'color:#9a8a78;text-decoration:line-through':''}"><b style="font-weight:700;color:${rd?'#c0503c':'#4a2f20'}">${q.t}</b><span style="white-space:nowrap;color:${rd?'#c0503c':'#8a5a3a'};font-weight:700">${st}</span></div>`};
   const h=`<div class="ppw"><div class="pp" style="width:100%;max-width:30em;text-align:left;font:700 15px/1.4 'SnowText','Noto Sans KR',sans-serif">${L.length?L.map(row).join(''):'<p style="margin:.6em 0;color:#8a6a4e">아직 받은 심부름이 없어요.<br>게시판이나 느낌표 친구에게 받아 보세요!</p>'}<div style="text-align:center;margin-top:1em"><button type="button" id="mqBoard" style="font:700 14px 'SnowText','Noto Sans KR',sans-serif;background:#fff8e6;color:#8a3a1a;border:2px solid #c88a4a;border-radius:999px;padding:.5em 1.2em;box-shadow:0 3px 0 #8a5a30;cursor:pointer">📋 심부름 게시판 보기</button></div></div></div>`;
-  const g=P('내 심부름',h);if(!g)return;const bt=document.getElementById('mqBoard');if(bt)bt.onclick=()=>{try{SnowHelp.close()}catch(_){}setTimeout(()=>window.questBoard&&window.questBoard(),200)}};
- const open=()=>window.myQuestUI();tr.onclick=e=>{if(e.target.closest('.qx')){e.stopPropagation();LS('sv_qcol',1);last='';upd();return}if(LS('sv_qcol')===1){LS('sv_qcol',0);last='';upd();return}open()};bq.onclick=open;
+  const g=P('내 심부름',h);if(!g)return;try{window.__mqBind&&window.__mqBind(L)}catch(_){}const bt=document.getElementById('mqBoard');if(bt)bt.onclick=()=>{try{SnowHelp.close()}catch(_){}setTimeout(()=>window.questBoard&&window.questBoard(),200)}};
+ const open=i=>window.myQuestUI(i);tr.onclick=e=>{if(e.target.closest('.qx')){e.stopPropagation();LS('sv_qcol',1);last='';upd();return}if(LS('sv_qcol')===1){LS('sv_qcol',0);last='';upd();return}const qr=e.target.closest('.qr[data-i]');if(qr&&window.__qDetail){const L0=window.__qlist().concat(npcQ()),q=L0[+qr.dataset.i];if(q&&!q.cl)return window.__qDetail(q)}open()};bq.onclick=()=>open(0);
  /* NPC 일회성 심부름: 수락했고 아직 안 끝난 것만 */
  const npcQ=()=>{const a=[],G=k=>LS(k),oil=(inv&&inv.sesame_oil)||0;try{
   if(G('sv_qacc')&&G('sv_qsd')!==window.__svDay()){const _nd=((window.__SXG||[])[LS('sv_qst')||0]||{need:3}).need,k=Math.min(flakes,_nd);a.push({t:'⛄ 눈사람 지키기',n:k,need:_nd,s:k>=3?'눈송이 주기!':'오늘 눈송이 '+k+'/3'})}
@@ -987,7 +1032,7 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  let last='';
  /* 휴대폰도 화폐 밑에 작은 심부름 칸을 띄우고, 하단 메뉴의 심부름 버튼은 뺌 */const upd=()=>{if(!window.__qlist)return;const mob=matchMedia('(max-width:899px), (hover:none)').matches;tr.style.display=window.__tour&&mob&&!window.__qhl?'none':'block';bq.style.display='none';tr.classList.toggle('qm',mob);const hd=document.getElementById('hud');if(hd){const r=hd.getBoundingClientRect();tr.style.top=Math.round(r.bottom+8)+'px'}
   const col=LS('sv_qcol')===1;tr.classList.toggle('qc',col);if(col){const h='<h6><span>📜 심부름</span><span class="qop">펼치기 ▾</span></h6>';if(h!==last){last=h;tr.innerHTML=h}return}
-  const L0=window.__qlist().concat(npcQ()),MX=3,L=L0.slice(0,MX);const h='<h6><span>📜 심부름</span><button type="button" class="qx" aria-label="심부름 칸 접기">✕</button></h6>'+(L.length?L.map(q=>`<div class="qr ${q.cl?'dn':q.n>=q.need?'rd':''}"><span>${q.t}</span><span>${q.s||(q.cl?'완료':q.n>=q.need?'받기!':q.n+'/'+q.need)}</span></div>`).join('')+'':((window.__qmk?window.__qmk().length:0)?'<div class="qr"><span>❗ 느낌표 친구가 기다려요</span><span></span></div>':'<div class="qr" style="opacity:.7"><span>오늘 심부름은 없어요</span><span></span></div>'))+`<div class="qft"><span>${L0.length>MX?'외 '+(L0.length-MX)+'개':''}</span><span class="qall">전체보기 ›</span></div>`;
+  const L0=window.__qlist().concat(npcQ()),MX=3,L=L0.slice(0,MX);const h='<h6><span>📜 심부름</span><button type="button" class="qx" aria-label="심부름 칸 접기">✕</button></h6>'+(L.length?L.map((q,i)=>`<div class="qr ${q.cl?'dn':q.n>=q.need?'rd':''}" data-i="${i}"><span>${q.t}</span><span>${q.s||(q.cl?'완료':q.n>=q.need?'받기!':q.n+'/'+q.need)}</span></div>`).join('')+'':((window.__qmk?window.__qmk().length:0)?'<div class="qr"><span>❗ 느낌표 친구가 기다려요</span><span></span></div>':'<div class="qr" style="opacity:.7"><span>오늘 심부름은 없어요</span><span></span></div>'))+`<div class="qft"><span>${L0.length>MX?'외 '+(L0.length-MX)+'개':''}</span><span class="qall">전체보기 ›</span></div>`;
   if(h!==last){last=h;tr.innerHTML=h}};
  setInterval(upd,800);window.addEventListener('resize',()=>{last='';upd()});setTimeout(upd,600);
 })();
