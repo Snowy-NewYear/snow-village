@@ -258,7 +258,7 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
       { const im = b.querySelector('img'), src = it ? (A[it.icon] || it.icon) : (A[ghost] || ghost); if (src) { if (im.getAttribute('src') !== src) im.src = src; im.style.visibility = ''; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; } }
       b.setAttribute('aria-pressed', String(part === p)); b.setAttribute('aria-label', `${name}: ${it ? it.name : '비어 있음'}`);
     }
-    const list = items.filter(i => (tab === 'all' || tabOf(i) === tab) && (!part || i.part === part));
+    const list = items.filter(i => (tab === 'all' || [].concat(tabOf(i)).includes(tab) /* 칸이 여러 개인 옷(인형탈)은 목록으로 */) && (!part || i.part === part));
     const isOn = it => opt.isWorn ? opt.isWorn(it) : (it.part && worn[it.part] === it.id);
     if (!list.includes(picked)) picked = list[0] || null;
     const grid = $('.si-grid'), size = web ? 20 : 4 * rowsNow(), keepTop = grid.scrollTop; grid.textContent = '';
@@ -320,5 +320,5 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
     if (!root || root.hidden) return;
     root.hidden = true; opt.onClose && opt.onClose();
   }
-  return {open, close, icon: n => A[n] || n, get isOpen() { return !!root && !root.hidden; }};
+  return {open, close, icon: n => A[n] || n, get isOpen() { return !!root && !root.hidden; }, /* 그림이 뒤늦게 준비됐을 때 보던 탭 그대로 다시 그림 */refresh() { if (root && !root.hidden) paint(); }};
 })();

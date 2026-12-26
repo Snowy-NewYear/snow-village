@@ -151,6 +151,11 @@ try{const J=(rows,col)=>rows.map(r=>[...r].map(ch=>col[ch]||null)),
  c=document.createElement('canvas');c.width=88;c.height=80;const q=c.getContext('2d'),put=(A,ox,oy)=>A.forEach((r,y)=>r.forEach((v,x)=>{if(v){q.fillStyle=v;q.fillRect((ox+x)*4,(oy+y)*4,4,4)}}));
  put(H,9,2);put(G,1,8);window.__jeonIco=c.toDataURL()}catch(_){}
 
+/* ---------- 입어 보기 그림: 인형탈 옷 ↔ 머리·바지를 같이 입은 모습이 안 나오게(한 벌 규칙은 ui_extra.js __suitOff) ---------- */
+{const o=window.tryOn;if(o)window.tryOn=function(cv,c){if(!c||!c.eq||!c.wid||c.eq==='nametag'||!window.__suitOff)return o.apply(this,arguments);
+ const T=window.__tryW,W=Object.assign({},WEAR,T||{}),off=window.__suitOff(W,c.eq,c.wid);if(!off.length)return o.apply(this,arguments);
+ const N=Object.assign({},T||{});off.forEach(k=>{N[k]=null});window.__tryW=N;try{return o.apply(this,arguments)}finally{window.__tryW=T}}}
+
 /* ---------- 가게 창이 열려 있으면 캐릭터 멈춤 ---------- */
 /* 닫으면 창(.sh-back)은 hidden으로 남아 있어서, 보이는 창 안에 가게가 있을 때만 막음 */
 window.__uiBlock=()=>{for(const b of document.querySelectorAll('.sh-back'))if(!b.hidden&&b.querySelector('.sp-shop,.dg-pp'))return true;return false};
