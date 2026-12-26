@@ -582,10 +582,12 @@ window.dragonGame=function(){const FEE=30,MULT=[2,3,5,8,12];let ph='intro',wins=
   const ch=(typeof st.node.ch==='function'?st.node.ch():st.node.ch)||[];if(!ch.length){const f=st.node.end;finish();if(f)f()}}
  $n('.nb').addEventListener('click',adv);
  addEventListener('keydown',e=>{if(!st)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyE'){e.preventDefault();adv()}else if(e.code==='Escape'&&!window.__tour){finish()}});
- window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
+ window.npcTalk=function(o){if(window.SnowHelp&&SnowHelp.isOpen)return false;st={name:o.name,node:null,port:o.port,leave:o.leave};window.__talk=true;const n0=typeof o.start==='function'?o.start():o.start;
   $n('.nn').textContent=o.name;$n('.np').classList.toggle('big',o.port==='monkey');$n('.np').style.background=({snow:'linear-gradient(#ffe0e8,#fff4f7)',monkey:'linear-gradient(#fff0b8,#fffbe6)',gp:'linear-gradient(#e4e0ff,#f7f5ff)',tiger:'linear-gradient(#ffe2b0,#fff6e2)',sheep:'linear-gradient(#cdeedd,#f2fbf6)',sheepb:'linear-gradient(#cdeedd,#f2fbf6)',dragon:'linear-gradient(#dff0ff,#f5fbff)',tdragon:'linear-gradient(#dff0ff,#f5fbff)',mouse:'linear-gradient(#e2e6f6,#f7f8fe)',rabbitb:'linear-gradient(#ffe6cc,#fff7ee)',snake:'linear-gradient(#d8f2d2,#f4fcf1)',wq_gm:'linear-gradient(#e2f4dc,#f6fbf2)',wq_gmh:'linear-gradient(#e2f4dc,#f6fbf2)',wq_kk:'linear-gradient(#dbe8ff,#f5f8ff)',wq_ch:'linear-gradient(#fff0d8,#fffaf0)',nyang:'linear-gradient(#ddd6ee,#f5f2fb)'})[o.port]||'#fff4e0';const cv=$n('canvas');const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,100,100);q.setTransform(100/48,0,0,100/48,0,0);try{(PORT[o.port]||(()=>{}))(cv)}catch(e){}q.setTransform(1,0,0,1,0,0)
   root.classList.add('on');setNode(n0);return true};
  window.npcTalkClose=finish;
+ /* 지도로 다른 곳에 갈 때: 대사창이 따라오지 않게 먼저 끝낸다. o.leave가 있으면 그걸로 마무리(까치가 날아감). 심부름 이야기(wq_)는 중간에 끊으면 진행이 꼬여서 false를 돌려 이동을 막는다 */
+ window.npcTalkLeave=function(){if(!st||window.__tour)return true;const f=st.leave;if(!f&&/^wq_/.test(st.port||''))return false;finish();if(f)f();return true};
 })();
 
 // ---- 눈송이 보물찾기 심부름 (눈사람 NPC / 심부름 게시판)
@@ -1093,14 +1095,14 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  // ---------- 1. 양 엄마 연 공방 ----------
  const KQ=()=>Object.assign({a:0,m:0,p:0,d:0},L('sv_kq')||{});
  const kqSet=o=>LS('sv_kq',Object.assign(KQ(),o));
- window.kqHook=k=>{const q=KQ();if(!q.a||q.d)return;if(k==='m'&&!q.m){kqSet({m:1});tq('연을 만들었어요! 🪁')}if(k==='p'&&!q.p){kqSet({p:1});tq('연 날리기를 했어요! 🪁')}};
+ window.kqHook=k=>{const q=KQ();if(!q.a||q.d)return;if(k==='m'&&!q.m){kqSet({m:1});tq('연을 만들었어요! 🪁')}if(k==='p'&&!q.p){kqSet({p:1});tq('연날리기를 했어요! 🪁')}};
  window.kqUI=function(){
   const q=KQ(),ok=q.m&&q.p;
   const root=()=>{
    if(q.d)return {say:['덕분에 엄마 공방에 손님이 엄청 늘었어!','엄마가 요즘 웃음이 떠나질 않아~ 정말 고마워!'],ch:[bye('다행이다!')]};
-   if(q.a&&ok)return {say:['우와, 연도 만들고 연 날리기도 했구나!','엄마가 \"요즘 연 날리는 아이가 많아졌네~\" 하고 기뻐하셨어!'],ch:[{t:'🎁 보상 받기',go:()=>{kqSet({d:1});give({c:300},['🪙 엽전 300냥']);return {say:['고마워! 이건 엄마랑 나의 마음이야.','앞으로도 공방에 자주 놀러 와 줘~']}}}]};
-   if(q.a)return {say:['엄마 기쁘게 해 주는 거, 잊지 않았지?','연 만들기 '+(q.m?'✔':'✖')+' / 연 날리기 '+(q.p?'✔':'✖')],ch:[{t:'열심히 해 볼게!',go:()=>null},{t:'어떻게 하면 돼?',go:()=>({say:['공방에서 연을 만들어 저장하고,','연 날리기 포탈에서 한 번 놀아 봐 주면 돼!'],ch:[bye('알았어!')]})}]};
-   return {say:['우리 엄마가 연 만들기 공방을 열었는데... 장사가 잘 안 돼서 속상해하셔.','혹시 엄마 기쁘게 해 줄 수 있어?','공방에서 연을 만들어 보고, 연 날리기도 이용해 주면 엄마가 분명 좋아할 거야!'],ch:[{t:'좋아, 도와줄게!',go:()=>{kqSet({a:1});tq('심부름 수락: 엄마를 기쁘게 해 줘');return {say:['고마워!!! 공방에서 연을 만들고,','연 날리기도 꼭 해 줘~ 기다릴게!'],ch:[bye('다녀올게!')]}}},{t:'지금은 바빠서...',go:()=>({say:'그래... 마음 바뀌면 다시 와 줘.',ch:[bye('응, 나중에!')]})}]}};
+   if(q.a&&ok)return {say:['우와, 연도 만들고 연날리기도 했구나!','엄마가 \"요즘 연 날리는 아이가 많아졌네~\" 하고 기뻐하셨어!'],ch:[{t:'🎁 보상 받기',go:()=>{kqSet({d:1});give({c:300},['🪙 엽전 300냥']);return {say:['고마워! 이건 엄마랑 나의 마음이야.','앞으로도 공방에 자주 놀러 와 줘~']}}}]};
+   if(q.a)return {say:['엄마 기쁘게 해 주는 거, 잊지 않았지?','연 만들기 '+(q.m?'✔':'✖')+' / 연날리기 '+(q.p?'✔':'✖')],ch:[{t:'열심히 해 볼게!',go:()=>null},{t:'어떻게 하면 돼?',go:()=>({say:['공방에서 연을 만들어 저장하고,','연날리기 포탈에서 한 번 놀아 봐 주면 돼!'],ch:[bye('알았어!')]})}]};
+   return {say:['우리 엄마가 연 만들기 공방을 열었는데... 장사가 잘 안 돼서 속상해하셔.','혹시 엄마 기쁘게 해 줄 수 있어?','공방에서 연을 만들어 보고, 연날리기도 이용해 주면 엄마가 분명 좋아할 거야!'],ch:[{t:'좋아, 도와줄게!',go:()=>{kqSet({a:1});tq('심부름 수락: 엄마를 기쁘게 해 줘');return {say:['고마워!!! 공방에서 연을 만들고,','연날리기도 꼭 해 줘~ 기다릴게!'],ch:[bye('다녀올게!')]}}},{t:'지금은 바빠서...',go:()=>({say:'그래... 마음 바뀌면 다시 와 줘.',ch:[bye('응, 나중에!')]})}]}};
   npcTalk({name:'아기 양',port:'sheep',start:()=>root()})};
  // 연 공방 (엄마): 좌 '만들어진 연 보기' / 우 '연 만들기'
  const PAL=['#fffaf0','#1f1a2e','#d9453f','#ef8a3c','#f5d049','#6dbb59','#2f9e8f','#3b7ddd','#5b4bc4','#c75fb5','#f4a6bd','#8a5a3b','#b0b0b8','#6b6b78','#ffd9a8','#a0e0f0'];
@@ -1159,7 +1161,7 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  const LV=()=>L('sv_lv')||0;const lvSet=n=>LS('sv_lv',n);
  const GIFT=[null,'gift_cheese',null,'gift_marble',null,'f_yeot'];/* 세 번째 선물: 복주머니(옷 가게) → 엿(간식 가게·주막). 예전에 사 둔 복주머니도 받아 줌 */
  const GN={gift_cheese:'치즈',gift_marble:'매화 머리핀',f_yeot:'엿',gift_ribbon:'복주머니'};
- const SHOPN={gift_cheese:'간식 가게(연 날리기 맵)',gift_marble:'장신구 상점(상점가)',f_yeot:'간식 가게나 주막',gift_ribbon:'옷 가게(상점가)'};
+ const SHOPN={gift_cheese:'간식 가게(연날리기 맵)',gift_marble:'장신구 상점(상점가)',f_yeot:'간식 가게나 주막',gift_ribbon:'옷 가게(상점가)'};
  const thought=t=>'💭 '+t;
  window.loveRabbitUI=function(){
   const lv=LV();

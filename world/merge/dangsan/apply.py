@@ -65,7 +65,7 @@ rep('["소원나무",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["�
     '["풍등 만들기",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["당산나무",687,457,828,517]')
 rep('["소원나무",1059,133,1295,193],["전",172,457,503,517],["풍등",687,457,828,517]',
     '["풍등",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["당산나무",687,457,828,517]')
-rep('MTN=["연 날리기","눈꽃당","소원나무","전 훔쳐먹기","풍등 만들기"', 'MTN=["연 날리기","눈꽃당","풍등 만들기","전 훔쳐먹기","당산나무"')
+rep('MTN=["연날리기","눈꽃당","소원나무","전 훔쳐먹기","풍등 만들기"', 'MTN=["연날리기","눈꽃당","풍등 만들기","전 훔쳐먹기","당산나무"')
 rep("NAVT=[[160,274],[690,410],[1061,268],[246,608],[744,639]", "NAVT=[[160,274],[690,410],[1165,226],[246,608],[680,567]")
 rep("wish:['소원','#d3e6f8']", "wish:['풍등','#d3e6f8']")
 rep("'풍등 마을 게시판 사이'", "'눈꽃당 앞 게시판 사이'")
@@ -156,6 +156,7 @@ _shift("if(vis(560,630,830,830)){","if(vis(%d,%d,%d,%d)){const _y0=E.length;"%(5
 rep("function coinFx(t){", r"""/* 저잣거리: 가게 사이 길 넓히기 */
 {const T=/^(b_pig|b_mouse|b_cow|crates|lamp|pole\d|rib\d|cart)/,B=/^(b_tiger|b_horse|b_dragon|hsign\d|planter|jarpair|flag)/;
  /* 길 정리 때 빠진 돼지네 왼쪽 기둥 다시 세움 */{const q=OBJ.find(o=>o.name==='pole0');if(q){L.cairn_pole0=L.pole0;q.name='cairn_pole0';q.x=2;q.y-=16;q.sy-=16;q.block=null}}
+ /* 작은 초가집(house_l): 원본 그림이 지붕 꼭대기에서 잘려 있어 눈 덮인 꼭대기를 위로 3줄 이어 둥글게 마무리 */{const q=OBJ.find(o=>o.name==='house_l'),im=L.house_l;if(q&&im){const f=()=>{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=w;c.height=h+3;const k=c.getContext('2d');k.drawImage(im,0,3);[[22,49],[18,53],[16,55]].forEach(([a,b],y)=>{k.fillStyle='#f6ecef';k.fillRect(a,y,b-a,1);k.fillStyle='#733d2f';if(!y)k.fillRect(a,0,b-a,1);else{const s=y===1?4:2;k.fillRect(a,y,s,1);k.fillRect(b-s,y,s,1)}});c.complete=true;L.house_l=c;q.y-=3;q.h+=3};im.complete&&(im.naturalWidth||im.width)?f():im.addEventListener('load',f,{once:true})}}
  for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if(o.name==='jarsT'||o.name==='crateL'||o.name==='crateR'){OBJ.splice(i,1);continue}
   if(T.test(o.name)){o.y-=16;o.sy-=16;o.block=null}else if(B.test(o.name)){o.y+=8;o.sy+=8;o.block=null;if(/^b_dragon/.test(o.name))o.x+=18;if(o.name==='flag')o.x=442}}
  BL.length=0;BL.push([6,0,426,94],[440,20,462,104],[14,176,94,226],[170,176,282,226],[348,176,438,226],[0,282,62,292],[302,264,400,292],[0,0,462,10]);
@@ -177,6 +178,24 @@ rep("""const row=q=>{const dn=q.cl,rd=!dn&&q.n>=q.need,st=q.s||(dn?'완료':rd?'
 """const row=(q,i)=>{const dn=q.cl,rd=!dn&&q.n>=q.need,ds=String(q.d||q.s||'').replace(/\\s*\\(?\\d+\\/\\d+\\)?\\s*$/,'');return `<div class="rk-r mq-r${rd?' me':''}${dn?' dn':''}" data-r="${i}"><div class="mq-l"><b class="mq-t">${q.t}</b>${ds?`<span class="mq-d">${ds}</span>`:''}</div><em class="mq-n">${rd?'<i>완료!</i>':(q.n+'/'+q.need)}</em><i class="mqc">›</i></div>`};""")
 rep("""const h=`<div class="ppw"><div class="pp" style="width:100%;max-width:30em;text-align:left;font:700 15px/1.4 'SnowText','Noto Sans KR',sans-serif">${L.length?L.map(row).join('')""",
     """const h=`<style>.sh-back.sh-web:has(.myq) .sh-scroll{zoom:.6}.sh-back.sh-web:has(.myq) .sh-guide{zoom:1.55}.sh-back.sh-web:has(.myq) .sh-body{display:flex;align-items:center;justify-content:center}.myq{justify-content:center!important;margin:0 auto;gap:.6em!important}.myq .rk-list{max-height:22em;overflow-y:auto;padding:.1em}.sh-back.sh-web:has(.myq) .sh-body{padding:48px 22px 64px!important;box-sizing:border-box}.sh-back.sh-web:has(.myq) .myq .rk-list{max-height:17.5em}.sh-back.sh-web:has(.myq) .sh-x{right:104px;top:16px}.sh-back:has(.myq) #mqBoard{margin-bottom:.2em}.mq-r{padding:.55em .9em!important;align-items:center}.mq-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15em;text-align:left}.mq-r .mq-t{width:auto;display:block;text-align:left;font-weight:800;color:#4a2f20!important;font-size:1em}.mq-r.me .mq-t{color:#a8442f!important}.mq-r .mq-n{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;line-height:1.2!important;font-size:1em!important}.mq-d{font-weight:500;font-size:.82em;color:#7a5a44;line-height:1.35}.mq-n{font-style:normal;font-weight:800;color:#8a5a3a;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:.1em}.mq-n i{font-style:normal;font-size:.72em;color:#c0503c}.mq-r.dn{opacity:.55}</style><div class="ppw"><div class="pp myq" style="width:100%;max-width:30em;text-align:left;font:700 15px/1.4 'SnowText','Noto Sans KR',sans-serif">${L.length?'<p class="mqhint">심부름을 누르면 어디로 가서 뭘 할지 알려 줘요.</p><div class="rk-list">'+L.map(row).join('')+'</div>'""")
+
+# ---------- 11. 지도 이름·이름표 크기·도착 자리 (2026-12-26): 위 가운데=눈 쌓인 언덕(눈사람), 가운데=눈꽃당·당산나무 ----------
+MAPREP=[
+ # 마을에서 구역에 들어갈 때 뜨는 이름
+ ("lantern:'눈꽃당',wish:'풍등 만들기',jeon:'전 훔쳐먹기',plaza:'당산나무'", "lantern:'눈 쌓인 언덕',wish:'풍등 만들기',jeon:'전 훔쳐먹기',plaza:'눈꽃당·당산나무'"),
+ # 지도 칸 이름, 누르면 도착하는 자리: 언덕=눈사람(540,152) 바로 옆 / 눈꽃당·당산나무=눈꽃당 계단 앞, 당산나무 오른쪽
+ ('MTN=["연날리기","눈꽃당","풍등 만들기","전 훔쳐먹기","당산나무"', 'MTN=["연날리기","눈 쌓인 언덕","풍등 만들기","전 훔쳐먹기","눈꽃당·당산나무"'),
+ ("NAVT=[[160,274],[690,410],[1165,226],[246,608],[680,567]", "NAVT=[[160,274],[590,156],[1165,226],[246,608],[735,422]"),
+ # PC 지도 이름표: 가로 크기 통일(그림 바탕은 src/mapart2.py labels)
+ ('const L=[["연날리기",207,133,467,193],["눈꽃당",664,133,851,193],["풍등 만들기",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["당산나무",687,457,828,517],["저잣거리",1107,457,1248,517],["연못",267,781,407,841],["정문·윷놀이",664,781,851,841],["떡국 만들기",1023,781,1332,841]];',
+  'const L=["연날리기","눈 쌓인 언덕","풍등 만들기","전 훔쳐먹기","눈꽃당·당산나무","저잣거리","연못","정문·윷놀이","떡국 만들기"].map((n,i)=>{const x=339+i%3*420,y=133+(i/3|0)*324;return[n,x-124,y,x+120,y+60]});'),
+ # 오른쪽 위 작은 지도: 칸이 좁아 짧은 이름, 이름표 크기는 모두 같게
+ ('const MML=[["연날리기",207,133,467,193],["눈꽃당",664,133,851,193],["풍등",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["당산나무",687,457,828,517],["저잣거리",1107,457,1248,517],',
+  'const MML=[["연날리기",207,133,467,193],["눈 쌓인 언덕",664,133,851,193],["풍등",1059,133,1295,193],["전 훔쳐먹기",172,457,503,517],["눈꽃당",687,457,828,517],["저잣거리",1107,457,1248,517],'),
+ ("tw=mg.measureText(l[0]).width,bw=Math.max((l[3]-l[1])*k+4,tw+14),bh=33;", "bw=W*.3,bh=33;"),
+ ("mg.fillText(l[0],cx,cy+1)}", "mg.fillText(l[0],cx,cy+1,bw-10)}"),
+]
+for _a,_b in MAPREP: rep(_a,_b)
 
 # ---------- 6. 새 그림·클릭 코드 붙이기 (x-boot 맨 끝에서 실행) ----------
 js = open(_os.path.join(DD,'inject.js'),encoding='utf-8').read().replace('%RECTS%', open(_os.path.join(DD,'sheet.json')).read().strip()).replace('%SHEET%', _u(_os.path.join(DD,'sheet.png')))

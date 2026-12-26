@@ -10,7 +10,7 @@ const TB={x:630,y:549},TL={x:630-96,y:549-160,w:193,h:171};
 const PAV=_cv(SR.pav);const PV={x:675,y:451,w:156,h:98,sy:549};
 const HJ=_cv(SR.hj);/* 정자 위 보라색 옷 기니 훈장님 */
 SHT.onload=()=>{[[TREE,SR.tree],[PAV,SR.pav],[HJ,SR.hj]].forEach(([c,r])=>{c.getContext('2d').drawImage(SHT,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);c.complete=true});
- /* 지도 칸: 오른쪽 위=풍등 만들기, 가운데=당산나무 */try{const mk=r=>{const c=_cv(r);c.getContext('2d').drawImage(SHT,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);return c.toDataURL()};MTI[2]=mk(SR.m2);MTI[4]=mk(SR.m4)}catch(e){}};
+ /* 지도 칸: 위 가운데=눈 쌓인 언덕, 오른쪽 위=풍등 만들기, 가운데=눈꽃당·당산나무 */try{const mk=r=>{const c=_cv(r);c.getContext('2d').drawImage(SHT,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);return c.toDataURL()};MTI[1]=mk(SR.m1);MTI[2]=mk(SR.m2);MTI[4]=mk(SR.m4)}catch(e){}};
 SHT.src='%SHEET%';
 const ST={x:1040,y:236};
 const HX=PV.x+78,HY=PV.y+70,HB=['에헴! 새해 복 많이 받게나','세배는 드렸는가? 허허','떡국은 몇 그릇 먹었는가?'];

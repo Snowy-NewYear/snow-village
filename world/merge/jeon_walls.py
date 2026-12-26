@@ -60,7 +60,7 @@ def vwall(h,top_cap=True):
 addobj('jw_L',vwall(196),JX,JY+74,JY+84)
 def vclose(a):
     a[-2:,:]=[*NV['d'],255];return a
-addobj('jw_R',vwall(114),JX+444,JY+148,JY+158)
+addobj('jw_R',vwall(114),JX+444,JY+148,JY+162)  # 앞뒤 기준선=발이 막히는 자리(WALLS y524): 담 위쪽에 서면 담이 캐릭터를 가림
 addobj('jw_Rt',vclose(vwall(44)),JX+444,JY+44,JY+86)
 PHBLW.append([JX+444,JY+44,JX+460,JY+88]);PHBLW.append([JX+444,JY+148,JX+460,JY+262])
 # 동백나무 (원래 전 구역의 큰 동백)
