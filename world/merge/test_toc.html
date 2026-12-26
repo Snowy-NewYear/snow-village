@@ -10,9 +10,9 @@
 function draw(){L.innerHTML=`<button data-k="m">🪙 엽전 1000냥 추가</button><button data-k="f">❄ 눈송이 20개 추가</button><button data-k="t">📘 튜토리얼 다시 보기</button><button data-k="a">🎒 상점 물건 (받기·입기)</button><button data-k="sg">⛄ 눈사람 선물 장면 (다음 눈송이템)</button><button data-k="sr">⛄ 눈사람 선물 처음부터</button><button data-k="j">🍶 주막 물건 6개씩 받기</button><button data-k="pa">📷 동물 자랑 승인·반려</button>`}
 /* 하단 아이콘 줄에 '빠른확인' 버튼(시험판 전용) */
 function addBtn(){const pf=document.getElementById('bProf');if(!pf)return setTimeout(addBtn,500);if(document.getElementById('bToc'))return;const b=pf.cloneNode(false);b.id='bToc';b.style.display='';b.innerHTML='<b style="font-size:22px;line-height:1">🛠</b><span>관리자</span>';b.onclick=e=>{e.stopPropagation();draw();T.classList.toggle('on')};pf.parentNode.appendChild(b)}
-/* 하단 '관리자'(시험용) 버튼은 뺌: 주소 끝에 ?admin 을 붙여 열 때만 보임 */
-async function isAdm(){return /[?&]admin\b/.test(location.search)}
-let tries=0;async function chk(){if(document.getElementById('bToc'))return;if(await isAdm())return addBtn();if(++tries<20)setTimeout(chk,3000)}chk();window.addEventListener('sv-intro-done',()=>{tries=0;setTimeout(chk,800)});
+/* 하단 '관리자' 버튼은 서버의 sv_admins에 등록된 계정으로 로그인했을 때만 보임 (사용자 결정 2026-12-26). true·false = 서버의 답, null = 아직 모름(로그인 전·연결 실패) → 잠시 뒤 다시 물음 */
+async function isAdm(){try{const c=window.__sb;if(!c)return null;const {data:d}=await c.auth.getSession();if(!d||!d.session)return null;const r=await c.rpc('sv_is_admin');return r.error?null:r.data===true}catch(e){return null}}
+let tries=0;async function chk(){if(document.getElementById('bToc'))return;const a=await isAdm();if(a)return addBtn();if(a===null&&++tries<20)setTimeout(chk,3000)}chk();window.addEventListener('sv-intro-done',()=>{tries=0;setTimeout(chk,800)});
 T.querySelector('.x').onclick=()=>T.classList.remove('on');
 L.onclick=e=>{const b=e.target.closest('button');if(!b)return;T.classList.remove('on');const k=b.dataset.k;if(k==='m')window.__adminMoney&&window.__adminMoney(1000);else if(k==='f')window.__adminFlake&&window.__adminFlake(20);else if(k==='t'){window.tgTour&&window.tgTour()}else if(k==='a')window.__adminItems&&window.__adminItems();else if(k==='sg')window.__adminSnowGift&&window.__adminSnowGift();else if(k==='sr')window.__adminSnowReset&&window.__adminSnowReset();else if(k==='j')window.__giveJumak&&window.__giveJumak(6);else if(k==='pa')window.SVBoard&&SVBoard.admin()};
 const show=()=>{if(!window.__introOn)T.style.display='block';else setTimeout(show,500)};show()})();</script>
