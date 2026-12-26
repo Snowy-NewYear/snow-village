@@ -5203,6 +5203,19 @@ window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch
   /* 색만 다른 옷에 붙였던 색 이름은 원래대로 되돌림. 먹거리와 이름이 겹치는 손 장신구만 구분 */const NM={ow_hand_yeot:'엿가락',ow_hand_jegi:'손에 든 제기',ow_hand_top:'손에 든 팽이',gift_ribbon:'福 복주머니'};
   CAT.forEach(c=>{if(NM[c.id])c.nm=NM[c.id]})};
  run();window.addEventListener('load',run)})();
+
+/* ===== 값 내리기 (2026-12) =====
+   전체 한 바퀴 ≈ 1500냥 기준: 상의+하의+신발+장신구 한 벌이 1500냥 안에 들어오게.
+   - 옷 가게(상의·하의·세트) 60%, 날개 70%, 나머지 장신구·간식·연·신발·주막·이름표 40% (10냥 단위 올림)
+   - 그대로: 효과 붙은 물건(c.fx: 효과 신발·효과 음식), 아우라, 10000냥(호적 변경권·동물 변신약), 가오리연, 눈송이 값
+   - 심부름에서 사는 가오리연 90냥·떡국 60냥은 따로 정해져 있어 영향 없음
+   가게를 열 때 __pxUp(3배) 다음에 한 번만 적용(c.__dc) → 나중에 추가된 물건도 같이 내려감 */
+(function(){const CAT=window.__CAT,SHOPD=window.__SHOPD;if(!CAT||!SHOPD)return;
+ const shown=c=>c.__pu?c.price:Math.ceil(c.price*3/10)*10;
+ const rate=(c,shop)=>{if(c.fx||c.fl||c.eq==='aura'||c.id==='gaori')return 0;if(shop==='돼지')return (c.eq==='top'||c.eq==='bottom')?.6:0;if(c.eq==='wing')return .7;return .4};
+ const apply=()=>{for(const shop in SHOPD){(SHOPD[shop].items||[]).forEach(id=>{const c=CAT.find(x=>x.id===id);if(!c||c.__dc||!(c.price>0))return;const p=shown(c);if(p>=10000){c.__dc=1;return}const f=rate(c,shop);c.__dc=1;if(!f)return;const n=Math.max(10,Math.ceil(p*f/10)*10);c.__pu=1;c.bp=n;c.price=n})}};
+ const up0=window.__pxUp;window.__pxUp=function(){if(up0)up0.apply(this,arguments);apply()};
+ apply();window.addEventListener('load',apply)})();
 </script><script type="text/x-boot">// ---- 함께 하기(멀티플레이) · 내 캐릭터(동물/직업) · 클라우드 저장
 // 전송: online/config.js 에 Supabase 가 설정돼 있으면 Supabase Realtime(broadcast),
 //       없으면 BroadcastChannel(같은 브라우저의 탭끼리만 = 로컬 테스트 모드).
