@@ -17,7 +17,7 @@ const TIPS=['사실 호야네 어머니는 호야가 먹을 전을 미리 빼둔
  '용 사장님 가게에선 큰돈을 벌 수도… 다 잃을 수도 있어요.','눈사람은 마을에 숨은 눈송이를 찾고 있어요.','쥐 사장님은 구쮜 모자 하나에 자존심을 걸었대요.',
  '뱀은 물린 주식이 떡상하길 소원나무에 빌었대요.','소는 군고구마를 팔면서 몰래 하나씩 먹는대요.','호랑이는 연날리기만 하면 "야르렁~" 하고 신이 난대요.',
  '꿀팁: "지도" 버튼(PC는 M 키)으로 마을 전체를 봐요.','꿀팁: 말 사장님 교환소의 호적 변경권·동물 변신약으로 닉네임·동물을 바꿀 수 있어요.','꿀팁: 매일 바뀌는 "오늘의 심부름"을 하면 엽전을 받아요.',
- '꿀팁: 포탈 위에 서면 미니게임을 시작할 수 있어요.','꿀팁: 채팅을 치면 친구들 머리 위에 말풍선이 떠요.','꿀팁: "저장하고 하기"면 다른 기기에서도 이어 해요.'];
+ '꿀팁: 포탈 위에 서면 미니게임을 시작할 수 있어요.','꿀팁: 채팅을 치면 친구들 머리 위에 말풍선이 떠요.','꿀팁: "계정으로 시작하기"면 다른 기기에서도 이어 해요.'];
 const LSg=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SSg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
@@ -226,7 +226,7 @@ window.__svOnlineReady=sbReady;
 const NICK_MAX=8,TOO_LONG='8글자까지만 돼요, 다시 정해 주세요';
 const NICK_OK=n=>{if(typeof n!=='string')return null;const t=n.trim(),l=[...t].length;return l>=1&&l<=NICK_MAX&&NICK_CLEAN(t)?t:null};
 /* 닉네임 금지어: 소원 공방 풍등 쪽지와 같은 규칙 (욕설·패드립·음란·혐오·개인정보) */const NICK_CLEAN=t=>!window.SV_WORDS||window.SV_WORDS.checkText(t).ok,NICK_BAD='쓸 수 없는 말이 들어 있어요. 다른 닉네임을 정해 주세요';
-// "저장하고 하기"로 로그인해 들어온 상태면 {c:Supabase 도구, uid}, 아니면 null
+// "계정으로 시작하기"로 로그인해 들어온 상태면 {c:Supabase 도구, uid}, 아니면 null
 async function acct(){const c=await sbReady;if(!c)return null;const a=LSg('sv_auth');if(!a||a.mode!=='save')return null;
  const {data}=await c.auth.getSession();const s=data&&data.session;return s?{c,uid:s.user.id}:null}
 // 계정 닉네임 읽기 → {nick, tooLong} (읽기 실패면 failed:true)
@@ -278,8 +278,8 @@ const PROV={kakao:'카카오',google:'구글'};
 function loginUI(msg){const a=LSg('sv_auth'),nk=localStorage.getItem('nick');
  const cont=(session&&a&&a.mode==='save')?`<button class="svi-b cont" id="svi-cont"><span class="ic">🏡</span><span>${esc(nk||'친구')}님, 이어서 하기<small>${PROV[a.provider]||'저장된'} 계정으로 이어서 해요</small></span></button>`:'';
  $('#svi-login').innerHTML=`<h2>❄ 눈꽃마을에 어서 와요!</h2><p class="sub">친구들과 함께 걷고, 놀고, 심부름도 해요.<br>어떻게 들어갈까요?</p>${cont}
- <button class="svi-b" id="svi-guest"><span class="ic">⛄</span><span>바로 시작하기<small>가입 없이 바로 시작해요</small></span></button>
- <button class="svi-b" id="svi-save"><span class="ic">💾</span><span>저장하고 하기<small>계정에 저장해서 어디서든 이어 해요</small></span></button>
+ <button class="svi-b" id="svi-guest"><span class="ic">⛄</span><span>바로 시작하기<small>가입 없이 손님으로 시작해요.<br><em>손님으로 플레이하면 진행 상황 및 기록이 저장되지 않아요.</em></small></span></button>
+ <button class="svi-b" id="svi-save"><span class="ic">💾</span><span>계정으로 시작하기<small>계정을 만들고 게임 진행 상황을 저장해요.<br>다른 기기에서도 이어서 플레이할 수 있어요.</small></span></button>
  <div id="svi-prov"><button class="svi-b kakao" data-p="kakao"><span class="ic">💬</span><span>카카오로 시작</span></button><button class="svi-b google" data-p="google"><span class="ic">🌐</span><span>구글로 시작</span></button></div>
  <p class="svi-note" id="svi-msg">${msg||(ON?'':'지금은 로컬 테스트 모드예요 (같은 브라우저 탭끼리만 함께 보여요)')}</p>`;
  const m=t=>{$('#svi-msg').innerHTML=t};
