@@ -237,6 +237,7 @@ body .si-back.si-back.si-p8:not(.si-web) .si-scroll{height:604px!important}
       if (root.hidden) return;
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (window.__hotKey && window.__hotKey(e)) return; /* I 행낭 · E 옷장 · Q 내 심부름 */
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(page + (e.key === 'ArrowLeft' ? -1 : 1)); }
     }, true);
     window.addEventListener('resize', fit);

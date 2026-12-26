@@ -156,6 +156,7 @@ _shift("if(vis(560,630,830,830)){","if(vis(%d,%d,%d,%d)){const _y0=E.length;"%(5
 rep("function coinFx(t){", r"""/* 저잣거리: 가게 사이 길 넓히기 */
 {const T=/^(b_pig|b_mouse|b_cow|crates|lamp|pole\d|rib\d|cart)/,B=/^(b_tiger|b_horse|b_dragon|hsign\d|planter|jarpair|flag)/;
  /* 길 정리 때 빠진 돼지네 왼쪽 기둥 다시 세움 */{const q=OBJ.find(o=>o.name==='pole0');if(q){L.cairn_pole0=L.pole0;q.name='cairn_pole0';q.x=2;q.y-=16;q.sy-=16;q.block=null}}
+ /* 작은 초가집(house_l): 원본 그림이 지붕 꼭대기에서 잘려 있어 눈 덮인 꼭대기를 위로 3줄 이어 둥글게 마무리 */{const q=OBJ.find(o=>o.name==='house_l'),im=L.house_l;if(q&&im){const f=()=>{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=w;c.height=h+3;const k=c.getContext('2d');k.drawImage(im,0,3);[[22,49],[18,53],[16,55]].forEach(([a,b],y)=>{k.fillStyle='#f6ecef';k.fillRect(a,y,b-a,1);k.fillStyle='#733d2f';if(!y)k.fillRect(a,0,b-a,1);else{const s=y===1?4:2;k.fillRect(a,y,s,1);k.fillRect(b-s,y,s,1)}});c.complete=true;L.house_l=c;q.y-=3;q.h+=3};im.complete&&(im.naturalWidth||im.width)?f():im.addEventListener('load',f,{once:true})}}
  for(let i=OBJ.length-1;i>=0;i--){const o=OBJ[i];if(o.name==='jarsT'||o.name==='crateL'||o.name==='crateR'){OBJ.splice(i,1);continue}
   if(T.test(o.name)){o.y-=16;o.sy-=16;o.block=null}else if(B.test(o.name)){o.y+=8;o.sy+=8;o.block=null;if(/^b_dragon/.test(o.name))o.x+=18;if(o.name==='flag')o.x=442}}
  BL.length=0;BL.push([6,0,426,94],[440,20,462,104],[14,176,94,226],[170,176,282,226],[348,176,438,226],[0,282,62,292],[302,264,400,292],[0,0,462,10]);
