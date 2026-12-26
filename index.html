@@ -1772,6 +1772,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 .si-back.si-back.si-p8:not(.si-web) .si-part,.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(4){grid-column:auto!important;font-size:11px;gap:1px}
 .si-back.si-back.si-p8:not(.si-web) .si-part b{width:28px;height:28px}.si-back.si-back.si-p8:not(.si-web) .si-part b img{width:22px;height:22px}}
 @media (orientation:portrait),(min-height:601px){.si-back.si-back.si-back.si-p8:not(.si-web) .si-nick{grid-column:1/6;grid-row:5;font-size:14px!important}}
+/* 내 캐릭터 그림판은 칸 전체(효과·날개가 캐릭터 밖으로 퍼지게). --as = 캐릭터 1칸 크기 */
+.si-back.si-back.si-back .si-av{position:absolute;left:0;top:0;bottom:auto;width:100%;height:100%;aspect-ratio:auto;transform:none;margin:0}
+@media (orientation:portrait),(min-height:601px){.si-back:not(.si-web) .si-av{--as:2.3}}
 /* 착용칸 없는 창(행낭) */
 .si-back.si-np .si-wear{display:none!important}
 /* 착용칸 8개(옷장): 폰 세로는 초상화 왼쪽 4칸·오른쪽 4칸, PC는 4칸씩 두 줄 */
@@ -3602,6 +3605,17 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
   const k=4,c=document.createElement('canvas');c.width=Math.round(d.size[0]*k);c.height=Math.round(d.size[1]*k);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);
   g.font='700 '+14*k+"px 'SVBody','SnowText','Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillStyle=d.color;const b=d.box;g.fillText([...NICK].slice(0,5).join(''),(b[0]+b[2])/2*k,((b[1]+b[3])/2+1)*k);
   c.style.setProperty('--w',d.size[0]);return c};
+ /* 창 안 내 캐릭터: 마을에서처럼 날개가 펄럭이고 효과가 앞뒤로 움직임(그림은 1배로 그려 칸 크기에 맞춰 키움, 창을 닫으면 멈춤) */
+ const avU=document.createElement('canvas');avU.width=avU.height=64;let avOn=false;
+ const avPaint=cv=>{const W=cv.clientWidth,H=cv.clientHeight,I=RAB.i;if(!W||!H||!I||!I.complete)return;
+  const u=avU.getContext('2d'),t=performance.now();u.setTransform(1,0,0,1,0,0);u.clearRect(0,0,64,64);u.imageSmoothingEnabled=false;u.translate(16,14);/* 발밑 6칸 띄움: 아래쪽 효과·신발이 안 잘리게 */
+  if(window.__sprPre)window.__sprPre(u,16,12,0,false,t);
+  u.drawImage(I,0,0,32,32,0,12,32,32);
+  for(const sl of WORDER){const id=WEAR[sl];if(!id||sl==='nametag'||window.__hideSl&&window.__hideSl(sl,null,WEAR))continue;const li=window.__wlNeed?window.__wlNeed(id):WL[id];if(li&&li.complete&&li.naturalWidth)u.drawImage(li,0,0,32,44,0,sl==='face'&&!li.__fdy?(window.__faceDY||0):0,32,44)}
+  if(window.__sprPost)window.__sprPost(u,16,12,0,false,t);
+  const r=Math.min(3,window.devicePixelRatio||1),w=Math.round(W*r),h=Math.round(H*r);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+  const s=(parseFloat(getComputedStyle(cv).getPropertyValue('--as'))||.8*H/44)*r*64,q=cv.getContext('2d');q.clearRect(0,0,w,h);q.imageSmoothingEnabled=false;q.drawImage(avU,Math.round((w-s)/2),Math.round(h-s),Math.round(s),Math.round(s))};
+ const drawAvatar=cv=>{if(avOn)return;avOn=true;const go=()=>{try{avPaint(cv)}catch(e){}if(window.SnowInventory&&SnowInventory.isOpen&&cv.isConnected)requestAnimationFrame(go);else avOn=false};go()};
  window.__invOpt=function(mode){const all=invItems();
   if(mode==='ward'){const items=all.filter(i=>i.eq&&PW[i.eq]).map(i=>Object.assign({},i,{part:PW[i.eq]}));
    /* 인형탈·탈·누비 그림은 가게를 처음 열 때 만들어져서, 가게를 안 들르고 옷장을 열면 깨져 보임 → 여기서도 만들기 시작하고(없는 가게 이름으로 불러 창은 안 뜸), 다 되면 그림만 바꿔 다시 그림 */
@@ -3611,9 +3625,9 @@ window.PXI=(()=>{const mk=(P,C)=>{try{const c=document.createElement('canvas');c
     /* 위 탭 8칸(4개씩 2줄): 머리·상의·하의·신발 / 장신구·얼굴·[날개·효과]·이름표. 아래 착용칸 8개는 날개·효과를 따로 보여 주고, 이름표는 캐릭터 아래 이름에 바로 보이므로 칸이 없음 (2026-12-26) */
     tabs:[['head','머리'],['top','상의'],['bottom','하의'],['feet','신발'],['acc','장신구'],['face','얼굴'],['fx','날개·효과'],['tag','이름표']],
     tabOf:i=>su(i)?S3:i.part==='wing'||i.part==='aura'?'fx':i.part,
-    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]],nameTag}}
+    parts:[['head','머리','hat'],['top','상의','jeogori'],['bottom','하의','pants'],['feet','신발','shoes'],['acc','장신구','band'],['wing','날개',ic(c=>c.id==='wing_angel')],['face','얼굴',ic(c=>c.id==='s2_face_glasses')],['aura','효과',ic(c=>c.eq==='aura')]],nameTag,drawAvatar}}
   const items=all.filter(i=>!(i.eq&&PW[i.eq])).map(i=>Object.assign({},i,{part:i.eq||undefined}));
-  return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),nameTag,
+  return {title:'행낭',items,parts:[],isWorn:isOn,worn:wornOf(items),nameTag,drawAvatar,
    tabs:[['all','전체'],['food','음식'],['play','놀이'],['etc','기타']],
    tabOf:i=>i.cat==='food'?'food':i.cat==='play'?'play':'etc'}};
  const b=document.createElement('button');b.className='tb';b.id='bWard';b.type='button';

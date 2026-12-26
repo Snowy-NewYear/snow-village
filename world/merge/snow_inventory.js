@@ -185,6 +185,9 @@ button.si-slot{cursor:pointer;border-color:#c9a56e}
 .si-back.si-back.si-p8:not(.si-web) .si-part,.si-back.si-back.si-p8:not(.si-web) .si-part:nth-child(4){grid-column:auto!important;font-size:11px;gap:1px}
 .si-back.si-back.si-p8:not(.si-web) .si-part b{width:28px;height:28px}.si-back.si-back.si-p8:not(.si-web) .si-part b img{width:22px;height:22px}}
 @media (orientation:portrait),(min-height:601px){.si-back.si-back.si-back.si-p8:not(.si-web) .si-nick{grid-column:1/6;grid-row:5;font-size:14px!important}}
+/* 내 캐릭터 그림판은 칸 전체(효과·날개가 캐릭터 밖으로 퍼지게). --as = 캐릭터 1칸 크기 */
+.si-back.si-back.si-back .si-av{position:absolute;left:0;top:0;bottom:auto;width:100%;height:100%;aspect-ratio:auto;transform:none;margin:0}
+@media (orientation:portrait),(min-height:601px){.si-back:not(.si-web) .si-av{--as:2.3}}
 /* 착용칸 없는 창(행낭) */
 .si-back.si-np .si-wear{display:none!important}
 /* 착용칸 8개(옷장): 폰 세로는 초상화 왼쪽 4칸·오른쪽 4칸, PC는 4칸씩 두 줄 */
