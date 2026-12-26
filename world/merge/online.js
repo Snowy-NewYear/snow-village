@@ -76,6 +76,7 @@
   if(window.__fxOther)window.__fxOther(g,o,x,by,walk,t,true);
   if(au)window.__drawTmpAura(g,x,by,au,t,true);
   if(tf)g.restore()}
+ window.__drawFriend=drawOther;/* game_look.js가 미니게임에 줄 그림을 그릴 때 씀 */
  function tagOther(o){const nm=o.n||'친구';/* 상점에서 산 꾸밈 이름표를 단 사람은 그 이름표로 보이게 (내 이름표 그리기와 같은 방식) */{const id=o.w&&o.w.nametag,ntd=id&&typeof NT_DATA!=='undefined'&&NT_DATA[id],nti=ntd&&typeof NTI!=='undefined'&&NTI[id];if(ntd&&nti&&nti.complete&&nti.naturalWidth){const sc=.5,ox=Math.round(o.x-ntd.anchor[0]*sc),oy=Math.round(o.y-(o.w.head?43:34)-ntd.anchor[1]*sc);g.save();g.imageSmoothingEnabled=false;g.drawImage(nti,ox,oy,ntd.size[0]*sc,ntd.size[1]*sc);g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';g.fillStyle=ntd.color;const bx=ntd.box;g.fillText([...nm].slice(0,5).join(''),ox+(bx[0]+bx[2])/2*sc,oy+(bx[1]+bx[3])/2*sc+.5);g.restore();return}}g.save();g.font='700 7px '+F;g.textAlign='center';g.textBaseline='middle';const w=Math.ceil(g.measureText(nm).width)+10,h=10,x=Math.round(o.x-w/2),y=Math.round(o.y-(o.w&&o.w.head?45:36));/* 내 이름표와 같은 높이 */
   g.fillStyle='#2f6f8f';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);g.fillStyle='#fff';g.fillText(nm,o.x,y+h/2+.5);g.restore()}
  window.__svDrawOthers=function(E,t,vis){const T=performance.now();window.__fid=(window.__fid|0)+1;/* 한 화면 최대 25명: 많으면 나와 가까운 순 */const L=[];for(const id in OT){const o=OT[id];if(!o.n)continue;const k=Math.min(1,.18*(window.DTF||1));o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;if(vis(o.x-20,o.y-60,o.x+20,o.y+10))L.push(o)}
