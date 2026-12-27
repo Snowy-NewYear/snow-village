@@ -101,7 +101,7 @@ const MBX=()=>{if(MBX.u)return MBX.u;/* 마을 까치(소원 할매 심부름 �
  setTimeout(()=>window.dispatchEvent(new Event('resize')),0)}
 /* 관리자 계정(서버 sv_admins)이면 동물 자랑 게시판 대신 승인·반려 목록을 바로 띄움. 결과는 로그인 동안 기억 */
 let isAdm;async function admCheck(){const c=sb();if(!c)return false;if(isAdm!==undefined)return isAdm;try{const {data:ss}=await c.auth.getSession();if(!ss||!ss.session)return false;const {data,error}=await c.rpc('sv_is_admin');isAdm=!error&&data===true}catch(e){isAdm=false}return isAdm}
-function open(k,plain){if(k==='pet'&&!plain&&sb()){admCheck().then(a=>a?admin():open(k,true));return}
+function open(k,plain){if(k==='pet'&&!plain&&sb()){/* 서버 대답이 늦으면(폰 데이터 등) 1.2초만 기다리고 일반 게시판을 엶 → 눌러도 안 열리는 것처럼 보이던 것 방지 */if(open.w)return;open.w=true;Promise.race([admCheck(),new Promise(r=>setTimeout(()=>r(false),1200))]).catch(()=>false).then(a=>{open.w=false;a?admin():open(k,true)});return}
  ensure();const T={pet:'동물 자랑',fb:'건의함'}[k];
  if(window.SnowHelp&&SnowHelp.isOpen)SnowHelp.close();
  const po=window.__ppOpen;G=po?po(T,'<div class="ppw"><div class="pp bq sh-nopg"></div></div>',()=>{cur=null;window.__boardOn=false}):null;if(!G)return;

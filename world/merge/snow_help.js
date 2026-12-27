@@ -37,7 +37,7 @@ window.SnowHelp = (() => {
 .sh-mpw .ml{position:absolute;display:flex;align-items:center;justify-content:center;background:#fff6e4;border:max(2px,.3cqw) solid #8a4a2a;border-radius:max(4px,.8cqw);color:#4a2412;font:700 2.3cqw/1 'SnowText',sans-serif;white-space:nowrap}
 .sh-mpw .me{position:absolute;width:3.2%;aspect-ratio:1;margin:-1.6% 0 0 -1.6%;border-radius:50%;background:#ff4d6d;border:3px solid #fff;box-shadow:0 0 0 2px #2a2140,0 0 14px #ff4d6d;animation:shpulse 1.1s ease-in-out infinite}
 @keyframes shpulse{50%{transform:scale(1.35)}}
-.sh-mob{padding:2px 0}
+.sh-mob{padding:2px 0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sh-mob .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .sh-mob .mt{position:relative;border:2px solid #8a4a2a;border-radius:7px;background:#fff6e4;overflow:hidden}
 .sh-mob .mt img{display:block;width:100%;height:auto;image-rendering:pixelated}
@@ -122,7 +122,7 @@ window.SnowHelp = (() => {
 /* 폰: 모든 창을 지도 창 크기로 고정, 넘치면 ◀ ▶ 로 넘기기 */
 .sh-back:not(.sh-web) .sh-scroll{height:457px;display:flex;flex-direction:column}
 .sh-back:not(.sh-web) .sh-body{flex:1;min-height:0;overflow:hidden}
-.sh-back.sh-map:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}/* 내용이 짧으면 창 가운데로 */
+.sh-back.sh-map:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center;justify-content:safe center}/* 내용이 짧으면 창 가운데로(넘치면 위부터 보이게) */
 .sh-back.sh-tt:not(.sh-web) .sh-body{display:flex;flex-direction:column;justify-content:center}.sh-back.sh-tt:not(.sh-web) .sh-item{width:min(100%,262px);margin-left:auto!important;margin-right:auto!important}.sh-back:not(.sh-web) .sh-item:last-child,.sh-back:not(.sh-web) .sh-item:has(+ [data-pgh]){border-bottom:0}
 @media (orientation:landscape) and (max-height:600px){.sh-back.sh-tt:not(.sh-web) .sh-body{display:grid;align-content:center}}
 /* 사용법: 긴 문장은 칸 안에서 줄을 바꿈. PC는 한 쪽에 6칸(2×3)씩 같은 크기로 */
@@ -194,6 +194,18 @@ window.SnowHelp = (() => {
     else if (s < 1) scroll.style.transform = `scale(${s})`;
   }
 
+  /* 폰 글자 크기를 크게 해 둔 기기: 지도 칸 이름이 칸 밖으로 잘리지 않게 줄임(보통 이름끼리는 같은 크기) */
+  function fitNames(mob) {
+    const all = [...mob.querySelectorAll('.mg b')]; all.forEach(b => b.style.removeProperty('font-size'));
+    for (const g of [all.filter(b => !b.classList.contains('lg')), all.filter(b => b.classList.contains('lg'))]) {
+      const px = g.length ? parseFloat(getComputedStyle(g[0]).fontSize) : 0;
+      for (let k = .96; k > .4 && g.some(b => b.scrollWidth > b.clientWidth); k -= .04) g.forEach(b => b.style.setProperty('font-size', (px * k).toFixed(2) + 'px', 'important'));
+    }
+    /* 아래 안내말도 한 줄로 → 칸이 덜 작아짐 */
+    const h = mob.querySelector('.mh'), t = h && h.firstElementChild; if (!t) return;
+    h.style.removeProperty('font-size'); t.style.whiteSpace = 'nowrap'; const px = parseFloat(getComputedStyle(h).fontSize);
+    for (let k = .96; k > .4 && t.offsetWidth > mob.clientWidth; k -= .04) h.style.setProperty('font-size', (px * k).toFixed(2) + 'px', 'important');
+  }
   /* 폰 창: 높이가 넘치면 목록을 쪽으로 나눔(지도는 쪽 대신 칸 크기를 줄임) */
   function paginate(keep) {
     if (!root || root.hidden) return;
@@ -202,7 +214,7 @@ window.SnowHelp = (() => {
     for (const im of root.querySelectorAll('.sh-guide img')) if (!im.complete && !im.dataset.pgw) { im.dataset.pgw = 1; im.addEventListener('load', () => requestAnimationFrame(() => paginate(true)), {once: true}); }
     const body = root.querySelector('.sh-body'), gd = root.querySelector('.sh-guide'), nav = root.querySelector('.sh-pgn');
     for (const e of gd.querySelectorAll('[data-pgh]')) { e.style.display = e.dataset.pgd || ''; e.removeAttribute('data-pgh'); }
-    const mob = gd.querySelector('.sh-mob'); if (mob) mob.style.maxWidth = '';
+    const mob = gd.querySelector('.sh-mob'); if (mob) { mob.style.maxWidth = ''; mob.style.zoom = ''; }
     const fit = gd.querySelector('.sh-fit'); if (fit) { fit.style.fontSize = ''; fit.style.zoom = ''; }
     const nopg = gd.querySelector('.sh-nopg'); /* 상점처럼 자체 스크롤이 있는 화면은 넘기기 안 함 */
     const prev = keep ? pg : 0; pg = 0; pgN = 1; pgL = null; pgs = [];
@@ -211,7 +223,7 @@ window.SnowHelp = (() => {
     if ((!root.classList.contains('sh-web') || (root.classList.contains('sh-tt') && !nopg)) && (!nopg || fit)) {
       /* .sh-fit: 넘기지 않고 글자 크기를 줄여서 한 화면에 맞춤(호패처럼 한 덩어리인 화면) */
       if (fit) { for (let s = .96; s > .5 && over(); s -= .04) fit.style.zoom = s.toFixed(2); }
-      else if (mob) { for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } }
+      else if (mob) { fitNames(mob); for (let i = 0; i < 4 && over(); i++) { const br = body.getBoundingClientRect(), mr = mob.getBoundingClientRect(), k = (br.bottom - 4 - mr.top) / mr.height; mob.style.maxWidth = Math.max(160, mob.offsetWidth * Math.min(.97, k) ) + 'px'; } fitNames(mob); for (let z = .96; z > .5 && over(); z -= .04) mob.style.zoom = z.toFixed(2); }
       else if (over()) {
         let L = gd, best = -1; /* 같은 모양(태그+클래스) 자식이 가장 많은 상자 = 넘길 목록 */const walk = el => { const m = {}; let n = 0; for (const c of el.children) { const k = c.tagName + '.' + c.className; m[k] = (m[k] || 0) + 1; if (m[k] > n) n = m[k]; } if (n >= 2 && n > best) { best = n; L = el; } for (const c of el.children) walk(c); }; walk(gd);
         const kids = [...L.children].filter(c => getComputedStyle(c).display !== 'none' && c.tagName !== 'STYLE' && c.tagName !== 'SCRIPT');

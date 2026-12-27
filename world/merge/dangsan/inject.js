@@ -47,12 +47,12 @@ function boxOf(n){
 window.__talkBox=boxOf;
 const inBox=(b,w,m)=>w.x>=b.x0-m&&w.x<=b.x1+m&&w.y>=b.y0-m&&w.y<=b.y1+m;
 function toWorld(e){const c=window.__cam,r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*(cv.width/r.width)/c.Z+c.cx,y:(e.clientY-r.top)*(cv.height/r.height)/c.Z+c.cy}}
-const blocked=()=>!window.__cam||window.__talk||window.__introOn||window.__boardOn||window.__tour||(window.__uiBlock&&window.__uiBlock());
+const blocked=()=>!window.__cam||window.__talk||window.__introOn||window.__boardOn||(window.__tour&&!window.__free)||(window.__uiBlock&&window.__uiBlock());
 function pick(w){const N=window.__nearT&&window.__nearT();if(N&&inBox(boxOf(N),w,2))return N;
  for(const n of (window.__talkList?window.__talkList():[]))if(inBox(boxOf(n),w,-4))return n;return null}
 /* ---------- 터치(클릭) 이동: 조이스틱 대신 누른 곳으로 걸어감. NPC를 누르면 다가가서 말 걸기 ---------- */
 let mvDown=false,mvLast=null,mvT0=0;
-function setGoal(e,first){const w=toWorld(e);const n=first?pick(w):null;
+function setGoal(e,first){const w=toWorld(e);const n=first&&!window.__tour?pick(w):null;/* 튜토리얼 이동 연습(__free) 중엔 걷기만 */
  if(n&&n.in()){window.__mvT=null;mvDown=false;window.__talkGo(n);return}
  window.__tapFx={x:w.x,y:w.y,t:performance.now()};window.__mvT=n?{x:n.x,y:n.y+(n.kind?26:12),n,t:performance.now()}:{x:w.x,y:w.y,t:performance.now()};mvLast={x:p.x,y:p.y};mvT0=performance.now()}
 cv.addEventListener('touchstart',e=>{if(!blocked())e.preventDefault()},{passive:false});
@@ -60,7 +60,7 @@ cv.addEventListener('pointerdown',e=>{if(blocked()||e.button>0)return;mvDown=tru
 addEventListener('pointerup',()=>{mvDown=false});addEventListener('pointercancel',()=>{mvDown=false});
 /* 조이스틱을 만지면 누른 곳으로 가던 걸음은 멈춤 */{const pd=document.getElementById('pad');if(pd)['touchstart','mousedown'].forEach(ev=>pd.addEventListener(ev,()=>{window.__mvT=null},{passive:true}))}
 const anyKey=()=>{try{return Object.keys(keys).some(k=>keys[k])}catch(_){return false}};
-(function mvLoop(){requestAnimationFrame(mvLoop);const T=window.__mvT;if(!T)return;
+(function mvLoop(){requestAnimationFrame(mvLoop);/* 게시판 창이 이미 닫혔는데 '게시판 여는 중' 표시만 남으면 걷기·누르기가 다 막히므로 풀어 줌 */if(window.__boardOn&&window.SnowHelp&&!SnowHelp.isOpen)window.__boardOn=false;const T=window.__mvT;if(!T)return;
  if(blocked()||anyKey()){window.__mvT=null;pset(0,0);return}
  if(T.n&&T.n.in()){window.__mvT=null;pset(0,0);mvDown=false;window.__talkGo(T.n);return}
  const d=Math.hypot(T.x-p.x,T.y-p.y);if(d<(T.n?1.5:3)){window.__mvT=null;pset(0,0);return}
