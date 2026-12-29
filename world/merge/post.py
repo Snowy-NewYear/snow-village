@@ -28,6 +28,28 @@ PATCH = [
  ("['pfn','pfs'].forEach(i=>{const e=$('#'+i);e.oninput=e.onchange=upd});", "['pfn','pfs','pfa','pfj'].forEach(i=>{const e=$('#'+i);if(e)e.oninput=e.onchange=upd});", 2),
 ]
 
+def emo_px():
+    """emoji/*.png(32×32, 불투명 색만) → {id:{pal:{글자:'#rrggbb'},rows:[...]}} JSON"""
+    import json
+    from PIL import Image
+    CH = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+    out = {}
+    for n in ['party', 'heart', 'thumbs-up', 'pleading', 'please', 'angry']:
+        im = Image.open(f'{H}/emoji/{n}.png').convert('RGBA'); w, h = im.size
+        pal, rows = {}, []
+        for y in range(h):
+            r = ''
+            for x in range(w):
+                c = im.getpixel((x, y))
+                if c[3] < 128: r += '.'; continue
+                hx = '#%02x%02x%02x' % c[:3]
+                if hx not in pal: pal[hx] = CH[len(pal)]
+                r += pal[hx]
+            rows.append(r)
+        out[n] = {'pal': {v: k for k, v in pal.items()}, 'rows': rows}
+    return json.dumps(out, separators=(',', ':'))
+
+
 def wq_src():
     """wish_quest.js + 할매 픽셀 지도 + 부엌 장면 코드 + 따뜻한 음악(data:audio, 이미지 개수엔 안 셈)"""
     import json, base64
@@ -91,6 +113,10 @@ def main(path):
     if 'window.__gameLook=' not in t:
         k = t.index('<script>(function(){var run=function(){')
         t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/game_look.js', encoding='utf-8').read() + '</script>' + t[k:]
+    # 메인맵 이모지 말풍선: online.js(__svDrawOthers) 뒤. 그림은 emoji/*.png를 색 목록+글자 줄로 바꿔 넣음(새 임베드 이미지 없음)
+    if 'window.__svEmo=' not in t:
+        k = t.index('<script>(function(){var run=function(){')
+        t = t[:k] + '<script type="text/x-boot">' + open(f'{H}/emote.js', encoding='utf-8').read().replace('@EMOPX@', emo_px()) + '</script>' + t[k:]
     if 'id="svi-css"' not in t: t = intro_build.inject(t)
     # 게시판(애완동물 자랑·건의함): 시작 화면보다 먼저 떠야 해서 body 맨 앞에
     if 'window.SVBoard=' not in t: t = board_build.inject(t)

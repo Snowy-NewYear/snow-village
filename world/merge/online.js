@@ -29,7 +29,8 @@
   if(m.n!=null){o.n=String(m.n).replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,8);o.a=AN[m.a]?m.a:'rabbit';try{if(o.n){const WW=window.__rkWear=window.__rkWear||{},wj=JSON.stringify(o.w||{});if(JSON.stringify(WW[o.n]||{})!==wj){WW[o.n]=o.w||{};window.__rkAniV=(window.__rkAniV||0)+1;try{const S=JSON.parse(localStorage.getItem('sv_rkwear')||'{}');S[o.n]=o.w||{};const ks=Object.keys(S);if(ks.length>300)delete S[ks[0]];localStorage.setItem('sv_rkwear',JSON.stringify(S))}catch(_){}}}}catch(_){}try{if(o.n){const M=window.__rkAni=window.__rkAni||{};if(M[o.n]!==o.a){M[o.n]=o.a;window.__rkAniV=(window.__rkAniV||0)+1;const S=JSON.parse(localStorage.getItem('sv_rkani')||'{}');S[o.n]=o.a;const ks=Object.keys(S);if(ks.length>300)delete S[ks[0]];localStorage.setItem('sv_rkani',JSON.stringify(S))}}}catch(_){}o.w=m.w&&typeof m.w==='object'?m.w:{};
    {const f=m.f&&typeof m.f==='object'?m.f:{},T=performance.now(),ms=v=>T+Math.max(0,Math.min(60000,+v||0));o.f={b:+f.b>=1&&+f.b<=2.2?+f.b:0,bt:ms(f.bt),s:ms(f.s),h:ms(f.h),r:ms(f.r),a:typeof f.a==='string'&&/^[a-z]{1,12}$/.test(f.a)?f.a:'',at:ms(f.at)}}}
   if(typeof m.x==='number'){o.tx=m.x;o.ty=m.y;o.d=m.d|0;o.m=!!m.m;if(Math.hypot(o.tx-o.x,o.ty-o.y)>200){o.x=o.tx;o.y=o.ty}}
-  if(CHAT&&m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}}
+  if(CHAT&&m.k==='chat'&&m.t){const T0=performance.now();if(o.lastChat&&T0-o.lastChat<700)return;o.lastChat=T0;const t=String(m.t).replace(/[\u0000-\u001f]/g,'').slice(0,40);o.bub={t,at:performance.now()};try{CHL.push({n:o.n||'친구',t,at:performance.now()});if(CHL.length>30)CHL.shift()}catch(e){}}
+  /* 이모지 말풍선(emote.js): 목록에 있는 이모지만, 0.5초에 한 번까지 */if(m.k==='emo'&&typeof m.e==='string'&&window.__svEmo&&window.__svEmo.ok(m.e)){const T0=performance.now();if(!o.emo||T0-o.emo.at>500)o.emo={e:m.e,at:T0}}}
  async function connect(){
   const sb=window.__svOnlineReady?await window.__svOnlineReady:null;
   if(sb){try{const ch=sb.channel(CFG.room||'sv-village',{config:{broadcast:{self:false}}});
@@ -54,6 +55,7 @@
   if(Math.round(p.x)!==lx||Math.round(p.y)!==ly||p.dir!==ld||p.mv!==lm){if(T-lastMv>=160){lastMv=T;lx=Math.round(p.x);ly=Math.round(p.y);ld=p.dir;lm=p.mv;send({k:'mv',id:myId,x:lx,y:ly,d:ld,m:lm})}}
   hello(false);for(const id in OT)if(T-OT[id].last>12000)delete OT[id]},80);
  addEventListener('pagehide',()=>send({k:'bye',id:myId}));
+ window.__svEmoSend=e=>send({k:'emo',id:myId,e:String(e).slice(0,12),x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv});
  let lastSend=0;window.__svChat=t=>{if(!CHAT)return;const T=performance.now();if(T-lastSend<700)return;lastSend=T;send({k:'chat',id:myId,t,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv})};
 
  // ---------- 다른 친구들 그리기 ----------
