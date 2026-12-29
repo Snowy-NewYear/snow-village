@@ -260,7 +260,7 @@ SHOPD['돼지'].items=SHOPD['돼지'].items.concat(
 {const it=SHOPD['돼지'].items,k=it.indexOf('s2_top_bunnysuit');it.splice(k<0?it.length:k+1,0,...SUITS.map(x=>'ow_'+x[0]).filter(i=>!it.includes(i)))}
 SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>!owHand.includes(i)).concat(
  ids(m=>/^head_(ribbon|hwangjini|crown|halo|devil|satgat|pirate|nightcap|bearhood|bunnyhood)$/.test(m.id)),ids(m=>m.slot==='face'),ids(m=>/^hand_(sword|cutlass)$/.test(m.id)),ids(m=>m.slot==='hair'),ids(m=>/^band_/.test(m.id)),ids(m=>/^hood_/.test(m.id)),WINGS.map(w=>w[0]));
-if(!SHOPD['쥐'].items.includes('gift_marble'))SHOPD['쥐'].items.push('gift_marble');
+/* 토끼 러브라인 두 번째 선물은 매화 머리핀 → 신발 가게 고무신으로 바뀜: 머리핀은 더 팔지 않음(사 둔 것은 그대로 줄 수 있음) */SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>i!=='gift_marble');
 {const it=SHOPD['쥐'].items,k=it.indexOf('s2_head_bunnyhood');it.splice(k<0?it.length:k+1,0,...HOODS.map(x=>'hh_'+x[0]).filter(i=>!it.includes(i)))}
 /* 연 가게는 연만 판다: 얼레(나무·색깔별)는 팔지 않는다 (2026-12-19 결정). 예전에 산 얼레는 행낭에 그대로 남는다 */
 SHOPD['연가게'].items=SHOPD['연가게'].items.filter(i=>!/^t_/.test(i)&&i!=='gift_marble'&&i!=='spool'&&!/^reel_/.test(i));
