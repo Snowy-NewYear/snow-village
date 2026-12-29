@@ -34,7 +34,7 @@ def emo_px():
     from PIL import Image
     CH = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
     out = {}
-    for n in ['party', 'heart', 'thumbs-up', 'pleading', 'please', 'angry']:
+    for n in ['wave', 'party', 'heart', 'laugh', 'wow', 'thumbs-up', 'pleading', 'please', 'angry']:
         im = Image.open(f'{H}/emoji/{n}.png').convert('RGBA'); w, h = im.size
         pal, rows = {}, []
         for y in range(h):

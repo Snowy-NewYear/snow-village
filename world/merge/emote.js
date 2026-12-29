@@ -1,12 +1,12 @@
 /* 이모지 말풍선 (메인맵 하단 '이모지' 버튼)
- - 윷놀이·얼음썰매와 같은 이모지 6개. 그림은 world/merge/emoji/*.png(구글 Noto Emoji를 32×32 픽셀아트로 고친 것, 라이선스 글 3개 같은 폴더)
+ - 윷놀이·얼음썰매와 같은 이모지 6개 + 마을에만 있는 3개(안녕·웃음·깜짝, 같은 색으로 새로 그림). 그림은 world/merge/emoji/*.png(구글 Noto Emoji를 32×32 픽셀아트로 고친 것, 라이선스 글 3개 같은 폴더)
  - 그림은 이미지로 넣지 않고 빌드 때 post.py가 PNG를 색 목록+글자 줄(@EMOPX@)로 바꿔 넣음 → 임베드 이미지 개수 그대로
  - 고르면 내 머리(이름표) 위에 3초 동안 뜨고, 2초 동안은 다시 못 보냄
  - 온라인이면 online.js의 window.__svEmoSend로 다른 사람에게 보내고, 받은 것은 그 사람 머리 위에(o.emo) */
 (function(){
  if(window.__svEmo)return;
  const PX=@EMOPX@;
- const LIST=[['party','파티'],['heart','하트'],['thumbs-up','최고'],['pleading','글썽글썽'],['please','제발'],['angry','화남']];
+ const LIST=[['wave','안녕'],['party','파티'],['heart','하트'],['laugh','웃음'],['wow','깜짝'],['thumbs-up','최고'],['pleading','글썽글썽'],['please','제발'],['angry','화남']];
  const SHOW=3000,COOL=2000;
  /* 픽셀 글자 줄 → 32×32 캔버스 */
  const IM={};for(const [id] of LIST){const d=PX[id];if(!d)continue;const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');

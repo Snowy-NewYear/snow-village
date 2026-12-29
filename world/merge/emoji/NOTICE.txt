@@ -17,3 +17,6 @@ pleading.png    U+1F97A
 please.png      U+1F64F
 thumbs-up.png   U+1F44D
 heart.png       U+2764
+
+마을(눈꽃마을)에만 있는 wave.png(안녕)·laugh.png(웃음)·wow.png(깜짝)은 원본을 쓰지 않고 같은 색과 테두리로 새로 그렸습니다.
+wave.png, laugh.png, wow.png were newly drawn for Snow Village in the same palette (not derived from Noto artwork; the face outline of laugh/wow reuses pleading.png).
