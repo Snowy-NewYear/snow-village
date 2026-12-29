@@ -5,7 +5,7 @@
    키: T|옷(상의) B|(하의) F|(신발) H|(머리·손·허리 등 __headFor) M|(내 캐릭터 fix 결과) S|<그림해시>(__stab)
        몸 그림 바꾸기: b|탈  h|모자  r|머리카락  f|볼터치 — 바뀐 자리 그림(P)+지울 자리(E) 차이로 저장, 겹치면 순서대로 덧그림 */
 (function(){'use strict';
- const HASH='e9faf987d51b',ST={},PK={},IMC={},BODY={};let OFF=false;
+ const HASH='78835b5b7a2e',ST={},PK={},IMC={},BODY={};let OFF=false;
  try{OFF=/[?&]nobake\b/.test(location.search)||!/^https?:$/.test(location.protocol)||HASH.charAt(0)==='@'}catch(e){OFF=true}
  const base=()=>{try{return new URL('outfit/',document.baseURI||location.href).href}catch(e){return 'outfit/'}};
  const want=an=>{if(!an)return 3;if(OFF)return 3;const s=ST[an];if(s)return s;ST[an]=1;
@@ -3918,8 +3918,8 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
    return {to:oil?to(mx,178,'🐵 원숭이'):acc?pt('jeon','🥟 전 훔쳐먹기 포탈'):to(296,570,'🐯 호랑이'),steps:[['전 훔쳐먹기 마을 호랑이와 이야기하기',!!acc],['전 훔쳐먹기 포탈에서 게임 한 판 → 참기름 받기',!!oil],['원숭이에게 참기름 전하기',false]]}}
   if(t==='호랑이 도와주기')return {to:pt('jeon','🥟 전 훔쳐먹기 포탈'),steps:[['전 훔쳐먹기 포탈을 밟아 게임 한 판',false],['받은 참기름을 원숭이에게',false]]};
   if(t==='엄마를 기쁘게'){const k=G('sv_kq')||{};return {to:!k.m?to(275,182,'🪁 연 공방'):!k.p?pt('kite','🪁 연 날리기 포탈'):to(160,300,'🐑 아기 양'),steps:[['연 공방에서 연 만들기',!!k.m],['연 날리기 포탈에서 한 판 하기',!!k.p],['아기 양에게 알려 주기',false]],tip:'아기 양은 연 날리기 마을을 돌아다녀요.'}}
-  if(t==='쥐에게 선물하기'){const lv=G('sv_lv')||0;if(lv%2){const GF={1:['gift_cheese','치즈 한 조각','간식 가게',to(75,182,'🍠 간식 가게')],3:['gift_marble','매화 머리핀','신발 가게',to(1276,444,'🐮 신발 가게(소 사장님)')],5:['gunbam','군밤','간식 가게',to(75,182,'🍠 간식 가게')]}[lv];const hv=I(GF[0])>0||(lv===5&&(I('f_yeot')>0||I('gift_ribbon')>0));
-    return {to:hv?MOUSE:GF[3],steps:[[GF[2]+'에서 '+GF[1]+' 사기',hv],['쥐 사장님께 선물 전하기',false]],tip:'토끼 이름은 비밀이에요!'}}
+  if(t==='쥐에게 선물하기'){const lv=G('sv_lv')||0;if(lv%2){const GF={1:['gift_cheese','치즈 한 조각','간식 가게',to(75,182,'🍠 간식 가게')],3:['sh_black','고무신','신발 가게',to(1276,444,'🐮 신발 가게(소 사장님)')],5:['gift_heartcake','하트떡','갈색 토끼',to(1346,820,'🐰 갈색 토끼')]}[lv];const hv=I(GF[0])>0||(lv===3&&I('gift_marble')>0)||(lv===5&&(I('gunbam')>0||I('f_yeot')>0||I('gift_ribbon')>0));
+    return {to:hv?MOUSE:GF[3],steps:[[lv===5?'갈색 토끼에게 하트떡 받기':GF[2]+'에서 '+GF[1]+' 사기',hv],['쥐 사장님께 선물 전하기',false]],tip:'토끼 이름은 비밀이에요!'}}
    return {to:to(1346,820,'🐰 갈색 토끼'),steps:[['쥐 사장님께 선물 전하기',true],['갈색 토끼에게 돌아가 알려 주기',false]]}}
   if(t==='냥그네에게 떡국'){const hv=I('nyg_tteok')>0;return {to:hv?to(272,978,'🐱 냥그네'):pt('tteok','🍲 떡국 만들기 포탈'),steps:[['떡국 만들기 포탈에서 뜨끈한 떡국 받기',hv],['냥그네에게 건네주기',false]],tip:hv?'':'한 번에 안 나오면 다시 해 봐요. 3번째엔 꼭 나와요.'}}
   if(t==='뱀의 어망'){const a=I('snk_thread')>0,b=I('snk_wood')>0,c=I('snk_needle')>0;return {to:!a?pt('lamp','🏮 풍등 만들기 포탈'):!b?pt('yut','🎲 윷놀이 포탈'):!c?PIG:to(80,816,'🐍 뱀'),steps:[['풍등 만들기 포탈 → 🧵 실',a],['윷놀이 포탈 → 🪵 나무',b],['돼지 사장님께 빌리기 → 🪡 바늘',c],['뱀에게 재료 가져가기',false]],tip:'포탈 재료는 한 번에 안 나오면 다시! 3번째엔 꼭 나와요.'}}
@@ -4019,8 +4019,9 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
   cheese:ico(q=>{q.fillStyle='#b8860b';q.beginPath();q.moveTo(2,17);q.lineTo(22,17);q.lineTo(22,9);q.lineTo(2,17);q.fill();q.fillStyle='#f5c842';q.beginPath();q.moveTo(4,16);q.lineTo(20,16);q.lineTo(20,11);q.lineTo(4,16);q.fill();q.fillStyle='#d9a21c';q.fillRect(2,17,20,3);q.fillStyle='#f5c842';q.fillRect(3,17,18,2);q.fillStyle='#e0a820';q.fillRect(8,17,3,2);q.fillRect(15,18,2,1);q.fillRect(15,13,2,2)}),
   marble:ico(q=>{q.fillStyle='#2a6ab0';q.beginPath();q.arc(12,12,9,0,7);q.fill();q.fillStyle='#4aa3ff';q.beginPath();q.arc(12,12,7.5,0,7);q.fill();q.fillStyle='#8ccaff';q.beginPath();q.arc(10,10,4,0,7);q.fill();q.fillStyle='#fff';q.fillRect(8,7,3,3);q.fillStyle='#7ee6c9';q.fillRect(14,14,3,2)}),
   pin:ico(q=>{q.fillStyle='#8a6a3a';q.fillRect(4,16,13,2);q.fillStyle='#c8a060';q.fillRect(4,16,13,1);q.fillStyle='#7a1a2a';[[13,8],[18,8],[15,4],[11,12],[19,13]].forEach(([x,y])=>{q.beginPath();q.arc(x,y,3.4,0,7);q.fill()});q.fillStyle='#e2485a';[[13,8],[18,8],[15,4],[11,12],[19,13]].forEach(([x,y])=>{q.beginPath();q.arc(x,y,2.6,0,7);q.fill()});q.fillStyle='#ff9aa8';q.fillRect(12,6,2,2);q.fillStyle='#ffe066';q.beginPath();q.arc(15,9,2,0,7);q.fill()}),
+  heartcake:ico(q=>{/* 하트떡: 분홍 하트 모양 떡 */q.fillStyle='#b8485e';q.beginPath();q.moveTo(12,21);q.bezierCurveTo(2,14,1,8,5,5);q.bezierCurveTo(8,3,11,4,12,7);q.bezierCurveTo(13,4,16,3,19,5);q.bezierCurveTo(23,8,22,14,12,21);q.fill();q.fillStyle='#f48aa0';q.beginPath();q.moveTo(12,19.5);q.bezierCurveTo(3.5,13.5,3,8.5,6,6.2);q.bezierCurveTo(8.5,4.6,11,5.6,12,8.6);q.bezierCurveTo(13,5.6,15.5,4.6,18,6.2);q.bezierCurveTo(21,8.5,20.5,13.5,12,19.5);q.fill();q.fillStyle='#ffc4d0';q.fillRect(7,8,3,2);q.fillRect(8,10,1,1);q.fillStyle='#fff3c4';q.fillRect(11,12,2,2);q.fillStyle='#e0607a';q.fillRect(14,14,1,1);q.fillRect(9,14,1,1)}),
   ribbon:ico(q=>{/* 복주머니 */q.fillStyle='#7a1f2a';q.fillRect(9,4,6,3);q.fillStyle='#f5d049';q.fillRect(8,7,8,2);q.fillStyle='#8a1f2f';q.beginPath();q.moveTo(7,9);q.lineTo(17,9);q.quadraticCurveTo(22,14,19,20);q.lineTo(5,20);q.quadraticCurveTo(2,14,7,9);q.fill();q.fillStyle='#c8344a';q.beginPath();q.moveTo(8,10);q.lineTo(16,10);q.quadraticCurveTo(20,14,18,19);q.lineTo(6,19);q.quadraticCurveTo(4,14,8,10);q.fill();q.fillStyle='#f5d049';q.beginPath();q.arc(12,15,3,0,7);q.fill();q.fillStyle='#8a1f2f';q.fillRect(11,13,2,4);q.fillRect(10,14,4,1)})};
- [['gift_cheese','치즈 한 조각','고소한 치즈. 쥐가 아주 좋아하는 간식이에요.','cheese',40,'간식'],['gift_marble','매화 머리핀','붉은 매화 한 송이를 단 고운 머리핀이에요.','pin',70,'쥐'],['gift_ribbon','복주머니','복(福) 자를 곱게 수놓은 복주머니예요.','ribbon',80,'돼지']].forEach(g=>{
+ [['gift_cheese','치즈 한 조각','고소한 치즈. 쥐가 아주 좋아하는 간식이에요.','cheese',40,'간식'],['gift_marble','매화 머리핀','붉은 매화 한 송이를 단 고운 머리핀이에요.','pin',70,'쥐'],['gift_ribbon','복주머니','복(福) 자를 곱게 수놓은 복주머니예요.','ribbon',80,'돼지'],['gift_heartcake','하트떡','갈색 토끼가 마음을 담아 직접 빚은 하트 모양 떡이에요.','heartcake',0,'']].forEach(g=>{
   CAT.push({id:g[0],nm:g[1],d:g[2],cat:'deco',icon:ICN[g[3]],price:g[4]});if(SHOPD[g[5]])SHOPD[g[5]].items.push(g[0])});
  const give=(o,lines)=>{if(o.c)setCoins(coins+o.c);if(o.p)window.setPouch(pouch+o.p);if(o.f){flakes+=o.f;LS('sv_fl',flakes)}hudUp();chime();if(window.__rwPop)window.__rwPop(lines)};
  const lose=id=>{inv[id]--;if(inv[id]<=0)delete inv[id];LS('sv_inv',inv)};
@@ -4095,18 +4096,21 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
 
  // ---------- 2. 갈색 토끼 러브라인 ----------
  const LV=()=>L('sv_lv')||0;const lvSet=n=>LS('sv_lv',n);
- const GIFT=[null,'gift_cheese',null,'gift_marble',null,'gunbam'];/* 세 번째 선물: 복주머니(옷 가게) → 엿 → 군밤(언덕 간식 가게). 예전에 사 둔 엿·복주머니도 받아 줌 */
- const GN={gift_cheese:'치즈',gift_marble:'매화 머리핀',gunbam:'군밤',f_yeot:'엿',gift_ribbon:'복주머니'};
- const SHOPN={gift_cheese:'간식 가게(연날리기 맵)',gift_marble:'신발 가게(상점가)',gunbam:'간식 가게(연날리기 맵)',f_yeot:'간식 가게나 주막',gift_ribbon:'옷 가게(상점가)'};
+ const GIFT=[null,'gift_cheese',null,'sh_black',null,'gift_heartcake'];/* 두 번째 선물: 매화 머리핀 → 고무신(신발 가게). 세 번째: 복주머니 → 엿 → 토끼가 직접 빚은 하트떡(사지 않고 토끼가 줌). 예전에 사 둔 머리핀·군밤·엿·복주머니도 받아 줌 */
+ const GN={gift_cheese:'치즈',sh_black:'고무신',gift_heartcake:'하트떡',gift_marble:'매화 머리핀',gunbam:'군밤',f_yeot:'엿',gift_ribbon:'복주머니'};
+ const SHOPN={gift_cheese:'간식 가게(연날리기 맵)',sh_black:'신발 가게(상점가)',gift_marble:'장신구 가게(상점가)',gunbam:'간식 가게(연날리기 맵)',f_yeot:'간식 가게나 주막',gift_ribbon:'옷 가게(상점가)'};
  const thought=t=>'💭 '+t;
  window.loveRabbitUI=function(){
   const lv=LV();
-  const askNext=(pre,n)=>{lvSet(n);const g=GIFT[n];tq('심부름 진행: 쥐에게 선물하기');return {say:[...pre,GN[g]+'을(를) 선물해 보자! '+SHOPN[g]+'에서 살 수 있어.','내 이름은 비밀이야... 알았지?'],ch:[bye('알았어!')]}};
+  const HEART=()=>{if(!has('gift_heartcake')){inv.gift_heartcake=1;LS('sv_inv',inv);if(window.__rwPop)window.__rwPop(['💗 하트떡'])}};
+  const askNext=(pre,n)=>{lvSet(n);const g=GIFT[n];tq('심부름 진행: 쥐에게 선물하기');if(g==='gift_heartcake'){HEART();return {say:[...pre,'밤새 내가 직접 빚은 하트떡이야.\n쥐에게 꼭 전해 줘!','내 이름은 비밀이야... 알았지?'],ch:[bye('알았어!')]}}return {say:[...pre,GN[g]+'을(를) 선물해 보자! '+SHOPN[g]+'에서 살 수 있어.','내 이름은 비밀이야... 알았지?'],ch:[bye('알았어!')]}};
   const root=()=>{
    if(lv===0)return {say:['휴... 어떡하지...','나 상점가에 있는 쥐를 좋아해. 근데 말도 못 걸겠어...','그래서 맨날 상점에 들러서 모자만 샀더니 집에 모자가 넘쳐나고 있어... 곤란해.','내 마음을 전할 수 있는 방법이 있을까?'],ch:[{t:'내가 도와줄게!',go:()=>askNext(['정말?! 고마워!','쥐는 치즈를 좋아한다고 들었어.'],1)},{t:'모자나 좀 그만 사...',go:()=>({say:'아야... 맞는 말이야. 하지만 그래도 용기가 안 나는걸...',ch:[bye('힘내!')]})}]};
+   if(lv===5&&!has('gift_heartcake')&&!has('gunbam')&&!has('f_yeot')&&!has('gift_ribbon')){HEART();return {say:['하트떡을 잃어버렸어? 괜찮아,\n하나 더 빚어 왔어!','쥐한테 꼭 전해 줘!'],ch:[bye('알았어!')]}}
+   if(lv===5)return {say:['하트떡, 쥐한테 전해 줬어?','내 이름은 절대 말하면 안 돼!'],ch:[bye('알았어!')]};
    if(lv===1||lv===3||lv===5)return {say:['쥐한테 '+GN[GIFT[lv]]+'을(를) 전해 줬어? 아직이라면 '+SHOPN[GIFT[lv]]+'에서 구할 수 있어!','내 이름은 절대 말하면 안 돼!'],ch:[bye('알았어!')]};
-   if(lv===2)return {say:['어... 어땠어?! 쥐가 뭐래?'],ch:[{t:'엄청 좋아하던데?',go:()=>({say:['정말?! 내 이름은 말 안 했지?',thought('(근데... 누가 줬는지 궁금해하지도 않았다고? 아 눈치 드럽게 없네...)'),'아니야, 그래도 좋아하니까 됐어. 다음엔 예쁜 걸 좋아한대!'],ch:[{t:'다음 선물은?',go:()=>askNext(['이번엔 매화 머리핀이야.'],3)}]})}]};
-   if(lv===4)return {say:['이번엔 어땠어?! 쥐가 뭐라고 했어?'],ch:[{t:'또 좋아하던데... 누가 보냈는지 모르더라',go:()=>({say:[thought('(두 번이나 선물을 받고도 몰라...? 아 진짜 눈치 드럽게 없네...)'),'아냐, 아냐. 마지막 한 번만 더 해 볼래!','이번엔 따끈한 군밤을 보내 보자.'],ch:[{t:'알겠어!',go:()=>askNext(['세 번째야, 이번엔 꼭...!'],5)}]})}]};
+   if(lv===2)return {say:['어... 어땠어?! 쥐가 뭐래?'],ch:[{t:'엄청 좋아하던데?',go:()=>({say:['정말?! 내 이름은 말 안 했지?',thought('(근데... 누가 줬는지 궁금해하지도 않았다고? 아 눈치 드럽게 없네...)'),'아니야, 그래도 좋아하니까 됐어. 요즘 가게 보느라 발이 시리대!'],ch:[{t:'다음 선물은?',go:()=>askNext(['이번엔 고무신이야.'],3)}]})}]};
+   if(lv===4)return {say:['이번엔 어땠어?! 쥐가 뭐라고 했어?'],ch:[{t:'또 좋아하던데... 누가 보냈는지 모르더라',go:()=>({say:[thought('(두 번이나 선물을 받고도 몰라...? 아 진짜 눈치 드럽게 없네...)'),'아냐, 아냐. 마지막 한 번만 더 해 볼래!','이번엔 내 마음을 담아 볼래.'],ch:[{t:'알겠어!',go:()=>askNext(['세 번째야, 이번엔 꼭...!'],5)}]})}]};
    if(lv===6)return {say:['어, 어떻게 됐어?! 쥐가 뭐래?!'],ch:[{t:'쥐가 가게 앞에서 기다린대!',go:()=>{lvSet(7);give({c:500},['🪙 엽전 500냥']);return {say:['뭐, 뭐라고?!! 나를... 알아냈다고?!','꺄아아~!! 고마워!!! 이건 보답이야!','나 이제 용기 내서 가 볼게! (모자는 이제 그만 살래...)'],ch:[bye('잘 되길 바랄게!')]}}}]};
    return {say:['덕분에 쥐랑 친해졌어! 요즘 같이 지내는 시간이 너무 행복해.','이제 모자는 그만 사려고... 집에 너무 많아서 ㅎㅎ'],ch:[bye('행복해야 해!')]}};
   npcTalk({name:'갈색 토끼',port:'rabbitb',start:()=>root()})};
@@ -4114,14 +4118,14 @@ window.tigerUI=function(){try{localStorage.setItem('sv_nph_tgr','1')}catch(e){}
  const SHP={'돼지':['돼지 사장님','pig','어서 와요.\n설빔 맞춤 가게!'],'소':['소 사장님','cow','마침 잘 왔어요.\n방금 신상품 들여왔거든.'],'호랑이':['호랑이 사장님','tigerc','어흥, 어서 와!\n따끈한 점심 먹고 가.'],'말':['말 사장님','horse','어서 오렴. 엽전으로 예쁜 이름표와\n반짝이는 효과를 바꿔 주마.'],'간식':['얼룩소 아주머니','kcow','따뜻한 군고구마 있어.\n한 입 먹고 가요.'],'연가게':['강아지 사장님','dog','튼튼한 연 사세요~ 높이 날아요!'],'용':['용 사장님','dragon','큰 돈 벌고 싶지 않아? 동전 앞뒤 맞히기 한 판 어때~']};
  window.shopTalk=function(a){const o=SHP[a];if(!o)return window.shopUI(a);npcTalk({name:o[0],port:o[1],start:()=>({say:[o[2]],ch:[a==='용'?{t:'🎲 한 판 하기',go:()=>{setTimeout(()=>window.dragonGame(),120);return null}}:{t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI(a),120);return null}},...(window.__pigNeedle?window.__pigNeedle(a):[]),...(window.__wqCh?window.__wqCh(a):[]),bye('나가기')]})})};
  window.mouseUI=function(){
-  const lv=LV(),g=lv===5&&!has('gunbam')?(has('f_yeot')?'f_yeot':has('gift_ribbon')?'gift_ribbon':'gunbam'):GIFT[lv];
+  const lv=LV(),g=lv===5&&!has('gift_heartcake')?(['gunbam','f_yeot','gift_ribbon'].find(has)||'gift_heartcake'):lv===3&&!has('sh_black')&&has('gift_marble')?'gift_marble':GIFT[lv];
   const shop={t:'🛍 가게 구경하기',go:()=>{setTimeout(()=>window.shopUI('쥐'),120);return null}};
   const root=()=>{
    if(g&&has(g)){
-    const gv=()=>{lose(g);lvSet(lv+1);give({c:40},['🪙 엽전 40냥']);};
+    const gv=()=>{lose(g);if(!has(g)&&window.WEAR&&WEAR.feet===g&&window.setWear)try{setWear('feet',null)}catch(e){}lvSet(lv+1);give({c:40},['🪙 엽전 40냥']);};
     if(lv===1)return {say:['어머, 이거 치즈? 나 치즈 진짜 좋아하는데!','누가 이런 걸... 혹시 네가 준 거야?'],ch:[{t:'🎁 그냥 전해 주는 거야',go:()=>{gv();return {say:['그래? 아무튼 고마워~ 잘 먹을게!',thought('(...이 쥐 정말 눈치가 없네. 토끼가 얼마나 용기를 냈는데.)')],ch:[bye('맛있게 먹어!')]}}},shop]};
-    if(lv===3)return {say:['어머, 매화 머리핀이야! 너무 예쁘다~','또 누가 보냈지? 이상하다... 너도 모르는 거야?'],ch:[{t:'🎁 모르는 척 전해 준다',go:()=>{gv();return {say:['흐음~ 누굴까? 아무튼 고마워!',thought('(아... 눈치 정말 드럽게 없네...)')],ch:[bye('응, 잘 간직해!')]}}},shop]};
-    return {say:['어머, 이건 '+GN[g]+(g==='gunbam'?'이잖아':'잖아')+'...! 세 번째 선물이라니.','이건 우연이 아니야. 혹시... 누가 보내는 건지 알려 줄래? 너 알고 있지?'],ch:[{t:'갈색 토끼야!',go:()=>{lose(g);lvSet(6);give({c:60},['🪙 엽전 60냥']);return {say:['토끼...? 아! 맨날 모자만 사 가던 그 토끼?!','아... 이제야 알겠다. 매일 오던 이유가 그거였구나... 😳','토끼한테 가서 내가 가게 앞에서 기다린다고 전해 줄래?'],ch:[bye('응, 전해 줄게!')]}}},shop]};
+    if(lv===3)return {say:[g==='gift_marble'?'어머, 매화 머리핀이야! 너무 예쁘다~':'어머, 고무신이야! 발이 따뜻하겠다~','또 누가 보냈지? 이상하다... 너도 모르는 거야?'],ch:[{t:'🎁 모르는 척 전해 준다',go:()=>{gv();return {say:['흐음~ 누굴까? 아무튼 고마워!',thought('(아... 눈치 정말 드럽게 없네...)')],ch:[bye('응, 잘 간직해!')]}}},shop]};
+    return {say:[g==='gift_heartcake'?'어머, 하트 모양 떡...?! 세 번째 선물이라니.':'어머, 이건 '+GN[g]+(g==='gunbam'?'이잖아':'잖아')+'...! 세 번째 선물이라니.','이건 우연이 아니야. 혹시... 누가 보내는 건지 알려 줄래? 너 알고 있지?'],ch:[{t:'갈색 토끼야!',go:()=>{lose(g);lvSet(6);give({c:60},['🪙 엽전 60냥']);return {say:['토끼...? 아! 맨날 모자만 사 가던 그 토끼?!','아... 이제야 알겠다. 매일 오던 이유가 그거였구나... 😳','토끼한테 가서 내가 가게 앞에서 기다린다고 전해 줄래?'],ch:[bye('응, 전해 줄게!')]}}},shop]};
    }
    if(lv===6)return {say:['토끼는... 지금 뭐 하고 있을까? 얼른 만나고 싶다...'],ch:[shop,bye('나가기')]};
    if(lv>=7)return {say:['요즘은 토끼가 매일 놀러 와! 모자는 이제 안 사도 된다고 했는데 ㅎㅎ','어서 와요~ 장신구 구경하고 가요!'],ch:[shop,bye('나가기')]};
@@ -4642,7 +4646,7 @@ SHOPD['돼지'].items=SHOPD['돼지'].items.concat(
 {const it=SHOPD['돼지'].items,k=it.indexOf('s2_top_bunnysuit');it.splice(k<0?it.length:k+1,0,...SUITS.map(x=>'ow_'+x[0]).filter(i=>!it.includes(i)))}
 SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>!owHand.includes(i)).concat(
  ids(m=>/^head_(ribbon|hwangjini|crown|halo|devil|satgat|pirate|nightcap|bearhood|bunnyhood)$/.test(m.id)),ids(m=>m.slot==='face'),ids(m=>/^hand_(sword|cutlass)$/.test(m.id)),ids(m=>m.slot==='hair'),ids(m=>/^band_/.test(m.id)),ids(m=>/^hood_/.test(m.id)),WINGS.map(w=>w[0]));
-/* 토끼 러브라인 두 번째 선물(매화 머리핀)은 받는 쥐 본인 가게가 아니라 바로 오른쪽 신발 가게(소 사장님)에서 팖 */SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>i!=='gift_marble');if(!SHOPD['소'].items.includes('gift_marble'))SHOPD['소'].items.push('gift_marble');
+/* 토끼 러브라인 두 번째 선물은 매화 머리핀 → 신발 가게 고무신으로 바뀜: 머리핀은 더 팔지 않음(사 둔 것은 그대로 줄 수 있음) */SHOPD['쥐'].items=SHOPD['쥐'].items.filter(i=>i!=='gift_marble');
 {const it=SHOPD['쥐'].items,k=it.indexOf('s2_head_bunnyhood');it.splice(k<0?it.length:k+1,0,...HOODS.map(x=>'hh_'+x[0]).filter(i=>!it.includes(i)))}
 /* 연 가게는 연만 판다: 얼레(나무·색깔별)는 팔지 않는다 (2026-12-19 결정). 예전에 산 얼레는 행낭에 그대로 남는다 */
 SHOPD['연가게'].items=SHOPD['연가게'].items.filter(i=>!/^t_/.test(i)&&i!=='gift_marble'&&i!=='spool'&&!/^reel_/.test(i));
