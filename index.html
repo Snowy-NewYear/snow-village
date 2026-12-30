@@ -5446,6 +5446,8 @@ window.__stopMove=function(){try{window.__mvT=null}catch(_){}try{pset(0,0)}catch
 //       없으면 BroadcastChannel(같은 브라우저의 탭끼리만 = 로컬 테스트 모드).
 (function(){
  const CFG=window.SV_ONLINE||{};
+ /* 방문 기록: 기기마다 하루 한 줄을 sv_visits에 남김(익명 기기 번호 did·로그인 여부·폰 여부만, 개인정보 없음). 테이블이 없거나 실패해도 게임엔 영향 없음. 보는 법 docs/온라인_설정.md 3-4 */
+ (function(){try{if(!CFG.url||!CFG.anonKey||navigator.webdriver)return;const n=new Date(),day=new Date(n.getTime()+9*36e5).toISOString().slice(0,10);if(localStorage.getItem('sv_visit_d')===day)return;let did=localStorage.getItem('sv_did');if(!did){did=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);localStorage.setItem('sv_did',did)}const au=localStorage.getItem('sv_auth')||'';fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+(CFG.visits||'sv_visits'),{method:'POST',keepalive:true,headers:{apikey:CFG.anonKey,Authorization:'Bearer '+CFG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal,resolution=ignore-duplicates'},body:JSON.stringify({day,did,login:/"mode":"save"/.test(au),mobile:matchMedia('(pointer:coarse)').matches})}).then(r=>{if(r.ok||r.status===409)localStorage.setItem('sv_visit_d',day)}).catch(()=>{})}catch(e){}})();
  const CHAT=CFG.chat===true; // 채팅은 꺼 둔다 (online/config.js 에 chat:true 를 넣으면 다시 켜짐)
  const D=window.SV_CHAR_DATA||{ANIMALS:[['rabbit','토끼','🐰']],JOBS:[['평민','🙂']]};
  const AN={};D.ANIMALS.forEach(a=>AN[a[0]]=a);
